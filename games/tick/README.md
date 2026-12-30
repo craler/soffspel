@@ -1,6 +1,6 @@
 # TICK!
 
-[Öppna Verkstaden](https://craler.github.io/soffspel/#tick-verkstad) på TV:n och välj **Skapa TV-rum**. Skanna QR-koden med varsin mobil. Ni kan vara 2–8 spelare. [Så fungerar spelrummet](../../README.md).
+[Öppna TICK!](https://craler.github.io/soffspel/#tick) på TV:n och välj **Skapa TV-rum**. Skanna QR-koden med varsin mobil. Ni kan vara 2–8 spelare. [Så fungerar spelrummet](../../README.md).
 
 ## Vem har bilden?
 
@@ -18,11 +18,13 @@ Värden väljer nivå i lobbyn. Alla nivåer går att välja direkt. I **Blandat
 | Nivå | Tid | Avdrag per fel | Sladdfinal |
 | --- | --- | --- | --- |
 | Blandat | 3:00 | 5 s | Följ lappen |
-| 1 · Gjutjärnet | 4:00 | 3 s | Följ lappen |
+| 1 · Paketet | 4:00 | 3 s | Följ lappen |
 | 2 · Fältväskan | 3:00 | 5 s | Följ lappen |
-| 3 · Tryckkärlet | 2:30 | 7 s | Ta ett steg med pilen |
-| 4 · Kronometern | 2:00 | 10 s | Jämför baksidan med skylten |
+| 3 · Flygbomben | 2:30 | 7 s | Ta ett steg med pilen |
+| 4 · Portföljen | 2:00 | 10 s | Jämför baksidan med skylten |
 | 5 · Dynamiten | 1:45 | 12 s | Jämför baksidan med skylten |
+
+Varje nivå har två utföranden. Första gången får ni ett slumpmässigt valt utförande. Nästa gång ni möter samma modell i rummet får ni det andra. Det gäller även i **Blandat**. Exempelvis kan dynamiten ha ett stoppur som följer nedräkningen. Sladdarnas färger och böjar varierar också. [Se bildreferenserna och hur modellerna togs fram](REFERENSER.md).
 
 Från fem spelare får ni 30 sekunder extra. Efter ett fel kan du försöka igen efter en sekund. Klockan fortsätter om någon tappar kontakten. När alla är klara öppnas nästa del av bomben.
 
@@ -108,11 +110,13 @@ Fråga efter bokstaven till ditt märke. Slå upp bokstaven på lappen på borde
 
 Efter sista numret kommer 1. Bakåt från 1 kommer sista numret. Välj sladden på mobilen och tryck på klippknappen. Alla har varsin sladd och på TV:n ser ni hur de klipps en efter en.
 
-## Undersök Verkstaden
+## Undersök bevisrummet
 
-Värden kan dra i sidled för att vrida hela bomben och uppåt eller nedåt för att luta den. Tryck på väggskylten, UV-märkena eller lappen på bordet för att förstora dem. Under kodlåset kan varje spelare också trycka på **Vänd bomben** en gång från mobilen. Det räcker att en person gör det för att alla ska se baksidan på TV:n. På nivå 4 och 5 får alla vända den en gång till under sladdfinalen.
+Värden kan dra i sidled för att vrida bomben ett helt varv på bordet. Tryck på väggskylten, UV-märkena eller lappen på bordet för att förstora dem. Under kodlåset kan varje spelare också trycka på **Vänd bomben** en gång från mobilen. Det räcker att en person gör det för att alla ska se baksidan på TV:n. På nivå 4 och 5 får alla vända den en gång till under sladdfinalen.
 
-På startsidan går det att bläddra mellan de fem nivåerna och sedan välja **Prova själv**. Webbläsare utan WebGL får en ritad vy med samma ledtrådar. 3D-vyn använder en lokal kopia av Three.js 0.160.1.
+Välj [**Närbild**](https://craler.github.io/soffspel/#tick-modeller) på startsidan för att undersöka modellerna utan tidspress. Bläddra med pilarna, tryck på **Byt variant** och använd **Lås upp** för att se de tre stegen. Tryck direkt på sladdarna eller siffrorna för att provklippa. Med tangentbord kan du markera modellen med tabbtangenten och trycka på motsvarande siffra. Med **Vänd** ser du etiketten på baksidan. Kameran står stilla när du drar i sidled. Du kan rulla sidan som vanligt med lodräta svep.
+
+Webbläsare utan WebGL får en förenklad ritad vy med samma ledtrådar. 3D-vyn använder en lokal kopia av Three.js 0.160.1.
 
 Ljudet på TV:n följer klockan, låsen och klippen. Under de sista 15 sekunderna hörs dubbla tick. Använd högtalarknappen för att sätta på eller stänga av ljudet i den egna fliken.
 
@@ -120,7 +124,7 @@ Vid vinst ryker det ibland till lite. Vid förlust hamnar hela laget bland molne
 
 ## Öva själv
 
-Välj **Prova själv** för en hel runda eller [**Öva moment**](https://craler.github.io/soffspel/#tick-ovningar) för en enskild gåta. Lo visar bilden och sköter den andra kontrollen. På en liten skärm växlar du mellan **Se Verkstaden** och **Till kontrollen**.
+Välj **Prova själv** för en hel runda eller [**Öva moment**](https://craler.github.io/soffspel/#tick-ovningar) för en enskild gåta. Lo visar bilden och sköter den andra kontrollen. På en liten skärm växlar du mellan **Se bordet** och **Till kontrollen**.
 
 - [Öva på kodlåset](https://craler.github.io/soffspel/#tick-kodlas) och hitta alla tre siffrorna.
 - [Öva på sladdarna](https://craler.github.io/soffspel/#tick-sladdar) och klipp själv fyra sladdar med fyra olika bildkort.

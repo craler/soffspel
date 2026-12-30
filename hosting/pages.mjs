@@ -15,10 +15,13 @@ for(const path of [...files,...added]){
 }
 // Även filer som laddas först under ett spel ska följa den aktuella versionen.
 for(const [file,ref,dep] of [
+  ['games/tick/rooms.css','bevisrum.jpg','games/tick/bevisrum.jpg'],
+  ['games/tick/rooms.css','bord.jpg','games/tick/bord.jpg'],
+  ['games/tick/bomb.js','games/tick/ytor.jpg','games/tick/ytor.jpg'],
   ['games/tick/bomb.js','./bodies.js','games/tick/bodies.js'],
   ['shared/sound.js','./shared/foley.wav','shared/foley.wav']
 ]){
-  const contents=await read(file)
+  const contents=await read(resolve(target,file))
   if(!contents.includes("'"+ref+"'")) throw Error('Saknar resurs i '+file)
   await writeFile(resolve(target,file),contents.replace("'"+ref+"'","'"+ref+"?v="+await revision(dep)+"'"))
 }

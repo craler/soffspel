@@ -265,7 +265,7 @@ test('TV-ledtrådarna är privata för värden och kartan är omblandad även n�
 test('Modell och trio varierar även när värden startar om och slumpen är konstant',t=>{
   t.mock.method(Math,'random',()=>0.5)
   assert.deepEqual(TickGame.palette,palette)
-  assert.deepEqual(TickGame.models,['Gjutjärnet','Fältväskan','Tryckkärlet','Kronometern','Dynamiten'])
+  assert.deepEqual(TickGame.models,['Paketet','Fältväskan','Flygbomben','Portföljen','Dynamiten'])
   const {act,start}=setup(8)
   const a=start().tick
   act('reset')
@@ -331,6 +331,25 @@ test('Nivån låser modellen och starttiden för alla gruppstorlekar',()=>{
     assert.equal(TickGame.view(g,-1,1234+ms).status,'lost')
     assert.equal(TickGame.view(g,0,1234+ms).level,level)
   }
+})
+
+test('Varje modell byter utförande mellan besök men behåller det under hela rundan', t=>{
+  seeded(t)
+  const {act,room,phone,start}=setup(4)
+  const seen=new Map()
+  for (const level of [5,5,0,4,0,1,2,3,4,5,4,3,2,1,0]) {
+    const {tick}=level ? act('start',room.host,{game:'tick',level}) : start()
+    const {model,seed}=tick
+    if(seen.has(model)) assert.notEqual(seed & 1,seen.get(model))
+    seen.set(model,seed & 1)
+    assert.equal(act('poll').tick.seed,seed)
+    assert.equal(phone(2).seed,seed)
+    assert.ok(!('variants' in phone(2)))
+    assert.equal(Object.keys(room.previousTick.variants).length,seen.size)
+    assert.deepEqual(Object.keys(room.previousTick).sort(),['model','modules','remaining','variants'])
+    act('reset')
+  }
+  assert.equal(seen.size,5)
 })
 
 test('Bara värden väljer nivå i aktuell lobby. Felaktiga val får inte starta något spel',()=>{

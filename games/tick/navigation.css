@@ -7,26 +7,25 @@
 .nav-plan{flex:none;width:min(53%,clamp(118px,22svh,184px))}
 .nav-card.sonar .nav-plan{width:min(44%,clamp(102px,18svh,155px))}
 .nav-plan svg,.nav-screen>svg{
-  width:100%;height:auto;border-radius:.28em;color:#d9ffef;
-  background:radial-gradient(ellipse at 42% 42%,#143939,#09191c 92%);
-  box-shadow:0 0 0 1px #72ad9c,inset 0 3px 6px #000b,0 3px 4px #0007
+  width:100%;height:auto;border-radius:2px;color:#f8f9fa;background:#101316;
+  box-shadow:0 0 0 1px #60696f,inset 0 3px 6px #000b,0 2px 3px #0007
 }
-.nav-card:is(.maze,.sonar) .nav-plan svg,.nav-station:is(.nav-maze,.nav-sonar) .nav-screen>svg{
-  border-radius:.18em
+.nav-card.crane .nav-plan svg,.nav-crane .nav-screen>svg{
+  background:repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 8px),linear-gradient(#1b1f22,#0c1012)
 }
-.nav-card.crane .nav-plan svg,.nav-crane .nav-screen>svg{background:linear-gradient(165deg,#262d30,#15171a)}
+.nav-card.sonar .nav-plan svg,.nav-sonar .nav-screen>svg{background:#090c0e;border-radius:50%}
 .nav-card.maze .nav-plan,.nav-sonar .nav-screen{
   touch-action:none;cursor:crosshair;-webkit-touch-callout:none
 }
 body[data-view^=tick] main .nav-card button:not(.primary){
   flex:1;max-width:11.5em;display:flex;flex-direction:column;justify-content:center;
   gap:.25em;padding:.5em .2em;font-size:.81em;line-height:1.15;min-height:44px;
-  background:linear-gradient(160deg,#255352,#193332);border:1px solid #63948b;
-  box-shadow:0 3px 0 #071b1c;color:#cbfaf0
+  background:linear-gradient(#32383e,#212529);border:1px solid #646d73;border-radius:3px;
+  box-shadow:inset 0 1px #ffffff25,0 2px 0 #070809;color:#e5e9ec
 }
-.nav-card button b{color:#fff1cf;font-size:1.1em;font-weight:850}
+.nav-card button b{color:#ff9e59;font-size:1.1em;font-weight:850}
 .nav-card.maze button b{font:800 1.15em/1.1 ui-monospace,monospace;letter-spacing:-.03em}
-.nav-card .nav-plan text,.nav-screen text{font-family:system-ui,sans-serif}
+.nav-card .nav-plan text,.nav-screen text{font-family:ui-monospace,monospace}
 .nav-card .nav-plan text,.nav-screen text,.nav-station button{font-variant-numeric:tabular-nums}
 .nav-station{
   display:grid;grid-template-columns:minmax(0,1fr) clamp(144px,20svh,175px);
@@ -48,21 +47,21 @@ body[data-view^=tick] main .nav-card button:not(.primary){
 .nav-maze [data-id=maze1]{grid-column:3;grid-row:2}
 .nav-maze [data-id=maze2]{grid-column:2;grid-row:2}
 .nav-maze [data-id=maze3]{grid-column:1;grid-row:2}
-.nav-dot{filter:drop-shadow(0 0 3px #8affee)}
+.nav-dot{filter:drop-shadow(0 0 2px #56eaa9)}
 .nav-crane [data-id=craneLift],.nav-rover [data-id=roverRun]{grid-column:1/-1}
 body[data-view^=tick] main .nav-station :is([data-id=craneLift],[data-id=roverRun],[data-id=sonarPing]):not(.primary){
-  background:linear-gradient(#2c7062,#195346);border-color:#63bca5;color:#e5fff7
+  background:linear-gradient(#293a38,#182523);border-color:#609686;color:#ddfff2
 }
 .nav-program{
   width:100%;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;
-  padding:2px;background:#15191a;border-radius:.25em;box-shadow:inset 0 2px 3px #000
+  padding:2px;background:#07090b;border-radius:2px;box-shadow:inset 0 2px 3px #000
 }
-.nav-program span{display:grid;place-items:center;color:#8cffdb;aspect-ratio:1;border-radius:2px}
-.nav-program span:empty::after{content:"";width:4px;height:4px;border-radius:50%;background:#687474}
-.nav-program span.active{background:#ffbc5f;color:#122020}
+.nav-program span{display:grid;place-items:center;color:#f3f5f6;aspect-ratio:1;background:#262b2f}
+.nav-program span:empty::after{content:"";width:5px;height:2px;background:#899297}
+.nav-program span.active{background:#ff8c43;color:#151618}
 .nav-program svg{width:98%}
 .nav-beam{transform-origin:76px 76px}
-.nav-reticle{filter:drop-shadow(0 0 3px #e1ffb8)}
+.nav-reticle{filter:drop-shadow(0 0 2px #89e0b0)}
 @media(max-height:680px){
   .tick-panel:has(.nav-card) .tick-own{gap:.4em}
   .nav-station{row-gap:.56em}

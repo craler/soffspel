@@ -17,7 +17,7 @@ const TickGame = (() => {
   const random=n=>Math.floor(Math.random()*n)
   const indices=n=>Array.from({length:n},(_,i)=>i)
   const marks=Object.freeze(['Blixt','Dödskalle','Låga','Timglas'])
-  const models=Object.freeze(['Gjutjärnet','Fältväskan','Tryckkärlet','Kronometern','Dynamiten'])
+  const models=Object.freeze(['Paketet','Fältväskan','Flygbomben','Portföljen','Dynamiten'])
   const wireMarks=Object.freeze([...marks,'Stjärna','Måne','Krona','Nyckel'])
   const palette=Object.freeze(['#f64235','#36a5ff','#ffd33e','#30d58b','#cb81fc','#ff8e31','#f8f2de','#ff64b7'])
   const pairs=Object.freeze(['01','13','23','02','03','12'])
@@ -273,8 +273,20 @@ const TickGame = (() => {
     remaining=remaining.filter(id=>!modules.includes(id))
     modules.push('wires')
     const model=level===undefined?available[random(available.length)]:level-1
-    return {modules,remaining,model,seed:random(65536),
+    // Första utförandet lottas. Nästa gång samma modell dyker upp
+    // växlar vi utförande men lottar fortfarande övriga detaljer.
+    let seed=random(65536)
+    const last=previous?.variants?.[model]
+    if(last!==undefined && (seed & 1)===last) seed^=1
+    return {modules,remaining,model,seed,
       colors:shuffle(palette).slice(0,n),cut:[],roomHints:hints(n,level)}
+  }
+
+  // Värden behåller bara kortleken och senaste utförande per modell.
+  // Varken spelarnas privata bilder eller svar följer med till nästa runda.
+  function history(g,previous){
+    const variants={...previous?.variants,[g.model]:g.seed & 1}
+    return {model:g.model,modules:g.modules.slice(),remaining:g.remaining.slice(),variants}
   }
 
   function start(n,now=Date.now(),previous,level){
@@ -419,6 +431,6 @@ const TickGame = (() => {
     return {...state,clue:clue.slice(),question,target,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
   }
 
-  return {start,exercise,answer,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,challenges}
+  return {start,history,exercise,answer,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,challenges}
 })()
 if(typeof module!=='undefined') module.exports=TickGame

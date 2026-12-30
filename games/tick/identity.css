@@ -1,5 +1,51 @@
 /* Spelbyte byter bara motivet inuti logotypen och respektive spelarmärke. */
-body[data-look=verkstad] .paper-emblem{display:none}
-body[data-look=verkstad] .tick-emblem{display:inline}
-body[data-look=verkstad] .sofa{transform:none}
-body[data-look=verkstad] :is(.avatar,.sofa){filter:drop-shadow(0 1px 1px #0504039c)}
+body[data-look=bevisrum] .paper-emblem{display:none}
+body[data-look=bevisrum] .tick-emblem{display:inline}
+body[data-look=bevisrum] .sofa{transform:none}
+body[data-look=bevisrum] :is(.avatar,.sofa){filter:drop-shadow(0 1px 1px #030607bd)}
+
+/* Den röda displayen hör till bunten direkt ovanför. */
+.tick-picture.timers .tick-target{gap:0;align-content:center}
+.tick-picture.timers b{
+  position:relative;margin-top:-.23em;padding:.2em .24em;
+  color:#ff8475;border:1px solid #6c7476;border-radius:2px;
+  background:repeating-linear-gradient(#1b100f 0 2px,#0d090a 2px 3px);
+  text-shadow:0 0 .36em #fe240b80;box-shadow:0 0 0 2px #090e10,0 3px 4px #0008
+}
+.tick-picture.switches .tick-target b{display:flex;align-items:center;gap:.22em}
+.tick-picture.switches b svg{width:1em;flex:none}
+.tick-picture.switches [data-bit="0"]{color:#ff947e}
+
+/* Stansad kontrollbricka med repor i laminatet. */
+body[data-look] :is(.tick-picture.punch,.tick-card){
+  border-radius:1px;
+  background:
+    linear-gradient(168deg,transparent 58%,#fff5 58.2%,transparent 58.9%),
+    linear-gradient(123deg,transparent 18%,#252b2a25 18.5%,transparent 19%),
+    repeating-linear-gradient(#33433910 0 1px,transparent 1px 3px),
+    linear-gradient(109deg,#879393,#edece3 32%,#c6c8c0 77%,#838c8d);
+  box-shadow:inset 0 0 0 1px #11181c,inset 0 0 0 2px #ecece3
+}
+body[data-look] :is(.tick-picture.punch,.tick-card) i{border-color:#3a4651a3}
+body[data-look] main .tick-picture.punch b,
+body[data-look] main .tick-controls .tick-card button[aria-pressed=false]:not(.primary){
+  background:#0a1217;color:#e4efed;border-color:#f6faf8;
+  box-shadow:inset 0 3px 3px #010102,0 1px 2px #fff8
+}
+
+/* Ge märkenas namn plats även på en vågrät mobil. */
+@media(orientation:landscape) and (max-height:500px){
+  body[data-look] .tick-picture.signal{grid-template-columns:1fr}
+  body[data-look] .tick-picture.signal .tick-target{
+    display:grid;grid-template-columns:1.55em 1.8em 1fr;
+    align-items:center;padding:.18em .28em;gap:.24em
+  }
+  body[data-look] .tick-picture.signal .tick-target span{position:static}
+  body[data-look] .tick-picture.signal .tick-target b{justify-self:start}
+  body[data-look] .tick-picture.wires .tick-target{gap:2px;align-items:center}
+  body[data-look] .tick-picture.wires .tick-target svg{width:17px;margin:0}
+  body[data-look] .tick-picture.wires .tick-target b{
+    display:block;font:700 10px/1.1 system-ui,sans-serif;letter-spacing:-.03em
+  }
+  body[data-look] .tick-picture.wires .tick-target span{font-size:.77em}
+}

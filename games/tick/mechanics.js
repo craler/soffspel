@@ -44,22 +44,27 @@ const TickMechanics = shuffle => {
   function image(width,height,label,content) {
     return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}">${content}</svg>`
   }
-  function metal(id,brass=false) {
-    const colors = brass ? ['#985020','#fff0ad','#ecae4d','#b46524','#ffdd8a'] :
-      ['#60696d','#fff8e4','#bac6c7','#656e72','#d2d4d1']
-    return `<defs><linearGradient id="mech-${id}" x2=".95" y2=".24">
-      ${colors.map((color,i)=>`<stop offset="${i/4}" stop-color="${color}"/>`).join('')}
+  // Smala reflexer längs stålkanterna. Guld används bara för ringarna man räknar.
+  const steel = ['#49535c','#dee1da','#a7b2b7','#626e77','#313b42','#99a7ae','#4b555c']
+  function finish(id,colors=steel,slope=.16) {
+    return `<defs><linearGradient id="mech-${id}" x2="1" y2="${slope}">
+      ${colors.map((color,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${color}"/>`).join('')}
     </linearGradient></defs>`
   }
-  const text = (x,y,value,size=22,color='#fff4df')=>
+  const text = (x,y,value,size=22,color='#f2f1e7')=>
     `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-weight="900" font-size="${size}">${value}</text>`
+  const pivot=(x,y)=>`<g transform="translate(${x} ${y})">
+    <circle r="5" fill="#141b22" stroke="#929fa7" stroke-width="1.5"/>
+    <path d="M-3 2.5 3-2.5" stroke="#98a6ac" stroke-width="1.5"/></g>`
 
   // Vågen. Med ett lod av varje storlek kan man bygga varje vikt från 1 till 7.
-  function weight(n,fill) {
-    return `<path d="M-5-7v-4h-3v-6H8v6H5v4" fill="${fill}" stroke="#43270e"/>
-      <path d="M-12-9H12L18 17H-18Z" fill="${fill}" stroke="#502d13" stroke-width="1.5"/>
-      <path d="M-11-7H11M-15 14H15" stroke="#fff1bc" stroke-width="1.5"/>
-      ${text(0,11,n,22,'#25160c')}`
+  function weight(n,id) {
+    return `<path d="M-5-7V-12H-8V-18H8V-12H5V-7M-10-10H10L16-5V11L18 13V17H-18V13L-16 11V-5Z"
+        fill="url(#mech-${id})" stroke="#0a1116" stroke-width="1.2"/>
+      <path d="M-8-17H8M-10-9H10M-16 14H16" stroke="#e1e2d9"/>
+      <path d="M-8-14H8" stroke="#263034" stroke-width="3" stroke-dasharray="1 1"/>
+      <path d="M-11-7H11V12H-11Z" fill="#151d22" stroke="#090b0d"/>
+      ${text(0,10,n,20)}`
   }
   const balance = puzzle('balance',{
     title:'Vågen', lead:'Kombinera vikterna 1, 2 och 4.',
@@ -72,25 +77,36 @@ const TickMechanics = shuffle => {
     draw([a,b,c,d]) {
       const tilt = a+b>c+d ? 10 : -10
       const pan = (x,y,u,v)=>`<g transform="translate(${x} ${y})">
-        <path d="M-49 57 0 0 49 57" fill="none" stroke="#d8cbb1" stroke-width="2.5"/>
-        <circle r="5" fill="#ffd18a" stroke="#462f14" stroke-width="2"/>
-        <g transform="translate(-19 39)">${weight(u,'url(#mech-lod)')}</g>
-        <g transform="translate(19 39)">${weight(v,'url(#mech-lod)')}</g>
-        <path d="M-53 56H53Q43 69 0 69T-53 56" fill="url(#mech-lod)" stroke="#452410"/>
-        <path d="M-51 56H51" stroke="#ffe0a2" stroke-width="3"/></g>`
+        <path d="M-49 56-46 17 0 0 46 17 49 56" fill="none" stroke="#a9b5b8" stroke-width="2.5"/>
+        <path d="M-46 17H46" stroke="#606a70" stroke-width="3"/>
+        ${pivot(0,0)}
+        <g transform="translate(-19 39)">${weight(u,'lod')}</g>
+        <g transform="translate(19 39)">${weight(v,'lod')}</g>
+        <path d="M-53 56H53L45 66H-45Z" fill="url(#mech-lod)" stroke="#111a24"/>
+        <path d="M-53 56H53" stroke="#cfd2cd" stroke-width="2"/>
+        <path d="M-45 61H45" stroke="#22292e" stroke-width="4"/>
+        <path d="M-45 61H45" stroke="#faac26" stroke-width="4" stroke-dasharray="6 6"/></g>`
       return image(280,100,`Vänster ${a} och ${b}, höger ${c} och ${d}`,`
-        ${metal('lod',true)}
-        <path d="M135 16h10l4 67 17 6v6h-52v-6l17-6Z" fill="url(#mech-lod)"/>
-        <path d="M60 ${17+tilt}L220 ${17-tilt}" stroke="#ecc07e" stroke-width="6"/>
-        <circle cx="140" cy="17" r="10" stroke="#ffcd85" stroke-width="3" fill="#503619"/>
-        <circle cx="140" cy="17" r="4" fill="#ffdfa1"/>
+        ${finish('lod')}
+        <path d="M133 16h14l4 67 12 3v9h-46v-9l12-3Z" fill="url(#mech-lod)" stroke="#0a1114"/>
+        <path d="M119 88H161M140 26V80" stroke="#111a1e" stroke-width="4"/>
+        <path d="M140 29V80" stroke="#c7d4da" stroke-width="9" stroke-dasharray="1 4"/>
+        <path d="M125 54Q140 59 155 54L159 64Q140 70 121 64Z" fill="#0d1318" stroke="#828d92"/>
+        <g transform="rotate(${-Math.atan(tilt/80)*180/Math.PI} 140 17)">
+          <path d="M60 13H220V21H60Z" fill="url(#mech-lod)" stroke="#111619"/>
+          <path d="M60 13H220" stroke="#c4d2d4"/>
+          <path d="M65 17H215" stroke="#13191c" stroke-width="5" stroke-dasharray="2 5"/>
+          <path d="M140 24V62" stroke="#ffad2e" stroke-width="3"/>
+        </g>
+        <circle cx="140" cy="17" r="10" stroke="#10161a" stroke-width="2" fill="url(#mech-lod)"/>
+        ${pivot(140,17)}
         ${pan(60,17+tilt,a,b)}${pan(220,17-tilt,c,d)}`)
     },
     mount(box,t,answer) {
       let total = t.lastWrong ?? 0
       const weights = [1,2,4]
       box.innerHTML = `<div class="mech-keys mech-weight">${weights.map(n=>button('weight'+n,
-        `<svg aria-hidden="true" viewBox="-20 -20 40 40">${weight(n,'#ffca73')}</svg>`,`aria-label="Lod ${n}"`)).join('')}</div>${lock('')}`
+        `<svg aria-hidden="true" viewBox="-20 -20 40 40">${finish('lod'+n)}${weight(n,'lod'+n)}</svg>`,`aria-label="Lod ${n}"`)).join('')}</div>${lock('')}`
       const buttons = box.querySelectorAll('.mech-weight button'), confirm = box.querySelector('[data-id=lock]')
       function show() {
         buttons.forEach((b,i)=>b.setAttribute('aria-pressed',!!(total&weights[i])))
@@ -119,38 +135,49 @@ const TickMechanics = shuffle => {
     questions:[...letters].map(letter=>'Vilket verktyg passar bult '+letter+'?'),
     result:(row,i)=>row[i],
     valid:i=>between(i,0,3),
-    draw:row=>image(256,84,row.map((n,i)=>letters[i]+' '+tools[n]).join(', '),metal('bolt')+repeat(4,i=>`
+    draw:row=>image(256,84,row.map((n,i)=>letters[i]+' '+tools[n]).join(', '),finish('bolt',steel,.58)+repeat(4,i=>`
       <g transform="translate(${32+i*64} 29)">
-        <circle r="28" fill="#090f10"/><circle r="25" fill="url(#mech-bolt)" stroke="#dedccc"/>
-        <circle r="21" fill="none" stroke="#535355" stroke-width="1.5"/>
-        <path d="${shapes[row[i]]}" fill="#f3f5e4" transform="translate(0 2)"/>
-        <path d="${shapes[row[i]]}" fill="#101819" stroke="#3b4142" stroke-width="1.5"/>
-        ${text(0,52,letters[i],24)}</g>`)),
+        <circle r="28" fill="#0b1014" stroke="#68727b"/>
+        <circle r="25" fill="url(#mech-bolt)" stroke="#293139" stroke-width="3" stroke-dasharray="2 2"/>
+        <path d="M-13-19H13L22-8V8L13 19H-13L-22 8V-8Z" fill="#162028" stroke="#cbd3d9"/>
+        <circle r="19.5" fill="url(#mech-bolt)" stroke="#0b1014"/>
+        <circle r="17" fill="#eceee6" opacity=".4"/>
+        <path d="${shapes[row[i]]}" fill="#e1e7ed" transform="translate(0 2)"/>
+        <path d="${shapes[row[i]]}" fill="#070a0d" stroke="#1b2228" stroke-width="1.5"/>
+        <path d="M-21-19l5 4" stroke="#ffae25" stroke-width="4"/>
+        ${text(0,52,letters[i],22)}</g>`)),
     mount:immediate('bit',4,i=>`<svg viewBox="-20 -17 40 53" aria-hidden="true">
-      <path d="M-6 7H6V30H-6Z" fill="#919897"/><path d="M-2 7V27" stroke="#f1f0e2" stroke-width="3"/>
-      <rect x="-11" y="24" rx="3" width="22" height="11" fill="#bb6528" stroke="#49240e"/>
-      <path d="M-8 26H8" stroke="#ffd170" stroke-width="2.5"/>
-      <path d="${shapes[i]}" fill="#523516" transform="translate(0 3)"/>
-      <path d="${shapes[i]}" fill="#ffcf82" stroke="#fff3cb" stroke-width="1.8"/>
+      ${finish('bit'+i)}
+      <path d="M-6 7H6V30H-6Z" fill="url(#mech-bit${i})" stroke="#111"/>
+      <path d="M-10 34V27L-7 23H7L10 27V34Z" fill="#1e2529" stroke="#090f10"/>
+      <path d="M-8 30H8" stroke="#8a999b" stroke-dasharray="1 3" stroke-width="7"/>
+      <path d="M-9 24H9" stroke="#ffac27" stroke-width="3"/>
+      <path d="${shapes[i]}" fill="#10171c" stroke="#10171c" stroke-width="3" transform="translate(0 2)"/>
+      <path d="${shapes[i]}" fill="url(#mech-bit${i})" stroke="#f9f8ef" stroke-width="1.8"/>
     </svg><small>${tools[i]}</small>`)
   })
 
   // Två oberoende ringar med taktila märken. Ett tryck är ett kvarts varv.
   const directions = ['upp','höger','ner','vänster']
   const ringLabel = ([a,b])=>'Yttre pil '+directions[a]+', inre prick '+directions[b]
-  function dial([a,b]) {
+  function dial([a,b],id='ring') {
     return image(116,116,ringLabel([a,b]),`
-      <circle cx="58" cy="58" r="56" stroke="#c69a5e" stroke-width="3" fill="#211915"/>
-      <circle cx="58" cy="58" r="45" stroke="#644626" stroke-width="18" fill="#141819"/>
-      <circle cx="58" cy="58" r="32" stroke="#8faaae" stroke-width="2" fill="#1e4545"/>
-      ${repeat(16,i=>`<path transform="rotate(${i*22.5} 58 58)" d="M58 6v${i%4?5:12}" stroke="#fcd9a8" stroke-width="${i%4?2:4}"/>`)}
+      ${finish(id,steel,.6)}
+      <circle cx="58" cy="58" r="57" stroke="#070f14" stroke-width="2" fill="url(#mech-${id})"/>
+      <circle cx="58" cy="58" r="54" stroke="#1b2328" stroke-width="4" stroke-dasharray="1.5 2.74" fill="#10171c"/>
+      <circle cx="58" cy="58" r="48" stroke="#929da3" stroke-width="5" stroke-dasharray="1.2 3.51" fill="#1e272d"/>
+      <circle cx="58" cy="58" r="34" stroke="url(#mech-${id})" stroke-width="5" fill="#070e12"/>
+      <circle cx="58" cy="58" r="29" stroke="#4e626c" stroke-dasharray="1.5 4.19" stroke-width="5" fill="#1b242c"/>
+      ${repeat(4,i=>`<path transform="rotate(${i*90} 58 58)" d="M58 7V19M58 26V43" stroke="#e1e6e5" stroke-width="3"/>`)}
       <g class="mech-marker" style="transform:rotate(${90*a}deg)">
-        <path d="M58 1 77 23H39Z" fill="#ffc15a" stroke="#22170b" stroke-width="2"/>
+        <path d="M58 1 77 23H39Z" fill="#ffb52e" stroke="#100f0e" stroke-width="2"/>
+        <path d="M43 21 58 4 73 21" fill="none" stroke="#ffe59e" stroke-width="2"/>
       </g>
       <g class="mech-marker" style="transform:rotate(${90*b}deg)">
-        <circle cx="58" cy="37" r="10" fill="#7fffe0" stroke="#0a2223" stroke-width="2"/>
+        <circle cx="58" cy="37" r="10" fill="#3ff5c4" stroke="#050b0f" stroke-width="2"/>
+        <path d="M51 37Q54 28 62 31" fill="none" stroke="#effff6" stroke-width="2"/>
       </g>
-      <circle cx="58" cy="58" r="8" fill="#e1d3b6"/><path d="M54 62l8-8" stroke="#373727" stroke-width="3"/>`)
+      <circle cx="58" cy="58" r="10" fill="url(#mech-${id})" stroke="#060d11"/>${pivot(58,58)}`)
   }
   const rings = puzzle('rings',{
     title:'Ringarna', lead:'Flytta pilen och pricken från bildens lägen.',
@@ -164,7 +191,7 @@ const TickMechanics = shuffle => {
     mount(box,t,answer) {
       const angles = t.lastWrong?.slice() || [0,0]
       box.innerHTML = `<div class="mech-dial">${button('ring0','<b>▲</b>Pil ↻')}
-        ${dial(angles)}${button('ring1','<b>●</b>Prick ↻')}</div>${lock('Lås ringarna')}`
+        ${dial(angles,'control')}${button('ring1','<b>●</b>Prick ↻')}</div>${lock('Lås ringarna')}`
       const markers = box.querySelectorAll('.mech-marker')
       box.querySelectorAll('.mech-dial button').forEach((b,i)=>{
         function show() {
@@ -191,17 +218,25 @@ const TickMechanics = shuffle => {
       for (let a=0;a<3;a++) for (let b=a+1;b<4;b++) if (row[a]+row[b]===i+3) return [a,b]
     },
     valid:row=>list(row,2,0,3)&&row[0]<row[1],
-    draw:row=>image(264,108,row.map((n,i)=>letters[i]+' '+n+' liter').join(', '),metal('tank')+repeat(4,i=>{
+    draw:row=>image(264,108,row.map((n,i)=>letters[i]+' '+n+' liter').join(', '),
+      finish('tank')+finish('fluid',['#03677b','#0ec6c6','#0497a5','#07546e','#0095ad'],0)+repeat(4,i=>{
       const level = 72-12*row[i]
       return `<g transform="translate(${33+i*66} 0)">
-        <rect x="-23" y="6" width="46" height="72" rx="7" stroke="#add3cd" fill="#0c1c23" stroke-width="2"/>
-        <rect x="-21" y="${level}" width="42" height="${75-level}" rx="3" fill="#1c979f"/>
-        <path d="M-21 ${level}q10-4 21 0t21 0" fill="none" stroke="#76ffe3" stroke-width="3"/>
-        <path d="M-16 9V72" stroke="#fff" opacity=".3" stroke-width="5"/>
-        ${repeat(5,k=>`<path d="M13 ${12+k*12}h8" stroke="#d0fcfc" stroke-width="2"/>`)}
-        <rect x="-27" y="1" width="54" height="8" rx="2" fill="url(#mech-tank)"/>
-        <rect x="-27" y="73" width="54" height="8" rx="2" fill="url(#mech-tank)"/>
-        <g stroke="#0e2028" stroke-width="4" paint-order="stroke">${text(0,54,row[i],30)}</g>
+        <rect x="-24" y="5" width="48" height="72" stroke="#050b0c" fill="#111f2a" stroke-width="3"/>
+        <rect x="-22" y="${level}" width="44" height="${75-level}" fill="url(#mech-fluid)"/>
+        <path d="M-22 ${level-1}q21 3 44 0" fill="none" stroke="#98ffff" stroke-width="2.6"/>
+        <path d="M-21 7V73M21 7V73" stroke="#acbec6" stroke-width="1.5"/>
+        <path d="M-16 9V72" stroke="#fff" opacity=".32" stroke-width="4"/>
+        <path d="M-12 9V72" stroke="#e1fffd" opacity=".58"/>
+        <path d="M-20 27L20 12V24L-20 39Z" fill="#d0fcfd" opacity=".09"/>
+        <path d="M18 12V72" stroke="#d0fcfc" stroke-width="4" stroke-dasharray="1 2"/>
+        ${repeat(5,k=>`<path d="M11 ${12+k*12}h9" stroke="#e0ffff" stroke-width="2"/>`)}
+        ${[1,73].map(y=>`<g transform="translate(0 ${y})">
+          <rect x="-27" width="54" height="8" rx="1" fill="url(#mech-tank)" stroke="#0d1318"/>
+          <path d="M-25 1H25" stroke="#c5d1d2"/>
+          <path d="M-24 4H24" stroke="#292f36" stroke-width="5" stroke-dasharray="1 2"/>
+        </g>`).join('')}
+        <g stroke="#0b1216" stroke-width="4" paint-order="stroke">${text(-1,53,row[i],30)}</g>
         ${text(0,104,letters[i])}</g>`
     })),
     mount(box,t,answer) {
@@ -252,16 +287,18 @@ const TickMechanics = shuffle => {
       const lines = stages.map((pair,j)=>repeat(4,i=>{
         const end = y(lane(i,pair))
         const d = `M${26+j*76} ${y(i)}c30 0 46 ${end-y(i)} 76 ${end-y(i)}`
-        return `<g fill="none"><path d="${d}" stroke="#061114" stroke-width="15"/>
-          <path d="${d}" stroke="#dc9855" stroke-width="9"/>
-          <path d="${d}" stroke="#ffe6aa" stroke-width="3" stroke-dasharray="4 4"/></g>`
+        return `<g fill="none"><path d="${d}" stroke="#05080b" stroke-width="17"/>
+          <path d="${d}" stroke="#ffc05b" stroke-width="10"/>
+          <path d="${d}" stroke="#402e1e" stroke-width="6"/>
+          <path d="${d}" stroke="#dd8b1a" stroke-width="6" stroke-dasharray="3 2"/></g>`
       })).join('')
       const wheels = repeat(4,i=>`<g transform="translate(0 ${y(i)})">
-        <circle cx="16" r="14" fill="#2f3736" stroke="#f9bd74" stroke-width="2.5"/>
-        <circle cx="264" r="13" fill="#1e2526" stroke="#cdb596" stroke-width="4"/>
-        <circle cx="264" r="5" fill="#e1cfad"/>${text(16,8,letters[i],21)}</g>`)
+        <circle cx="16" r="14" fill="#0b1014" stroke="#eeb447" stroke-width="2.5"/>
+        <circle cx="264" r="13" fill="url(#mech-wheel)" stroke="#0a1116" stroke-width="3"/>
+        <circle cx="264" r="11" fill="none" stroke="#252d32" stroke-width="4" stroke-dasharray="2 2"/>
+        ${pivot(264,0)}${text(16,8,letters[i],21)}</g>`)
       const description = indices(4).map(i=>letters[i]+' '+path(stages,i).map(d=>['upp','rakt','ner'][d+1]).join(', '))
-      return image(280,128,description.join('. '),lines+wheels)
+      return image(280,128,description.join('. '),finish('wheel')+lines+wheels)
     },
     mount:immediate('pulley',4,i=>`<b>${i}</b>`)
   })
@@ -279,14 +316,17 @@ const TickMechanics = shuffle => {
     },
     valid:row=>list(row,3,1,3),
     draw:row=>image(240,96,'Tappar från vänster '+row.join(', '),`
-      ${metal('pins',true)}
-      <rect x="4" y="2" width="232" height="92" rx="10" fill="#0c1517" stroke="#ae8959" stroke-width="3"/>
+      ${finish('pins')}
+      <rect x="4" y="2" width="232" height="92" rx="4" fill="#151d22" stroke="url(#mech-pins)" stroke-width="4"/>
+      ${pivot(12,13)}${pivot(228,13)}${pivot(12,83)}${pivot(228,83)}
       ${repeat(3,i=>`<g transform="translate(${48+i*72} 8)">
-        <rect x="-27" width="54" height="80" rx="3" fill="#1c3539" stroke="#43595a"/>
-        ${repeat(3,j=>`<path d="M-26 ${20+j*20}h52" stroke="#88ccc4" stroke-dasharray="3,3"/>`)}
-        <path d="M-22 0h44v${row[i]*20-4}l-5 4h-34l-5-4Z" fill="url(#mech-pins)"/>
-        ${repeat(row[i]-1,j=>`<path d="M-22 ${20+j*20}h44" stroke="#75411b" stroke-width="2"/>`)}
-        <circle cy="${20*row[i]}" r="14" fill="#211e16" stroke="#f6c880" stroke-width="2"/>
+        <rect x="-28" width="56" height="80" fill="#05090c" stroke="#48555f" stroke-width="2"/>
+        <path d="M-24 0V80M24 0V80" stroke="#8495a0" stroke-width="5" stroke-dasharray="1 4"/>
+        ${repeat(3,j=>`<path d="M-26 ${20+j*20}h52" stroke="#89969c" stroke-dasharray="3,3"/>`)}
+        <path d="M-21 0h42v${row[i]*20-4}l-5 4h-32l-5-4Z" fill="url(#mech-pins)"/>
+        ${repeat(row[i]-1,j=>`<path d="M-21 ${20+j*20}h42" stroke="#1b2328" stroke-width="2"/>`)}
+        <path d="M-27 ${20*row[i]}H27" stroke="#ffb42c" stroke-width="4"/>
+        <rect x="-14" y="${20*row[i]-14}" width="28" height="28" rx="2" fill="#0f1318" stroke="#ffb42c" stroke-width="2"/>
         ${text(0,20*row[i]+8,row[i])}</g>`)}`),
     mount(box,t,answer) {
       const teeth = t.lastWrong?.slice() || [1,1,1]
@@ -321,18 +361,20 @@ const TickMechanics = shuffle => {
     valid:i=>between(i,0,2),
     draw(row) {
       const label = indices(3).map(i=>letters[i]+' '+row[i*2]+' guldringar gånger '+row[i*2+1]).join(', ')
-      return image(260,108,label,metal('spring',true)+repeat(3,i=>{
+      return image(260,108,label,finish('spring',['#995419','#fff2ab','#ffbe38','#c9770b','#ffdd67'])+repeat(3,i=>{
         const n = row[2*i]
         return `<g transform="translate(0 ${18+36*i})">
-          <rect x="36" y="-13" width="157" height="26" rx="4" fill="#070e11"/>
-          <path d="M34 0H196" stroke="#4d585d" stroke-width="7"/>
-          <path d="M34-2H196" stroke="#9eaaa8" stroke-width="2"/>
-          <path d="M36-11v22m158-22v22" stroke="#c3c4ba" stroke-width="7"/>
-          ${repeat(n-1,j=>`<path d="M${51+30*j} 11l34-22" stroke="#855632" stroke-width="4"/>`)}
+          <rect x="36" y="-15" width="157" height="30" fill="#070e11" stroke="#404e56"/>
+          <path d="M34 0H196" stroke="#4d585d" stroke-width="9"/>
+          <path d="M34-2H196" stroke="#aab9c5" stroke-width="2"/>
+          <path d="M36-12v24m158-24v24" stroke="#a5b3b8" stroke-width="8"/>
+          <path d="M36-10v20m158-20v20" stroke="#303b43" stroke-dasharray="1 2" stroke-width="7"/>
+          ${repeat(n-1,j=>`<path d="M${51+30*j} 11l34-22" stroke="#63401c" stroke-width="4"/>`)}
           ${repeat(n,j=>`<g transform="translate(${53+j*30} 0) rotate(14)">
             <ellipse rx="7" ry="12" fill="none" stroke="url(#mech-spring)" stroke-width="6"/>
           </g>`)}
-          ${text(14,9,letters[i],26)}${text(231,9,'×'+row[2*i+1],27,'#aeffe9')}</g>`
+          <rect x="206" y="-14" width="50" height="28" rx="1" fill="#d2d7d4"/>
+          ${text(14,8,letters[i],24)}${text(231,9,'×'+row[2*i+1],24,'#0e161c')}</g>`
       }))
     },
     mount:immediate('spring',3,i=>`<b>${letters[i]}</b><i aria-hidden="true"></i>`)

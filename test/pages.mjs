@@ -35,7 +35,12 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   assert.deepEqual(links.filter(path=>needs.includes(path)),needs)
   const bomb=await read('games/tick/bomb.js')
   assert.ok(bomb.includes('./bodies.js?v='+await revision('games/tick/bodies.js')))
+  assert.ok(bomb.includes('games/tick/ytor.jpg?v='+await revision('games/tick/ytor.jpg')))
   assert.ok(contents.includes('games/tick/vendor/three.module.min.js'))
+  const scene=await read('games/tick/rooms.css')
+  for(const image of ['bevisrum.jpg','bord.jpg']){
+    assert.ok(scene.includes(image+'?v='+await revision('games/tick/'+image)))
+  }
   const sound=await read('shared/sound.js')
   assert.ok(sound.includes('./shared/foley.wav?v='+await revision('shared/foley.wav')))
   assert.deepEqual(await bytes('shared/foley.wav'),await readFile(new URL('../shared/foley.wav',import.meta.url)))

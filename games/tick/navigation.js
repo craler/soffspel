@@ -8,8 +8,8 @@ const TickNavigation = shuffle => {
   const sound = (name='tap')=>globalThis.SoffSound?.effect(name)
   const key = (id,content,label='')=>`<button type="button" data-id="${id}" ${label?'aria-label="'+label+'"':''}>${content}</button>`
   const svg = (label,content,size='160 120')=>`<svg role="img" aria-label="${label}" viewBox="0 0 ${size}">${content}</svg>`
-  const text = (x,y,label,size=19,fill='#fff5db')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-weight="850" font-size="${size}">${label}</text>`
-  const icon = path=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+  const text = (x,y,label,size=19,fill='#f4f6f7')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-weight="850" font-size="${size}">${label}</text>`
+  const icon = path=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="${path}"/></svg>`
   const undo = icon('M9 5 3 11l6 6M4 11h10q7 0 7 9')
   const reset = icon('M4 3v6h6M5 8a8 8 0 1 1-1 7')
   const arrows = ['M4 12l8-8 8 8M12 4v16','M12 4l8 8-8 8M4 12h16','M4 12l8 8 8-8M12 4v16','M12 4l-8 8 8 8M4 12h16'].map(icon)
@@ -109,9 +109,16 @@ const TickNavigation = shuffle => {
     walk([8])
     return paths
   }
-  const lines=path=>`<polyline points="${path.map(i=>x(i)+','+y(i)).join(' ')}" fill="none"
-    stroke="#69f8d7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`
-  const target=(cell,label)=>`<circle cx="${x(cell)}" cy="${y(cell)}" r="13" fill="#ffbf5b"/>${text(x(cell),y(cell)+6,label,18,'#21180b')}`
+  const grid=`<path d="${repeat(15,i=>'M'+(i+1)*10+' 0v120')+repeat(11,i=>'M0 '+(i+1)*10+'h160')}" stroke="#2b3237" stroke-width=".8"/>`
+  const lines=path=>{
+    const points=path.map(i=>x(i)+','+y(i)).join(' ')
+    return `<g fill="none"><polyline points="${points}" stroke="#0a2220" stroke-width="10"/>
+      <polyline points="${points}" stroke="#5bd9aa" stroke-width="6"/>
+      <polyline points="${points}" stroke="#e9fff7" stroke-width="1"/></g>`
+  }
+  const target=(cell,label)=>`<g transform="translate(${x(cell)} ${y(cell)})">
+    <path d="M-12-12H8L12-8V12H-12Z" fill="#ff944d" stroke="#191e21" stroke-width="2"/>
+    ${text(0,7,label,20,'#141619')}</g>`
   const turns=dirs=>dirs.slice(1).filter((d,i)=>d!==dirs[i]).length
 
   // Börja med den enda lösningsvägen. Anslut sedan varje återstående ruta
@@ -136,14 +143,19 @@ const TickNavigation = shuffle => {
   const mapHint='Dra i kartan<br>från A eller B'
   function mazeBoard(map,path=[]) {
     const description=map ? cells.map(i=>(i+1)+' '+words.filter((_,d)=>map[i]&(1<<d)).join(' ')).join('. ') : ''
-    return svg('A nere till vänster. B uppe till höger. '+description,`
-      <path d="M40 0V120M80 0V120M120 0V120M0 40H160M0 80H160" stroke="#528181" stroke-width="2" stroke-dasharray="3 4"/>
-      <path fill="none" stroke="#ffdc9b" stroke-width="5" stroke-linecap="square" d="M2 2H158V118H2Z
-        ${map?map.map((v,i)=>
-          (i%4!==3 && !(v&2)?'M'+(x(i)+20)+' '+(y(i)-20)+'v40':'')+
-          (i<8 && !(v&4)?'M'+(x(i)-20)+' '+(y(i)+20)+'h40':'')).join(''):''}"/>
+    const walls='M2 2H158V118H2Z'+(map?map.map((v,i)=>
+      (i%4!==3 && !(v&2)?'M'+(x(i)+20)+' '+(y(i)-20)+'v40':'')+
+      (i<8 && !(v&4)?'M'+(x(i)-20)+' '+(y(i)+20)+'h40':'')).join(''):'')
+    return svg('A nere till vänster. B uppe till höger. '+description,`${grid}
+      <path d="M40 0V120M80 0V120M120 0V120M0 40H160M0 80H160" stroke="#89969c" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <path d="${repeat(12,i=>'M'+(x(i)-4)+' '+y(i)+'h8m-4-4v8')}" stroke="#89969c" stroke-width="1.5"/>
+      <g fill="none" stroke-linecap="square">
+        <path d="${walls}" stroke="#06080a" stroke-width="8"/>
+        <path d="${walls}" stroke="#cfd5d8" stroke-width="5"/>
+        <path d="${walls}" stroke="#fff" stroke-width="1.2" transform="translate(-1 -1)"/>
+      </g>
       ${lines(path)}${target(8,'A')}${target(3,'B')}
-      ${path.length?`<circle class="nav-dot" cx="${x(path.at(-1))}" cy="${y(path.at(-1))}" r="16" stroke="#a7fff5" stroke-width="4" fill="none"/>`:''}`)
+      ${path.length?`<circle class="nav-dot" cx="${x(path.at(-1))}" cy="${y(path.at(-1))}" r="16" stroke="#80efbf" stroke-width="4" fill="none"/>`:''}`)
   }
   function mapGuide(area,map) {
     const chart=area.querySelector('.nav-plan'), label=area.querySelector('button')
@@ -235,17 +247,26 @@ const TickNavigation = shuffle => {
   function warehouse(row,column,held) {
     const active=held!==undefined, center=30+50*column
     const crate=(n,x,y)=>n?`<g data-crate="${n}" transform="translate(${x} ${y})">
-      <rect x="-20" width="40" height="27" rx="3" fill="${['','#f0af58','#91e7cf','#efa288','#b0c2ff'][n]}" stroke="#141414" stroke-width="2"/>
-      <path d="M-16 4h32M-16 23h32M-16 5v17M16 5v17" stroke="#342000" opacity=".45" stroke-width="2"/>
-      ${text(0,21,letter(n),20,'#181811')}</g>`:''
+      <rect x="-20" width="40" height="27" rx="1" fill="${['','#da8133','#478d7c','#b95943','#527597'][n]}" stroke="#080a0b" stroke-width="2"/>
+      <path d="M-17 4v19M-13 4v19M13 4v19M17 4v19" stroke="#080c10" opacity=".6" stroke-width="2"/>
+      <path d="M-18 3h36M-16 5v17M-12 5v17M14 5v17M18 5v17" stroke="#fff" opacity=".45"/>
+      <path d="M-18 24h36" stroke="#0008" stroke-width="2"/>
+      <rect x="-10" y="3" width="20" height="20" fill="#121619"/>
+      ${text(0,20,letter(n),19)}</g>`:''
     return svg(range(3).map(i=>'Spår '+(i+1)+' '+bayName(row,i)).join('. '),`
-      <rect x="${center-23}" y="4" width="46" height="110" rx="5" fill="#58d8cb30" stroke="#84e7cf" stroke-width="2"/>
-      <path d="M4 8H156M4 96H156" stroke="#bca178" stroke-width="5"/>
-      ${repeat(3,i=>text(30+i*50,115,i+1,17,i===column?'#88ffe4':'#c8d1c5'))}
+      <path d="M5 10V96H155V10M55 10V96M105 10V96" fill="none" stroke="#68747c" stroke-dasharray="4 4"/>
+      <rect x="${center-23}" y="8" width="46" height="109" fill="#4fc49c21" stroke="#72dbb4" stroke-width="2"/>
+      <path d="M4 8H156M4 96H156" stroke="#41494f" stroke-width="9"/>
+      <path d="M4 4H156M4 12H156M4 96H156" stroke="#b1bbc1" stroke-width="2"/>
+      <path d="M6 8H154" stroke="#0b1012" stroke-width="3" stroke-dasharray="4 5"/>
+      <path d="M6 96H154" stroke="#2b3136" stroke-width="5" stroke-dasharray="4 6" transform="translate(48) skewX(-26.565)"/>
+      ${repeat(3,i=>text(30+i*50,115,i+1,18,i===column?'#80ecbe':'#e5e9ec'))}
       ${row.map((n,i)=>crate(n,30+50*(i>>1),68-27*(i%2))).join('')}
       ${active?`<g class="nav-trolley" transform="translate(${center} 0)">
-        <rect x="-15" y="2" width="30" height="12" rx="3" fill="#ffd780" stroke="#21180b" stroke-width="2"/>
-        <path d="M0 13v6q-8 6 0 9 6 1 6-5" fill="none" stroke="#ddeae9" stroke-width="4"/>
+        <rect x="-15" y="2" width="30" height="12" rx="1" fill="#d16929" stroke="#0c0f10" stroke-width="2"/>
+        <path d="M-12 5H12" stroke="#ffa464" stroke-width="2"/>
+        <path d="M-9 5v6M9 5v6" stroke="#16191a" stroke-width="4"/>
+        <path d="M0 13v7q-8 6 0 10 6 1 6-5" fill="none" stroke="#cbd2d6" stroke-width="4"/>
         ${crate(held,0,14)}</g>`:''}`)
   }
   function lift(box,t,answer) {
@@ -328,12 +349,15 @@ const TickNavigation = shuffle => {
     }
     return {path,heading,blocked:false}
   }
-  const bolts=repeat(12,i=>`<circle cx="${x(i)}" cy="${y(i)}" r="7" stroke="#719c9c" stroke-width="2.5" fill="#192b30"/>`)
+  const bolts=grid+repeat(12,i=>`<g transform="translate(${x(i)} ${y(i)})">
+    <path d="M-12 0H12M0-12V12" stroke="#9ba5ab" stroke-width="1.5"/>
+    <circle r="7" stroke="#76838b" stroke-width="2" fill="#0c1012"/>
+    <circle r="2" fill="#acb6bd"/></g>`)
   function pattern(path,step) {
     const a=path[step],b=path[step+1]
     return svg('Följ spåret från A till B. '+moves(path).map(d=>words[d]).join(', '),
       bolts+lines(path)+target(8,'A')+target(path[4],'B')+
-      `<path d="M-5-9 5 0-5 9" fill="none" stroke="#fffacc" stroke-width="5"
+      `<path d="M-5-9 5 0-5 9" fill="none" stroke="#fff" stroke-width="5"
         transform="translate(${(x(a)+x(b))/2} ${(y(a)+y(b))/2}) rotate(${90*(direction(a,b)-1)})"/>`)
   }
   function linkage(tipX,tipY) {
@@ -345,17 +369,26 @@ const TickNavigation = shuffle => {
     const end=path.at(-1), tipX=x(end), tipY=y(end)
     const {elbowX,elbowY,rod}=linkage(tipX,tipY)
     return svg('Armen på ruta '+(end+1)+', riktad '+words[heading],bolts+`
+      <defs><radialGradient id="nav-axle">
+        <stop offset=".35" stop-color="#b6bec3"/><stop offset=".4" stop-color="#181c20"/>
+        <stop offset=".7" stop-color="#383e46"/><stop offset=".75" stop-color="#c5cace"/>
+        <stop offset="1" stop-color="#6e777c"/>
+      </radialGradient></defs>
       <g class="nav-rod" fill="none" stroke-linejoin="round">
-        <path d="${rod}" stroke="#060909" stroke-width="16"/>
-        <path d="${rod}" stroke="#ac7941" stroke-width="12"/>
-        <path d="${rod}" stroke="#f6c575" stroke-width="5"/>
+        <path d="${rod}" stroke="#07090a" stroke-width="18"/>
+        <path d="${rod}" stroke="#919ca3" stroke-width="14"/>
+        <path d="${rod}" stroke="#e1e4e6" stroke-width="10"/>
+        <path d="${rod}" stroke="#353d44" stroke-width="7"/>
+        <path d="${rod}" stroke="#a3aeb6" stroke-width="3" stroke-dasharray="9 3"/>
       </g>
-      <circle class="nav-elbow" cx="${elbowX}" cy="${elbowY}" r="8" fill="#191a1c" stroke="#d7bb8d" stroke-width="4"/>
-      <circle cx="80" cy="114" r="11" fill="#584539" stroke="#ffe0a2" stroke-width="4"/>
+      <circle class="nav-elbow" cx="${elbowX}" cy="${elbowY}" r="11" fill="url(#nav-axle)" stroke="#0a0c0d" stroke-width="2"/>
+      <circle cx="80" cy="114" r="13" fill="url(#nav-axle)" stroke="#161b1f" stroke-width="3"/>
+      <path d="M59 118H101" stroke="#77848d" stroke-width="5"/>
       ${lines(path)}
       <g class="nav-head" transform="translate(${tipX} ${tipY}) rotate(${heading*90})">
-        <circle r="17" stroke="${blocked?'#ff876c':'#d7e3da'}" stroke-width="3" fill="#101819"/>
-        <path d="M0-14 12 7 0 3-12 7Z" fill="${blocked?'#ff876c':'#79ffe0'}"/>
+        <path d="M-10-17H10L17-10V10L10 17H-10L-17 10V-10Z" fill="#0a0c0e" stroke="${blocked?'#ff6549':'#cbd2d6'}" stroke-width="2.5"/>
+        <path d="M-14 2V-5M14 2V-5M-5 14H5" stroke="#6b757d" stroke-width="2"/>
+        <path d="M0-14 11 8 0 3-11 8Z" fill="${blocked?'#ff6549':'#7ef6bd'}"/>
       </g>`)
   }
   // Både armbågen och gripdonet följer rörelsen. En avbruten körning
@@ -428,28 +461,34 @@ const TickNavigation = shuffle => {
     const a=sector*Math.PI/4
     return [76+Math.sin(a)*r,76-Math.cos(a)*r]
   }
-  const radar=repeat(3,i=>`<circle cx="76" cy="76" r="${band(i)}" fill="none" stroke="#488578" stroke-width="1.75"/>`)+
+  const radar=`<circle cx="76" cy="76" r="59" stroke="#415456" stroke-width="1.5" fill="#0b1c19"/>
+    <g transform="translate(76 76)" stroke="#a4b8b2">
+      ${repeat(64,i=>`<path d="M0-58v${i%8===0?6:i%4===0?4:2}" stroke-width="${i%8===0?2.5:1}" transform="rotate(${i*5.625})"/>`)}
+    </g>`+
+    repeat(3,i=>`<circle cx="76" cy="76" r="${band(i)}" fill="none" stroke="#467969" stroke-width="1.75"/>`)+
     repeat(8,i=>{
-    const [u,v]=coordinate(i,53),[a,b]=coordinate(i,68)
-      return `<path d="M76 76L${u} ${v}" stroke="#438578" stroke-width="1.5"/>${text(a,b+5,i+1,15,'#cbfbe7')}`
+      const [u,v]=coordinate(i,53),[a,b]=coordinate(i,68)
+      return `<path d="M76 76L${u} ${v}" stroke="#497b69" stroke-width="1.5"/>${text(a,b+5,i+1,16)}`
     })
   function sweep(card,cursor,marks=false) {
     const cell=marks?card[cursor]:cursor, angle=bearings(cell)*45
     const label='Riktning '+(bearings(cell)+1)+', ring '+(distance(cell)+1)
     return svg(label,`${radar}
       <g class="nav-beam" style="transform:rotate(${angle}deg)">
-        <path d="M76 76L52 28Q63 22 76 22Z" fill="#71ffd32b"/>
-        <path d="M76 76V20" stroke="#92ffde" stroke-width="2.5"/>
+        <path d="M76 76L44 33Q59 22 76 22Z" fill="#66faad16"/>
+        <path d="M76 76L55 26Q65 22 76 22Z" fill="#66faad22"/>
+        <path d="M76 76L68 23L76 22Z" fill="#66faad33"/>
+        <path d="M76 76V20" stroke="#96efb5" stroke-width="2.5"/>
       </g>
-      <circle cx="76" cy="76" r="${band(cell)}" fill="none" stroke="#72ffbc" stroke-width="2.2"/>
+      <circle cx="76" cy="76" r="${band(cell)}" fill="none" stroke="#78e6a3" stroke-width="2.2"/>
       ${card.map((c,i)=>{
         const [u,v]=coordinate(bearings(c),band(c))
-        return marks?`<path transform="translate(${u} ${v})" d="${echoes[i]}" fill="${['#ffbf57','#a5d7ff','#f2a6f9'][i]}"
+        return marks?`<path transform="translate(${u} ${v})" d="${echoes[i]}" fill="${['#ff9944','#67b9fb','#da81ef'][i]}"
           stroke="#091614" stroke-width="2.5" paint-order="stroke"/>`:
-          `<circle cx="${u}" cy="${v}" r="9" fill="#fcb851"/>${text(u,v+5,i+1,14,'#21190a')}`
+          `<circle cx="${u}" cy="${v}" r="9" fill="#ff9944"/>${text(u,v+5,i+1,14,'#16191b')}`
       }).join('')}
       <circle class="nav-reticle" cx="${coordinate(bearings(cell),band(cell))[0]}" cy="${coordinate(bearings(cell),band(cell))[1]}"
-        r="11" fill="none" stroke="#fffddb" stroke-width="3"/>`,'152 152')
+        r="11" fill="none" stroke="#fff" stroke-width="3"/>`,'152 152')
   }
   function search(box,t,answer) {
     const ui=station(box,'sonar',steer('sonarLeft',3)+steer('sonarRight',1)+key('sonarRing','Ring')+key('sonarPing','Pinga'),answer)

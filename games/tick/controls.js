@@ -196,18 +196,22 @@ const TickControls = (() => {
     paint()
   }
 
-  const snips = `<svg aria-hidden="true" viewBox="0 0 60 56" fill="none" stroke-linecap="round" stroke="#191d20" stroke-width="4" stroke-linejoin="round">
+  // De två halvorna har gemensam vridpunkt för klippanimationen.
+  const snips = `<svg aria-hidden="true" viewBox="0 0 60 56" fill="none" stroke="#101214" stroke-width="2.2" stroke-linejoin="round">
     <g>
-      <path d="M7 6Q22 6 29 22L42 45 39 48 22 28Z" fill="#b9c9cd"/>
-      <path d="M37 34 48 50" stroke="#712619" stroke-width="11"/>
-      <path d="M37 34 48 50" stroke="#fc6235" stroke-width="6"/>
+      <path d="M8 3 19 7 28 15 34 26 47 45 42 48 28 31 16 21Z" fill="#848c8e"/>
+      <path d="m9 4 14 14 7 5-7-11-6-4Z" fill="#e1e5e3" stroke="none"/>
+      <path d="m33 35 6-5 12 17-1 5-6 2Z" fill="#a7311b"/>
+      <path d="m39 34 9 14" stroke="#ef7650"/>
     </g>
     <g>
-      <path d="M53 6Q36 6 30 22L17 45 20 48 39 28Z" fill="#dde0da"/>
-      <path d="M23 34 12 50" stroke="#712619" stroke-width="11"/>
-      <path d="M23 34 12 50" stroke="#fc6235" stroke-width="6"/>
+      <path d="M52 3 42 6 32 15 26 26 13 45 18 48 32 31 44 21Z" fill="#a7afb1"/>
+      <path d="M51 4 37 18 30 23 37 12 44 8Z" fill="#eff3ed" stroke="none"/>
+      <path d="m27 35-6-5-12 17 1 5 6 2Z" fill="#a7311b"/>
+      <path d="M21 34 12 48" stroke="#ef7650"/>
     </g>
-    <circle cx="30" cy="25" r="6" fill="#ffe7a0"/>
+    <circle cx="30" cy="25" r="6.3" fill="#5b6264"/>
+    <path d="M28 22h4l2 3-2 3h-4l-2-3Z" fill="#d2d7d6" stroke-width="1.2"/>
   </svg>`
   // Beskedet från värden anländer när panelen ska bytas ut. Spela klippet
   // där spelaren valde sladden utan att fördröja nästa uppdrag.

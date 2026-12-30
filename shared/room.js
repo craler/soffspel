@@ -65,8 +65,7 @@ class Room {
       if(host&&op==='start'&&!g&&(value==='tick'||value?.game==='tick')){
         if(value!=='tick'&&value.level===undefined) throw Error('Välj nivå 1–5')
         this.g=TickGame.start(n,this.used,this.previousTick,value.level)
-        // Kom bara ihåg vilka system som spelats. Inga ledtrådar eller svar.
-        this.previousTick={model:this.g.model,modules:this.g.modules.slice(),remaining:this.g.remaining.slice()}
+        this.previousTick=TickGame.history(this.g,this.previousTick)
       }
       else if(host&&op==='start'&&!g&&value===undefined&&n>=3) this.g=game.start(n)
       else if(host&&op==='remove'&&!g&&Number.isInteger(value)&&this.players[value]) this.players.splice(value,1)

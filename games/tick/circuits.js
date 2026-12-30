@@ -143,12 +143,23 @@ const TickCircuits = shuffle=>{
       description:'Tända lampor '+on.join(', ')
     }
   }
-  const dial=a=>`<svg class="tc-dial" viewBox="0 0 64 64" aria-hidden="true">
-    <circle cx="32" cy="32" r="30" fill="#22292b" stroke="#998363" stroke-width="3"/>
-    <circle cx="32" cy="32" r="24" fill="#171c1e" stroke="#ffe0a2" stroke-width="4" stroke-dasharray="2 7.425"/>
-    <path d="M32 8L44 34 32 29 20 34Z" fill="#ffbf5b" stroke="#ffdc9c"/>
-    <path d="M32 35V49" stroke="#ad9171" stroke-width="4"/>
-    <circle cx="32" cy="32" r="5" fill="#fff3cd" stroke="#322714"/>
+  // Skalan sitter fast i huset. Endast visaren och motvikten rör sig.
+  const scale=Array.from({length:32},(_,i)=>
+    `<path transform="rotate(${i*11.25})" d="M0 -40v${i%8===0?10:i%4===0?7:4}"
+       stroke-width="${i%8===0?4:1.75}"/>`).join('')
+  const dial=a=>`<svg class="tc-dial" viewBox="-50 -50 100 100" aria-hidden="true">
+    <circle r="49" fill="#060809" stroke="#80878c"/>
+    <circle r="46" fill="#161a1c" stroke="#485055" stroke-width="4"/>
+    <path d="M-46 0A46 46 0 0 1 43-16" fill="none" stroke="#bcc1c3" stroke-width="2.4"/>
+    <g stroke="#f8fafb">${scale}</g>
+    <circle r="28" fill="none" stroke="#637078" stroke-dasharray="2 4"/>
+    <g class="tc-hand">
+      <path d="M-4 0H4V24H-4Z" fill="#737e86" stroke="#101214" stroke-width="2"/>
+      <path d="M0-39 10-15 4-18 4 4H-4V-18L-10-15Z" fill="#ff8b40" stroke="#201713" stroke-width="1.5"/>
+      <path d="M0-30V-6" stroke="#fff1df" stroke-width="1.8"/>
+    </g>
+    <circle r="8" fill="#191c1e" stroke="#ced5d8" stroke-width="2.5"/>
+    <circle r="3" fill="#97a4ab"/>
   </svg><b>${a}</b>`
   function dialCard(clue){
     return {
@@ -166,8 +177,11 @@ const TickCircuits = shuffle=>{
     const a=labels[start],b=labels[end]
     return {
       art:`<span data-goal="${start}">${a}</span>
-        <svg viewBox="0 0 80 36" aria-hidden="true"><path d="M0 19H22L32 6V30L43 19H74M60 7L74 19 60 31"
-        stroke="currentColor" stroke-width="4" fill="none" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 80 36" aria-hidden="true" fill="none">
+          <path d="M0 9H17L26 18M0 27H17L26 18M62 18 71 9H80M62 18 71 27H80" stroke="#6e787f" stroke-width="1.5"/>
+          <path d="M0 18H76M61 6L76 18 61 30" stroke="currentColor" stroke-width="3"/>
+          <path d="M30 4h23M30 32h23" stroke="#a9b5b9" stroke-dasharray="2 3" stroke-width="5"/>
+        </svg>
         <span data-goal="${end}">${b}</span>`,
       description:'Från '+a+' till '+b
     }
@@ -293,11 +307,16 @@ const TickCircuits = shuffle=>{
     }
   }
 
+  const elbow='M24 0V8Q24 24 40 24H48'
   const pipe=`<svg viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M24 0V8Q24 24 40 24H48" stroke="#101619" stroke-width="19"/>
-    <path d="M24 0V8Q24 24 40 24H48" stroke="#c19162" stroke-width="15"/>
-    <path d="M24 0V8Q24 24 40 24H48" stroke="#513826" stroke-width="9"/>
-    <path class="tc-current" d="M24 0V8Q24 24 40 24H48" stroke="#ffe0a2" stroke-width="5"/>
+    <path d="${elbow}" stroke="#06090a" stroke-width="20"/>
+    <path d="${elbow}" stroke="#687278" stroke-width="17"/>
+    <path d="${elbow}" stroke="#c3c8ca" stroke-width="13"/>
+    <path d="M12 3H36M12 8H36M40 12V36M45 12V36" stroke="#0f1215" stroke-width="4"/>
+    <path d="M13 3H35M13 8H35M40 13V35M45 13V35" stroke="#b1bac1" stroke-width="2"/>
+    <path d="${elbow}" stroke="#171e22" stroke-width="9"/>
+    <path class="tc-current" d="${elbow}" stroke="#848f94" stroke-width="4"/>
+    <path d="M6 38v4h4M10 32a6 6 0 0 0 6 6" fill="none" stroke="#939da4" stroke-width="1.2"/>
   </svg>`
   function pipePanel(box,t,answer){
     const start=labels.indexOf(t.question.at(-2))
