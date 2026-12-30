@@ -61,20 +61,21 @@ class Room {
         this.usedIds.clear()
         return {closed:true}
       }
-      if(host&&op==='start'&&!g&&value==='tick'){
-        this.g=TickGame.start(n,this.used,this.previousTick)
+      if(host&&op==='start'&&!g&&(value==='tick'||value?.game==='tick')){
+        if(value!=='tick'&&value.level===undefined) throw Error('Välj nivå 1–5')
+        this.g=TickGame.start(n,this.used,this.previousTick,value.level)
         // Kom bara ihåg vilka system som spelats. Inga ledtrådar eller svar.
         this.previousTick={model:this.g.model,modules:this.g.modules.slice(),remaining:this.g.remaining.slice()}
       }
-      else if(host&&op==='start'&&!g&&n>=3) this.g=game.start(n)
+      else if(host&&op==='start'&&!g&&value===undefined&&n>=3) this.g=game.start(n)
       else if(host&&op==='remove'&&!g&&Number.isInteger(value)&&this.players[value]) this.players.splice(value,1)
       else if(host&&op==='reset'){
         this.g=null
         this.lobbyVersion=this.version+1
       } else if(g?.game==='tick'){
         // Spelarna kan be att få se serienumret utan att lämna soffan.
-        // Varje mobil kan vända en gång. Värden behåller fri rotation.
-        if(!host&&op==='inspect'&&g.status==='playing'&&g.modules?.[g.stage]==='safe'){
+        // Varje mobil kan vända en gång per relevant gåta. Värden behåller fri rotation.
+        if(!host&&op==='inspect'&&TickGame.canInspect(g)){
           if(TickGame.expire(g,this.used)) this.version++
           else {
             g.inspections??=[]
@@ -118,7 +119,7 @@ class Room {
     if(!g) return state
     if(g.game==='tick'){
       const tick=TickGame.view(g,i,now)
-      if(g.inspections&&tick.status==='playing'&&tick.modules[tick.stage]==='safe'){
+      if(g.inspections&&TickGame.canInspect(tick)){
         if(i<0) tick.inspections=g.inspections.length
         else if(g.inspections.includes(i)) tick.inspected=true
       }

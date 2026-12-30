@@ -1,0 +1,220 @@
+// Fyra småspel där hjälparen visar ett förlopp och den andre manövrerar.
+// Bara slutläget skickas till värden. Rörelsen behöver ingen nätverkssynk.
+const TickFlow = shuffle => {
+  const ids=n=>Array.from({length:n},(_,i)=>i)
+  const same=(a,b)=>Array.isArray(b)&&b.length===a.length&&a.every((x,i)=>x===b[i])
+  const multiple=(n,max,min=0)=>row=>Array.isArray(row)&&row.length===n&&
+    ids(n).every(i=>Number.isInteger(row[i])&&row[i]>=min&&row[i]<=max)
+  const sound=(name='tap')=>globalThis.SoffSound?.effect(name)
+  const button=(key,label,name=label)=>'<button type="button" data-id="'+key+'" aria-label="'+name+'">'+label+'</button>'
+  const get=(el,key)=>el.querySelector('[data-id="'+key+'"]')
+  const lock=label=>'<button type="button" data-id="lock" class="primary">'+label+'</button>'
+  function game(id,spec){
+    const {title,lead,help,hint,questions,deck,draw,mount,activate,valid,result}=spec
+    return {title,lead,help,hint,mount,activate,valid,
+      deal(n){
+        const prompts=shuffle(questions)
+        return shuffle(deck).slice(0,n).map((clue,i)=>({clue:clue.slice(),question:prompts[i%prompts.length]}))
+      },
+      solve(question,clue){
+        const i=questions.indexOf(question)
+        if(i<0||!deck.some(row=>same(row,clue)))return -1
+        return result?result(clue,i):clue.slice()
+      },
+      picture(clue){
+        const row=clue.map(Number)
+        return '<div class="tick-picture flow-card flow-'+id+'" data-values="'+row.join(',')+'">'+draw(row)+'</div>'
+      }
+    }
+  }
+
+  // Rita samma mätkurva på båda skärmarna. Höjden anges i rutor.
+  function wave([cycles,height,phase]){
+    const points=ids(145).map(i=>(i*2)+','+(39-11*height*Math.sin(Math.PI*(cycles*i/72+phase))).toFixed(2))
+    return '<svg viewBox="0 0 288 78" role="img" aria-label="'+cycles+' varv, höjd '+height+', börjar '+(phase?'nedåt':'uppåt')+'">'+
+      '<path stroke="#215150" d="'+ids(13).map(i=>'M'+24*i+' 0v78').join('')+ids(7).map(i=>'M0 '+(6+11*i)+'h288').join('')+'"/>'+
+      '<path d="M0 39H288" stroke="#90cfc8" stroke-dasharray="4 3"/>'+
+      '<polyline points="'+points.join(' ')+'" fill="none" stroke="#80ffe0" stroke-width="2.8"/>'+
+      '<path class="flow-sweep" d="M2 0V78" stroke="#dbfff9" stroke-width="2"/></svg>'
+  }
+  const waves=ids(4).flatMap(i=>ids(3).flatMap(j=>[[i+2,j+1,0],[i+2,j+1,1]]))
+  const tune=game('tune',{
+    title:'Trimmaren',lead:'Matcha hela vågen, även hur den börjar.',
+    help:'Räkna hela varv och rutor från mittlinjen till toppen. Börjar kurvan uppåt eller nedåt? Ställ in alla tre.',
+    hint:'Tryck för varv, höjd och startriktning.',
+    questions:['Kan du återskapa vågen?','Hur ser vågen ut spegelvänd i höjd?'],
+    deck:waves,valid:row=>waves.some(a=>same(a,row)),
+    result:([a,b,c],i)=>[a,b,i?1-c:c],
+    draw:wave,
+    mount(box,t,answer){
+      const row=t.lastWrong?.slice()||[2,1,0]
+      box.innerHTML='<div class="flow-scope"></div><div class="flow-row">'+
+        ['Varv','Höjd','Start'].map((l,i)=>button('set'+i,'<span>'+l+'</span><b></b>',l)).join('')+'</div>'+lock('Lås vågen')
+      function draw(){
+        box.querySelector('.flow-scope').innerHTML=wave(row)
+        row.forEach((v,i)=>{
+          const b=get(box,'set'+i)
+          b.dataset.value=v
+          b.querySelector('b').textContent=i===2?(v?'↓':'↑'):v
+          b.setAttribute('aria-label',['Varv','Höjd','Start'][i]+' '+(i===2?(v?'nedåt':'uppåt'):v)+', ändra')
+        })
+      }
+      row.forEach((_,i)=>get(box,'set'+i).onclick=()=>{
+        row[i]=row[i]===[5,3,1][i]?[2,1,0][i]:row[i]+1
+        sound('dial');draw()
+      })
+      get(box,'lock').onclick=()=>answer(row.slice())
+      draw()
+    }
+  })
+
+  // Tre mätglas. Häll tills källan är tom eller mottagaren full.
+  const capacities=[8,5,3]
+  function pour(row,i,j){
+    const next=row.slice()
+    if(i===j)return next
+    const amount=Math.min(row[i],capacities[j]-row[j])
+    next[i]-=amount;next[j]+=amount
+    return next
+  }
+  function volumes(){
+    const queue=[{row:[8,0,0],moves:0}],seen=new Set(['8,0,0'])
+    for(const {row,moves} of queue){
+      for(const i of ids(3))for(const j of ids(3)){
+        const next=pour(row,i,j),key=next.join()
+        if(seen.has(key))continue
+        queue.push({row:next,moves:moves+1});seen.add(key)
+      }
+    }
+    return queue.filter(x=>x.moves>=3&&x.moves<=7).map(x=>x.row)
+  }
+  const tanks=volumes()
+  const vessel=(v,i)=>'<span class="flow-glass" style="--volume:'+v/capacities[i]+'"><i></i><b>'+v+'</b></span>'
+  const sluice=game('sluice',{
+    title:'Slussen',lead:'Häll mellan glasen tills ni fått rätt mängder.',
+    help:'Glasen rymmer 8, 5 och 3 liter. Tryck först på ett glas med vätska och sedan på ett annat. Du häller tills det första är tomt eller det andra fullt. Kompisen har målet.',
+    hint:'Välj från och till. Häll tills tomt eller fullt.',
+    questions:['Hur ska vi fördela åtta liter?'],deck:tanks,
+    valid:row=>multiple(3,8)(row)&&row.every((v,i)=>v<=capacities[i])&&row[0]+row[1]+row[2]===8,
+    draw:row=>row.map((v,i)=>'<span>'+vessel(v,i)+'<small>'+'ABC'[i]+' · '+v+' l</small></span>').join(''),
+    mount(box,t,answer){
+      let row=t.lastWrong?.slice()||[8,0,0],from=null
+      const history=[]
+      box.innerHTML='<div class="flow-tanks">'+row.map((v,i)=>button('cup'+i,vessel(v,i)+'<small>'+'ABC'[i]+' · '+capacities[i]+' l</small>','Glas '+'ABC'[i])).join('')+'</div>'+
+        '<div class="flow-action">'+button('undoPour','Ångra')+lock('Stäng slussen')+'</div>'
+      function paint(){
+        row.forEach((v,i)=>{
+          const el=get(box,'cup'+i)
+          el.dataset.value=v
+          el.setAttribute('aria-label','Glas '+'ABC'[i]+', '+v+' av '+capacities[i]+' liter')
+          el.setAttribute('aria-pressed',from===i)
+          el.querySelector('b').textContent=v
+          el.querySelector('.flow-glass').style.setProperty('--volume',v/capacities[i])
+        })
+        get(box,'undoPour').disabled=!history.length&&from===null
+      }
+      row.forEach((_,i)=>get(box,'cup'+i).onclick=()=>{
+        if(from===null){if(row[i])from=i;sound()}
+        else{
+          const next=pour(row,from,i)
+          if(!same(next,row)){history.push(row);row=next;sound('lever')}
+          from=null
+        }
+        paint()
+      })
+      get(box,'undoPour').onclick=()=>{
+        if(from!==null)from=null
+        else if(history.length)row=history.pop()
+        sound();paint()
+      }
+      get(box,'lock').onclick=()=>answer(row.slice())
+      paint()
+    }
+  })
+
+  // Hjälparen läser fram nästa blinkning. Hela följden syns aldrig på kortet.
+  const sequences=length=>{
+    const make=path=>path.length===length?[path]:ids(4).filter(i=>path.at(-1)!==i).flatMap(i=>make([...path,i]))
+    return make([])
+  }
+  const bulbs=()=>ids(4).map(i=>'<b>'+'ABCD'[i]+'</b>').join('')
+  function replay(el){
+    const row=el.dataset.values.split(',').map(Number)
+    const lights=[...el.querySelectorAll('b')],ctrl=get(el,'nextFlash')
+    let index=-1
+    ctrl.onclick=()=>{
+      index=(index+1)%row.length
+      lights.forEach((node,i)=>node.classList.toggle('on',row[index]===i))
+      ctrl.textContent=(index+1)+'/'+row.length+(index===row.length-1?' · Om':' · Nästa')
+      el.querySelector('[role=status]').textContent=(index+1)+' av '+row.length+', '+'ABCD'[row[index]]
+      sound('dial')
+    }
+  }
+  function recorder(box,t,answer,key,keys,length,label){
+    let values=[]
+    box.innerHTML='<div class="flow-tape"></div>'+keys+'<div class="flow-action">'+button('backOne','Ångra')+lock(label)+'</div>'
+    function paint(){
+      box.querySelector('.flow-tape').innerHTML=ids(length).map(i=>'<b>'+(values[i]===undefined?'·':key[values[i]])+'</b>').join('')
+      get(box,'backOne').disabled=!values.length
+      get(box,'lock').disabled=values.length!==length
+    }
+    get(box,'backOne').onclick=()=>{values.pop();paint();sound()}
+    get(box,'lock').onclick=()=>answer(values.slice())
+    paint()
+    return v=>{
+      if(values.length===length)return
+      values.push(v)
+      paint();sound('lever')
+    }
+  }
+  const tape=game('tape',{
+    title:'Minnesbandet',lead:'Stega fram lamporna och spela in följden.',
+    help:'Den som hjälper trycker fram en lampa i taget och säger bokstaven. Den som svarar lagrar fem tryck i den ordning frågan anger. Ni kan alltid börja om från första lampan.',
+    hint:'Be om fem blinkningar. Får spelas igen.',
+    questions:['Spela in signalen baklänges.','Spela in signalen i rätt ordning.'],
+    deck:sequences(5),valid:multiple(5,3),result:(row,i)=>i?row.slice():row.slice().reverse(),
+    draw:()=>'<div class="flow-lamps">'+bulbs()+'</div>'+button('nextFlash','Visa ljus')+'<span role="status" class="tick-sr"></span>',
+    activate:replay,
+    mount(box,t,answer){
+      const save=recorder(box,t,answer,'ABCD','<div class="flow-row">'+ids(4).map(i=>button('key'+i,'ABCD'[i])).join('')+'</div>',5,'Spela bandet')
+      ids(4).forEach(i=>get(box,'key'+i).onclick=()=>save(i))
+    }
+  })
+
+  // Fånga tre hack i rätt ordning. Beräkna markör och knapptryck med samma klocka.
+  const catchRows=ids(5).flatMap(i=>ids(5).flatMap(j=>ids(5).filter(k=>k!==j&&j!==i).map(k=>[i,j,k])))
+  const ratchet=game('ratchet',{
+    title:'Spärrhaken',lead:'Fånga rätt tre lägen när visaren rör sig.',
+    help:'Kompisen har tre lägen. Tryck på Fånga när visaren står på rätt siffra, en i taget. Missade du? Ångra. Vid reducerad rörelse kan du stega fram manuellt.',
+    hint:'Fånga tre siffror i frågans ordning.',
+    questions:['Fånga från vänster till höger.','Fånga från höger till vänster.'],
+    deck:catchRows,valid:multiple(3,4),result:(row,i)=>i?row.slice().reverse():row.slice(),
+    draw:row=>row.map(i=>'<b>'+String(i+1)+'</b>').join(''),
+    mount(box,t,answer){
+      const manual=matchMedia('(prefers-reduced-motion: reduce)').matches
+      const track='<div class="flow-rail">'+ids(5).map(i=>'<b>'+(i+1)+'</b>').join('')+'</div>'
+      const save=recorder(box,t,answer,'12345',track+'<div class="flow-action">'+(manual?button('step','Stega'):'')+button('catch','Fånga')+'</div>',3,'Lås spärren')
+      const rail=box.querySelector('.flow-rail'),start=performance.now()
+      let step=0
+      function draw(){
+        const phase=manual?step:Math.floor((performance.now()-start)/540)%8
+        const current=phase<=4?phase:8-phase
+        if(rail.dataset.value!==String(current)){
+          rail.dataset.value=current
+          Array.from(rail.children).forEach((el,i)=>el.classList.toggle('on',i===current))
+          get(box,'catch').setAttribute('aria-label','Fånga '+(current+1))
+        }
+        return current
+      }
+      get(box,'catch').onclick=()=>save(draw())
+      draw()
+      if(manual)get(box,'step').onclick=()=>{step=(step+1)%5;draw();sound()}
+      else {
+        const tick=()=>{if(!rail.isConnected)return;draw();requestAnimationFrame(tick)}
+        requestAnimationFrame(tick)
+      }
+    }
+  })
+  return {tune,sluice,tape,ratchet}
+}
+if(typeof module!=='undefined')module.exports=TickFlow

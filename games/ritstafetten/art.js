@@ -27,11 +27,16 @@ const Art = (() => {
   }
   const icon = id => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
 
-  const logo = `<svg class="sofa" aria-hidden="true" viewBox="0 0 56 41" fill="#fb714d" stroke="#1d1915" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+  const variant = (original,id) => typeof TickIdentity==='undefined' ? original : TickIdentity.variant(original,id)
+  const sofa = `
     <path d="M11 31v7m33-7v7M8 21 9 10Q9 4 16 4l23-1q8 0 8 8l1 10"/>
     <path d="M4 26q-5-12 4-12 7 0 7 9l26-1q0-8 7-8 9 0 4 12v4q0 4-5 4L9 35q-5 0-5-4Z" fill="#18ac9f"/>
-    <path d="M21 11v1m14-1v1m-10 3q3 3 6 0" fill="none"/>
-  </svg>Soffspel`
+    <path d="M21 11v1m14-1v1m-10 3q3 3 6 0" fill="none"/>`
+  function logo() {
+    return `<svg class="sofa" aria-hidden="true" viewBox="0 0 56 41" fill="#fb714d" stroke="#1d1915" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+      ${variant(sofa)}
+    </svg>Soffspel`
+  }
 
   // Egen handskuren ordbild. Sidans h1 innehåller också titeln som text.
   const wordmark = `<svg class="wordmark" aria-hidden="true" viewBox="0 0 856 188" fill="currentColor" fill-rule="evenodd">
@@ -72,9 +77,11 @@ const Art = (() => {
   ]
   function avatar(id) {
     const [fill,shape,detail] = faces[id]
-    return `<svg aria-hidden="true" class="avatar" viewBox="0 0 64 64" fill="${fill}" stroke="#1d1915" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    const face = `
       <path d="${shape}"/><path d="${detail}" fill="none"/>
-      <path d="M23 31v2m18-2v2" stroke-width="5"/><path d="M28 38q4 5 8 0" fill="none"/>
+      <path d="M23 31v2m18-2v2" stroke-width="5"/><path d="M28 38q4 5 8 0" fill="none"/>`
+    return `<svg aria-hidden="true" class="avatar" viewBox="0 0 64 64" fill="${fill}" stroke="#1d1915" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      ${variant(face,id)}
     </svg>`
   }
 
@@ -128,5 +135,5 @@ const Art = (() => {
     </g>
     <path d="M165 40Q222-3 266 35L275 17 286 69 230 58 253 49Q224 19 165 40M540 201Q531 276 416 294L438 305 371 303 428 256 418 277Q483 267 540 201"/>
   </svg>`
-  return {logo, icon, avatar, reaction, hero, wordmark}
+  return {get logo(){return logo()}, icon, avatar, reaction, hero, wordmark}
 })()
