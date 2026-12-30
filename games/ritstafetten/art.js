@@ -1,0 +1,103 @@
+// Ritstafettens figurer och symboler. Inga externa bilder eller typsnitt.
+const Art = (() => {
+  const paths = {
+    arrow:'M4 12h16m-7-7 7 7-7 7',
+    back:'M20 12H4m7-7-7 7 7 7',
+    exit:'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',
+    x:'M6 6l12 12M6 18 18 6',
+    tick:'M4 12l5 5L20 6',
+    help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9.4 9a2.7 2.7 0 0 1 5.3.6c0 2.2-2.7 1.8-2.7 4M12 17v.1',
+    tv:'M4 4h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM8 21h8m-4-3v3',
+    expand:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
+    shrink:'M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6',
+    group:'M15 20v-1a6 6 0 0 0-12 0v1M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM16 4q6 3 0 6m1 4q5 1 5 6',
+    phone:'M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2Zm3 17h2',
+    pencil:'M4 15 16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1Zm10-9 5 5M4 15l5 5',
+    undo:'M9 4 3 10l6 6M4 10h10q7 0 7 9',
+    redo:'M15 4l6 6-6 6m5-6H10q-7 0-7 9',
+    erase:'M12 4q2-2 4 0l5 5q1 1 0 2L12 21H8l-5-5q-1-1 0-2Zm-5 6 9 8m-4 3h9',
+    clear:'M3.5 6h17M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4 .3 7m3.7-7-.3 7',
+    wait:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
+    wifi:'M4 9q8-7 16 0M7 13q5-4 10 0m-7 4q2-1.6 4 0M12 20v.1M3 3l18 18',
+    cards:'M8 5h12v16H8zM4 17V2h12'
+  }
+  const icon = id => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
+
+  const logo = `<svg class="sofa" aria-hidden="true" viewBox="0 0 56 41" fill="#fb714d" stroke="#1d1915" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M11 31v7m33-7v7M8 21 9 10Q9 4 16 4l23-1q8 0 8 8l1 10"/>
+    <path d="M4 26q-5-12 4-12 7 0 7 9l26-1q0-8 7-8 9 0 4 12v4q0 4-5 4L9 35q-5 0-5-4Z" fill="#18ac9f"/>
+    <path d="M21 11v1m14-1v1m-10 3q3 3 6 0" fill="none"/>
+  </svg>Soffspel`
+
+  // Egen handskuren ordbild. Sidans h1 innehåller också titeln som text.
+  const wordmark = `<svg class="wordmark" aria-hidden="true" viewBox="0 0 856 188" fill="currentColor" fill-rule="evenodd">
+    <defs>
+      <filter id="tryck">
+        <feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="2" result="korn"/>
+        <feDisplacementMap in="SourceGraphic" in2="korn" scale="3" xChannelSelector="R" yChannelSelector="G" result="text"/>
+        <feColorMatrix in="korn" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 8 -1.92"/>
+        <feComposite in="text" operator="in"/>
+      </filter>
+    </defs>
+    <g transform="translate(19 5) skewX(-5)" filter="url(#tryck)">
+      <path d="M3 19 63 3 92 14 104 37 93 66 66 84 110 123 82 149 36 102 36 141 0 161ZM38 43 37 71 65 51 66 37Z"/>
+      <path d="M111 41 125 15 149 22 144 47 125 56ZM115 67 145 59 141 132 112 139Z"/>
+      <path d="M150 76 151 47 169 44 169 20 201 10 198 40 219 37 216 64 196 69 195 129 163 137 166 73Z"/>
+      <path d="M230 100 243 110 249 102 220 79 223 62 250 38 277 53 266 75 250 65 246 72 273 94 269 112 242 139 214 121Z"/>
+      <path d="M277 47 296 44 298 15 326 6 325 40 344 37 341 66 322 69 323 128 294 138 294 73 278 77Z"/>
+      <path d="M330 127 363 37 390 30 419 118 393 130 389 112 362 115 358 134ZM369 93 386 90 377 61Z"/>
+      <path d="M420 22 485 7 482 39 451 45 449 61 476 54 475 82 449 88 448 126 418 132Z"/>
+      <path d="M489 34 549 19 547 48 518 53 517 64 542 60 541 83 517 87 516 100 549 93 547 122 487 132Z"/>
+      <path d="M554 28 621 15 620 45 602 50 599 126 567 132 571 55 551 59Z"/>
+      <path d="M624 24 689 14 689 43 669 48 668 119 638 128 639 52 623 54Z"/>
+      <path d="M694 29 750 17 753 44 722 49 722 62 747 57 746 82 721 85 721 98 752 92 754 117 692 127Z"/>
+      <path d="M758 26 782 19 807 68 806 14 833 8 831 113 807 120 784 70 785 120 759 126Z"/>
+      <path d="M107 166Q342 131 624 143L599 147Q737 144 819 155L826 159Q642 152 243 174L278 169 86 178Z" fill="#ea371f"/>
+    </g>
+  </svg>`
+
+  const faces = [
+    ['#ff9b80','M8 29 10 8l16 10q6-2 12 0L54 8l2 21q9 26-24 27T8 29Z','M9 35H3m8 5-6 2m50-7h6m-8 5 6 2'],
+    ['#84e7bf','M7 33Q4 10 20 12q8 0 12 6 4-6 12-6 16-2 13 21 9 25-25 23T7 33Z','M16 21h4m24 0h4'],
+    ['#ffe370','M29 8q3-6 6 0l7 14 15 2q6 1 2 6L48 41l2 14q1 5-4 3l-14-7-14 7q-5 2-4-3l2-14L5 30q-4-5 2-6l15-2Z',''],
+    ['#bb9aff','M8 51Q2 11 32 10t24 41q-2 9-12 1-6 10-12 1-6 9-12-1-10 8-12-1Z','M27 18q3-3 7-1'],
+    ['#8ad6ff','M12 14h40q6 0 6 6v26q0 9-9 9H15q-9 0-9-9V20q0-6 6-6Z','M32 13V6m-3 0q3-6 6 0ZM6 30H2v10h4m52-10h4v10h-4'],
+    ['#ffadd8','M17 23Q3 3 18 4q8 0 12 15h4Q38 4 46 4q15-1 1 19 11 7 9 20-3 14-24 14T8 43q-2-13 9-20Z','M31 46h2'],
+    ['#a4e469','M8 29q2-16 17-17l5-8 6 8q15-1 20 15 9 11 0 19Q51 56 32 56T8 46q-9-8 0-17Z','M26 14q-1-8-10-8m19 7q4-8 11-7'],
+    ['#ffb956','M32 8q9 0 14 11 14-1 14 12 0 8-9 12-2 14-19 14T13 43Q4 39 4 31q0-13 14-12Q23 8 32 8Z','M22 21l-4-4m24 4 4-4']
+  ]
+  function avatar(id) {
+    const [fill,shape,detail] = faces[id]
+    return `<svg aria-hidden="true" class="avatar" viewBox="0 0 64 64" fill="${fill}" stroke="#1d1915" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="${shape}"/><path d="${detail}" fill="none"/>
+      <path d="M23 31v2m18-2v2" stroke-width="5"/><path d="M28 38q4 5 8 0" fill="none"/>
+    </svg>`
+  }
+
+  // Reservmotiv för lokala servrar som bara levererar JS och CSS.
+  const hero = `<svg class="hero" aria-hidden="true" viewBox="0 0 600 500" fill="#1d1915">
+    <g transform="translate(16 67) rotate(-13)">
+      <path d="M-5 5h193v132H-5Z"/><path d="M1 0 195-3V128L1 126Z" fill="#fffaf0" stroke="#1d1915" stroke-width="2"/>
+      <path d="M48 51 24 33 31 64 25 94 52 73Q108 115 162 62 105 3 48 51Z" fill="none" stroke="#e53720" stroke-width="10"/>
+      <circle cx="127" cy="56" r="6"/>
+    </g>
+    <g transform="translate(262 38) rotate(9)">
+      <path d="M-8 7h317v198H-8Z"/><path d="M-1 0 313-3V198L0 196Z" fill="#fffaf0" stroke="#1d1915" stroke-width="2"/>
+      <path d="M233 121Q117 157 136 89C117 21 32 89 32 136Q224 198 251 93 281 90 284 47 252 53 239 74 226 56 194 59 205 87 234 95Z" fill="#007c7e"/>
+      <path d="M87 54Q84 7 62 23M98 54Q116 26 132 32" stroke="#007c7e" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <circle cx="79" cy="107" r="6"/>
+    </g>
+    <g transform="translate(84 290) rotate(-5)">
+      <path d="M-8 7h405v202H-8Z"/><path d="M1 0 406 2V202L-2 200Z" fill="#fffaf0" stroke="#1d1915" stroke-width="2"/>
+      <path d="M35 2 62 4 48-1 133-21 139-3 44 26Z" fill="#007c7e"/>
+      <path d="M159 68V24H202V42H180V68Z"/>
+      <path d="M112 87V57H224L231 82H269Q316 77 316 124T271 172H91Q36 172 36 131T112 87" fill="#e53720"/>
+      <path d="M315 127C350 55 378 114 326 128 378 147 350 193 315 127Z" fill="#007c7e"/>
+      <g fill="#fffaf0" stroke="#1d1915" stroke-width="8">
+        <circle cx="100" cy="124" r="21"/><circle cx="170" cy="124" r="21"/><circle cx="240" cy="124" r="21"/>
+      </g>
+    </g>
+    <path d="M165 40Q222-3 266 35L275 17 286 69 230 58 253 49Q224 19 165 40M540 201Q531 276 416 294L438 305 371 303 428 256 418 277Q483 267 540 201"/>
+  </svg>`
+  return {logo, icon, avatar, hero, wordmark}
+})()

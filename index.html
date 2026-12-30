@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta name="public-rooms" content="peer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff0d5">
+  <title>Soffspel</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=9e0e89cbc6">
+  <link rel="stylesheet" href="games/tick/style.css?v=b85ce42092">
+  <link rel="stylesheet" href="games/tick/rooms.css?v=c20aef6ba5">
+  <script defer src="shared/qrcode.js?v=79ec86f828"></script>
+  <script defer src="shared/client.js?v=16fbbcab63"></script>
+  <script defer src="games/ritstafetten/game.js?v=7ec9073fd4"></script>
+  <script defer src="games/ritstafetten/drawing.js?v=b1f912b0de"></script>
+  <script defer src="games/ritstafetten/art.js?v=e86b47cece"></script>
+  <script defer src="games/tick/game.js?v=6ca11d90b7"></script>
+  <script defer src="games/tick/panels.js?v=12a30c4939"></script>
+  <script defer src="games/tick/bomb.js?v=bd85e2f2f7"></script>
+  <script defer src="games/tick/ui.js?v=d7832e80e6"></script>
+  <script defer src="shared/host.js?v=0134431cf1"></script>
+  <script defer src="shared/vendor/peerjs.min.js?v=7604d8c31b"></script>
+  <script defer src="shared/peer-room.js?v=ba3f6de525"></script>
+  <script defer src="games/ritstafetten/ui.js?v=a6b141130e"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"></div>
+    <div id="games" role="group" aria-label="Välj spel" hidden></div>
+    <div id="roomcode"></div>
+    <nav aria-label="Spelmeny">
+      <button id="joinCode" class="quiet" hidden>Ange kod</button>
+      <button id="help" class="quiet" aria-label="Så spelar ni"></button>
+      <button id="full" class="quiet" hidden></button>
+      <button id="exit" class="quiet" hidden></button>
+    </nav>
+    <p id="storage" role="status" hidden>Håll fliken öppen. Vid omladdning förlorar du din plats.</p>
+  </header>
+  <main><noscript>Slå på JavaScript för att spela Soffspel.</noscript></main>
+  <div class="messages">
+    <p id="network" role="status" hidden></p>
+    <p id="error" role="alert"></p>
+  </div>
+  <dialog aria-labelledby="modal-heading"></dialog>
+</body>
+</html>
