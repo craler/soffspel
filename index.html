@@ -9,15 +9,21 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="games/tick/style.css">
   <link rel="stylesheet" href="games/tick/rooms.css">
+  <link rel="stylesheet" href="games/tick/controls.css">
+  <link rel="stylesheet" href="games/tick/instruments.css">
   <script defer src="shared/qrcode.js"></script>
   <script defer src="shared/client.js"></script>
+  <script defer src="shared/sound.js"></script>
   <script defer src="games/ritstafetten/game.js"></script>
   <script defer src="games/ritstafetten/drawing.js"></script>
   <script defer src="games/ritstafetten/art.js"></script>
   <script defer src="games/tick/game.js"></script>
   <script defer src="games/tick/mini.js"></script>
   <script defer src="games/tick/panels.js"></script>
+  <script defer src="games/tick/instruments.js"></script>
+  <script defer src="games/tick/controls.js"></script>
   <script defer src="games/tick/bomb.js"></script>
+  <script defer src="games/tick/blast.js"></script>
   <script defer src="games/tick/ui.js"></script>
   <script defer src="games/ritstafetten/ui.js"></script>
 </head>
@@ -29,6 +35,7 @@
     <nav aria-label="Spelmeny">
       <button id="joinCode" class="quiet" hidden>Ange kod</button>
       <button id="help" class="quiet" aria-label="Så spelar ni"></button>
+      <button id="sound" class="quiet" aria-label="Speljud" hidden></button>
       <button id="full" class="quiet" hidden></button>
       <button id="exit" class="quiet" hidden></button>
     </nav>

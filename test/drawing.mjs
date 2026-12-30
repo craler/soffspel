@@ -172,3 +172,124 @@ test('Utkast blir underlag och ersätter aldrig streck som hann ritas under läs
   const broken = setup({decode:async()=>{throw Error()}})
   await assert.rejects(broken.board.restore(png),/sparade bilden/)
 })
+
+test('En flik som döljs mitt i ett drag kan avsluta och spara det precis en gång',async()=>{
+  const {board,emit,changes}=setup()
+  emit('pointerdown',30,20)
+  emit('pointermove',40,20)
+  assert.equal(board.isDrawing(),true)
+  board.finish()
+  board.finish()
+  emit('pointerup',100,20)
+  assert.equal(board.isDrawing(),false)
+  assert.deepEqual(changes,[false])
+  const fresh=setup()
+  await fresh.board.restore(board.draft())
+  assert.ok(fresh.board.canUndo())
+  assert.deepEqual(fresh.curves.at(-1),[80,40,80,40])
+})
+
+test('Ångrat sudd och rensning kan göras om efter omladdning utan att koda en PNG för varje drag',async()=>{
+  const {board,dot}=setup({encode:()=>assert.fail('Oväntad bildkodning')})
+  dot(15,20)
+  board.setEraser(true)
+  dot(15,20)
+  board.undo()
+  const saved=JSON.parse(JSON.stringify(board.draft()))
+  const fresh=setup()
+  await fresh.board.restore(saved)
+  assert.ok(fresh.board.canRedo() && fresh.board.canUndo())
+  fresh.board.redo()
+  assert.ok(fresh.board.isEmpty())
+  fresh.board.undo()
+  fresh.board.clear()
+  const afterClear=setup()
+  await afterClear.board.restore(fresh.board.draft())
+  assert.ok(afterClear.board.isEmpty())
+  afterClear.board.undo()
+  assert.ok(afterClear.ctx.marks.has('30,40'))
+})
+
+test('Inbakade streck sparas en gång och ångras aldrig tillsammans med de senaste fyrtio dragen',async()=>{
+  let encoded=0
+  const {board,dot}=setup({encode:()=>{encoded++;return png}})
+  for(let x=0;x<41;x++) dot(x,10)
+  const saved=board.draft()
+  assert.equal(saved.base,png)
+  assert.equal(saved.position,40)
+  board.undo()
+  assert.equal(board.draft().position,39)
+  assert.equal(encoded,1)
+  const fresh=setup()
+  await fresh.board.restore(saved)
+  assert.equal(fresh.ctx.marks.size,41)
+  for(let i=0;i<40;i++) fresh.board.undo()
+  assert.equal(fresh.board.canUndo(),false)
+  assert.deepEqual([...fresh.ctx.marks.keys()],['utkast'])
+})
+
+test('Skadade lokala ritkommandon avvisas innan en påbörjad bild kan raderas',async()=>{
+  const {board,dot,ctx}=setup()
+  dot(2,2)
+  const ink='#231c45'
+  const broken=[
+    null,{}, {position:1,history:[],base:null},
+    ...[null,{points:[]},{points:[[2,3]],ink:'grön',radius:8},{points:[[1,NaN]],ink,radius:8},
+      {ink,under:true,runs:[719,2]},{ink,under:false,runs:[720*480,2]},{ink,under:true,runs:[0]}]
+      .map(stroke=>({position:1,history:[stroke],base:null}))
+  ]
+  for(const entry of broken) await assert.rejects(board.restore(entry),/sparade bilden/)
+  assert.ok(ctx.marks.has('4,4'))
+})
+
+// Liten rityta med skarpa pixelgränser för att testa färghinkens vägval.
+function raster() {
+  const width=5, height=5
+  function surface() {
+    const data=new Uint8ClampedArray(width*height*4)
+    const ctx={
+      getImageData:()=>({data:data.slice()}),
+      clearRect:()=>data.fill(0),
+      drawImage:source=>data.set(source.data),
+      fillRect(x,y,w,h) {
+        assert.ok(x>=0 && x+w<=width && y>=0 && y<height && h===1)
+        const rgb=this.fillStyle.slice(1).match(/../g).map(v=>parseInt(v,16))
+        for(let i=0;i<w;i++) data.set([...rgb,255],4*(y*width+x+i))
+      }
+    }
+    return {
+      width,height,data,getContext:()=>ctx,ownerDocument:{createElement:surface},
+      getBoundingClientRect:()=>({left:0,top:0}),clientLeft:0,clientTop:0,clientWidth:width,clientHeight:height
+    }
+  }
+  const canvas=surface(),board=Drawing.create(canvas)
+  const at=(x,y)=>4*(y*width+x)
+  function fill(x,y,ink){
+    board.setColor(ink)
+    board.setBucket(true)
+    canvas.onpointerdown({button:0,isPrimary:true,clientX:x,clientY:y})
+  }
+  return {board,fill,rgba:(x,y)=>[...canvas.data.slice(at(x,y),at(x,y)+4)]}
+}
+
+test('Färghinken stannar vid konturer och diagonala hörn, kan färga om och sparas i utkast',async()=>{
+  const {board,fill,rgba}=raster()
+  // Fyra svarta pixlar runt mittpunkten.
+  await board.restore({base:null,position:1,history:[{ink:'#000000',under:true,runs:[7,1,11,1,13,1,17,1]}]})
+  fill(2,2,'#ffb328')
+  fill(0,0,'#4266ef')
+  const blue=[66,102,239,255],yellow=[255,179,40,255]
+  assert.deepEqual(rgba(2,2),yellow)
+  assert.deepEqual(rgba(2,1),[0,0,0,255])
+  for(const x of [0,4]) for(const y of [0,4]) assert.deepEqual(rgba(x,y),blue)
+  fill(2,2,'#4266ef')
+  fill(2,2,'#4266ef')
+  board.undo()
+  assert.deepEqual(rgba(2,2),yellow)
+  const fresh=raster()
+  await fresh.board.restore(JSON.parse(JSON.stringify(board.draft())))
+  assert.deepEqual(fresh.rgba(2,2),yellow)
+  fresh.board.redo()
+  assert.deepEqual(fresh.rgba(2,2),blue)
+  assert.deepEqual(fresh.rgba(3,2),[0,0,0,255])
+})

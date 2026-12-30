@@ -1,14 +1,27 @@
 const Relay = (() => {
-  const subjects = ['En drake','En katt','En banan','En haj','En prinsessa','En ninja','En robot','En snigel','En pingvin','En ost','En ko','En potatis','En bläckfisk','Ett spöke','En kaktus','En tårta','En krokodil','En korv','En enhörning','En groda']
-  const actions = ['i badkaret','på månen','med solglasögon','på skateboard','som äter pizza','med en ballong','på skidor','som spelar trummor','i en raket','med mustasch','som fiskar','på en trampolin','med en krona','på en cykel','i en luftballong','som lyfter vikter']
-  const pick = arr => arr[Math.floor(Math.random()*arr.length)]
+  // Alla figurer kan paras med alla motiv. Dra ur båda högarna utan återläggning.
+  const subjects = [
+    'En drake','En haj','En robot','En snigel','Ett spöke','En krokodil',
+    'En bläckfisk','En prinsessa','En enhörning','En ninja','En pingvin','En groda',
+    'En banan','En ost','En potatis','En kaktus','En tårta','En korv',
+    'En häxa','En vampyr','En pirat','En sjöjungfru','En snögubbe','En tomte',
+    'En giraff','En hund','En katt','En ko','En mus','En spindel',
+    'En dinosaurie','En kanin','En elefant','En uggla','En val','En fjäril',
+    'En morot','En glass','En svamp','Ett ägg','En tand','En anka'
+  ]
+  const actions = [
+    'i badkaret','på månen','med solglasögon','på skateboard','som äter pizza','med en ballong',
+    'på skidor','som spelar trummor','i en raket','med mustasch','som fiskar','på en studsmatta',
+    'med en krona','på en cykel','i en luftballong','som lyfter vikter','i en tekopp','på en gunga',
+    'med en halsduk','som spelar gitarr','i en kundvagn','med en trollstav','på en surfbräda','i ett tält',
+    'som blåser bubblor','i en segelbåt','under ett paraply','med en rosett','som steker ägg','i en stövel',
+    'med en kamera','på ett moln','som jonglerar','i en fallskärm','med en napp','i en julgran',
+    'som spottar eld','i en hängmatta','som flyger drake','på en motorcykel','med en ryggsäck','i en kastrull'
+  ]
+  const draw = pile => pile.splice(Math.floor(Math.random()*pile.length),1)[0]
   function start(n) {
-    const pool = [...subjects]
-    const chains = Array.from({length:n}, () => {
-      const subject = pick(pool)
-      pool.splice(pool.indexOf(subject),1)
-      return [{text:subject+' '+pick(actions)}]
-    })
+    const figures = [...subjects], scenes = [...actions]
+    const chains = Array.from({length:n}, () => [{text:draw(figures)+' '+draw(scenes)}])
     return {chains,step:0,turns:n===1?3:n,ready:[],page:0}
   }
   function chain(g,i) {

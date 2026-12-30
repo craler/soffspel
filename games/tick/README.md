@@ -1,17 +1,51 @@
 # TICK!
 
-[Starta på webben](https://craler.github.io/soffspel/#tick) eller [kör lokalt](../../README.md). Ni är 2–8 spelare på varsin mobil. Ni har två minuter tillsammans.
+[Öppna Verkstaden](https://craler.github.io/soffspel/#tick-verkstad) på TV:n och välj **Skapa TV-rum**. Skanna QR-koden med varsin mobil. Ni kan vara 2–8 spelare. [Så fungerar spelrummet](../../README.md).
 
-Välj **Verkstaden** eller **Valvet** på startsidan. Under spelet kan värden byta miljö i **Så spelar ni** utan att starta om rundan. Mobilens instrument fungerar likadant i båda rummen.
+## Vem har bilden?
 
-**Fråga** visar vem du ska läsa upp din fråga för. Kompisen har bilden som behövs. Lyssna på svaret och gör ditt val på mobilen. **Hjälp** visar vem som behöver din bild. Den finns kvar när du har svarat rätt.
+- **Fråga** visar vem du behöver prata med. Läs upp frågan. Den personen har bilden du behöver. Du gör själv valet på din mobil.
+- **Hjälp** visar vem som behöver din bild. Den finns kvar när du svarat rätt.
 
-1. **Tidsbomber** – Vilken bomb smäller först? Kompisen jämför fyra klockor. Du trycker på A, B, C eller D. Frågan kan också gälla sista bomben eller en viss tid.
-2. **Bombradar** – Var är bomben med dödskallen? Kompisen letar upp märket på radarn. Du vrider pilen och låser riktningen.
-3. **Dubbelgångare** – Vilka två bomber har samma märke? Kompisen beskriver platserna. Du markerar båda och låser paret. Även diagonaler räknas.
+Är ni två hjälper ni varandra. Är ni tre kan Kim ha bilden som Lo frågar efter, Lo ha bilden till Mira och Mira ha bilden till Kim. Läs namnen igen när ni går vidare. Med fler än två spelare byter ni vem ni hjälper mellan stegen.
 
-Alla löser en fråga per lås. Ett fel kostar laget fem sekunder. Efter en sekund kan du prova igen. När alla klarat sitt lås går laget vidare. Kolla namnen på nytt. Med fler än två spelare byter ni vem ni hjälper mellan låsen.
+Alla får en egen bild och löser en egen fråga samtidigt. En formulering kan återkomma, men två spelare som frågar efter samma märke kan behöva helt olika svar.
 
-TV:n visar bara klockan, låsen och vilka som är klara. Värden kan slå på tickljud eller avbryta till lobbyn. Klockan fortsätter även om en mobil tappar kontakten.
+## Tre gåtor och en final
 
-I **Prova själv** sköter Lo den andra kontrollen. Följ bilden från Lo så får du prova alla låsen. 3D-vyn använder en lokal kopia av Three.js 0.160.1. Utan WebGL används en ritad vy med samma nedräkning.
+Ni har 3 minuter tillsammans. Är ni minst fem får ni 3 minuter och 30 sekunder. Ett fel kostar fem sekunder. Efter en sekund kan du försöka igen. Klockan fortsätter om någon tappar kontakten. När alla är klara går ni vidare.
+
+Varje runda drar tre av de tolv gåtorna. Det ger 220 kombinationer och 1 320 möjliga ordningsföljder. Nästa runda i samma rum får en ny kombination och en annan bombmodell. Sladdarna är alltid sist.
+
+| Gåta | Så gör ni |
+| --- | --- |
+| Tidsbomber | Jämför fyra tider. Tryck på bokstaven för bomben som smäller först, sist eller på en viss tid. |
+| Bombradar | Leta upp märket på radarn. Vrid pilen och lås riktningen. |
+| Dubbelgångare | Beskriv platserna för de två likadana märkena. Markera båda, även om de ligger diagonalt. |
+| Signaler | Läs upp tre märken. Tryck på dem i efterfrågad ordning, ibland baklänges. |
+| Brytare | Läs upp numren på pilarna som pekar åt det håll frågan gäller. Den som frågar fäller upp just de numren. |
+| Spåret | Beskriv vägen mellan A och B åt det håll frågan gäller. Dra eller tryck på fem punkter i följd. |
+| Kodlås | Första siffran kommer från kompisens bild. Den andra står på väggen. Den tredje är sista siffran på bombens baksida. Dra i sifferhjulen eller använd pilarna. |
+| Manometern | Jämför två mätare. Dra visaren till det högsta eller lägsta trycket eller till skillnaden mellan dem. |
+| Kugghjul | Börja vid A. Varje gång två hjul möts vänder riktningen. Räkna även de små hjulen och ställ in B, C och D. |
+| Hålkort | Be om hålen på kompisens kort. Bara ett av dem finns också på ditt nedre kort. Markera och stansa det. |
+| Stubiner | Jämför fyra längder och tryck på bokstäverna i ordning. Kontrollera om den kortaste eller längsta ska komma först. |
+| UV-radio | Läs de lysande märkena på väggen från vänster. Kompisen har en siffra per märke. Ställ in kanalen på reglagen, ibland i omvänd ordning. |
+
+**Sladdar** är finalen. Fråga efter bokstaven till ditt märke. Slå upp bokstaven på kabelkortet på bordet på TV:n. Om kompisen säger C och lappen visar C → 2 väljer du sladd 2 och trycker på klippknappen. Titta på numret även om du känner igen färgen. Varje spelare har en egen sladd. På TV:n ser ni hur de klipps en efter en.
+
+## Undersök Verkstaden
+
+Värden kan dra i sidled för att vrida hela bomben och uppåt eller nedåt för att luta den. Tryck på väggskylten, UV-märkena eller lappen på bordet för att förstora dem. Under kodlåset kan varje spelare också trycka på **Vänd bomben** en gång från mobilen. Det räcker att en person gör det för att alla ska se baksidan på TV:n.
+
+På startsidan går det att bläddra mellan **Klassikern**, **Kassaskåpet**, **Reaktorn** och **Väckarklockan**. Formen, detaljerna och sladdarna varierar. I ett TV-rum väljer spelet modell. Webbläsare utan WebGL får en ritad vy med samma ledtrådar. 3D-vyn använder en lokal kopia av Three.js 0.160.1.
+
+Ljudet på TV:n följer klockan, låsen och klippen. Under de sista 15 sekunderna hörs dubbla tick. Använd högtalarknappen för att sätta på eller stänga av ljudet i den egna fliken.
+
+## Öva själv
+
+Välj **Prova själv**. Lo visar bilden och sköter den andra kontrollen. Under **Öva moment** kan du välja en enskild gåta eller en hel runda. På en liten skärm växlar du mellan **Se Verkstaden** och **Till kontrollen**.
+
+- [Öva på kodlåset](https://craler.github.io/soffspel/#tick-kodlas) och hitta alla tre siffrorna.
+- [Öva på sladdarna](https://craler.github.io/soffspel/#tick-sladdar) och klipp själv fyra sladdar med fyra olika bildkort.
+- [Se explosionen](https://craler.github.io/soffspel/#tick-explosion) efter fem sekunders nedräkning. Med reducerad rörelse visas slutbilden direkt när tiden tar slut.

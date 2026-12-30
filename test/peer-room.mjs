@@ -4,11 +4,12 @@ import {EventEmitter} from 'node:events'
 import {readFile} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
 import Room from '../shared/room.js'
+import TickGame from '../games/tick/game.js'
 
 const source=await readFile(new URL('../shared/peer-room.js',import.meta.url),'utf8')
 
 // Simulera bara signalering och tråden mellan flikar. Inga anrop lämnar datorn.
-function network(t){
+function network(t,afterOpen){
   const peers=new Map(),wire=[]
   class Channel extends EventEmitter {
     open=true
@@ -40,6 +41,7 @@ function network(t){
       queueMicrotask(()=>{
         peers.get(id).emit('connection',remote)
         local.emit('open')
+        afterOpen?.(local)
       })
       return local
     }
@@ -57,6 +59,23 @@ function network(t){
   }
   return {tab,wire,peers}
 }
+
+test('Om kanalen stängs direkt när den öppnas går det att ansluta igen', {timeout:2000},async t=>{
+  let first=true
+  const {tab,wire}=network(t,channel=>{
+    if(first) channel.close()
+    first=false
+  })
+  const tv=tab()
+  const {code}=await tv.send({op:'create'})
+  const phone=tab(code)
+  const join={op:'join',code,name:'Test'}
+  await assert.rejects(phone.send(join),/Kanalen stängdes/)
+  assert.equal(wire.length,0)
+  const result=await phone.send(join)
+  assert.equal(result.state.names.length,1)
+  assert.equal(result.state.i,0)
+})
 
 test('TV-värden behåller nyckeln lokalt. Mobiler kan varken styra rummet eller läsa andra nycklar',async t=>{
   const {tab,wire,peers}=network(t)
@@ -77,6 +96,8 @@ test('TV-värden behåller nyckeln lokalt. Mobiler kan varken styra rummet eller
   const view=await b.send({op:'poll',code,key:second.key})
   assert.equal(view.state.tick.target,first.state.i)
   assert.ok(!JSON.stringify(view).includes(first.key))
+  assert.ok(start.state.tick.roomHints)
+  assert.ok(!wire.join('').includes('roomHints'))
   assert.ok(!wire.join('').includes(key))
   for(const id of peers.keys()){
     for(const secret of [key,first.key,second.key]) assert.ok(!id.includes(secret))
@@ -84,6 +105,55 @@ test('TV-värden behåller nyckeln lokalt. Mobiler kan varken styra rummet eller
   const closed=await tv.send({op:'close',code,key,version:start.state.version})
   assert.equal(closed.state.closed,true)
   assert.equal((await b.send({op:'poll',code,key:second.key})).gone,true)
+})
+
+test('TV-ledtrådar behålls lokalt för kodlås, radio och sista kabeln',async t=>{
+  let seed=127
+  const roll=t.mock.method(Math,'random',()=>((seed=seed*16807%2147483647)/2147483647))
+  const {tab,wire}=network(t),tv=tab()
+  const {code,key}=await tv.send({op:'create'})
+  const phones=Array.from({length:5},()=>tab(code))
+  const players=await Promise.all(phones.map((p,i)=>p.send({op:'join',code,name:'Test '+i})))
+  const mobile=(i,op,version,value)=>phones[i].send({op,code,key:players[i].key,version,value})
+  let lobby=5,start
+  for(let trial=0;trial<200;trial++){
+    start=await tv.send({op:'start',code,key,version:lobby,value:'tick'})
+    roll.mock.resetCalls()
+    if(['safe','radio'].every(id=>start.state.tick.modules.includes(id))) break
+    lobby=(await tv.send({op:'reset',code,key,version:start.state.version})).state.version
+  }
+  const {modules,roomHints}=start.state.tick
+  assert.ok(modules.includes('safe')&&modules.includes('radio'))
+  assert.ok(start.state.tick.remainingMs>200000)
+  let {version}=start.state
+  for(const module of modules){
+    const hands=await Promise.all(players.map((_,i)=>mobile(i,'poll')))
+    const choices=hands.map(({state:{tick}})=>{
+      const source=hands.find(hand=>hand.state.i===tick.source)
+      return TickGame.solve(module,tick.question,source.state.tick.clue,roomHints)
+    })
+    if(module==='safe'){
+      const request=await mobile(0,'inspect',version)
+      assert.equal(request.state.version,version)
+      assert.equal(request.state.tick.inspected,true)
+      assert.equal('inspections' in request.state.tick,false)
+      const host=await tv.send({op:'poll',code,key})
+      assert.equal(host.state.tick.inspections,1)
+      assert.equal(host.state.version,version)
+      assert.ok((await mobile(0,'tick',version,{choice:choices[0][0],attempt:0})).error)
+      assert.ok((await mobile(0,'tick',version,{choice:choices[0].slice(0,2),attempt:0})).error)
+    }
+    const results=await Promise.all(choices.map((choice,i)=>mobile(i,'tick',version,{choice,attempt:0})))
+    assert.ok(results.every(result=>!result.error))
+    const state=(await tv.send({op:'poll',code,key})).state
+    assert.equal(state.version,++version)
+    assert.deepEqual(state.tick.roomHints,roomHints)
+    if(module==='wires'){
+      assert.equal(state.tick.status,'won')
+      assert.deepEqual(Array.from(state.tick.cut).sort(),[0,1,2,3,4])
+    }
+  }
+  for(const secret of ['roomHints','"serial"','"wall"','"cables"','"uvMarks"',key]) assert.ok(!wire.join('').includes(secret))
 })
 
 test('Försenad avläsning, samtidig teckning och en ny mobilflik behåller samma spelstatus',async t=>{

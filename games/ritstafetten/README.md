@@ -2,9 +2,25 @@
 
 3–8 spelare på varsin mobil. Alla spelar utan poäng. [Så här startar ni ett rum](../../README.md).
 
-1. Alla börjar samtidigt med varsitt hemligt uppdrag. Rita utan bokstäver. Välj penna och färg, tryck på pricken för att byta tjocklek och skicka bilden när du är klar.
+1. Alla börjar samtidigt med varsitt hemligt uppdrag. Rita utan bokstäver och skicka bilden när du är klar. Varje omgång får olika figurer och motiv.
 2. Nästa person får bara bilden och skriver sin gissning. Nästa får bara gissningen och ritar. Alla bidrar en gång till varje kedja.
-3. När alla kedjor är klara visar värden på TV:n hur varje uppdrag har förändrats. Bläddra med vänster- och högerpil eller visa en hel kedja åt gången.
+3. När alla kedjor är klara visar värden på TV:n hur varje uppdrag har förändrats.
+
+## På mobilen
+
+- Välj en färg och tryck på pricken för att växla mellan tunn, mellan och tjock penna. Tjockleken gäller också suddet.
+- Välj **Fyll** och tryck i en sluten yta. Om färgen rinner ut kan du ångra och täppa till glipan. Tryck på **Fyll** igen för att rita vidare.
+- **Ångra** och **Gör om** fungerar även efter fyllning, sudd och rensning. På datorn fungerar också ⌘Z eller Ctrl+Z. Håll ner Skift samtidigt för att göra om.
+
+I ett TV-rum sparas utkastet i mobilens flik tills svaret har tagits emot eller uppdraget byts ut. Vid omladdning i samma flik får du tillbaka din bild och upp till 40 redigeringar. Extra detaljrika bilder kan ha färre sparade steg. När du skickar bilden får nästa spelare bara den färdiga teckningen.
+
+## På TV:n
+
+Bläddra med vänster- och högerpil eller välj **Spela upp**. Bildspelet stannar till vid varje hel kedja och pausar efter den sista. Välj **Pausa**, bläddra själv eller tryck på ett kort för att förstora det.
+
+**Hela kedjan** visar alla bidrag och namn på en gång. **Visa paret** går tillbaka till de två sista korten. I förstoringen bläddrar du bland de kort som redan syns.
+
+Spelar ni med mobiler kan ni stämpla **Haha!**, **Snyggt!** eller **Va?!** en gång per visat steg. TV:n visar hur många som valt varje stämpel utan att avslöja vem. Så fort värden bläddrar får alla stämpla igen. Det är frivilligt och värden behöver aldrig vänta.
 
 ## Om en spelare står över
 

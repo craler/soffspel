@@ -15,6 +15,10 @@ const TickMini = (() => {
     Låga: `
       <path fill="#ff954a" d="M44 31Q59 39 59 54Q64 51 64 44C84 75 55 89 39 81Q20 73 28 51L35 58Q33 49 42 40Z"/>
       <path fill="#fff0b0" d="M47 52C47 61 34 65 39 76C45 88 64 76 47 52Z"/>`,
+    Stjärna: '<path fill="#ffe17c" d="M47 29 55 48 76 48 60 61 66 82 47 70 28 82 34 61 18 48 39 48Z"/>',
+    Måne: '<path fill="#bcceff" d="M55 32A26 26 0 1 0 72 69Q52 75 44 59T55 32"/>',
+    Krona: '<path fill="#ffa8d5" d="M20 40 37 53 47 32 57 53 74 40 67 70H27ZM27 74H67V82H27Z"/>',
+    Nyckel: '<path fill="#b9f998" d="M41 62a17 17 0 1 1 8 8L35 84H23V72Zm10-13a6 6 0 1 0 12 0 6 6 0 1 0-12 0Z"/><path d="M26 70h-6v10h12V68Z"/>',
     Timglas: `
       <path fill="#aff7e9" d="M27 34H67V42H63Q63 52 54 58Q63 64 63 74H67V82H27V74H31Q31 64 40 58Q31 52 31 42H27ZM39 42Q39 50 47 54Q55 50 55 42ZM39 74H55Q55 67 47 62Q39 67 39 74Z"/>`
   }
@@ -41,5 +45,8 @@ const TickMini = (() => {
     </svg>`
   }
 
-  return {bomb}
+  function symbol(mark) {
+    return `<svg aria-hidden="true" viewBox="15 26 64 64" fill="#ffe5a0" fill-rule="evenodd">${Object.hasOwn(marks,mark)?marks[mark]:''}</svg>`
+  }
+  return {bomb,symbol}
 })()

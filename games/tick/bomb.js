@@ -1,6 +1,7 @@
 // Three.js 0.160.1 (MIT) laddas lokalt först när värden öppnar TICK!
 const TickBomb = (() => {
   const turn = Math.PI * 2
+  const rupture = .156, blastDuration = 2.6
   const pad = n => String(n).padStart(2, '0')
   const wickLength = seconds => Math.max(.12, Math.min(1, .12 + .88 * seconds / 30))
   const digits = ['012345', '12', '01643', '01623', '5612', '05623', '056423', '012', '0123456', '012356']
@@ -108,61 +109,280 @@ const TickBomb = (() => {
     ctx.restore()
   }
 
-  function illustration(c, screen, state, cold) {
-    const dark = '#1c1916'
+
+  // Kabelnumren går från vänster till höger. Spelreglerna skickar index från noll.
+  const palette = ['#f64235', '#36a5ff', '#ffd33e', '#30d58b', '#cb81fc', '#ff8e31', '#f8f2de', '#ff64b7']
+  const modules = {timers: '#ffac48', radar: '#69ec90', pairs: '#ca9cff',
+    pressure: '#ffca76', gears: '#b3f5fd', fuses: '#ffa450', punch: '#ffe6ad', radio: '#d8aaff',
+    route: '#a2f5c2', signal: '#4bcdf9', switches: '#ffd258', safe: '#fff3d4', wires: '#ff8145'}
+  const layouts = [
+    {y: -.328, clock: .204, front: 1.074, back: 1.038, instrument: .762, dial: .802, yaw: -.062},
+    {y: -.152, clock: .068, front: .859, back: .687, instrument: .731, dial: .786, yaw: -.19},
+    {y: -.044, clock: .063, front: 1.034, back: .998, instrument: .736, dial: 1.08, yaw: .071},
+    {y: -.152, clock: .172, front: .667, back: .489, instrument: .708, dial: .497, yaw: -.084}
+  ]
+  const clamp = (x, min, max) => Math.max(min, Math.min(max, x))
+  const mix = (a, b, t) => a + (b - a) * t
+
+  function configuration(data = {}) {
+    const count = clamp(Math.trunc(data.count) || 4, 2, 8)
+    const model = Number.isInteger(data.model) && layouts[data.model] ? data.model : 0
+    const serial = /^\d{3}$/.test(data.serial) ? String(data.serial) : '000'
+    const seed = data.seed & 65535
+    const colors = palette.slice(0, count).map((value, i) => {
+      const color = data.colors?.[i]
+      return /^#[0-9a-f]{6}$/i.test(color) ? color : value
+    })
+    const active = !!data.active
+    const module = Object.hasOwn(modules, data.module) ? data.module : active ? 'wires' : 'timers'
+    const cut = colors.reduce((mask, _, i) => data.cut?.includes(i) ? mask | (1 << i) : mask, 0)
+    return {model, seed, serial, count, colors, active, cut, module, key: [model, seed, count, serial, ...colors].join('/')}
+  }
+
+  function surfaceAt(model, x, y) {
+    if (model === 1) return .622
+    if (model === 3) return .364
+    if (model === 2) {
+      const drum = .896 ** 2 - x*x
+      const tank = .185 ** 2 - (Math.abs(x)-1.032) ** 2
+      return Math.sqrt(Math.max(0, drum, tank)) + .014
+    }
+    return Math.sqrt(Math.max(.01, 1 - y*y - x*x))
+  }
+
+  // Klassikerns kablar samlas mot mitten. Skåpets går till två mässingsplintar,
+  // reaktorns ut till sidocellerna och klockans siffror följer urtavlans båge.
+  function cable(state, i) {
+    const {model, count, seed} = state
+    const {clock, front} = layouts[model]
+    const ratio = 2 * i / (count - 1) - 1
+    const sign = Math.sign(ratio)
+    const x = ratio * (model === 3 ? Math.min(.73, .39 + count * .07) :
+      Math.min(.729, .07 + (count - 1) * (model === 2 ? .14 : .18)))
+    let top = clock - .466, bottom = -.844 + .17 * x*x
+    let end = x * .812, base = front
+    if (model === 1) {
+      end = sign * (.13 + .62 * Math.abs(ratio))
+      bottom = -.839
+    } else if (model === 2) {
+      end = sign * (Math.abs(ratio) === 1 ? 1.03 : .275 + .59 * Math.abs(ratio))
+      bottom = -.936 + .194 * ratio * ratio
+    } else if (model === 3) {
+      base = .49
+      top = -.836 + .392 * x*x
+      bottom = -.273
+      end = .757 * x
+    }
+    const depth = surfaceAt(model, end, bottom) + (model === 1 || model === 3 ? .086 : 0)
+    const phase = seed * 1.137 + i * 1.58
+    const sway = (.032 + .008 * (8 - count)) * Math.cos(phase)
+    const bend = .032 * Math.sin(seed * .13 + i * .53)
+
+    // En gemensam kurva för hel kabel. Efter klipp fjädrar ändarna isär
+    // medan den första biten vid respektive metallfäste ligger still.
+    function point(t, side = 0) {
+      const pull = side * Math.pow(1 - Math.abs(2 * t - 1), 2)
+      const u = t - pull * (model === 2 ? .199 : .165)
+      const rise = Math.sin(u * Math.PI)
+      const slack = sway * rise + bend * Math.sin(turn * u)
+      let px = mix(x, end, u) + slack
+      let py = mix(top, bottom, u)
+      if (model === 1) px += sign * .085 * rise
+      if (model === 2) {
+        px = mix(x, end, u*u*(3-2*u)) + .5 * slack
+        py -= .084 * rise
+      }
+      if (model === 3) px -= ratio * .068 * rise + .3 * slack
+      px += (count > 6 ? .02 : .034) * pull
+      // På väckarklockan går kabeln bakom siffran och in mot urtavlan.
+      const arch = model === 1 ? rise * rise : rise
+      const pz = model === 3 ? .452 + .165 * rise * rise
+        : mix(base + .024, depth + .043, u) + (.19 + .041 * Math.cos(phase)) * arch
+      const lift = model === 3 ? .049 : .092
+      return [px, py, Math.max(pz, surfaceAt(model, px, py) + .04) + lift * Math.abs(pull)]
+    }
+    return {x, end, top, bottom, depth, base, point, radius: count > 6 ? .035 : .041}
+  }
+
+  function recoil(age) {
+    return age >= .56 ? 1 : 1 - Math.cos(age * 26) * Math.exp(-age * 9)
+  }
+
+  // Sliten mässingsskylt. Varje siffra trycks separat så även inledande nollor syns.
+  function serialPlate(serial) {
+    const c = canvas(1024, 512)
     const ctx = c.getContext('2d')
-    ctx.setTransform(c.width / 800, 0, 0, c.height / 800, 0, 0)
-    ctx.clearRect(0, 0, 800, 800)
-    const circle = (x, y, r, fill) => {
+    const brass = ctx.createLinearGradient(0, 0, 970, 440)
+    for (const [offset, color] of [[0,'#a7804d'], [.27,'#f1d59f'], [.58,'#c7a36f'], [.87,'#f0d7a7'], [1,'#b48445']])
+      brass.addColorStop(offset, color)
+    ctx.fillStyle = brass
+    ctx.fillRect(0, 0, 1024, 512)
+    ctx.strokeStyle = ctx.fillStyle = '#2c2116'
+    ctx.lineWidth = 6
+    ctx.strokeRect(17, 17, 990, 478)
+    ctx.fillRect(17, 127, 990, 5)
+    ctx.textAlign = 'center'
+    ctx.font = 'bold 67px Arial,sans-serif'
+    ctx.fillText('S E R I E N R', 512, 97)
+    for (const x of [70, 789]) {
+      for (let i = 0; i < 4; i++) {
+        const p = x + 47 * i
+        ctx.beginPath()
+        ctx.moveTo(p, 103)
+        ctx.lineTo(p + 28, 42)
+        ctx.lineTo(p + 52, 42)
+        ctx.lineTo(p + 24, 103)
+        ctx.fill()
+      }
+    }
+    ctx.font = '900 398px Arial,sans-serif'
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = '#fff6db'
+      ctx.fillText(serial[i], 220 + 296 * i, 460)
+      ctx.fillStyle = '#19160f'
+      ctx.fillText(serial[i], 216 + 296 * i, 454)
+    }
+    for (let i = 0; i < 8600; i++) {
+      ctx.fillStyle = i % 3 ? '#1d170f37' : '#fff3d038'
+      ctx.fillRect((i * 239 % 8191) / 8, (i * i * 41 % 8191) / 16, i % 32 ? 3 : 38, 1.5)
+    }
+    return c
+  }
+
+  function socket(ctx, x, y, radius, state, index) {
+    const color = state.colors[index]
+    const cut = state.cut & (1 << index)
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(radius / 64, radius / 64)
+    for (const [r, fill] of [[64, '#171411'], [60, cut ? '#68ecad' : color],
+      [51, state.active && !cut ? color : '#141619']]) {
       ctx.fillStyle = fill
+      ctx.beginPath()
+      ctx.arc(0, 0, r, 0, turn)
+      ctx.fill()
+    }
+    const glass = ctx.createLinearGradient(-7,-57,0,57)
+    glass.addColorStop(0,'#fff8cd88')
+    glass.addColorStop(.24,'#ffffff0d')
+    glass.addColorStop(.48,'#ffffff00')
+    glass.addColorStop(.89,'#14080116')
+    glass.addColorStop(1,'#0805047a')
+    ctx.fillStyle = glass
+    ctx.fill()
+    ctx.fillStyle = cut ? '#8df9c4' : state.active ? '#0a0a09' : '#fffaf0'
+    ctx.textAlign = 'center'
+    ctx.font = '900 89px Arial,sans-serif'
+    ctx.fillText(String(index + 1), 0, 32)
+    ctx.restore()
+  }
+
+  // Systemlampan i centrum av instrumentet byter både symbol och färg.
+  function instrument(ctx, state) {
+    const fail = state.status === 'lost', won = state.status === 'won'
+    const color = won ? '#57f5ab' : fail ? '#ff4a26' : modules[state.module]
+    ctx.save()
+    ctx.fillStyle = '#0c1110'
+    ctx.fillRect(0, 0, 128, 128)
+    ctx.translate(64, 64)
+    ctx.strokeStyle = ctx.fillStyle = ctx.shadowColor = color
+    ctx.shadowBlur = 12
+    ctx.lineWidth = 9
+    ctx.lineCap = ctx.lineJoin = 'round'
+    const line = (...points) => {
+      ctx.beginPath()
+      for (let i = 0; i < points.length; i += 2) ctx.lineTo(points[i], points[i+1])
+      ctx.stroke()
+    }
+    const circle = (x, y, r) => {
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, turn)
+      ctx.stroke()
+    }
+    if (won) line(-33,0, -8,24, 34,-23)
+    else if (fail) { line(-23,-23,23,23); line(-23,23,23,-23) }
+    else switch (state.module) {
+      case 'timers': circle(0,0,37); line(0,-22,0,0,16,9); break
+      case 'radar': circle(0,0,38); circle(0,0,16); line(0,0,29,-29); break
+      case 'pressure':
+        ctx.beginPath()
+        ctx.arc(0,10,39,Math.PI*.82,Math.PI*2.18)
+        ctx.stroke()
+        line(-18,24,18,-8)
+        circle(0,9,5)
+        break
+      case 'gears':
+        circle(0,0,29)
+        circle(0,0,8)
+        for (let i=0;i<8;i++) { line(0,30,0,41); ctx.rotate(turn/8) }
+        break
+      case 'fuses':
+        line(-34,28,-24,11,0,11,13,-13)
+        for (let i=0;i<5;i++) {
+          const a = i * turn / 5
+          line(13+18*Math.cos(a),-13+18*Math.sin(a),13+28*Math.cos(a),-13+28*Math.sin(a))
+        }
+        break
+      case 'punch':
+        line(-37,-28,18,-28,37,-9,37,28,-37,28,-37,-28)
+        for (const [x,y] of [[-21,-9],[0,-9],[-21,9],[20,9]]) ctx.fillRect(x-5,y-5,10,10)
+        break
+      case 'radio':
+        ctx.fillRect(-6,-6,12,12)
+        for (const r of [22,39]) for (const a of [0,Math.PI]) {
+          ctx.beginPath()
+          ctx.arc(0,0,r,a-.79,a+.79)
+          ctx.stroke()
+        }
+        break
+      case 'route': line(-33,32,-33,-2,0,-2,0,-29,32,-29); circle(32,-29,6); break
+      case 'signal': line(-41,2,-23,2,-11,-31,9,31,20,2,41,2); break
+      case 'pairs': circle(-17,-9,21); circle(17,9,21); break
+      case 'safe': ctx.strokeRect(-25,-4,50,37); line(-15,-4,-15,-28,15,-28,15,-4); break
+      case 'switches':
+        for (const i of [-1,0,1]) {
+          line(24*i,-28,24*i,28)
+          line(24*i-8,i ? -10 : 10,24*i+8,i ? -10 : 10)
+        }
+        break
+      case 'wires': circle(-21,22,12); circle(21,22,12); line(-14,12,24,-33); line(14,12,-24,-33)
+    }
+    ctx.restore()
+  }
+
+  // Filvisning och TV-skärmar utan fungerande WebGL. I detta läge ritas
+  // sidbytet med två vyer och samma läsbara klocka, kabelfärger och skylt.
+  function illustration(c, screen, frame, cold) {
+    const {state, angle, reduced, now, age} = frame
+    const {model, seed, status, seconds} = state
+    const {clock, dial, y, front, instrument: center} = layouts[model]
+    const ctx = c.getContext('2d')
+    const s = 800 / 2.78
+    const dark = '#151516', gold = '#c59d62'
+    const rect = (x, y, w, h, r, color) => {
+      ctx.fillStyle = color
+      ctx.beginPath()
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, r)
+      else ctx.rect(x, y, w, h)
+      ctx.fill()
+    }
+    const circle = (x, y, r, color) => {
+      ctx.fillStyle = color
       ctx.beginPath()
       ctx.arc(x, y, r, 0, turn)
       ctx.fill()
     }
-    const rect = (x, y, w, h, radius, fill) => {
-      ctx.fillStyle = fill
-      ctx.beginPath()
-      if (ctx.roundRect) ctx.roundRect(x, y, w, h, radius)
-      else ctx.rect(x, y, w, h)
-      ctx.fill()
+    const metal = (x, w, stops) => {
+      const grad = ctx.createLinearGradient(x, 0, x + w, 0)
+      stops.forEach((value,i) => grad.addColorStop(i / (stops.length-1),value))
+      return grad
     }
-    const metal = ctx.createLinearGradient(0, 180, 0, 750)
-    const gold = ctx.createLinearGradient(375, 0, 558, 0)
-    metal.addColorStop(0, '#aa9e86')
-    metal.addColorStop(.35, '#635748')
-    metal.addColorStop(.8, '#111113')
-    metal.addColorStop(1, '#0f0d0b')
-    gold.addColorStop(0, '#472f1c')
-    gold.addColorStop(.3, '#dfb87b')
-    gold.addColorStop(.6, '#956232')
-    gold.addColorStop(1, '#301d0d')
-    ctx.lineCap = 'butt'
-    ctx.beginPath()
-    let x, y
-    for (let i = 0; i <= 50; i++) {
-      const t = wickLength(state.seconds) * i / 50, u = 1 - t
-      x = 460*u**3 + 3*470*u*u*t + 3*570*u*t*t + 658*t**3
-      y = 163*u**3 + 3*166*u*t*t + 115*t**3
-      ctx.lineTo(x, y)
+    ctx.clearRect(0,0,800,800)
+    if (status === 'lost' && age >= rupture) {
+      wreck2D(ctx,screen,age,state)
+      if (age < blastDuration) burst2D(ctx,age)
+      return
     }
-    for (const [width, stroke] of [[40, dark], [31, '#735336'], [30, '#b99465']]) {
-      ctx.lineWidth = width
-      ctx.strokeStyle = stroke
-      if (width === 30) ctx.setLineDash([9, 13])
-      ctx.stroke()
-    }
-    ctx.setLineDash([])
-    if (state.status === 'playing') flare(ctx, x, y, 86, 0)
-    ctx.save()
-    ctx.translate(459, 165)
-    ctx.rotate(.21)
-    ctx.translate(-459, -165)
-    rect(420, 125, 78, 40, 16, dark)
-    rect(375, 135, 168, 96, 17, gold)
-    for (let i = 0; i < 10; i++) rect(382 + i * 16, 149, 7, 37, 3, '#320c0077')
-    rect(356, 193, 205, 39, 18, dark)
-    rect(356, 187, 205, 22, 10, gold)
-    ctx.restore()
     ctx.save()
     ctx.translate(423, 772)
     ctx.scale(1, .075)
@@ -171,44 +391,217 @@ const TickBomb = (() => {
     shade.addColorStop(1, '#00000000')
     circle(0, 0, 337, shade)
     ctx.restore()
-    const shell = ctx.createRadialGradient(240, 318, 0, 400, 489, 285)
-    shell.addColorStop(0, '#bc9d76')
-    shell.addColorStop(.36, cold ? '#40444a' : '#54493f')
-    shell.addColorStop(.8, cold ? '#1a2126' : '#1b1918')
-    shell.addColorStop(.97, '#0e0e0f')
-    shell.addColorStop(1, '#29282a')
-    circle(400, 489, 288, metal)
-    circle(400, 489, 284, shell)
     ctx.save()
-    ctx.translate(400, 489)
-    ctx.rotate(.026)
-    ctx.translate(-400, -489)
-    ctx.strokeStyle = dark
-    ctx.lineWidth = 6
-    for (const [y, w] of [[315, 220], [683, 205]]) {
+    ctx.translate(400, 400 - s*y)
+    const back = Math.cos(angle) < 0
+    const width = Math.abs(Math.cos(angle))
+    const steel = metal(-302,604,['#302a25','#a68a62','#514534','#151310','#323538','#68737b','#211d1a'])
+    const casing = metal(-280,560,['#181718','#514034','#292925','#141516',cold?'#263948':'#232526'])
+    const copper = metal(-302,604,['#79412b','#e6a668','#974519','#814532','#ca8053'])
+    if (model === 0) {
+      ctx.save()
+      ctx.scale(Math.cos(angle), 1)
+      ctx.translate(-400,-489)
+      const cap = ctx.createLinearGradient(375, 0, 558, 0)
+      cap.addColorStop(0, '#472f1c')
+      cap.addColorStop(.3, '#dfb87b')
+      cap.addColorStop(.6, '#956232')
+      cap.addColorStop(1, '#301d0d')
+      ctx.lineCap = 'butt'
       ctx.beginPath()
-      ctx.moveTo(400 - w, y)
-      ctx.quadraticCurveTo(400, y + 34, 400 + w, y)
-      ctx.stroke()
-      for (const dx of [-.8, -.33, .33, .8])
-        circle(400 + w * dx, y + (y < 400 ? -11 : 36), 8, '#998268')
+      let x, y
+      for (let i = 0; i <= 50; i++) {
+        const t = wickLength(state.seconds) * i / 50, u = 1 - t
+        x = 460*u**3 + 3*470*u*u*t + 3*570*u*t*t + 658*t**3
+        y = 163*u**3 + 3*166*u*t*t + 115*t**3
+        ctx.lineTo(x, y)
+      }
+      for (const [width, stroke] of [[40, dark], [31, '#735336'], [30, '#b99465']]) {
+        ctx.lineWidth = width
+        ctx.strokeStyle = stroke
+        if (width === 30) ctx.setLineDash([9, 13])
+        ctx.stroke()
+      }
+      ctx.setLineDash([])
+      if (state.status === 'playing') flare(ctx, x, y, 86, frame.time)
+      ctx.save()
+      ctx.translate(459, 165)
+      ctx.rotate(.21)
+      ctx.translate(-459, -165)
+      rect(420, 125, 78, 40, 16, dark)
+      rect(375, 135, 168, 96, 17, cap)
+      for (let i = 0; i < 10; i++) rect(382 + i * 16, 149, 7, 37, 3, '#320c0077')
+      rect(356, 193, 205, 39, 18, dark)
+      rect(356, 187, 205, 22, 10, cap)
+      ctx.restore()
+      ctx.restore()
+      const shell = ctx.createRadialGradient(-160,-156,0,0,0,285)
+      shell.addColorStop(0,'#bc9d76')
+      shell.addColorStop(.36,cold ? '#40444a' : '#54493f')
+      shell.addColorStop(.84,'#141316')
+      shell.addColorStop(1,'#282726')
+      circle(0,0,288,steel)
+      circle(0,0,284,shell)
+      for (const [cy, w] of [[-170,224],[207,194]]) {
+        ctx.beginPath()
+        ctx.moveTo(-w,cy)
+        ctx.quadraticCurveTo(0,cy+18,w,cy)
+        ctx.strokeStyle = dark
+        ctx.lineWidth = 6
+        ctx.stroke()
+      }
+    } else if (model === 1) {
+      ctx.scale(.62 + .38 * width,1)
+      for (const x of [-219,219]) rect(x-32,302,64,31,9,dark)
+      rect(-157,-376,314,112,23,steel)
+      rect(-122,-340,244,76,15,dark)
+      for (let i=-5;i<=5;i++) rect(i*19-3,-377,6,40,2,dark)
+      rect(-302,-277,604,593,39,steel)
+      rect(-281,-260,562,548,31,dark)
+      rect(-269,-247,538,523,20,['#234a4d','#632816','#394036','#2f3944'][seed%4])
+      for (const x of [-281,281]) for (const side of [-1,1]) {
+        rect(x-22,side*129-51,44,102,12,metal(x-22,44,['#191b1d','#9e7149','#241d15']))
+        for (const dy of [-43,0,37]) rect(x-24,side*129+dy,48,9,3,gold)
+        rect(x-48,side*248-39,96,86,17,steel)
+        circle(x,side*248,19,dark)
+        circle(x,side*248,12,gold)
+      }
+      for (const side of [-1,1]) for (let i=0;i<4;i++) rect(side*(182+15*i)-4,-220,8,47,3,dark)
+    } else if (model === 2) {
+      const glow = status === 'lost' ? '#502324'
+        : ['#27edff','#aaf342','#56ffae','#9587ff','#ff9b27','#ff6397'][seed % 6]
+      rect(-261,-317,522,665,49,casing)
+      rect(-231,-352,462,77,32,steel)
+      for (let i = -7; i <= 7; i++) {
+        const x = i * 33
+        rect(x-11,-270,22,109,9,metal(x-11,22,[dark,glow,glow,dark]))
+        rect(x-13,-270,26,10,3,copper)
+        rect(x-13,-170,26,10,3,copper)
+      }
+      for (const cy of [-315,-293,-157,283,318])
+        rect(-276,cy,552,21,10,steel)
+      for (const x of [-299,299]) {
+        rect(x-46,-236,92,513,23,metal(x-45,90,[dark,'#976532',dark]))
+        rect(x-45,-163,90,365,7,metal(x-45,90,[dark,glow,'#ffffff95',glow,dark]))
+        for (const cy of [-165,-100,103,193]) rect(x-48,cy,96,15,6,steel)
+      }
+    } else {
+      ctx.scale(.54 + .46 * width,1)
+      circle(0,-283,91,steel)
+      circle(0,-283,82,dark)
+      rect(-6,-340,12,64,5,steel)
+      rect(-33,-344,66,23,9,copper)
+      for (const side of [-1,1]) {
+        ctx.save()
+        ctx.translate(side*180,-268)
+        ctx.rotate(side*.42)
+        ctx.beginPath()
+        ctx.ellipse(0,0,120,88,0,Math.PI,turn)
+        const bell = ctx.createRadialGradient(-42,-53,1,-29,-45,106)
+        bell.addColorStop(0,'#fff6bb')
+        bell.addColorStop(.21,'#efb269')
+        bell.addColorStop(.72,'#b76735')
+        bell.addColorStop(1,'#6b3422')
+        ctx.fillStyle = bell
+        ctx.fill()
+        rect(-122,-8,244,14,7,gold)
+        rect(-15,-101,30,18,6,dark)
+        ctx.restore()
+        ctx.save()
+        ctx.translate(side*167,211)
+        ctx.rotate(-side*.43)
+        rect(-24,0,48,129,15,metal(-24,48,['#643418','#ffba7d','#764027']))
+        rect(-29,114,58,18,6,dark)
+        ctx.restore()
+      }
+      circle(0,0,301,copper)
+      circle(0,0,278,dark)
+      for (let i=0;i<60;i++) {
+        ctx.rotate(turn/60)
+        rect(-3,-264,6,i%5 ? 12 : 25,2,gold)
+      }
     }
-    rect(154, 360, 492, 265, 48, dark)
-    rect(161, 356, 478, 256, 46, metal)
-    rect(166, 362, 468, 244, 44, '#1a1815')
-    rect(193, 391, 414, 186, 16, dark)
-    ctx.drawImage(screen, 201, 402, 398, 164)
-    for (const x of [192, 608]) for (const y of [384, 582]) {
-      circle(x, y, 12, dark)
-      circle(x, y, 9, '#906036')
-      rect(x - 6, y - 2, 12, 4, 2, dark)
-    }
-    for (let i = 0; i < 3; i++) {
-      rect(295 + 72 * i, 644, 66, 31, 12, '#544d45')
-      const on = i < Math.round(3 * state.progress)
-      rect(301 + 72 * i, 650, 54, 19, 9, on ? '#45af79' : dark)
+
+    ctx.save()
+    ctx.translate(Math.sin(angle) * (back?-1:1) * 144,0)
+    ctx.scale(Math.max(.01,width),1)
+    if (back) {
+      rect(-209,-111,418,237,19,dark)
+      rect(-202,-104,404,217,14,steel)
+      ctx.drawImage(state.plate,-182,-85,364,182)
+    } else {
+      const cy = s*(.096*dial-center)
+      circle(0,cy,model ? 62 : 44,steel)
+      if (model === 1 || model === 2) {
+        circle(0,cy,57,dark)
+        ctx.save()
+        ctx.translate(0,cy)
+        for (let i=0;i<36;i++) {
+          ctx.rotate(turn/36)
+          rect(-2,-54,4,i%3 ? 6 : 12,1,i%12===0 ? gold : '#cbbda3')
+        }
+        ctx.restore()
+      }
+      circle(0,cy,38,dark)
+      ctx.save()
+      ctx.translate(-33,cy-33)
+      ctx.scale(66/128,66/128)
+      ctx.beginPath()
+      ctx.arc(64,64,64,0,turn)
+      ctx.clip()
+      instrument(ctx,state)
+      ctx.restore()
+      for (const [j,x] of [-150,-106,106,150].entries()) {
+        rect(x-16,cy-10,32,23,8,dark)
+        rect(x-12,cy-6,24,15,6,j < Math.round(4*state.progress) ? '#59efb9'
+          : status === 'playing' && j === Math.round(4*state.progress) ? modules[state.module] : '#342e24')
+      }
+      const py = s*(.096*front-clock)
+      rect(-243,py-108,486,222,39,dark)
+      rect(-238,py-106,476,211,37,steel)
+      rect(-232,py-97,464,195,31,'#1a1815')
+      rect(-198,py-85,396,170,11,dark)
+      ctx.drawImage(screen,-191,py-79,382,158)
+      for (const x of [-214,214]) for (const offset of [-73,73]) {
+        circle(x,py+offset,11,gold)
+        rect(x-7,py+offset-2,14,4,2,dark)
+      }
+      ctx.lineCap = 'round'
+      const first = cable(state, 0)
+      const w = s * Math.abs(model === 3 ? first.end : first.x)
+      const bar = s * (model === 3 ? .096 * first.depth - first.bottom : .096 * first.base - first.top)
+      rect(-w-24,bar-20,2*w+48,38,12,model === 3 ? copper : steel)
+      if (model === 1) for (const x of [-130,130]) rect(x-104,243,208,37,8,copper)
+      state.colors.forEach((color,i) => {
+        const wire = cable(state,i)
+        const cut = state.cut & (1 << i)
+        const elapsed = reduced ? Infinity : now - state.cutAt[i]
+        const open = cut ? recoil(elapsed) : 0
+        const point = (t,side) => {
+          const [x,y,z] = wire.point(t,side*open)
+          return [s*x,s*(.096*z-y)]
+        }
+        const [x,y] = point(0,0)
+        const [bx,by] = point(1,0)
+        circle(bx,by,22,dark)
+        circle(bx,by,18,gold)
+        for (const side of cut ? [-1,1] : [0]) {
+          ctx.beginPath()
+          for (let k=0;k<=16;k++) ctx.lineTo(...point(cut ? (1-side)/4+k/32 : k/16,side))
+          for (const [w, stroke] of [[33,'#04030460'],[26,'#0e0b0c'],[21,color],[5,'#fff6']]) {
+            ctx.lineWidth = w
+            ctx.strokeStyle = stroke
+            ctx.stroke()
+          }
+          if (cut) circle(...point(.5,side),5,'#ffc075')
+        }
+        if (cut && elapsed < .32) flare(ctx,...point(.5,0),60,elapsed)
+        socket(ctx,x,y,29,state,i)
+      })
     }
     ctx.restore()
+    ctx.restore()
+    if (status === 'lost') burst2D(ctx,age)
   }
 
   // Repad svartlack och porig gjutjärnsyta. En enda gråskaletextur står för
@@ -288,14 +681,246 @@ const TickBomb = (() => {
       new T.MeshBasicMaterial({map, transparent: true, depthWrite: false}))
     ground.position.set(.09, -1.247, -1.2)
     scene.add(ground)
-    return map
+    return ground
   }
 
-  function build(T, surface, screen, context, cold) {
+  // Halvorna behåller sin geometri och delar tangent vid mitten. Vid ett
+  // klipp flyttas enbart hörnen i den kabeln, med samma fjäderkurva i reservvyn.
+  function halfCable(kit, wire, model, side, rubber) {
+    const {T, node, group, mesh, cylinder, black, tip, shade} = kit
+    const rows = 16, around = 12
+    const tube = new T.CylinderGeometry(1, 1, 1, around, rows, true)
+    const shadow = new T.PlaneGeometry(1, 1, 4, rows)
+    const colors = []
+    for (let i = 0; i <= rows; i++) {
+      for (const alpha of [0,.28,.59,.28,0]) colors.push(0,0,0,alpha)
+    }
+    shadow.setAttribute('color', new T.Float32BufferAttribute(colors, 4))
+    mesh(node, tube, rubber)
+    mesh(node, shadow, shade)
+    const cap = group(node)
+    cylinder(cap, wire.radius, .009, 0, black, around)
+    cylinder(cap, wire.radius * .46, .025, .014, tip, 8)
+    const normal = new T.Vector3(), right = new T.Vector3(), up = new T.Vector3()
+    const out = new T.Vector3(), center = new T.Vector3()
+    const axis = new T.Vector3(0,1,0)
+    const path = t => {
+      const start = wire.point(t)
+      const end = wire.point(t, side)
+      return start.map((p, i) => mix(p, end[i], last))
+    }
+    let last = -1
+    return (open) => {
+      if (open === last) return
+      last = open
+      cap.visible = open > .05
+      for (let i = 0; i <= rows; i++) {
+        const t = (side === 1 ? 0 : .5) + .5 * i / rows
+        center.fromArray(path(t))
+        up.fromArray(path(t - .001)).sub(normal.fromArray(path(t + .001))).normalize()
+        right.set(up.y, -up.x, 0).normalize()
+        out.crossVectors(right, up)
+        for (let j = 0; j <= around; j++) {
+          const index = i * (around + 1) + j
+          const a = turn * j / around
+          normal.copy(out).multiplyScalar(Math.cos(a)).addScaledVector(right, Math.sin(a))
+          tube.attributes.normal.setXYZ(index, normal.x, normal.y, normal.z)
+          normal.multiplyScalar(wire.radius).add(center)
+          tube.attributes.position.setXYZ(index, normal.x, normal.y, normal.z)
+        }
+        // Kontaktskuggan följer höljet, inte sladdens avstånd från kameran.
+        for (let j = 0; j <= 4; j++) {
+          const x = center.x + .028 + wire.radius * (j - 2)
+          const y = center.y - .033
+          const z = surfaceAt(model, x, y) + .008
+          shadow.attributes.position.setXYZ(i * 5 + j, x, y, z)
+        }
+        if (side === 1 ? i === rows : i === 0) {
+          cap.position.copy(center)
+          cap.quaternion.setFromUnitVectors(axis, up.multiplyScalar(-side))
+        }
+      }
+      tube.attributes.normal.needsUpdate = tube.attributes.position.needsUpdate = true
+      shadow.attributes.position.needsUpdate = true
+      tube.computeBoundingSphere()
+      shadow.computeBoundingSphere()
+    }
+  }
+
+  function buildWires(kit, state) {
+    const {T, node, mesh, group, plate, cylinder, ring, texture, brass, black, nickel, steel, repeat} = kit
+    const routes = state.colors.map((_, i) => cable(state, i))
+    const first = routes[0]
+    if (state.model !== 3) {
+      const rail = group(node, 0, first.top + .032, first.base)
+      const width = Math.abs(first.x) * 2 + .159
+      plate(rail, width, .15, .043, .392, .021, -.382, steel)
+      plate(rail, width, .126, .035, .039, .017, .015, black)
+    } else {
+      const rail = group(node, 0, first.bottom, first.depth)
+      plate(rail, Math.abs(first.end)*2+.14, .086, .022, .093, .015, -.085, brass)
+    }
+    if (state.model === 1) {
+      for (const sign of [-1, 1]) {
+        const base = group(node, .454 * sign, first.bottom)
+        plate(base, .737, .113, .034, .084, .019, .603, brass)
+        plate(base, .698, .075, .021, .051, .012, .657, black)
+      }
+    }
+    repeat(node, state.count, (part, i) => {
+      const {end, bottom, depth} = routes[i]
+      part.position.set(end, bottom, depth)
+      part.rotation.x = state.model === 3 ? 1.84 : 1.093
+    }, socketBase => {
+      cylinder(socketBase, .078, .104, 0, black, 8)
+      cylinder(socketBase, .072, .065, .035, nickel, 8)
+      ring(socketBase, .054, .012, .067, brass)
+      cylinder(socketBase, .045, .023, .074, black, 14)
+    })
+    repeat(node, state.count, (part, i) => {
+      const {x, top, base} = routes[i]
+      part.position.set(x, top, base)
+      part.rotation.x = Math.PI / 2
+    }, socketHead => {
+      cylinder(socketHead, .105, .21, -.018, black, 24)
+      cylinder(socketHead, .103, .061, .096, brass, 24)
+      ring(socketHead, .099, .008, .127, nickel)
+    })
+
+    const spark = canvas(128, 128)
+    flare(spark.getContext('2d'), 64, 64, 64, .4)
+    const glint = texture(spark)
+    const tip = new T.MeshStandardMaterial({color: 0xffc274, emissive: 0x7d3612, metalness: .48})
+    const shade = new T.MeshBasicMaterial({transparent: true, vertexColors: true, depthWrite: false, side: T.DoubleSide})
+    const parts = {...kit, tip, shade}
+    const wires = state.colors.map((color, i) => {
+      const wire = routes[i]
+      const {x, top, base} = wire
+      const rubber = new T.MeshPhysicalMaterial({color, roughness: .34, metalness: .042,
+        clearcoat: .57, clearcoatRoughness: .24, envMapIntensity: 1.36, emissive: color})
+      const topPiece = halfCable(parts, wire, state.model, 1, rubber)
+      const bottomPiece = halfCable(parts, wire, state.model, -1, rubber)
+      const label = canvas(128, 128)
+      const map = texture(label)
+      mesh(node, new T.CircleGeometry(.098, 32), new T.MeshBasicMaterial({map}), x, top, base + .132)
+      const spray = new T.Sprite(new T.SpriteMaterial({map: glint, depthWrite: false}))
+      spray.position.fromArray(wire.point(.5))
+      spray.position.z += .137
+      node.add(spray)
+      let last
+      return ({state, now, reduced, pulse}) => {
+        const cut = !!(state.cut & (1 << i))
+        const age = reduced ? Infinity : now - state.cutAt[i]
+        const open = cut ? recoil(age) : 0
+        topPiece(open)
+        bottomPiece(open)
+        spray.visible = cut && age < .32
+        if (spray.visible) {
+          spray.material.opacity = 1 - age / .32
+          spray.scale.setScalar(.17 + age * 1.15)
+        }
+        rubber.emissiveIntensity = cut ? .056 : state.active ? .28 + pulse * .105 : .13
+        const appearance = +cut + 2 * state.active
+        if (last !== appearance) {
+          last = appearance
+          socket(label.getContext('2d'), 64, 64, 64, state, i)
+          map.needsUpdate = true
+        }
+      }
+    })
+    return frame => wires.forEach(update => update(frame))
+  }
+
+  function buildPanel(kit, state, screen, serial) {
+    const {T, node, plate, mesh, group, cylinder, ring, brass, black, nickel, trim, steel, material, texture, repeat} = kit
+    const {front, clock, instrument: y, dial, back} = layouts[state.model]
+
+    // Klockan, kontrollamporna och serienumret sitter på samma vridbara kropp.
+    const panel = group(node, 0, clock, front)
+    kit.clock = panel
+    plate(panel, 1.6, .69, .114, .31, .038, -.47, black)
+    plate(panel, 1.6, .679, .117, .038, .034, -.158, trim)
+    plate(panel, 1.564, .644, .094, .046, .033, -.115, steel)
+    plate(panel, 1.36, .558, .03, .014, .014, -.038, black)
+    mesh(panel, new T.PlaneGeometry(1.33, .545), new T.MeshBasicMaterial({map: screen}))
+    const rear = group(node, 0, .04, -back)
+    rear.rotation.y = Math.PI
+    plate(rear, 1.454, .812, .077, .31, .043, -.43, black)
+    plate(rear, 1.403, .773, .06, .063, .035, -.112, brass)
+    plate(rear, 1.306, .666, .024, .023, .009, -.039, black)
+    mesh(rear, new T.PlaneGeometry(1.268, .634), new T.MeshBasicMaterial({map: texture(serial)}))
+    for (const [holder, x, y, z] of [[panel, .739, .255, -.032], [rear, .674, .337, -.009]]) {
+      repeat(holder, 4, (screw, i) => {
+        const side = i < 2 ? -1 : 1, sign = i % 2 ? -1 : 1
+        screw.position.set(side * x, sign * y, z)
+        screw.rotation.x = Math.PI / 2
+        screw.rotation.y = side * sign * .663
+      }, screw => {
+        cylinder(screw, .047, .012, 0, black)
+        cylinder(screw, .038, .018, .012, nickel, 12)
+        ring(screw, .031, .006, .018, brass)
+        mesh(screw, new T.BoxGeometry(.061, .004, .011), black, 0, .021)
+      })
+    }
+    const gauge = group(node, 0, y, dial)
+    gauge.rotation.x = Math.PI / 2
+    cylinder(gauge, .147, .125, -.086, black)
+    ring(gauge, .128, .018, -.01, brass)
+    const icon = canvas(128, 128)
+    const map = texture(icon)
+    mesh(node, new T.CircleGeometry(.116, 40), new T.MeshBasicMaterial({map}), 0, y, dial + .006)
+    const lights = []
+    for (const index of [-2,-1,1,2]) {
+      const x = Math.sign(index) * (.231 + .145 * Math.abs(index))
+      const mount = group(node, x, y - .018, [Math.sqrt(Math.max(.01, 1 - x*x - (y-.018)**2)), .63, 1.027, .401][state.model])
+      if (state.model === 0) {
+        mount.rotation.y = x * .87
+        mount.rotation.x = -.52
+      }
+      plate(mount, .106, .076, .031, .044, .014, -.019, black)
+      const lamp = material(0x534736, .52, .26)
+      plate(mount, .089, .052, .019, .01, .008, .038, lamp)
+      lights.push(lamp)
+    }
+    let last
+    return ({state}) => {
+      const key = state.status + state.module + state.progress
+      if (key === last) return
+      last = key
+      instrument(icon.getContext('2d'), state)
+      map.needsUpdate = true
+      const ready = Math.round(state.progress * 4)
+      lights.forEach((lamp, i) => lamp.emissive.set(i < ready ? '#59efb9'
+        : i === ready && state.status === 'playing' ? modules[state.module] : '#000000'))
+    }
+  }
+
+  // Fötter, hörn och handtag byter plats i silhuetten när man vrider.
+  // Beräkna över- och underkant för varje form så att den vilar på bänken.
+  function verticalSpan(model, yaw, pitch) {
+    const c = Math.cos(pitch), s = Math.abs(Math.sin(pitch))
+    const depth = (x, z) => s * (x * Math.abs(Math.sin(yaw)) + z * Math.abs(Math.cos(yaw)))
+    if (model === 1) {
+      const edge = 1.055 * c + depth(1.14, .625)
+      return [Math.max(edge, 1.38 * c + depth(.58, .11)),
+        Math.max(edge, 1.145 * c + depth(.862, .44))]
+    }
+    if (model === 2) {
+      return [1.26 * c + .7 * s, Math.max(1.246 * c + .84 * s, 1.04 * c + depth(1.225, .19))]
+    }
+    if (model === 3) {
+      return [1.31 * c + depth(.876, .27), Math.max(1.062, 1.16 * c + depth(.8, .107))]
+    }
+    const fuse = 1.42 * c + Math.sin(yaw) * Math.sin(pitch) * .96 + .24
+    return [Math.max(1.19, fuse), 1 + .098 * Math.max(0, Math.sin(pitch) * Math.cos(yaw))]
+  }
+
+  function build(T, buildBody, surface, screen, context, cold) {
     const renderer = new T.WebGLRenderer({canvas: surface, context, antialias: true, alpha: true})
     const scene = new T.Scene()
     const grain = casting(T)
-    const shadow = tableShadow(T, scene)
+    const ground = tableShadow(T, scene)
+    const shadow = ground.material.map
     scene.environment = studio(T, cold)
     const camera = new T.OrthographicCamera(-1.39, 1.39, 1.39, -1.39, .1, 15)
     camera.position.z = 6
@@ -322,10 +947,40 @@ const TickBomb = (() => {
       part.position.set(x, y, z)
       return part
     }
-    const cylinder = (parent, r, h, y, mat, sides = 48) =>
+    // Likadana beslag får dela både geometri och ritanrop. Vid äldre WebGL
+    // används vanliga objekt med samma placering i stället för instanser.
+    const instancing = renderer.capabilities.isWebGL2 || renderer.extensions.has('ANGLE_instanced_arrays')
+    function repeat(parent, count, place, make) {
+      if (!instancing) {
+        for (let i = 0; i < count; i++) {
+          const part = group(parent)
+          place(part, i)
+          make(part)
+        }
+        return
+      }
+      const source = new T.Group()
+      make(source)
+      source.updateMatrixWorld()
+      const copies = Array.from({length: count}, (_, i) => {
+        const part = new T.Object3D()
+        place(part, i)
+        part.updateMatrix()
+        return part.matrix
+      })
+      const transform = new T.Matrix4()
+      source.traverse(part => {
+        if (!part.isMesh) return
+        const batch = new T.InstancedMesh(part.geometry, part.material, count)
+        copies.forEach((matrix, i) => batch.setMatrixAt(i, transform.multiplyMatrices(matrix, part.matrixWorld)))
+        parent.add(batch)
+      })
+    }
+    const cylinder = (parent, r, h, y, mat, sides = r < .1 ? 24 : 48) =>
       mesh(parent, new T.CylinderGeometry(r, r, h, sides), mat, 0, y)
     const ring = (parent, r, tube, y, mat) => {
-      const part = mesh(parent, new T.TorusGeometry(r, tube, 10, 80), mat, 0, y)
+      const part = mesh(parent, new T.TorusGeometry(r, tube, r < .2 ? 8 : 10,
+        r < .2 ? 32 : r < .6 ? 56 : 80), mat, 0, y)
       part.rotation.x = Math.PI / 2
       return part
     }
@@ -337,226 +992,546 @@ const TickBomb = (() => {
       shape.absarc(-a, -b, r, turn / 2, 3 * turn / 4)
       shape.absarc(a, -b, r, 3 * turn / 4, turn)
       return mesh(parent, new T.ExtrudeGeometry(shape, {
-        depth, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 5
+        depth, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: r < .05 ? 3 : 6
       }), mat, 0, 0, z)
     }
     const material = (color, roughness = .6, metalness = .52, relief = .001) =>
       new T.MeshStandardMaterial({color, roughness, metalness, envMapIntensity: 1.37,
         map: grain, bumpMap: grain, bumpScale: relief, roughnessMap: grain})
-    const shell = material(0x48494a, .86, .67, .0037)
-    const steel = material(0x393834, .72, .58, .0011)
-    const brass = material(0xcd9a52, .6, .78)
-    const copper = material(0x755337, .8)
-    const trim = material(0x72685a, .72)
-    const black = material(0x131414, 1, .12)
-    const nickel = material(0x958877, .62, .76)
-    // Baka in de mjuka kontaktskuggorna en gång utan extra renderingspass.
-    const sphere = new T.SphereGeometry(1, 112, 80)
-    const colors = []
-    const p = sphere.attributes.position
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i)
-      const underCap = x * Math.sin(.21) + y * Math.cos(.21)
-      const frame = z > .38 ? Math.max(Math.abs(x) - .81, Math.abs(y + .01) - .42) : 1
-      const shade = Math.min(1, Math.max(.18, Math.min(
-        (.944 - underCap) * 11, (1 - Math.abs(x)) * 14, (frame + .015) * 12
-      )))
-      colors.push(shade, shade, shade)
-    }
-    sphere.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-    shell.vertexColors = true
-    const node = group(scene, 0, -.34)
-    mesh(node, sphere, shell)
 
-    // Höljet med falsar och nitar.
-    for (const y of [-.67, .57]) {
-      const radius = Math.sqrt(1 - y * y)
-      ring(node, radius - .002, .015, y, black)
-      ring(node, radius - .01, .008, y + Math.sign(y) * .016, steel)
+    const texture = c => {
+      const t = new T.CanvasTexture(c)
+      t.colorSpace = T.SRGBColorSpace
+      return t
     }
-    for (const side of [-1, 1]) {
-      for (const y of [.65, -.74]) {
-        for (const a of [.39, 1.12]) {
-          const pivot = group(node)
-          pivot.rotation.order = 'YXZ'
-          pivot.rotation.y = side * a
-          pivot.rotation.x = -Math.asin(y)
-          const rivet = mesh(pivot, new T.SphereGeometry(.041, 16, 8), nickel, 0, 0, 1)
-          rivet.scale.z = .55
-        }
+    const displayMap = texture(screen)
+    let displayKey
+
+    let device
+
+    function release(root) {
+      const materials = new Set(), maps = new Set(), geometries = new Set()
+      root.traverse(part => {
+        if (part.isInstancedMesh) part.dispose()
+        if (part.geometry && !part.isSprite) geometries.add(part.geometry)
+        if (part.material) materials.add(part.material)
+      })
+      geometries.forEach(geometry => geometry.dispose())
+      for (const mat of materials) {
+        if (mat.map && mat.map !== displayMap && mat.map !== grain && mat.map !== shadow) maps.add(mat.map)
+        if (mat.emissiveMap) maps.add(mat.emissiveMap)
+        mat.dispose()
       }
+      maps.forEach(t => t.dispose())
     }
 
-    // Emaljskylt med varningssymbol som byts mot en bock vid vinst.
-    const badge = group(node)
-    badge.rotation.x = -.77
-    const enamel = material(0xe4b54e, .82, .22)
-    const triangle = new T.Shape()
-    triangle.moveTo(0, .123)
-    triangle.lineTo(-.12, -.071)
-    triangle.lineTo(.12, -.071)
-    triangle.closePath()
-    mesh(badge, new T.ExtrudeGeometry(triangle, {
-      depth: .012, bevelThickness: .009, bevelSize: .012, bevelSegments: 3
-    }), enamel, 0, 0, .99)
-    const exclamation = group(badge)
-    plate(exclamation, .025, .074, .008, .003, .003, 1.01, black).position.y = .032
-    mesh(exclamation, new T.SphereGeometry(.017, 12, 8), black, 0, -.046, 1.01)
-    const check = group(badge, -.017, -.038, 0)
-    check.rotation.z = -.79
-    plate(check, .024, .081, .008, .003, .003, 1.01, black).position.y = .036
-    plate(check, .052, .024, .008, .003, .003, 1.01, black).position.x = -.026
-
-    // Mässingskragen sitter på sned. Tre olikfärgade trådar slingrar sig runt en kurva.
-    const top = group(node)
-    top.rotation.z = -.21
-    cylinder(top, .385, .094, .965, black)
-    ring(top, .357, .035, .99, brass)
-    cylinder(top, .307, .15, 1.074, copper)
-    for (let i = 0; i < 24; i++) {
-      const pivot = group(top)
-      pivot.rotation.y = i * turn / 24
-      mesh(pivot, new T.BoxGeometry(.044, .103, .03), brass, 0, 1.077, .305)
-    }
-    ring(top, .301, .025, 1.145, brass)
-    cylinder(top, .296, .036, 1.148, brass)
-    cylinder(top, .135, .044, 1.175, black)
-    ring(top, .111, .018, 1.193, nickel)
-
-    const v = (x, y, z = 0) => new T.Vector3(x, y, z)
-    const arc = new T.CubicBezierCurve3(v(0, 1.16), v(-.02, 1.64), v(.39, 1.325, .05), v(.636, 1.56, .06))
-    const threads = [material(0xd0a76e, 1, .03, .003), material(0xc3ac88, 1, .02, .003), material(0x976f48, 1, .04, .003)]
-    const sections = 160, sides = 8
-    const wick = threads.map((thread, index) => {
-      const points = []
-      for (let i = 0; i <= sections; i++) {
-        const t = i / sections
-        const angle = turn * (6 * t + index / 3)
-        const normal = arc.getTangentAt(t).cross(v(0, 0, 1)).normalize()
-        const point = arc.getPointAt(t).addScaledVector(normal, .039 * Math.cos(angle))
-        point.z += .039 * Math.sin(angle)
-        points.push(point)
+    // Behåll GPU-kontext, ljussättning och klocka även när nästa runda byter kropp.
+    function assemble(state) {
+      if (device) {
+        scene.remove(device.root)
+        release(device.root)
       }
-      return mesh(top, new T.TubeGeometry(new T.CatmullRomCurve3(points), sections, .041, sides), thread)
-    })
-    // Små lösa fibrer följer flätans kurva och försvinner i takt med glöden.
-    const hairs = []
-    for (let i = 0; i < 720; i++) {
-      const t = i / 720
-      const a = i * 2.399
-      const tangent = arc.getTangentAt(t)
-      const normal = tangent.clone().cross(v(0, 0, 1)).normalize()
-      const radial = normal.multiplyScalar(Math.cos(a)).add(v(0, 0, Math.sin(a)))
-      const p = arc.getPointAt(t).addScaledVector(radial, .067)
-      hairs.push(p, p.clone().addScaledVector(radial, .021 + .012 * Math.sin(i))
-        .addScaledVector(tangent, .026 * Math.cos(i * 3.7)))
-    }
-    const fibers = new T.LineSegments(new T.BufferGeometry().setFromPoints(hairs),
-      new T.LineBasicMaterial({color: 0xe9bf7e, transparent: true, opacity: .43, depthWrite: false}))
-    top.add(fibers)
-    const fire = group(top)
-    mesh(fire, new T.SphereGeometry(.078, 16, 8), black)
-    const spark = canvas(256, 256)
-    const flash = new T.CanvasTexture(spark)
-    flash.colorSpace = T.SRGBColorSpace
-    flash.generateMipmaps = false
-    flash.minFilter = T.LinearFilter
-    const sparks = new T.Sprite(new T.SpriteMaterial({map: flash, depthWrite: false}))
-    sparks.position.z = .13
-    sparks.scale.setScalar(.69)
-    fire.add(sparks)
-    const flame = new T.PointLight(0xff952c, 1.5, 1.2)
-    fire.add(flame)
-    const warning = new T.PointLight(0xff3722, .5, 1.04)
-    node.add(warning)
-    warning.position.set(0, .51, 1.02)
+      const root = group(scene), node = group(root)
 
-    // Upphöjd frontpanel med försänkta spårskruvar och mörkt displayglas.
-    const panel = group(node, 0, -.01, 0)
-    plate(panel, 1.61, .836, .152, .33, .045, .55, black)
-    plate(panel, 1.607, .829, .141, .043, .033, .907, trim)
-    plate(panel, 1.57, .788, .124, .044, .038, .947, steel)
-    plate(panel, 1.36, .572, .048, .019, .022, 1.024, black)
-    const texture = new T.CanvasTexture(screen)
-    texture.colorSpace = T.SRGBColorSpace
-    mesh(panel, new T.PlaneGeometry(1.33, .545), new T.MeshBasicMaterial({map: texture}), 0, 0, 1.073)
-    for (const x of [-.727, .727]) for (const y of [-.332, .332]) {
-      const screw = group(panel, x, y, 1.03)
-      screw.rotation.x = Math.PI / 2
-      screw.rotation.y = (x + y) * 2
-      cylinder(screw, .049, .012, 0, black)
-      cylinder(screw, .039, .018, .012, brass, 16)
-      ring(screw, .033, .006, .018, brass)
-      mesh(screw, new T.BoxGeometry(.063, .004, .011), black, 0, .021)
-    }
+      const steel = material(0x393834, .72, .58, .0011)
+      const brass = material(0xcd9a52, .6, .78)
+      const copper = material(0x755337, .8)
+      const trim = material(0x72685a, .72)
+      const black = material(0x131414, 1, .12)
+      const nickel = material(0x958877, .62, .76)
 
-    const lamps = []
-    for (const i of [-1, 0, 1]) {
-      const mount = group(node)
-      mount.rotation.order = 'YXZ'
-      mount.rotation.y = i * .29
-      mount.rotation.x = .594
-      plate(mount, .194, .087, .035, .035, .011, .979, black)
-      const lamp = material(0x47483d, .62, .26)
-      plate(mount, .154, .05, .02, .006, .007, 1.021, lamp)
-      lamps.push(lamp)
+      const kit = {T, node, loose: [], material, mesh, group, cylinder, plate, ring, flare, canvas, texture, repeat,
+        wickLength, brass, copper, black, steel, nickel, trim, shadow}
+      const body = buildBody(kit, state)
+      const panel = buildPanel(kit, state, displayMap, state.plate)
+      const wires = buildWires(kit, state)
+      const warning = new T.PointLight(0xff3722, .5, 1.04)
+      node.add(warning)
+      const layout = layouts[state.model]
+      warning.position.set(0, layout.clock + .34, layout.front + .092)
+      return {key: state.key, root, node, kit, layout, body, panel, wires, warning}
     }
 
     return {
-      draw(time, state, changed) {
-        const {status, progress, seconds} = state
-        const playing = status === 'playing'
-        const dt = Math.max(0, Math.min(1, time - state.tickAt))
-        const pulse = playing ? Math.exp(-6 * dt) : 0
-        node.rotation.x = .10 + .005 * Math.sin(time * 1.7)
-        node.rotation.y = -.09 + .035 * Math.sin(time * 1.3)
-        node.rotation.z = -.027 + .005 * Math.cos(time * 1.8)
-        node.position.y = -.328
-        // Minska ritlängden på alla tre trådarna. Gnistan följer den sista biten.
-        const length = wickLength(seconds - (playing ? dt : 0))
-        for (const part of wick) part.geometry.setDrawRange(0, 6 * sides * Math.floor(sections * length))
-        fibers.geometry.setDrawRange(0, 2 * Math.floor(hairs.length / 2 * length))
-        arc.getPointAt(length, fire.position)
-        flame.intensity = .56 + pulse * .18 + .105 * Math.sin(time * 23)
-        warning.intensity = .08 + pulse * (seconds <= 15 ? .35 : .085)
-        if (playing) {
-          const ctx = spark.getContext('2d')
-          ctx.clearRect(0, 0, 256, 256)
-          flare(ctx, 128, 128, 128, time)
-          flash.needsUpdate = true
+      draw(frame) {
+        const {state, angle, tilt, time, pulse, age} = frame
+        if (device?.key !== state.key) device = assemble(state)
+        const {layout, node, warning, body, wires, panel} = device
+        const loss = state.status === 'lost'
+        const kick = loss && age < rupture ? Math.sin(age * 21) * Math.exp(-age * 6) : 0
+        const pitch = .096 + tilt
+        const yaw = angle + layout.yaw * (.5 + .5 * Math.cos(angle))
+        node.rotation.x = pitch + .005 * Math.sin(time * 1.7) - .035 * kick
+        node.rotation.y = yaw + .019 * Math.sin(time * 1.3)
+        node.rotation.z = .052 * kick + (state.model ? 0 : -.021 + .005 * Math.cos(time * 1.8))
+        node.position.y = layout.y
+        let zoom = 1 - .085 * Math.abs(Math.sin(angle))
+        const blend = loss ? 1 : Math.min(1, Math.abs(tilt) / .16)
+        ground.scale.y = 1 + .42 * blend
+        ground.position.y = -1.247 + .05 * blend
+        if (tilt) {
+          const [above, below] = verticalSpan(state.model, yaw, pitch)
+          node.position.y = mix(layout.y, below - (state.model === 1 ? 1.331 : 1.31), blend)
+          zoom = mix(zoom, Math.min(zoom, 2.626 / (above + below)), blend)
         }
-        if (changed) {
-          const won = status === 'won'
-          flame.visible = sparks.visible = playing
-          exclamation.visible = !won
-          check.visible = won
-          enamel.color.set(won ? 0x67ce92 : 0xe9aa48)
-          warning.color.set(won ? 0x00ff95 : 0xff351f)
-          texture.needsUpdate = true
-          lamps.forEach((lamp, i) => {
-            const lit = i < Math.round(progress * 3)
-            lamp.emissive.set(lit ? 0x45af79 : 0x000000)
-          })
+        if (camera.zoom !== zoom) {
+          camera.zoom = zoom
+          camera.position.y = .97 * (1 / zoom - 1)
+          camera.updateProjectionMatrix()
         }
+        warning.intensity = .062 + pulse * (state.seconds <= 15 ? .35 : .085) + .43 * Math.abs(kick)
+        warning.color.set(state.status === 'won' ? 0x00ff95 : 0xff351f)
+        if (displayKey !== state.displayKey) {
+          displayKey = state.displayKey
+          displayMap.needsUpdate = true
+        }
+        body(frame)
+        panel(frame)
+        wires(frame)
+        if (loss && !device.blast) device.blast = buildBlast(device.kit, device.root, state)
+        device.blast?.(frame)
         renderer.render(scene, camera)
       },
       resize(side) {
         renderer.setSize(side, side, false)
       },
       destroy() {
-        const materials = new Set()
-        scene.traverse(part => {
-          if (part.geometry && !part.isSprite) part.geometry.dispose()
-          if (part.material) materials.add(part.material)
-        })
-        materials.forEach(m => m.dispose())
+        release(scene)
         scene.environment.dispose()
         grain.dispose()
         shadow.dispose()
-        texture.dispose()
-        flash.dispose()
+        displayMap.dispose()
         renderer.dispose()
         if (!context.isContextLost()) renderer.forceContextLoss()
+      }
+    }
+  }
+
+  // Varm gas och sot får samma ojämna kanter i WebGL och reservvyn.
+  // Två små texturer, ritade lokalt en gång när de först behövs.
+  let clouds
+  function cloudMaps() {
+    if (clouds) return clouds
+    const n = 192
+    const noise = canvas(n, n), field = noise.getContext('2d')
+    for (const cell of [5, 11, 23, 47, 95]) {
+      const tile = canvas(cell, cell)
+      const ctx = tile.getContext('2d')
+      const pixels = ctx.createImageData(cell, cell)
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        pixels.data[i] = Math.random() * 255
+        pixels.data[i + 3] = 255
+      }
+      ctx.putImageData(pixels, 0, 0)
+      field.globalAlpha = cell === 5 ? 1 : Math.sqrt(2.5 / cell)
+      field.drawImage(tile, 0, 0, n, n)
+    }
+    const mask = field.getImageData(0, 0, n, n).data
+    clouds = [
+      [[104,22,4],[214,47,5],[255,110,7],[255,190,43],[255,235,142],[255,249,211]],
+      [[30,24,24],[56,45,41],[83,73,66],[132,115,98],[187,163,138]]
+    ].map((stops, smoke) => {
+      const texture = canvas(n, n), c = texture.getContext('2d')
+      const image = c.createImageData(n, n)
+      for (let i = 0; i < n*n; i++) {
+        const x = (2 * (i % n) + 1) / n - 1
+        const y = (2 * Math.floor(i / n) + 1) / n - 1
+        const grit = mask[i * 4] / 255 - .5
+        const edge = 1 - Math.hypot(x, y)
+        const density = edge + grit * .81
+        const v = smoke ? .49 + grit * 1.65 - x * .17 - y * .21 : density + grit * .65 + .04
+        const p = clamp(v, 0, .999) * (stops.length - 1)
+        const index = Math.floor(p)
+        for (let k = 0; k < 3; k++)
+          image.data[4*i+k] = mix(stops[index][k], stops[index+1][k], p-index)
+        image.data[4*i+3] = 255 * clamp(edge * 5, 0, 1) * clamp(density * 4, 0, 1)
+      }
+      c.putImageData(image, 0, 0)
+      return texture
+    })
+    return clouds
+  }
+
+  // Gasen expanderar i flera riktningar. Röken stiger långsammare.
+  const hotCount = 21, cloudCount = 37
+  function plume(i, age) {
+    const smoke = i >= hotCount
+    const a = i * 2.4
+    const t = age - (smoke ? .393 + i % 5 * .053 : i * .006)
+    if (t <= 0) return null
+    const length = smoke ? 1.50 + i % 5 * .134 : .82 + i % 4 * .069
+    const life = t / length
+    if (life >= 1) return null
+    const amount = 1 - (1 - Math.min(1, t / (smoke ? .67 : .296))) ** 3
+    const spread = i === 0 ? 0 : (.5 + .31 * Math.sin(i * 5.26)) * amount
+    const size = i === 0 ? 2.44 : smoke ? 1.54 - spread * .42 : 1.87 - spread * .84
+    const opacity = smoke ? .82 * Math.sin(Math.PI * life ** .65) : clamp((1 - life) * 2.15, 0, 1)
+    const x = spread * Math.cos(a) + .09 * Math.sin(t * 3 + a) * life
+    const y = spread * Math.sin(a) + (smoke ? life * .86 : life * life * .41)
+    const room = 1.39 - Math.max(Math.abs(x),Math.abs(y))
+    if (room <= 0) return null
+    return {
+      x, y,
+      z: (smoke ? .38 : .79) + .86 * Math.cos(i * 1.3) * amount,
+      size: Math.min(size * amount, 2 * room),
+      alpha: opacity,
+      rotation: a + (i % 2 ? .98 : -.82) * life
+    }
+  }
+
+  // En bit följer en kastbana, studsar en gång och blir kvar på bänken.
+  function flight(age, speed, floor) {
+    const gravity = 12
+    const impact = (speed + Math.sqrt(speed * speed - 2 * gravity * floor)) / gravity
+    const t = Math.max(0, age - .106)
+    const v = (gravity * impact - speed) * .23
+    const after = Math.min(t - impact, 2 * v / gravity)
+    const y = t < impact ? t * (speed - .5 * gravity * t) : floor + after * (v - .5 * gravity * after)
+    return {y, u: clamp(t / impact, 0, 1), spin: Math.min(t, impact + 2 * v / gravity)}
+  }
+
+  function debris(i, age) {
+    const {y, u, spin} = flight(age, 2.26 + 2.34 * Math.sin(i * 7.25), -1.134 + .026 * Math.cos(i))
+    const distance = (i % 2 ? 1 : -1) * (.18 + .92 * (i % 7) / 6)
+    return {x: distance * (1 - (1 - u) ** 2), y, z: .89 * Math.cos(i * 1.86),
+      angle: spin * (i % 2 ? 1 : -1) * (4 + i % 7)}
+  }
+
+  function glassCracks() {
+    const c = canvas(512, 210), ctx = c.getContext('2d')
+    const shade = ctx.createLinearGradient(0, 0, 0, 210)
+    shade.addColorStop(0, '#0f0b0cf5')
+    shade.addColorStop(.24, '#190c0526')
+    shade.addColorStop(.7, '#22110b00')
+    shade.addColorStop(1, '#000b')
+    ctx.fillStyle = shade
+    ctx.fillRect(0, 0, 512, 210)
+    for (const [x, y, sign] of [[22,33,1],[484,165,-1],[350,2,1]]) {
+      for (let j = 0; j < 5; j++) {
+        ctx.beginPath()
+        ctx.moveTo(x,y)
+        for (let k = 1; k < 6; k++) {
+          const a = (j - 2) * .82 + .094 * Math.sin(k * 53 + j)
+          const r = sign * k * (j % 2 ? 10 : 24)
+          ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a))
+        }
+        ctx.lineWidth = 3
+        ctx.strokeStyle = '#0906079c'
+        ctx.stroke()
+        ctx.lineWidth = 1
+        ctx.strokeStyle = '#f9c4a99e'
+        ctx.stroke()
+      }
+    }
+    return c
+  }
+
+  function wreck2D(ctx, screen, age, state) {
+    ctx.save()
+    ctx.translate(400,400)
+    ctx.scale(800/2.78,800/2.78)
+    ctx.save()
+    ctx.translate(0,1.255)
+    ctx.scale(1,.097)
+    const shadow = ctx.createRadialGradient(0,0,0,0,0,1.32)
+    shadow.addColorStop(0,'#000')
+    shadow.addColorStop(.55,'#000a')
+    shadow.addColorStop(1,'#0000')
+    ctx.fillStyle = shadow
+    ctx.fillRect(-1.32,-1.32,2.64,2.64)
+    ctx.restore()
+    for (let i = 0; i < 21; i++) {
+      const p = debris(i, age)
+      ctx.save()
+      ctx.translate(p.x,-p.y)
+      ctx.rotate(p.angle)
+      ctx.fillStyle = i % 4 ? '#25211c' : '#aa6d2d'
+      ctx.strokeStyle = '#58432c'
+      ctx.lineWidth = .015
+      ctx.fillRect(-.14,-.058,.28,.116)
+      ctx.strokeRect(-.14,-.058,.28,.116)
+      ctx.restore()
+    }
+    const {y,u} = flight(age,2.1,-.825)
+    ctx.save()
+    ctx.translate(0,-y)
+    ctx.rotate(.17*u)
+    ctx.fillStyle = '#161412'
+    ctx.strokeStyle = '#87603d'
+    ctx.lineWidth = .043
+    ctx.fillRect(-.8,-.35,1.6,.7)
+    ctx.strokeRect(-.8,-.35,1.6,.7)
+    ctx.drawImage(screen,-.67,-.275,1.34,.55)
+    state.cracks ??= glassCracks()
+    ctx.drawImage(state.cracks,-.67,-.275,1.34,.55)
+    ctx.restore()
+    ctx.restore()
+  }
+
+  function burst2D(ctx, age) {
+    ctx.save()
+    ctx.translate(400,400)
+    ctx.scale(800/2.78,800/2.78)
+    const maps = cloudMaps()
+    for (let i = 0; i < cloudCount; i++) {
+      const p = plume(i,age)
+      if (!p) continue
+      ctx.save()
+      ctx.translate(p.x,-p.y)
+      ctx.rotate(p.rotation)
+      ctx.globalAlpha = p.alpha
+      ctx.drawImage(maps[+(i>=hotCount)],-p.size/2,-p.size/2,p.size,p.size)
+      ctx.restore()
+    }
+    if (age < .73) {
+      ctx.globalAlpha = 1-age/.73
+      flare(ctx,0,0,1.36,age)
+    }
+    ctx.restore()
+  }
+
+  // Tidspanelen och modellens egna beslag blir kvar efter smällen. Delarna
+  // delar material och geometri med den hela modellen tills rundan stängs.
+  function buildBlast(kit, parent, state) {
+    const {T, node, group, mesh, material, texture, brass, black, steel, nickel} = kit
+    const effect = group(parent)
+    const remains = group(effect)
+    const lamp = new T.PointLight(0xff742b, 1, 3.2)
+    effect.add(lamp)
+    const clock = kit.clock.clone()
+    remains.add(clock)
+    const cracks = new T.MeshBasicMaterial({map: texture(glassCracks()), transparent: true, depthWrite: false})
+    mesh(clock, new T.PlaneGeometry(1.33,.545), cracks, 0, 0, .002)
+    const contact = new T.SpriteMaterial({map: kit.shadow, depthWrite: false})
+    // Kortare avbrutna kablar följer panelens rotation.
+    for (const sign of [-1,1]) {
+      const shade = new T.Sprite(contact)
+      shade.position.set(sign*.88,-1.238,-1.11)
+      shade.scale.set(.938,.196,1)
+      remains.add(shade)
+      const curve = new T.CatmullRomCurve3([
+        new T.Vector3(sign*.61,.099,-.187), new T.Vector3(sign*.78,.25,-.155),
+        new T.Vector3(sign*.987,.302,-.21), new T.Vector3(sign*1.08,.04,-.184)
+      ])
+      mesh(clock, new T.TubeGeometry(curve,19,.028,8),material(state.colors[sign<0?0:1],.82,.06))
+      mesh(clock, new T.SphereGeometry(.024,8,6),brass,sign*1.08,.04,-.184)
+    }
+
+    const loose = kit.loose.map(spec => {
+      const part = spec.part.clone()
+      part.position.set(0, -(spec.pivot || 0), 0)
+      part.rotation.set(0,0,0)
+      const holder = group(remains)
+      holder.scale.setScalar(spec.scale || 1)
+      holder.add(part)
+      return {...spec, holder}
+    })
+    const burnt = material(0x302722,.96,.46)
+    const bits = Array.from({length: 24}, (_,i) => {
+      const piece = group(remains)
+      if (i%4 === 0) {
+        const shell = new T.BoxGeometry(.326,.182,.028,5,2)
+        const p = shell.attributes.position
+        for (let j = 0; j < p.count; j++)
+          p.setZ(j,p.getZ(j) + 1.94 * p.getX(j)**2 + .76 * p.getY(j)**2)
+        shell.computeVertexNormals()
+        mesh(piece,shell,burnt)
+      } else if (i%4 === 1) {
+        mesh(piece, new T.CylinderGeometry(.076,.076,.087,6), brass)
+        mesh(piece, new T.CylinderGeometry(.036,.036,.164,10), black, 0,-.077)
+      } else if (i%4 === 2) {
+        mesh(piece, new T.TorusGeometry(.098,.027,6,16,4.9), nickel)
+      } else {
+        mesh(piece, new T.BoxGeometry(.257,.064,.186),steel)
+        mesh(piece, new T.BoxGeometry(.23,.015,.11),black,0,.033)
+      }
+      return piece
+    })
+
+    const fumes = []
+    const trail = new T.BufferGeometry()
+    const vertices = new T.BufferAttribute(new Float32Array(84 * 9), 3)
+    trail.setAttribute('position', vertices)
+    const embers = mesh(effect, trail, new T.MeshBasicMaterial({
+      color:0xffe185,transparent:true,depthWrite:false,side:T.DoubleSide
+    }))
+    embers.frustumCulled = false
+    embers.renderOrder = 2
+    function makeFumes() {
+      const maps = cloudMaps().map(texture)
+      for (let i=0;i<cloudCount;i++) {
+        const material = new T.SpriteMaterial({map: maps[+(i>=hotCount)], depthWrite:false})
+        const cloud = new T.Sprite(material)
+        effect.add(cloud)
+        fumes.push(cloud)
+      }
+    }
+
+    return ({age, status}) => {
+      effect.visible = status === 'lost'
+      remains.visible = lamp.visible = effect.visible && age >= rupture
+      node.visible = !remains.visible
+      if (!effect.visible) return
+      if (!fumes.length && age < blastDuration) makeFumes()
+      contact.opacity = .84 * clamp((age - .42) * 2.4, 0, 1)
+      lamp.position.set(0, Math.max(-.99, -.98*age), 1.54)
+      lamp.intensity = .21 + 5.6 * Math.min(1, age/.13) * Math.max(0,1-age/1.61) ** 2
+
+      const {y,u} = flight(age,2.1,-.825)
+      clock.position.set(.055*u,y,.999)
+      clock.rotation.set(.16*u, .64*Math.sin(u*Math.PI), -.17*u)
+      loose.forEach(({holder,x,y,rx,rz},i) => {
+        const path = flight(age, 3.68-i*.64, y)
+        holder.position.set(x*(1-(1-path.u)**2),path.y,.18)
+        holder.rotation.set(rx + (1-path.u)*4, (1-path.u)*5, rz+(1-path.u)*Math.sign(x)*turn)
+      })
+      bits.forEach((piece,i) => {
+        const p = debris(i,age)
+        piece.position.set(p.x,p.y,p.z)
+        piece.rotation.set(p.angle*.46, p.angle*.77, p.angle)
+      })
+      fumes.forEach((cloud,i) => {
+        const p = plume(i,age)
+        cloud.visible = !!p
+        if (!p) return
+        cloud.position.set(p.x,p.y,p.z)
+        cloud.scale.setScalar(p.size)
+        cloud.material.rotation = p.rotation
+        cloud.material.opacity = p.alpha
+      })
+      embers.visible = age < 1.37
+      if (embers.visible) {
+        for (let i=0; i<vertices.count/3; i++) {
+          const t = Math.max(0,age-.041*(i%9))
+          const a = i * 2.399
+          const vx = Math.cos(a), vy = Math.sin(a)
+          const r = (1-Math.exp(-t*3.1)) * (1.1 + (i%7)*.235)
+          const x = vx*r, y = vy*r - 1.94*t*t
+          const z = .8 + Math.sin(i*1.367)
+          const w = .011 * clamp((r-.32)*3,0,1) * clamp(1-t,0,1) *
+            clamp((1.36-Math.max(Math.abs(x),Math.abs(y)))*6,0,1)
+          vertices.setXYZ(3*i, x-vy*w,y+vx*w,z)
+          vertices.setXYZ(3*i+1, x+vy*w,y-vx*w,z)
+          vertices.setXYZ(3*i+2, x-vx*w*15,y-(vy-1.6*t)*w*15,z)
+        }
+        vertices.needsUpdate = true
+      }
+    }
+  }
+
+
+  // Mus och pekskärm använder samma vinkel. Användaren kan även välja sida direkt.
+  function rotation(container, motion, redraw) {
+    let drag, queued, angle = 0, target = 0, side = 0, tilt = 0, targetTilt = 0, locked = false
+    function moveTo(a) {
+      angle = a
+      const next = Math.cos(a) < 0 ? 1 : 0
+      if (next === side) return
+      side = next
+      container.dispatchEvent(new CustomEvent('tickturn', {detail: side, bubbles: true}))
+    }
+    function glide(a, pitch) {
+      cancelAnimationFrame(queued)
+      queued = null
+      target = a
+      targetTilt = pitch
+      if (motion.matches) {
+        moveTo(a)
+        tilt = pitch
+      }
+      redraw(true)
+    }
+    function press(event) {
+      if (locked || drag || !event.isPrimary || event.button !== 0) return
+      const width = container.getBoundingClientRect().width
+      if (!width) return
+      container.setPointerCapture(event.pointerId)
+      drag = {id: event.pointerId, x: event.clientX, y: event.clientY,
+        time: event.timeStamp, speed: 0, angle, tilt, width}
+      container.style.cursor = 'grabbing'
+      target = angle
+      targetTilt = tilt
+    }
+    function move(event) {
+      if (event.pointerId !== drag?.id) return
+      const dx = event.clientX - drag.x, dy = event.clientY - drag.y
+      // Filtrera små avvikelser vid raka svep. Diagonala drag har båda axlarna.
+      const axis = (a, b) => Math.sign(a) * Math.max(0, Math.abs(a) - Math.min(9, Math.abs(b) * .18))
+      target = drag.angle + axis(dx, dy) * turn * .89 / drag.width
+      targetTilt = tilt = clamp(drag.tilt + axis(dy, dx) * 1.24 / drag.width, -.37, .47)
+      const dt = Math.max(8, event.timeStamp - drag.time)
+      drag.speed = mix(drag.speed, (target - angle) / dt, .64)
+      drag.time = event.timeStamp
+      moveTo(target)
+      if (!queued) queued = requestAnimationFrame(() => {
+        queued = null
+        redraw(true)
+      })
+    }
+    function lift(event) {
+      if (event.pointerId !== drag?.id) return
+      container.style.cursor = 'grab'
+      const speed = event.timeStamp - drag.time < 84 && !motion.matches ? drag.speed : 0
+      const verticalOnly = angle === drag.angle
+      drag = null
+      if (verticalOnly) return glide(angle, tilt)
+      // Låt en exakt halvvridning landa utan att hastigheten skjuter förbi.
+      const end = Math.abs(Math.sin(angle)) < .24 ? angle : angle + clamp(speed * 110, -.61, .61)
+      const notch = Math.round(end / Math.PI) * Math.PI
+      glide(Math.abs(end - notch) < .57 ? notch : end, tilt)
+    }
+    function level() {
+      targetTilt = 0
+      if (!drag) return
+      const id = drag.id
+      drag = null
+      container.style.cursor = 'grab'
+      if (container.hasPointerCapture(id)) container.releasePointerCapture(id)
+    }
+    const events = {pointerdown: press, pointermove: move, pointerup: lift,
+      pointercancel: lift, lostpointercapture: lift}
+    for (const [name, handler] of Object.entries(events)) container.addEventListener(name, handler)
+    container.style.cursor = 'grab'
+    return {
+      get angle() { return angle },
+      get tilt() { return tilt },
+      get side() { return side },
+      get moving() { return angle !== target || tilt !== targetTilt },
+      level,
+      lock(value) {
+        if (value === locked) return
+        locked = value
+        if (locked) {
+          level()
+          target = angle
+          targetTilt = tilt
+        }
+        container.style.cursor = locked ? 'default' : 'grab'
+      },
+      step(elapsed, broken) {
+        // Brisera från den sida som spelarna såg när tiden tog slut.
+        if (broken) {
+          target = targetTilt = tilt = 0
+          moveTo(0)
+          return
+        }
+        const settle = (value, goal) => motion.matches || Math.abs(goal - value) < .003
+          ? goal : mix(value, goal, 1 - Math.exp(-elapsed * 13))
+        tilt = settle(tilt, targetTilt)
+        moveTo(settle(angle, target))
+      },
+      turn(wanted) {
+        if (locked) return
+        level()
+        const a = wanted === 1 ? Math.PI : 0
+        glide(a + turn * Math.round((angle-a) / turn), 0)
+      },
+      destroy() {
+        cancelAnimationFrame(queued)
+        for (const [name, handler] of Object.entries(events)) container.removeEventListener(name, handler)
+        level()
+        container.removeAttribute('data-oblique')
+        container.style.cursor = ''
       }
     }
   }
@@ -567,41 +1542,76 @@ const TickBomb = (() => {
     const flat = canvas(800, 800)
     const surface = canvas(1, 1)
     for (const c of [flat, surface]) {
-      c.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;pointer-events:none'
+      c.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;cursor:inherit;' +
+        'touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none'
       c.setAttribute('role', 'img')
     }
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    let state, model, stopped = false, frame, last = 0
+    const spin = rotation(container, motion, redraw)
+    let state, model, label, stopped = false, visible = true, frame, last = 0
+    const renderFrame = () => redraw(false)
 
     function redraw(changed = false) {
       cancelAnimationFrame(frame)
-      if (!model) return illustration(flat, screen, state, cold)
-      const animate = !motion.matches && state.status === 'playing'
-      const now = performance.now()
-      if (changed || now - last >= 1000 / 32) {
-        model.draw(animate ? now / 1000 : 0, state, changed)
+      if (stopped || !state || !visible) return
+      const now = performance.now() / 1000
+      const playing = state.status === 'playing', reduced = motion.matches
+      if (reduced && state.status === 'lost') state.settled = true
+      const age = reduced || state.settled ? Infinity : now - state.statusAt
+      const animate = !reduced && ((model && playing) || (state.status === 'lost' && age < blastDuration) ||
+        state.cutAt.some(t => now - t < .58))
+      if (changed || now - last >= 1 / 32) {
+        spin.step(Math.min(.05, now - last), state.status === 'lost' && age >= rupture)
+        // Visa den externa klockan innan modellen hamnar i profil.
+        const tilt = model ? spin.tilt : 0
+        container.toggleAttribute('data-oblique', Math.cos(spin.angle) * Math.cos(tilt) < .68)
+        const description = 'Nedräkning ' + state.text +
+          (spin.side ? '. Serienummer ' + state.serial.split('').join(' ') : '')
+        if (description !== label) {
+          label = description
+          for (const c of [flat, surface]) c.setAttribute('aria-label', label)
+        }
+        const dt = reduced || !playing ? 0 : clamp(now - state.tickAt, 0, 1)
+        const time = reduced ? 0 : playing ? now : state.statusAt
+        const data = {state, playing, reduced, angle: spin.angle, tilt, age, time, dt, now,
+          pulse: playing ? Math.exp(-6 * dt) : 0, seconds: state.seconds, progress: state.progress, status: state.status}
+        if (model) model.draw(data)
+        else illustration(flat, screen, data, cold)
         last = now
       }
-      if (animate) frame = requestAnimationFrame(() => redraw())
+      if (animate || spin.moving) frame = requestAnimationFrame(renderFrame)
     }
 
-    function update(seconds, status = 'playing', progress = 0) {
+    function update(seconds, status = 'playing', progress = 0, data) {
       if (stopped) return
-      seconds = Math.max(0, Math.min(5999, Math.ceil(seconds) || 0))
-      if (state?.seconds === seconds && state.status === status && state.progress === progress) return
-      const tickAt = state?.seconds === seconds ? state.tickAt : performance.now() / 1000
-      state = {seconds, status, progress, tickAt}
+      seconds = status === 'lost' ? 0 : clamp(Math.ceil(seconds) || 0, 0, 5999)
+      const config = configuration(data)
+      const same = state?.key === config.key
+      if (same && state.seconds === seconds && state.status === status && state.progress === progress &&
+          state.cut === config.cut && state.module === config.module && state.active === config.active) return
+      const now = performance.now() / 1000
+      const tickAt = state?.seconds === seconds ? state.tickAt : now
+      const statusAt = same && state.status === status ? state.statusAt : now
+      const cutAt = config.colors.map((_, i) => {
+        const bit = 1 << i
+        if (!same || !(config.cut & bit)) return -Infinity
+        return state.cut & bit ? state.cutAt[i] : now
+      })
+      const plate = state?.serial === config.serial ? state.plate : serialPlate(config.serial)
       const text = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60)
       const color = status === 'won' ? '#59c393' : seconds <= 15 ? '#ff2116' : '#ff3824'
-      display(screen, text, color)
-      for (const c of [flat, surface]) c.setAttribute('aria-label', 'Nedräkning ' + text)
+      const displayKey = text + color
+      if (state?.displayKey !== displayKey) display(screen, text, color)
+      if (!same || state.progress !== progress || state.module !== config.module) spin.level()
+      spin.lock(status === 'lost')
+      state = {...config, seconds, status, progress, tickAt, statusAt, cutAt, plate, displayKey, text}
       redraw(true)
     }
 
     function resize() {
-      if (!model) return
       const side = Math.min(container.clientWidth, container.clientHeight) || container.clientWidth
-      model.resize(Math.max(1, Math.min(1600, Math.round(side * devicePixelRatio))))
+      visible = side > 0
+      if (visible && model) model.resize(clamp(Math.round(side * devicePixelRatio), 1, 1600))
       redraw(true)
     }
 
@@ -616,12 +1626,12 @@ const TickBomb = (() => {
     async function start() {
       if (location.protocol === 'file:' || !window.WebGLRenderingContext) return
       try {
-        const T = await import('./vendor/three.module.min.js')
+        const [T, {buildBody}] = await Promise.all([import('./vendor/three.module.min.js'), import('./bodies.js')])
         if (stopped) return
         const options = {alpha: true, antialias: true}
         const context = surface.getContext('webgl2', options) || surface.getContext('webgl', options)
         if (!context) return
-        model = build(T, surface, screen, context, cold)
+        model = build(T, buildBody, surface, screen, context, cold)
         surface.addEventListener('webglcontextlost', fallback, {once: true})
         resize()
         flat.replaceWith(surface)
@@ -639,8 +1649,12 @@ const TickBomb = (() => {
     start()
     return {
       update,
+      turn(side) { if (!stopped) spin.turn(side) },
+      get side() { return spin.side },
       destroy() {
+        if (stopped) return
         stopped = true
+        spin.destroy()
         if (observer) observer.disconnect()
         else window.removeEventListener('resize', resize)
         motion.removeEventListener?.('change', resize)

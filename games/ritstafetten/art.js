@@ -15,6 +15,10 @@ const Art = (() => {
     pencil:'M4 15 16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1Zm10-9 5 5M4 15l5 5',
     undo:'M9 4 3 10l6 6M4 10h10q7 0 7 9',
     redo:'M15 4l6 6-6 6m5-6H10q-7 0-7 9',
+    fill:'M3 11 11 3l8 8-8 8q-1 1-2 0l-6-6q-1-1 0-2Zm.5 0H19M5 2l6 6m8 7q-4 5 0 6 4-1 0-6Z',
+    play:'M6 3l14 9-14 9Z',
+    pause:'M6 4h3v16H6ZM15 4h3v16h-3Z',
+    zoom:'M16 16l5 5M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0ZM7 10h6m-3-3v6',
     erase:'M12 4q2-2 4 0l5 5q1 1 0 2L12 21H8l-5-5q-1-1 0-2Zm-5 6 9 8m-4 3h9',
     clear:'M3.5 6h17M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4 .3 7m3.7-7-.3 7',
     wait:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2',
@@ -74,6 +78,31 @@ const Art = (() => {
     </svg>`
   }
 
+  // Samma tryck på spelarens knapp och i TV:ns marginal.
+  const stamps = [
+    ['#ffda54','M7 47Q2 12 41 6q35-5 45 26 11 34-18 50Q47 94 26 82 8 73 7 47Z',`
+      <path d="M23 37q6-15 17-4m14-3q3-14 16-6" fill="none" stroke-width="6"/>
+      <path d="M21 51q26 3 52-14Q75 69 57 75T21 51Z"/>
+      <path d="M28 52Q56 51 68 42l-1 8Q53 59 33 60Z" fill="#fffbef" stroke="none"/>
+      <path d="M42 70q6-11 20-7l3 3Q54 78 42 70" fill="#ff674e" stroke="none"/>
+      <path d="M15 37Q-1 40 4 48t11-11Zm63-13q5-17 11-10t-11 10Z" fill="#69d6cb" stroke-width="3"/>`],
+    ['#ff7459','M43 87Q4 54 6 31 8 8 29 10q11 0 20 12Q58 6 74 13q19 7 12 28-5 19-43 46Z',`
+      <path d="m26 27 3 10 10 3-10 3-3 10-3-10-10-3 10-3Zm39 3 3 9 10 3-10 3-4 10-2-10-10-3 10-3Z" fill="#ffda54" stroke-width="3"/>
+      <path d="M36 50q8 17 18 2" stroke-width="5.5" fill="none"/>
+      <path d="M14 64 6 68m15 4-5 8M75 5l6-3" stroke-width="4"/>`],
+    ['#83e3cf','M4 35 17 32 12 12 34 19 43 4 56 18 69 11 67 30 90 34 80 49 90 62 70 65 67 83 48 73 33 89 27 72 8 76 14 57 3 52 13 44Z',`
+      <path d="M22 37q0-12 11-11t10 13q-2 12-12 10t-9-12Zm27-1q0-9 9-9t9 11q-1 11-10 10t-8-12Z" fill="#fffbef" stroke-width="3" />
+      <path d="M36 37v2m19-3v2" stroke-width="6"/>
+      <path d="M37 60q2-9 10-6t5 10q-2 7-10 5t-5-9Z" />
+      <path d="M76 11Q78 2 86 6q7 5-2 10l-2 3m-1 7v.1" fill="none" stroke-width="5.8"/>`]
+  ]
+  function reaction(index) {
+    const [color,shape,face] = stamps[index]
+    return `<svg class="reaction" viewBox="0 0 96 96" aria-hidden="true" fill="#1d1915" stroke="#1d1915" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="${shape}" transform="translate(2 3)"/><path d="${shape}" fill="${color}"/>${face}
+    </svg>`
+  }
+
   // Reservmotiv för lokala servrar som bara levererar JS och CSS.
   const hero = `<svg class="hero" aria-hidden="true" viewBox="0 0 600 500" fill="#1d1915">
     <g transform="translate(16 67) rotate(-13)">
@@ -99,5 +128,5 @@ const Art = (() => {
     </g>
     <path d="M165 40Q222-3 266 35L275 17 286 69 230 58 253 49Q224 19 165 40M540 201Q531 276 416 294L438 305 371 303 428 256 418 277Q483 267 540 201"/>
   </svg>`
-  return {logo, icon, avatar, hero, wordmark}
+  return {logo, icon, avatar, reaction, hero, wordmark}
 })()

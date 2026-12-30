@@ -1,5 +1,5 @@
 // Byggsteget lägger till de uttryckligen valda filerna och handleRoom ovan.
-const contentTypes={html:'text/html',css:'text/css',js:'text/javascript',png:'image/png',txt:'text/plain'}
+const contentTypes={html:'text/html',css:'text/css',js:'text/javascript',png:'image/png',wav:'audio/wav',txt:'text/plain'}
 function decode(data){
   if(Uint8Array.fromBase64) return Uint8Array.fromBase64(data)
   const raw=atob(data),bytes=new Uint8Array(raw.length)
@@ -15,11 +15,12 @@ export default {
     const type=path.split('.').pop()
     // Samma engångsvärde används av spelklienten och värdens webbläsarkontroll.
     const nonce=type==='html'?btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))):null
-    const bytes=type==='png'?decode(assets[path]):nonce
+    const binary=type==='png'||type==='wav'
+    const bytes=binary?decode(assets[path]):nonce
       ?assets[path].replaceAll('<script defer','<script nonce="'+nonce+'" defer')
       :assets[path]
     return new Response(request.method==='HEAD'?null:bytes,{headers:{
-      'Content-Type':contentTypes[type]+(type==='png'?'':'; charset=utf-8'),
+      'Content-Type':contentTypes[type]+(binary?'':'; charset=utf-8'),
       'X-Content-Type-Options':'nosniff',
       'Cache-Control':nonce?'no-store':type==='png'||path.includes('/vendor/')?'public, max-age=3600':'no-cache',
       'Referrer-Policy':'no-referrer',

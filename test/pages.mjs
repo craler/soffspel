@@ -1,0 +1,57 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {mkdtemp,readFile,readdir,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join,sep} from 'node:path'
+import {runInNewContext} from 'node:vm'
+import {files} from '../hosting/files.mjs'
+
+test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
+  const target=await mkdtemp(join(tmpdir(),'soffspel-pages-'))
+  t.after(()=>rm(target,{recursive:true,force:true}))
+  execFileSync(process.execPath,['hosting/pages.mjs',target],{cwd:new URL('../',import.meta.url)})
+  const bytes=path=>readFile(join(target,path))
+  const read=path=>readFile(join(target,path),'utf8')
+  const revision=async path=>createHash('sha256').update(await bytes(path)).digest('hex').slice(0,10)
+  const contents=(await readdir(target,{recursive:true,withFileTypes:true}))
+    .filter(x=>x.isFile())
+    .map(x=>join(x.parentPath,x.name).slice(target.length+1).split(sep).join('/'))
+  const extra=['.nojekyll','shared/host.js','shared/peer-room.js','shared/vendor/peerjs.min.js',
+    'shared/vendor/PEERJS-LICENSE.txt']
+  assert.deepEqual(contents.sort(),[...files,...extra].sort())
+  assert.ok(contents.every(path=>!/(?:^server|^docs|^test|^hosting|\.mjs$|^shared\/room\.js)/.test(path)))
+  const html=await read('index.html')
+  assert.match(html,/name="public-rooms" content="peer"/)
+  const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:css|js))\?v=([a-f0-9]+)"/g)]
+  const links=refs.map(([,path])=>path)
+  for(const [,path,hash] of refs) assert.equal(hash,await revision(path),path)
+  const needs=['shared/client.js','shared/sound.js','games/tick/instruments.js',
+    'games/tick/controls.js','games/tick/blast.js','games/tick/ui.js',
+    'shared/host.js','shared/peer-room.js','games/ritstafetten/ui.js']
+  assert.deepEqual(links.filter(path=>needs.includes(path)),needs)
+  const bomb=await read('games/tick/bomb.js')
+  assert.ok(bomb.includes('./bodies.js?v='+await revision('games/tick/bodies.js')))
+  assert.ok(contents.includes('games/tick/vendor/three.module.min.js'))
+  const sound=await read('shared/sound.js')
+  assert.ok(sound.includes('./shared/foley.wav?v='+await revision('shared/foley.wav')))
+  assert.deepEqual(await bytes('shared/foley.wav'),await readFile(new URL('../shared/foley.wav',import.meta.url)))
+
+  // Kör den faktiska TV-koden i webbläsarens laddningsordning utan Node-moduler.
+  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||path==='shared/host.js').map(read))
+  const room=runInNewContext(source.join('\n;\n')+'\n;new Room()',{crypto})
+  const people=['P1','P2','P3'].map(name=>room.join(name))
+  const host=(op,value)=>room.act({key:room.host,version:room.version,op,value})
+  const round=host('start','tick')
+  assert.equal(round.tick.modules.at(-1),'wires')
+  assert.equal(round.tick.roomHints.cables.length,people.length)
+  for (const key of people) {
+    const {tick}=room.act({key,op:'poll'})
+    assert.ok(tick.question && tick.clue)
+    assert.equal(tick.roomHints,undefined)
+  }
+  host('reset')
+  assert.equal(host('start').turns,3)
+  assert.equal(host('close').closed,true)
+})

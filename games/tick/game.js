@@ -1,24 +1,106 @@
 const TickGame = (() => {
-  const durationMs=120000, penaltyMs=5000, retryMs=1000
+  const penaltyMs=5000, retryMs=1000
   const random=n=>Math.floor(Math.random()*n)
-  const marks=['Blixt','Dödskalle','Låga','Timglas']
+  const indices=n=>Array.from({length:n},(_,i)=>i)
+  const marks=Object.freeze(['Blixt','Dödskalle','Låga','Timglas'])
+  const models=Object.freeze(['Klassikern','Kassaskåpet','Reaktorn','Väckarklockan'])
+  const wireMarks=Object.freeze([...marks,'Stjärna','Måne','Krona','Nyckel'])
+  const palette=Object.freeze(['#f64235','#36a5ff','#ffd33e','#30d58b','#cb81fc','#ff8e31','#f8f2de','#ff64b7'])
   const pairs=Object.freeze(['01','13','23','02','03','12'])
-  const first='Vilken bomb smäller först?',last='Vilken bomb smäller sist?'
+  const challenges=['timers','radar','pairs','signal','switches','safe','route',
+    'pressure','gears','punch','fuses','radio']
+  const digits=indices(9).map(i=>i+1)
+  const names=['blixten','dödskallen','lågan','timglaset']
   const timeQuestion=seconds=>'Vilken bomb visar 00:'+String(seconds).padStart(2,'0')+'?'
-  const radar=['blixten','dödskallen','lågan','timglaset'].map(mark=>'Var är bomben med '+mark+'?')
-  const same='Vilka två bomber har samma märke?'
   const double=['en blixt','en dödskalle','en låga','ett timglas'].map(mark=>'Vilka två bomber har '+mark+'?')
+  const questions={
+    timers:['Vilken bomb smäller först?','Vilken bomb smäller sist?',null],
+    radar:names.map(mark=>'Var är bomben med '+mark+'?'),
+    pairs:['Vilka två bomber har samma märke?',null],
+    signal:['I vilken ordning blinkar märkena?','Vilken är ordningen baklänges?'],
+    switches:['Vilka pilar pekar upp?','Vilka pilar pekar ner?'],
+    safe:names.map(mark=>'Vilken siffra har '+mark+'?'),
+    route:['Hur går spåret från A till B?','Hur går spåret från B till A?'],
+    pressure:['Vilket tryck är högst?','Vilket tryck är lägst?','Hur stor är skillnaden?'],
+    gears:['A går medurs. Hur går B, C och D?','A går moturs. Hur går B, C och D?'],
+    punch:[],
+    fuses:['Kortast först. I vilken ordning?','Längst först. I vilken ordning?'],
+    radio:['Vilken kanal visar UV-märkena?','Vilken kanal blir det baklänges?'],
+    wires:[...names,'stjärnan','månen','kronan','nyckeln'].map(mark=>'Vilken bokstav hör till '+mark+'?')
+  }
 
-  function solve(stage,question,clue){
-    if(!Array.isArray(clue)||clue.length!==4) return -1
-    if(stage===0){
-      if(question===first) return clue.indexOf(Math.min(...clue))
-      if(question===last) return clue.indexOf(Math.max(...clue))
+  // Samma par när värden laddar om. TV:n visar märkena i den här ordningen.
+  function uvMarks(roomHints){
+    if(!/^\d{3}$/.test(roomHints?.serial)) return []
+    const serial=Number(roomHints.serial)
+    const first=serial%4
+    return [first,(first+1+Math.floor(serial/4)%3)%4]
+  }
+
+  function punchAnswer(question,clue){
+    const match=/^Vilket hål delar vi av ([1-9], [1-9], [1-9], [1-9])\?$/.exec(question)
+    if(!match) return -1
+    const holes=match[1].split(', ').map(value=>Number(value)-1)
+    const shared=holes.filter(hole=>clue.includes(hole))
+    return new Set(holes).size===4&&shared.length===1?shared[0]:-1
+  }
+
+  function solve(module,question,clue,roomHints){
+    if(!Array.isArray(clue)||typeof question!=='string'||!Array.isArray(questions[module])) return -1
+    const index=questions[module].indexOf(question)
+    if(module==='wires'){
+      const letter=index<0?-1:clue.indexOf(wireMarks[index])
+      return roomHints?.cables?.[letter]??-1
+    }
+    if(module==='signal'){
+      if(index<0||clue.length!==3||!clue.every(mark=>marks.includes(mark))) return -1
+      const sequence=clue.map(mark=>marks.indexOf(mark))
+      return index===1?sequence.reverse():sequence
+    }
+    if(module==='route'){
+      if(index<0||!validRoute(clue)) return -1
+      return index===1?clue.slice().reverse():clue.slice()
+    }
+    if(module==='pressure'){
+      const [a,b]=clue
+      if(index<0||clue.length!==2||a===b||!clue.every(d=>digits.includes(d))) return -1
+      return [Math.max(a,b),Math.min(a,b),Math.abs(a-b)][index]
+    }
+    if(module==='gears'){
+      if(index<0||clue.length!==3||!clue.every(x=>x===0||x===1)) return -1
+      let direction=index===0?1:0
+      return clue.map(between=>{
+        if(!between) direction=1-direction
+        return direction
+      })
+    }
+    if(clue.length!==4) return -1
+    if(module==='punch') return punchAnswer(question,clue)
+    if(module==='fuses'||module==='radio'){
+      if(index<0||new Set(clue).size!==4||!clue.every(d=>digits.includes(d))) return -1
+      if(module==='fuses'){
+        const order=indices(4).sort((i,j)=>clue[i]-clue[j])
+        return index===0?order:order.reverse()
+      }
+      const channel=uvMarks(roomHints).map(i=>clue[i])
+      if(channel.length!==2) return -1
+      return index===0?channel:channel.reverse()
+    }
+    if(module==='timers'){
+      if(index===0) return clue.indexOf(Math.min(...clue))
+      if(index===1) return clue.indexOf(Math.max(...clue))
       return clue.findIndex(seconds=>timeQuestion(seconds)===question)
     }
-    if(stage===1) return clue.indexOf(marks[radar.indexOf(question)])
-    if(stage===2) return pairs.findIndex(([a,b])=>clue[a]===clue[b]&&
-      (question===same||question===double[marks.indexOf(clue[a])]))
+    if(module==='radar') return index<0?-1:clue.indexOf(marks[index])
+    if(module==='pairs') return pairs.findIndex(([a,b])=>clue[a]===clue[b]&&
+      (index===0||question===double[marks.indexOf(clue[a])]))
+    if(module==='switches'){
+      // Äldre sparade rum kallade pilarna för brytare.
+      const ask=index>=0?index:['Vilka brytare ska stå upp?','Vilka brytare ska stå ner?'].indexOf(question)
+      if(ask>=0) return clue.map(bit=>ask===0?bit:1-bit)
+    }
+    if(module==='safe'&&index>=0&&/^\d$/.test(roomHints?.wall)&&/^\d{3}$/.test(roomHints?.serial))
+      return [clue[index],Number(roomHints.wall),Number(roomHints.serial[2])]
     return -1
   }
 
@@ -37,12 +119,128 @@ const TickGame = (() => {
     if(items.length===1) return [items]
     return items.flatMap(item=>permutations(items.filter(x=>x!==item)).map(rest=>[item,...rest]))
   }
-  const layouts=permutations(marks)
 
-  function start(n,now=Date.now()){
+  const adjacent=(a,b)=>Math.abs(a%3-b%3)+Math.abs(Math.floor(a/3)-Math.floor(b/3))===1
+  function validRoute(path){
+    return Array.isArray(path)&&path.length===5&&new Set(path).size===5&&
+      indices(5).every(i=>Number.isInteger(path[i])&&path[i]>=0&&path[i]<9&&
+        (!i||adjacent(path[i-1],path[i])))
+  }
+
+  function routes(){
+    const cells=indices(9),deck=[]
+    function walk(path,turns){
+      const last=path.at(-1),prev=path.at(-2)
+      if(path.length===5){
+        // Ta bara med spåret en gång. Vilken ände som är A lottas vid utdelning.
+        if(turns>=2&&path[0]<last) deck.push(path)
+        return
+      }
+      for(const cell of cells){
+        if(path.includes(cell)||!adjacent(last,cell)) continue
+        const turn=prev!==undefined&&last-prev!==cell-last
+        walk([...path,cell],turns+Number(turn))
+      }
+    }
+    for(const start of cells) walk([start],0)
+    return deck
+  }
+  const decks={
+    radar:permutations(marks),
+    route:routes(),
+    pressure:digits.flatMap((a,i)=>digits.slice(i+1).map(b=>[a,b])),
+    gears:indices(8).map(i=>indices(3).map(j=>(i>>j)&1)),
+    punch:indices(512).map(mask=>indices(9).filter(i=>mask&(1<<i))).filter(card=>card.length===4),
+    signal:marks.flatMap(a=>marks.filter(b=>b!==a).flatMap(b=>
+      marks.filter(c=>c!==b).map(c=>[a,b,c]))),
+    switches:indices(14).map(i=>indices(4).map(j=>((i+1)>>j)&1))
+  }
+
+  // Dra utan återläggning. Även vid åtta spelare får alla olika bilder.
+  function puzzles(module,n){
+    const slots=indices(n)
+    const prompts=shuffle(questions[module])
+    const prompt=i=>prompts[i%prompts.length]
+    if(module==='timers'){
+      const times=shuffle(indices(55).map(i=>i+5))
+      return slots.map(i=>{
+        const clue=times.slice(i*4,i*4+4)
+        return {clue,question:prompt(i)||timeQuestion(clue[random(4)])}
+      })
+    }
+    if(module==='pairs'){
+      const deck=shuffle(decks.radar)
+      return slots.map(i=>{
+        const [repeated,b,c]=deck[i],singles=[b,c]
+        const pair=pairs[random(pairs.length)]
+        const clue=indices(4).map(j=>pair.includes(String(j))?repeated:singles.shift())
+        return {clue,question:prompt(i)||double[marks.indexOf(repeated)]}
+      })
+    }
+    if(module==='punch'){
+      // Varje kort har 40 möjliga motkort. Dra frågorna ur de kort som
+      // inte redan används, med precis ett överlappande hål per fråga.
+      const deck=shuffle(decks.punch)
+      const clues=deck.splice(0,n)
+      return clues.map(clue=>{
+        const index=deck.findIndex(card=>card.filter(i=>clue.includes(i)).length===1)
+        const [card]=deck.splice(index,1)
+        return {clue:clue.slice(),question:'Vilket hål delar vi av '+card.map(i=>i+1).join(', ')+'?'}
+      })
+    }
+    if(['safe','wires','fuses','radio'].includes(module)){
+      const wires=module==='wires'
+      const pool=wires?wireMarks:module==='safe'?indices(10):digits
+      const first=shuffle(pool)
+      // Varje bokstav efterfrågas exakt en gång. Bordets karta kopplar
+      // bokstäverna till var sitt nummer, även om två bilder har samma märke.
+      const letters=shuffle(slots)
+      return slots.map(i=>{
+        const rest=shuffle(pool.filter(x=>x!==first[i]))
+        const clue=[first[i],...rest.slice(0,wires?n-1:3)]
+        const question=wires?questions.wires[wireMarks.indexOf(clue[letters[i]])]:prompt(i)
+        return {clue,question}
+      })
+    }
+    const deck=shuffle(decks[module])
+    return slots.map(i=>{
+      const clue=deck[i].slice()
+      if((module==='route'||module==='pressure')&&random(2)) clue.reverse()
+      return {clue,question:prompt(i)}
+    })
+  }
+
+  function hints(n){
+    const cables=shuffle(indices(n))
+    if(n>2&&cables.every((value,i)=>value===i)) cables.push(cables.shift())
+    return {serial:shuffle(indices(10)).slice(0,3).join(''),wall:String(random(10)),cables}
+  }
+
+  function bomb(n,previous){
+    const available=indices(models.length).filter(id=>id!==previous?.model)
+    const deck=shuffle(challenges)
+    const modules=deck.slice(0,3)
+    if(modules.every(id=>previous?.modules?.includes(id))) modules[random(3)]=deck[3]
+    modules.push('wires')
+    return {modules,model:available[random(available.length)],seed:random(65536),
+      colors:shuffle(palette).slice(0,n),cut:[],roomHints:hints(n)}
+  }
+
+  function start(n,now=Date.now(),previous){
     if(!Number.isInteger(n)||n<2||n>8) throw Error('TICK! behöver 2–8 spelare')
-    const order=shuffle(Array.from({length:n},(_,i)=>i))
-    const g={game:'tick',order,status:'playing',stage:0,deadline:now+durationMs,mistakes:0}
+    const durationMs=n>4?210000:180000
+    const g={game:'tick',...bomb(n,previous),order:shuffle(indices(n)),status:'playing',
+      stage:0,deadline:now+durationMs,mistakes:0}
+    deal(g)
+    return g
+  }
+
+  // Enbart för lokal övning. I sladdövningen löser man fyra olika kort i följd.
+  function exercise(module,model,now=Date.now()){
+    if(!Object.hasOwn(questions,module)) throw Error('Okänd övning')
+    const g=start(module==='wires'?4:2,now)
+    if(Number.isInteger(model)&&models[model]) g.model=model
+    g.modules=[module]
     deal(g)
     return g
   }
@@ -50,8 +248,6 @@ const TickGame = (() => {
   function deal(g){
     // Flytta ledtråden ett steg längre runt samma bord för varje nytt lås.
     const {order,stage}=g,n=order.length,distance=1+stage%(n-1)
-    const deck=stage===0?shuffle(Array.from({length:55},(_,i)=>i+5)):shuffle(layouts)
-    const questions=shuffle(stage===0?[first,last,null]:stage===1?radar:[same,null])
     g.ready=[]
     g.seats=[]
     order.forEach((i,k)=>{
@@ -60,40 +256,58 @@ const TickGame = (() => {
         attempt:0,lastWrong:null,retryAt:0
       }
     })
-    // Bilden och den tillhörande frågan hamnar alltid hos olika spelare.
-    g.seats.forEach((seat,i)=>{
-      const target=g.seats[seat.target]
-      const question=questions[i%questions.length]
-      if(stage===0){
-        seat.clue=deck.slice(i*4,i*4+4)
-        target.question=question||timeQuestion(seat.clue[random(4)])
-      }else if(stage===1){
-        seat.clue=deck[i].slice()
-        target.question=question
-      }else{
-        const [repeated,b,c]=deck[i],singles=[b,c]
-        const pair=pairs[random(pairs.length)]
-        seat.clue=Array.from({length:4},(_,j)=>pair.includes(String(j))?repeated:singles.shift())
-        target.question=question||double[marks.indexOf(repeated)]
-      }
+    puzzles(g.modules[stage],n).forEach(({clue,question},i)=>{
+      const seat=g.seats[i]
+      seat.clue=clue
+      g.seats[seat.target].question=question
     })
   }
 
   function expire(g,now=Date.now()){
-    if(g.status!=='playing') return false
+    // Äldre sparade rum hade tre fasta lås. Behåll tiden och framstegen,
+    // men byt rumsversion så att gamla knapptryckningar inte kan räknas.
+    const legacy=!g.modules||!g.roomHints
+    if(!g.modules){
+      Object.assign(g,bomb(g.order.length))
+      g.modules=['timers','radar','pairs','wires']
+      if(g.status==='won'){
+        g.stage=3
+        g.cut=indices(g.order.length)
+      }
+    }else if(!g.roomHints){
+      g.roomHints=hints(g.order.length)
+      if(g.status==='playing'&&['safe','wires'].includes(g.modules[g.stage])){
+        g.cut=[]
+        deal(g)
+      }
+    }
+    if(g.status!=='playing') return legacy
     if(now>=g.deadline){
       g.status='lost'
       g.remainingMs=0
       return true
     }
-    // Äldre sparade rum hade en enda siffra per bild. Ge det aktuella
-    // låset nya uppgifter och ny version så sena svar inte kan räknas.
     if(typeof g.seats[0].clue==='number'){
       deal(g)
       return true
     }
-    return false
+    return legacy
   }
+
+  function validChoice(module,choice,n){
+    if(module==='route') return validRoute(choice)
+    const within=(value,limit)=>Number.isInteger(value)&&value>=0&&value<limit
+    const sequences={signal:[3,4],switches:[4,2],safe:[3,10],gears:[3,2],fuses:[4,4],radio:[2,10]}
+    if(sequences[module]){
+      const [len,limit]=sequences[module]
+      return Array.isArray(choice)&&choice.length===len&&indices(len).every(i=>within(choice[i],limit))
+        &&(module!=='fuses'||new Set(choice).size===4)
+    }
+    const limits={timers:4,radar:4,pairs:pairs.length,wires:n,pressure:10,punch:9}
+    return within(choice,limits[module])
+  }
+
+  const copy=value=>Array.isArray(value)?value.slice():value
 
   // Bara ett nytt lås eller slutresultat byter version för hela rummet.
   // Varje mobil har dessutom en egen räknare så en miss bara kostar en gång.
@@ -102,21 +316,24 @@ const TickGame = (() => {
     const seat=g.seats[i]
     if(g.status!=='playing'||!Number.isInteger(i)||!seat) throw Error('Ogiltigt val')
     const {choice,attempt}=value??{}
-    const choices=g.stage===2?pairs.length:4
-    if(!Number.isInteger(choice)||choice<0||choice>=choices) throw Error('Ogiltigt val')
+    const module=g.modules[g.stage]
+    if(!validChoice(module,choice,g.seats.length)) throw Error('Ogiltigt val')
     if(g.ready.includes(i)||attempt!==seat.attempt) throw Error('Försöket gäller inte längre')
     if(now<seat.retryAt) throw Error('Vänta lite innan du provar igen')
-    if(choice!==solve(g.stage,seat.question,g.seats[seat.source].clue)){
+    if(module==='wires'&&g.cut.includes(choice)) throw Error('Sladden är redan klippt')
+    const correct=solve(module,seat.question,g.seats[seat.source].clue,g.roomHints)
+    if(Array.isArray(correct)?!correct.every((x,j)=>choice[j]===x):choice!==correct){
       seat.attempt++
-      seat.lastWrong=choice
+      seat.lastWrong=copy(choice)
       seat.retryAt=now+retryMs
       g.mistakes++
       g.deadline-=penaltyMs
       return expire(g,now)
     }
     g.ready.push(i)
+    if(module==='wires') g.cut.push(choice)
     if(g.ready.length<g.seats.length) return false
-    if(g.stage===2){
+    if(g.stage===g.modules.length-1){
       g.status='won'
       g.remainingMs=g.deadline-now
     }else{
@@ -128,13 +345,15 @@ const TickGame = (() => {
 
   function view(g,i,now=Date.now()){
     expire(g,now)
-    const {status,stage,mistakes}=g
-    const state={status,stage,remainingMs:g.remainingMs??(g.deadline-now),ready:g.ready.slice(),mistakes}
+    const {status,stage,mistakes,model,seed}=g
+    const state={status,stage,remainingMs:g.remainingMs??(g.deadline-now),ready:g.ready.slice(),mistakes,
+      model,seed,modules:g.modules.slice(),colors:g.colors.slice(),cut:g.cut.slice()}
+    if(i===-1) state.roomHints={...g.roomHints,cables:g.roomHints.cables.slice()}
     if(status!=='playing'||!Number.isInteger(i)||!g.seats[i]) return state
     const {clue,question,target,source,attempt,lastWrong,retryAt}=g.seats[i]
-    return {...state,clue:clue.slice(),question,target,source,attempt,lastWrong,retryMs:Math.max(0,retryAt-now)}
+    return {...state,clue:clue.slice(),question,target,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
   }
 
-  return {start,answer,expire,view,solve,pairs}
+  return {start,exercise,answer,expire,view,solve,uvMarks,pairs,marks,wireMarks,palette,models}
 })()
 if(typeof module!=='undefined') module.exports=TickGame

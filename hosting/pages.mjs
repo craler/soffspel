@@ -6,11 +6,21 @@ import {files} from './files.mjs'
 const target=resolve(process.argv[2]||'dist/soffspel')
 if(target===process.cwd()) throw Error('Bygg till en separat mapp.')
 const read=path=>readFile(path,'utf8')
+const revision=async path=>createHash('sha256').update(await readFile(resolve(target,path))).digest('hex').slice(0,10)
 const added=['shared/vendor/peerjs.min.js','shared/vendor/PEERJS-LICENSE.txt','shared/peer-room.js']
 for(const path of [...files,...added]){
   if(path==='index.html') continue
   await mkdir(dirname(resolve(target,path)),{recursive:true})
   await copyFile(path,resolve(target,path))
+}
+// Även filer som laddas först under ett spel ska följa den aktuella versionen.
+for(const [file,ref,dep] of [
+  ['games/tick/bomb.js','./bodies.js','games/tick/bodies.js'],
+  ['shared/sound.js','./shared/foley.wav','shared/foley.wav']
+]){
+  const contents=await read(file)
+  if(!contents.includes("'"+ref+"'")) throw Error('Saknar resurs i '+file)
+  await writeFile(resolve(target,file),contents.replace("'"+ref+"'","'"+ref+"?v="+await revision(dep)+"'"))
 }
 // Samma Room används av Node och den statiska TV-sidan.
 const source=await read('shared/room.js')
@@ -25,8 +35,7 @@ let html=(await read('index.html'))
   <meta name="referrer" content="no-referrer">`)
   .replace('<script defer src="games/ritstafetten/ui.js">',extra+'\n  <script defer src="games/ritstafetten/ui.js">')
 for(const [,file] of html.matchAll(/(?:href|src)="([^"]+\.(?:css|js))"/g)){
-  const revision=createHash('sha256').update(await readFile(resolve(target,file))).digest('hex').slice(0,10)
-  html=html.replace('"'+file+'"','"'+file+'?v='+revision+'"')
+  html=html.replace('"'+file+'"','"'+file+'?v='+await revision(file)+'"')
 }
 await writeFile(resolve(target,'index.html'),html)
 await writeFile(resolve(target,'.nojekyll'),'')

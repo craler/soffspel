@@ -3,6 +3,16 @@ import assert from 'node:assert/strict'
 import Room from '../shared/room.js'
 import game from '../games/ritstafetten/game.js'
 const image='data:image/png;base64,AAAA'
+test('Alla åtta får olika figurer och olika motiv, även om slumpen väljer samma plats',t=>{
+  t.mock.method(Math,'random',()=>0)
+  const gameRound=game.start(8)
+  const prompts=gameRound.chains.map((_,i)=>game.task(gameRound,i).item.text)
+  const split=prompts.map(text=>text.split(/^((?:En|Ett) \S+) /))
+  assert.equal(new Set(split.map(p=>p[1])).size,8)
+  assert.equal(new Set(split.map(p=>p[2])).size,8)
+  assert.ok(prompts.every(text=>text.length<=38))
+  assert.deepEqual(game.start(8).chains,gameRound.chains)
+})
 for(let n=3;n<=8;n++)test(n+' mobiler, hela stafetten',()=>{
   const r=new Room(), keys=Array.from({length:n},(_,i)=>r.join('P'+i))
   const act=(op,key=r.host,value)=>r.act({op,key,value,version:r.version})

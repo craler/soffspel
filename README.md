@@ -2,7 +2,7 @@
 
 [Spela Soffspel](https://craler.github.io/soffspel/) i en webbläsare. Visa värdens flik på TV:n. Alla andra spelar på varsin mobil. Värdens webbläsare håller i spelet. Låt TV-fliken vara öppen och skärmen vaken under spelkvällen. Datorn där spelet utvecklas behöver inte vara på.
 
-[Ritstafetten](https://craler.github.io/soffspel/) har en tryckt pappersstil. TICK! har två rum med en tickande 3D-bomb. Prova [Verkstaden](https://craler.github.io/soffspel/#tick-verkstad) eller [Valvet](https://craler.github.io/soffspel/#tick-valv).
+[Ritstafetten](https://craler.github.io/soffspel/) har en tryckt pappersstil. I [TICK!](https://craler.github.io/soffspel/#tick-verkstad) letar ni efter ledtrådar i en verkstad och vrider på fyra olika 3D-bomber. Prova [kodlåset](https://craler.github.io/soffspel/#tick-kodlas), [sladdarna](https://craler.github.io/soffspel/#tick-sladdar) eller [en femsekunders nedräkning till explosionen](https://craler.github.io/soffspel/#tick-explosion) på egen hand utan att skapa ett rum.
 
 ## Spelkväll med TV och mobiler
 
@@ -14,13 +14,15 @@
 
 | Spel | Spelare | Så går det till |
 | --- | --- | --- |
-| [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Rita ett hemligt uppdrag. Nästa spelare gissar. När alla bidragit visar värden bildkedjorna på TV:n. |
-| [TICK!](games/tick/README.md) | 2–8 | Läs upp din bombfråga för kompisen som har bilden. Hitta rätt tid, riktning och bombpar innan de två minuterna är slut. |
+| [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Rita ett hemligt uppdrag. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
+| [TICK!](games/tick/README.md) | 2–8 | Hjälp varandra med bilderna på mobilerna. Lös tre gåtor och klipp varsin sladd. Ni har 3 minuter tillsammans, eller 3 minuter och 30 sekunder om ni är minst fem. |
+
+Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen kan du ändra ljudet i den egna fliken.
 
 ### Om någon tappar kontakten
 
 - Öppna samma flik igen. Spelet försöker återansluta automatiskt. Efter cirka 15 sekunder utan kontakt visas en spelare som ännu inte skickat som pausad.
-- Vid omladdning i samma flik kan spelaren fortsätta på sin senaste sparade teckning eller gissning. Ångrahistoriken försvinner. Om webbläsaren blockerar lagring behöver fliken hållas öppen.
+- Vid omladdning i samma flik kan spelaren fortsätta på sin senast sparade teckning eller gissning. Upp till 40 redigeringar följer med. Om webbläsaren blockerar lagring behöver fliken hållas öppen.
 - I Ritstafetten kan värden välja **Gå vidare ändå**. Den som saknas står över just det steget. I TICK! behövs alla för varje lås och klockan fortsätter. Avbryt till lobbyn om någon måste gå.
 - Webbläsaren lagrar platsen och eventuellt utkast i flikens `sessionStorage`. Utkast rensas vid bekräftat svar, nytt uppdrag eller stängt rum.
 
@@ -47,7 +49,7 @@ Lokala rum finns bara i serverns minne. De rensas vid stängning, serverstopp el
 
 ## Prova utan server
 
-Öppna [index.html](index.html) direkt i webbläsaren. Välj **Prova själv** i något av spelen eller **Dela en skärm** i Ritstafetten. De här lägena sparar inget utkast vid omladdning. Direkt från fil visas den ritade reservbilden i TICK! Använd webbservern för 3D.
+Öppna [index.html](index.html) direkt i webbläsaren. Välj **Prova själv** i något av spelen eller **Dela en skärm** i Ritstafetten. De här lägena sparar inget utkast vid omladdning. Direkt från fil visas den ritade reservbilden i TICK! Använd webbservern eller GitHub Pages för 3D och alla ljudeffekter.
 
 ## För utveckling
 

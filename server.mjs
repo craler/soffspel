@@ -6,14 +6,10 @@ import {execFile} from 'node:child_process'
 import {once} from 'node:events'
 import {lanIp,tailscaleStatus,tailscaleHost} from './shared/addresses.mjs'
 import Room from './shared/room.js'
+import {files as gameFiles} from './hosting/files.mjs'
 const rooms=new Map()
 const files=[
-  'index.html','style.css','shared/qrcode.js','shared/client.js',
-  'games/ritstafetten/game.js','games/ritstafetten/art.js','games/ritstafetten/stafett.png',
-  'games/ritstafetten/drawing.js','games/ritstafetten/ui.js',
-  'games/tick/game.js','games/tick/bomb.js','games/tick/mini.js','games/tick/panels.js',
-  'games/tick/rooms.css','games/tick/verkstad.png','games/tick/valv.png',
-  'games/tick/ui.js','games/tick/style.css','games/tick/vendor/three.module.min.js',
+  ...gameFiles,
   'docs/stilar/index.html','docs/stilar/style.css','docs/stilar/ui.js','docs/stilar/ritstafetten.png'
 ]
 const port=Number(process.env.PORT||4377)
@@ -29,7 +25,9 @@ async function respond(req,res,origins){
     const origin='http://'+req.headers.host?.toLowerCase()
     if(!origins.includes(origin)) throw Error()
     if(req.method==='GET'&&files.includes(path)){
-      res.setHeader('Content-Type',path.endsWith('.png')?'image/png':({'html':'text/html','css':'text/css','js':'text/javascript'})[path.split('.').pop()]+'; charset=utf-8')
+      const type=path.split('.').pop()
+      res.setHeader('Content-Type',({png:'image/png',wav:'audio/wav'})[type]||
+        ({html:'text/html',css:'text/css',js:'text/javascript',txt:'text/plain'})[type]+'; charset=utf-8')
       return res.end(await readFile(new URL(path,import.meta.url)))
     }
     if(req.method!=='POST'||path!=='room'||req.headers['content-type']!=='application/json'||(req.headers.origin&&req.headers.origin!==origin)) throw Error()

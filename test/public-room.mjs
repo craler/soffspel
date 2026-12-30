@@ -171,11 +171,11 @@ test('Återanslutning och närvaro kräver ingen omskrivning av speldata vid var
   assert.deepEqual((await host('poll')).state.online,[true,false])
   const restored=await phone(1)
   assert.equal(restored.state.version,started.state.version)
-  assert.equal(restored.state.tick.clue.length,4)
+  assert.ok(Array.isArray(restored.state.tick.clue))
   assert.equal(typeof restored.state.tick.question,'string')
   assert.equal(first.question,restored.state.tick.question)
   assert.deepEqual(first.clue,restored.state.tick.clue)
-  t.mock.timers.tick(104000)
+  t.mock.timers.tick(164000)
   const expired=await Promise.all([host('poll'),phone(0),phone(1)])
   for(const result of expired){
     assert.equal(result.state.tick.status,'lost')
@@ -186,26 +186,39 @@ test('Återanslutning och närvaro kräver ingen omskrivning av speldata vid var
 test('Ett dubbelt felsvar kostar bara tid en gång, alla samtidiga rätta svar räknas',async t=>{
   t.mock.timers.enable({apis:['Date'],now:10000000})
   const {host,phone,players}=await setup(t,4)
-  let {version}=(await host('start',4,'tick')).state
-  for(let stage=0;stage<3;stage++){
+  const start=(await host('start',4,'tick')).state
+  let version=start.version
+  const {roomHints,modules}=start.tick
+  for(let stage=0;stage<4;stage++){
     const hands=await Promise.all(players.map((_,i)=>phone(i)))
     const choices=hands.map(hand=>{
       const {question,source}=hand.state.tick
-      return TickGame.solve(stage,question,hands[source].state.tick.clue)
+      assert.equal('roomHints' in hand.state.tick,false)
+      return TickGame.solve(modules[stage],question,hands[source].state.tick.clue,roomHints)
     })
     if(!stage){
-      const wrong={choice:(choices[0]+1)%4,attempt:0}
+      const correct=choices[0]
+      let choice
+      if(!Array.isArray(correct)) choice=correct===0?1:0
+      else if(['route','fuses'].includes(modules[0])) choice=correct.slice().reverse()
+      else choice=[correct[0]===0?1:0,...correct.slice(1)]
+      const wrong={choice,attempt:0}
       const attempts=await Promise.all([phone(0,'tick',version,wrong),phone(0,'tick',version,wrong)])
       assert.deepEqual(attempts.map(r=>r.status).sort(),[200,400])
       t.mock.timers.tick(1000)
     }
     const results=await Promise.all(choices.map((choice,i)=>
       phone(i,'tick',version,{choice,attempt:stage===0&&i===0?1:0})))
-    for(const result of results) assert.equal(result.status,200)
+    for(const result of results){
+      assert.equal(result.status,200)
+      assert.equal('roomHints' in result.state.tick,false)
+    }
     const tv=await host('poll')
     assert.equal(tv.state.version,++version)
-    assert.equal(tv.state.tick.status,stage===2?'won':'playing')
-    assert.equal(tv.state.tick.remainingMs,114000)
+    assert.equal(tv.state.tick.status,stage===3?'won':'playing')
+    assert.deepEqual(tv.state.tick.roomHints,roomHints)
+    assert.deepEqual(tv.state.tick.cut.slice().sort(),stage===3?[0,1,2,3]:[])
+    assert.equal(tv.state.tick.remainingMs,174000)
     assert.equal(tv.state.tick.mistakes,1)
     assert.equal(tv.state.tick.clue,undefined)
     assert.equal(tv.state.tick.question,undefined)
