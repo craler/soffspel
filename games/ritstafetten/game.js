@@ -16,14 +16,16 @@ const Relay = (() => {
     return g.chains[(i+n-g.step%n)%n]
   }
   function task(g,i) {
-    const item=chain(g,i)[g.step]
-    return {draw:g.step%2===0,item}
+    // Ett uteblivet svar får en egen plats i visningen. Nästa spelare tar
+    // över uppgiften från det senaste bidraget i just den här kedjan.
+    const item=chain(g,i).slice(0,g.step+1).findLast(entry=>!entry.skip)
+    return {draw:!item.image,item}
   }
   function send(g,i,value,skip=false) {
     if(g.ready.includes(i)||g.step>=g.turns) throw Error('Redan skickat')
     const entry={i}
     if(skip) entry.skip=true
-    else if(g.step%2===0) {
+    else if(task(g,i).draw) {
       if(typeof value!=='string'||value.length>400000||!/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(value)) throw Error('Rita något först')
       entry.image=value
     } else {

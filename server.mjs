@@ -5,7 +5,11 @@ import {readFile} from 'node:fs/promises'
 import {execFile} from 'node:child_process'
 import Room from './shared/room.js'
 const rooms=new Map()
-const files=['index.html','style.css','shared/qrcode.js','games/ritstafetten/game.js','games/ritstafetten/ui.js']
+const files=[
+  'index.html','style.css','shared/qrcode.js','shared/client.js',
+  'games/ritstafetten/game.js','games/ritstafetten/art.js',
+  'games/ritstafetten/drawing.js','games/ritstafetten/ui.js'
+]
 const ip=Object.entries(os.networkInterfaces()).sort(([a],[b])=>Number(b==='en0')-Number(a==='en0')).flatMap(([,v])=>v).find(x=>x.family==='IPv4'&&/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(x.address))?.address
 const lan=process.argv.includes('--lan')&&ip
 const port=Number(process.env.PORT||4377)
@@ -28,7 +32,8 @@ const server=http.createServer(async(req,res)=>{
     const data=JSON.parse(body)
     let {code,key,op}=data
     if(op==='create'){
-      if(rooms.size>=12||req.socket.remoteAddress!=='127.0.0.1')throw Error('Skapa rum på värddatorn med 127.0.0.1')
+      if(req.socket.remoteAddress!=='127.0.0.1')throw Error('Skapa rum på värddatorn med 127.0.0.1')
+      if(rooms.size>=12)throw Error('Alla rum används. Stäng ett rum och försök igen.')
       do {code=String(randomInt(100000,1000000))}while(rooms.has(code))
       const room=new Room()
       rooms.set(code,room)
@@ -36,11 +41,22 @@ const server=http.createServer(async(req,res)=>{
     }
     const room=rooms.get(code)
     if(!room)throw Error('Rummet finns inte kvar')
-    if(op==='join') key=room.join(data.name)
+    if(op==='join') key=room.join(data.name,data.joinId)
     const state=room.act({...data,key,op:['join','create'].includes(op)?'poll':op})
+    if(state.closed) rooms.delete(code)
+    // Bara en klient med vyn i minnet får ett förkortat svar. Närvaro och
+    // inskickade svar kan ändras även när uppgiften är densamma.
+    if(op==='poll'&&data.seen===state.version){
+      if(state.task) state.task=true
+      if(state.show&&state.i<0) state.show=true
+    }
     res.setHeader('Content-Type','application/json')
     res.end(JSON.stringify({code,key,address,state}))
-  }catch(e){res.writeHead(400);res.end(JSON.stringify({error:e.message||'Felaktig förfrågan'}))}
+  }catch(e){
+    const gone=['Rummet finns inte kvar','Platsen finns inte kvar'].includes(e.message)
+    res.writeHead(gone?410:400,{'Content-Type':'application/json'})
+    res.end(JSON.stringify({error:e.constructor===Error&&e.message||'Felaktig förfrågan'}))
+  }
 })
 server.listen(port,'127.0.0.1',()=>{
   const url='http://127.0.0.1:'+port
