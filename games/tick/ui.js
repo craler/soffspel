@@ -49,12 +49,12 @@ const TickUI = (() => {
     })
   }
   const icon = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="14" r="7.5"/><path d="m8 10-2 2m7-5 2-3 3 2-2 3m1-4 3-2m0 4 2 1m-6-6V1"/></svg>'
-  const stages = ['Symboler','Kompass','Lampor']
+  const stages = ['Tidsbomber','Bombradar','Dubbelgångare']
   const time = s => [Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
   function help() {
     dialog('Så spelar ni TICK!',`<ol class="guide">
-    <li><b>Berätta</b> vad din bild visar för personen som står bredvid bilden.</li>
-    <li><b>Lyssna</b> på den som har din ledtråd. Tryck på symbolen, vrid pilen eller tänd två lampor.</li>
+    <li><b>Läs din fråga högt</b> för den som står vid frågan. Bara den personen har rätt bild. Du väljer svaret på din mobil.</li>
+    <li><b>Hjälp en kompis</b> med din egen bild. Leta efter en tid, en riktning eller två likadana märken. Din bild ligger kvar när du har svarat.</li>
     <li><b>Öppna alla tre lås</b> på två minuter. Alla behövs på varje lås. Ett fel kostar laget fem sekunder.</li>
   </ol>${bomb?chooseLook():''}`)
     if (bomb) bindLooks()
@@ -109,7 +109,7 @@ const TickUI = (() => {
       <div class="tick-pitch">
         <div class="tick-cap">2–8 spelare · 2 min</div>
         <h1>${logo}</h1>
-        <p>En bomb. Tre lås. Alla har en bit av lösningen på sin mobil.</p>
+        <p>En bomb. Tre lås. Du har frågan. En kompis har bilden.</p>
         ${remote?'<form id="enter"><label for="digits">Rumskod från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet</button></form>':btn('host',Art.icon('tv')+'Skapa TV-rum','primary big')}
         ${btn('practice',Art.icon('group')+'Prova själv','tick-demo-link')}
         ${chooseLook()}
@@ -162,7 +162,7 @@ const TickUI = (() => {
     $('.tick-steps').innerHTML = progress(t)
     $('.tick-right').innerHTML = playing ? team(s) : results(t)+btn('backLobby','Till lobbyn','primary')
     on('backLobby',()=>request('reset'))
-    $('.tick-bottom').innerHTML = playing ? `<b>${['Beskriv symbolen','Berätta vart pilen pekar','Beskriv vilka lampor som lyser'][t.stage]}</b>
+    $('.tick-bottom').innerHTML = playing ? `<b>${['Läs upp frågan. Kompisen har tiderna.','Fråga var på radarn bomben finns.','Hitta paret. Markera båda platserna.'][t.stage]}</b>
        <span>${t.mistakes?'−'+5*t.mistakes+' s för fel svar':'Fel svar kostar 5 sekunder'}</span>` : ''
     exit(playing?'Till lobbyn':'',()=>dialog('Avbryt rundan?',
       '<p>Klockan stannar och alla behåller sina platser.</p>','Till lobbyn',()=>request('reset')))
@@ -170,10 +170,10 @@ const TickUI = (() => {
 
   function controls(t, answer) {
     const box = $('.tick-controls')
-    const {art,name} = TickPanels
+    const {letters,directions,positions,gauge} = TickPanels
     if (t.stage===0) {
-      box.innerHTML = `<div class="tick-choices">${[0,1,2,3].map(i=>btn('symbol'+i,
-        art(0,i)+name(0,i),t.lastWrong===i?'wrong':'',`data-choice="${i}"`)).join('')}</div>`
+      box.innerHTML = `<div class="tick-choices">${letters.map((letter,i)=>btn('symbol'+i,
+        letter,t.lastWrong===i?'wrong':'',`aria-label="Bomb ${letter}"`)).join('')}</div>`
       for (let i=0;i<4;i++) on('symbol'+i,()=>answer(i))
     } else if (t.stage===1) {
       let direction = t.lastWrong ?? 0
@@ -184,17 +184,16 @@ const TickUI = (() => {
       </div>${btn('lock','Lås riktning','primary')}`
       const turn = step => {
         direction = (direction+step+4)%4
-        $('#compass').innerHTML = art(1,direction)+name(1,direction)
+        $('#compass').innerHTML = gauge(direction)+directions[direction]
       }
       turn(0)
       on('ccw',()=>turn(-1))
       on('cw',()=>turn(1))
       on('lock',()=>answer(direction))
     } else {
-      const lamps = ['Uppe till vänster','Uppe till höger','Nere till vänster','Nere till höger']
-      box.innerHTML = `<div class="tick-lamps">${lamps.map((label,i)=>btn('lamp'+i,
+      box.innerHTML = `<div class="tick-lamps">${positions.map((label,i)=>btn('lamp'+i,
         '<i></i>','',`aria-label="${label}" aria-pressed="false"`)).join('')}</div>
-        ${btn('lock','Tänd två i rad','primary','disabled')}`
+        ${btn('lock','Välj två platser','primary','disabled')}`
       const lit = new Set()
       let choice
       for (let i=0;i<4;i++) on('lamp'+i,()=>{
@@ -204,9 +203,9 @@ const TickUI = (() => {
           lit.add(i)
         }
         for (let j=0;j<4;j++) button('lamp'+j).setAttribute('aria-pressed',lit.has(j))
-        choice = ['01','13','23','02'].indexOf(Array.from(lit).sort().join(''))
+        choice = TickGame.pairs.indexOf(Array.from(lit).sort().join(''))
         button('lock').disabled = choice===-1
-        button('lock').textContent = choice===-1?'Tänd två i rad':'Lås lamporna'
+        button('lock').textContent = choice===-1?'Välj två platser':'Lås paret'
       })
       on('lock',()=>answer(choice))
     }
@@ -215,7 +214,7 @@ const TickUI = (() => {
   function panel(s, send, hint) {
     const t = s.tick, done = t.ready.includes(s.i)
     // Behåll vriden kompass och valda lampor när bara tid eller andra spelares svar ändras.
-    const key = [t.status,t.stage,t.attempt,done].join('/')
+    const key = [t.status,t.stage,t.attempt,done,t.question,t.clue].join('/')
     if (key===panelKey) return
     panelKey = key
     const area = $('.tick-panel')
@@ -225,17 +224,22 @@ const TickUI = (() => {
       return
     }
     const name = i => Art.avatar(s.avatars[i])+'<strong>'+esc(s.names[i])+'</strong>'
-    const clue = i => `<div class="tick-picture">${TickPanels.art(t.stage,i)}<b>${TickPanels.name(t.stage,i)}</b></div>`
+    if (!Array.isArray(t.clue)) {
+      area.innerHTML = '<p>TV:n kör en äldre version av TICK! Ladda om TV-fliken och starta om rundan.</p>'
+      return
+    }
+    const picture = hint ? hint.clue : t.clue
     area.innerHTML = `<div class="tick-top"><b>${t.stage+1}/3 · ${stages[t.stage]}</b><span role="timer">${time(Math.ceil(t.remainingMs/1000))}</span></div>
       <div class="tick-clue">
-        <div><small>${hint?'Din bild till':'Berätta för'}</small><div class="tick-who">${name(t.target)}</div></div>
-        ${clue(t.clue)}
+        <div class="tick-who">${hint?'Bild från':'Hjälp'} ${name(t.target)}</div>
+        ${TickPanels.picture(t.stage,picture)}
       </div>
       <div class="tick-own">
         ${done?`<div class="tick-check" role="status">${Art.icon('tick')}Rätt!</div><p>Hjälp ${esc(s.names[t.target])} med bilden ovan.</p>`:
-          `<div class="tick-who">${hint?'Från':'Lyssna på'} ${name(t.source)}${hint?clue(hint.clue):''}</div>
+          `${hint?'':`<div class="tick-who">Fråga ${name(t.source)}</div>`}
+          <p class="tick-question">${esc(t.question)}</p>
           <div class="tick-controls"></div>
-          <div role="status" class="tick-feedback ${t.lastWrong!==null?'miss':''}">${t.lastWrong!==null?'Fel · −5 s. Försök igen!':['Välj symbolen','Vrid pilen och lås','Välj en rad eller kolumn'][t.stage]}</div>`}
+          ${t.lastWrong===null?'':'<div role="status" class="tick-feedback miss">Fel · −5 s. Försök igen!</div>'}`}
       </div>`
     if (!done) controls(t,choice=>{
       if (performance.now()>=retryAt && performance.now()<deadline) send({choice,attempt:t.attempt})
@@ -293,7 +297,7 @@ const TickUI = (() => {
     function refresh() {
       const t = TickGame.view(g,0), partner = TickGame.view(g,1)
       if (t.status==='playing' && !t.ready.includes(1))
-        TickGame.answer(g,1,{choice:t.clue,attempt:0})
+        TickGame.answer(g,1,{choice:TickGame.solve(t.stage,partner.question,t.clue),attempt:0})
       panel({tick:t,names:['Du','Lo'],avatars:[0,1],i:0},value=>{
         TickGame.answer(g,0,value)
         refresh()

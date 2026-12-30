@@ -80,28 +80,51 @@ body[data-view^=tick] main .tick-audio[aria-pressed=true]:not(.primary){color:va
 .urgent .tick-top [role=timer],.tick-feedback.miss{color:#ff946a}
 .tick-clue,.tick-own{border:1.5px solid #ffffff27;background:#242829;border-radius:.7em;padding:1em}
 .tick-clue{background:linear-gradient(110deg,#123c3c,#192e32);border-color:#65efd966;text-align:left;color:var(--mint);padding:.75em 1em}
-.tick-clue small,.tick-feedback{font-size:.9em;font-weight:700}
-.tick-clue .tick-who{margin-top:.25em;justify-content:flex-start}
-.tick-who{font-size:1.04em;line-height:1.22;gap:.4em;flex-wrap:wrap}
-.tick-who strong{color:var(--light);font-weight:850;font-size:1.08em;overflow-wrap:anywhere}
-.tick-who .avatar{width:2em}
-.tick-picture{display:grid;justify-items:center;min-width:28%;text-align:center;font-size:.89em}
-.tick-picture svg{width:clamp(58px,9svh,92px)}
-.tick-own{display:grid;gap:.9em;align-content:center}
+.tick-who{font-size:.96em;line-height:1.2;gap:.4em;flex-wrap:wrap;min-width:0}
+.tick-who strong{color:var(--light);font-weight:850;font-size:1.14em;overflow-wrap:anywhere;max-width:100%}
+.tick-who .avatar{width:1.85em}
+.tick-clue .tick-who{justify-content:flex-start}
+.tick-clue:has(.timers){flex-direction:column;align-items:stretch}
+.tick-clue:not(:has(.timers)) .tick-who{flex-direction:column;align-items:start}
+.tick-clue:not(:has(.timers)) .avatar{width:2.4em}
+.tick-picture{display:grid;text-align:center;flex:none;--unit:clamp(38px,6.6svh,58px)}
+.tick-target{display:grid;justify-items:center;gap:3px}
+.tick-target svg{width:var(--unit);filter:drop-shadow(0 3px 3px #0005)}
+.tick-target b{font-size:clamp(12px,1.7svh,16px);font-weight:800;line-height:1.1;color:#e3fff6}
+.tick-picture.timers{grid-template-columns:repeat(4,1fr);gap:4px}
+.timers svg{width:min(17vw,10svh,78px)}
+.timers b{font:800 clamp(15px,2.4svh,22px)/1.1 ui-monospace,monospace;letter-spacing:-.04em;color:#ff926e;background:#160e0b;padding:.22em .28em;border-radius:.2em;border:1px solid #ffffff42;box-shadow:0 2px 3px #0003}
+.tick-picture.radar{
+  position:relative;width:min(56vw,29svh,260px);height:calc(3 * var(--unit) + 35px);
+  background:linear-gradient(90deg,transparent 49.6%,#68d3bb45 50%,transparent 50.4%),
+    linear-gradient(transparent 49.6%,#68d3bb45 50%,transparent 50.4%),
+    repeating-radial-gradient(closest-side,#0b2d301c 0 29%,#74ffdb3d 30%,transparent 32%);
+}
+.radar .tick-target{position:absolute}
+.radar .tick-target:nth-child(1){left:50%;transform:translateX(-50%)}
+.radar .tick-target:nth-child(2){right:0;top:50%;transform:translateY(-50%)}
+.radar .tick-target:nth-child(3){bottom:0;left:50%;transform:translateX(-50%)}
+.radar .tick-target:nth-child(4){left:0;top:50%;transform:translateY(-50%)}
+.radar b{background:#123134;border-radius:4px}
+.tick-picture.twins{grid-template-columns:repeat(2,1fr);gap:5px;width:min(53vw,26svh,220px)}
+.twins .tick-target{border:1px solid #73d5c458;background:#091c2277;border-radius:.4em;padding:5px 0}
+.tick-own{display:grid;gap:.75em;align-content:center}
+.tick-own .tick-who{color:var(--flame)}
 .tick-check{font-weight:900;font-size:1.6em}
-.tick-choices,.tick-lamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75em}
-.tick-choices button{font-size:.96em;padding:.6em;display:grid;justify-items:center;gap:.24em}
-.tick-choices svg{width:min(18vw,9.7svh,89px)}
+.tick-question{font-size:1.13em;font-weight:850;line-height:1.24;text-wrap:balance}
+.tick-choices,.tick-lamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
+.tick-choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:.32em}
+.tick-choices button{font:900 1.65em/1.35 ui-monospace,monospace;padding:.48em 0}
 body[data-view^=tick] main .tick-choices button.wrong{border-color:#ff8b67;background:#5e2e41}
 .tick-controls{display:grid;gap:.8em}
 .tick-controls[inert]{opacity:.64}
 .tick-controls .primary{padding:.75em}
-.tick-feedback{color:var(--secondary)}
+.tick-feedback{font-size:.9em;font-weight:700}
 .tick-dial{justify-content:space-evenly}
 .tick-dial button{padding:.7em}
 #compass{font-weight:850}
-#compass svg{width:clamp(84px,15svh,132px);margin-bottom:.2em}
-.tick-lamps{justify-self:center;width:min(100%,24svh);gap:.6em}
+#compass svg{width:clamp(70px,13svh,120px);margin-bottom:.15em}
+.tick-lamps{justify-self:center;width:min(100%,21svh,184px);gap:.45em}
 .tick-lamps button{aspect-ratio:1;padding:0}
 .tick-lamps i{width:68%;aspect-ratio:1;background:#13181a;border-radius:50%;border:3px solid #787f82;box-shadow:inset 0 4px #111416;position:relative}
 .tick-lamps i::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;font-size:1.5em;color:#a5abaa}
@@ -111,8 +134,6 @@ body[data-view^=tick] main .tick-choices button.wrong{border-color:#ff8b67;backg
 .tick-coach{display:grid;justify-items:center}
 .tick-coach .tick-bomb{width:min(57vh,96%)}
 .tick-practice .tick-panel{margin-top:.65em}
-.tick-practice .tick-who .tick-picture{display:flex;align-items:center;gap:.3em;color:var(--mint)}
-.tick-practice .tick-who .tick-picture svg{width:2.6em}
 @media(max-width:800px){
   .tick-intro,.tick-practice,.tick-stage{display:flex;flex-direction:column;gap:1em}
   .tick-intro .tick-bomb{order:-1;width:min(40svh,86%)}
@@ -140,9 +161,10 @@ body[data-view^=tick] main .tick-choices button.wrong{border-color:#ff8b67;backg
 @media(max-height:700px){
   .tick-panel{gap:10px;font-size:16px}
   .tick-clue,.tick-own{padding:.6em .75em;gap:.65em}
-  .tick-choices button{padding:.46em}
-  .tick-picture svg{width:51px}
-  .tick-lamps{width:120px}
+  .tick-lamps{width:112px}
+  .tick-question{font-size:1.04em}
+  .tick-controls{gap:.65em}
+  .tick-clue:not(:has(.timers)){padding:.45em .65em;gap:.4em}
   .tick-intro .tick-bomb{max-width:70svh}
 }
 @media(max-width:800px) and (max-height:680px){
@@ -150,14 +172,20 @@ body[data-view^=tick] main .tick-choices button.wrong{border-color:#ff8b67;backg
   .tick-intro{gap:.65em}
   .tick-pitch{gap:.65em}
   .tick-pitch .tick-demo-link{padding:.6em}
+  .tick-own:has(.miss){gap:.38em}
+  .tick-own:has(.miss) .tick-controls{gap:.42em}
+  .tick-own:has(.miss) .primary{padding:.55em}
+  .tick-panel .tick-who{font-size:.9em}
 }
 @media(orientation:landscape) and (max-height:500px){
   .tick-panel{width:100%;grid-template-columns:35% 1fr;align-items:center}
   .tick-own{grid-column:2;grid-row:1/3}
-  .tick-choices button{display:flex}
-  .tick-choices svg{width:2.5em}
   .tick-practice .tick-coach{display:none}
   .tick-choices,.tick-lamps{gap:8px}
   .tick-own{gap:.42em}
   .tick-clue{flex-direction:column;text-align:center}
+  .tick-clue:not(:has(.timers)) .tick-who{flex-direction:row;align-items:center}
+  .tick-picture.radar,.tick-picture.twins{width:165px}
+  .tick-picture.timers{grid-template-columns:repeat(2,1fr)}
+  .tick-lamps{width:100px}
 }
