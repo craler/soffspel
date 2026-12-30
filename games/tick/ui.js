@@ -309,7 +309,9 @@ const TickUI = (() => {
     }).join('')+'</span>'
   }
   function props(t) {
-    return `<div class="tick-bench"><button type="button" class="tick-plate" data-id="plate" aria-label="Förstora väggskylten">
+    return `<div class="tick-bench">
+      <img src='games/tick/bord.jpg' alt="" decoding="sync" draggable="false">
+      <button type="button" class="tick-plate" data-id="plate" aria-label="Förstora väggskylten">
         <small>BEVISRUM</small><b>${t.roomHints.wall}</b></button>
       ${btn('uv',uv(t),'tick-uv','aria-label="Förstora UV-märkena"')}
       ${btn('note',note(t),'tick-note','aria-label="Förstora kabelkortet"')}</div>`

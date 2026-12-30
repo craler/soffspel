@@ -375,17 +375,26 @@ dialog:has(.tick-drills) button:hover{filter:brightness(1.14)}
   dialog:has(.tick-drills) h2{font-size:1.28em}
 }
 
-/* Bilden är 1672 × 941. Träskåp, skylt, penna och kort finns i fotot.
-   Samma koordinatsystem för ljus, tryck och tryckyta även vid skärmbyte. */
+/* Ladda bordet redan i mobilens kontrollvy. Skylten och kortet har
+   läsbara bakgrunder även om fotot dröjer eller nätet bryts. */
+body[data-look]:has(.tick-bench){--scene:none}
 .tick-bench{
   container-type:size;position:fixed;inset:0;pointer-events:none;
   background:
-    linear-gradient(#090805b9,transparent 23% 86%,#090705ce),
-    linear-gradient(90deg,#080a0b30,transparent 42%,#04060880),url('bord.jpg') center / 100% 100% no-repeat
+    linear-gradient(165deg,#fff3db,#ebd1a7) 7.7% 86.3% / 24% 21.3% no-repeat,
+    linear-gradient(#48453d,#242728) 11% 30.1% / 18.4% 16.3% no-repeat,
+    radial-gradient(ellipse at 29% 56%,#f0cf922f,transparent 49%),
+    linear-gradient(#151717,#161d1e 48.5%,#5f5a4f 48.6%,#242728 94%,#101110 94.5%)
+}
+.tick-bench>img,.tick-bench::after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tick-bench::after{
+  content:"";
+  background:linear-gradient(#090805b9,transparent 23% 86%,#090705ce),
+    linear-gradient(90deg,#080a0b30,transparent 42%,#04060880)
 }
 body[data-look]:has(.tick-bench) header{position:relative;z-index:2}
 body[data-look] main .tick-bench button:not(.primary){
-  display:grid;place-items:center;align-content:center;position:absolute;pointer-events:auto;
+  display:grid;place-items:center;align-content:center;position:absolute;pointer-events:auto;z-index:1;
   padding:0;box-shadow:none;background:none;border:0;min-height:44px;
   transform:none;transition:none;line-height:1;gap:.12em
 }
@@ -457,7 +466,11 @@ body[data-look] main .tick-bench .tick-note:not(.primary){
   body[data-look] .tick-stage .tick-log{padding:0 4vw}
   body[data-look] .tick-stage .tick-bottom{padding:0 4vw}
   .tick-coach>.tick-lens{margin-top:.75em}
-  body[data-view=tick-demo]:has([data-lens=room]),body[data-view=tick-tv]{background-image:none}
+  body[data-look][data-view=tick-demo]:has([data-lens=panel]){
+    background-image:radial-gradient(ellipse at 30% 0,#243033,transparent 82%)
+  }
+  body[data-view=tick-demo]:has([data-lens=room]),
+  body[data-view=tick-tv]{background-image:none}
 }
 @media(orientation:landscape) and (max-height:500px){
   body[data-view=tick-demo] [data-lens=room] .tick-coach{--desk-w:109%;--desk-h:calc(100svh - 61px);margin-top:0}
