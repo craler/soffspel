@@ -1,25 +1,23 @@
 # Soffspel
 
-En TV, en mobil per spelare och ett rum som följer med genom hela kvällen.
+Ritstafetten är första spelet. Rita och gissa i tur och ordning och se sedan hur alla uppdrag förändrades.
 
-## Prova lokalt
+## Prova utan server
 
-Öppna index.html i webbläsaren. Välj **Prova lobbyn → Visa mobilen**, rösta, gå tillbaka till TV:n och välj ett spel. Prova en runda och byt spel från resultatet.
+Öppna index.html direkt i en webbläsare. Välj **Dela en skärm** för 3–8 personer eller **Prova själv** för att öva alla tre steg på en egen bildkedja.
 
-Det här är en klickbar menyskiss med fyra simulerade spelare. Rumskoden är ett exempel. Alla tre spel har en provfråga var. Ingen nätverkstrafik, inga riktiga telefonanslutningar och ingen publicerad webbplats.
+## Spela på TV och mobiler
 
-## Arbeta i Codex
+1. Anslut Mac och mobiler till samma betrodda hemnät. Spegla datorn till TV:n.
+2. Dubbelklicka på Starta.command på Mac. Alternativt kör `node server.mjs --lan` och öppna http://127.0.0.1:4377 på datorn. Node 22 eller senare rekommenderas. Inga npm-paket behövs.
+3. Välj **Skapa TV-rum**. Spelarna skannar QR-koden med sina mobiler eller skriver adressen under koden. Välj varsitt smeknamn.
+4. Starta när 3–8 spelare anslutit. Alla ritar samtidigt. När alla skickat går uppdragen vidare. Värden kan hoppa över saknade svar.
+5. Klicka fram bilderna steg för steg. Välj Till lobbyn efter sista bilden för en ny omgång. Stäng servern med Ctrl+C i Terminal när ni är klara.
 
-Öppna projektets rotmapp. Börja med AGENTS.md. Kör testerna med Node 22 eller senare.
+Servern väljer en lokal IPv4-adress, i första hand en0. Om QR-koden visar 127.0.0.1 kan bara samma dator ansluta. Kontrollera wifi och starta om. Gästnät kan blockera anslutningar.
 
-    node --test test/*.mjs
+Använd bara på betrott wifi. Trafiken går över lokal HTTP utan kryptering. Alla som når servern och har rumskoden kan ansluta under lobbyn. Öppna inga portar mot internet. Ladda om samma flik för att återansluta. Påbörjade streck försvinner vid omladdning. Smeknamn och bilder finns i serverns minne. Rummet försvinner efter en timmes inaktivitet eller vid serverstopp. Avsluta på skärmen lämnar bara fliken.
 
-**Förslag till första uppgift**
+## För utveckling
 
-Bygg en gemensam lobby med TV-vy och två simulerade mobiler. Låt spelarna välja namn och figur, rösta och återansluta till samma plats. Kontrollera att två spel kan bytas utan ny kod. Behåll menyskissen som referens. Testa lokalt innan vi väljer hur riktiga mobiler ska anslutas.
-
-## Nästa steg
-
-1. Bygg rummet i shared/ med åtskild logik för anslutningar, spelare och rundor.
-2. Gör Ritstafetten spelbar enligt games/ritstafetten/README.md.
-3. Prova med riktiga mobiler och testa vad som händer om någon låser skärmen. Besluta separat om drift och åtkomst.
+Läs AGENTS.md. Kör `node --test test/*.mjs`. Kör `node server.mjs` för test på bara en dator. Den tidigare menyskissen finns i docs/meny/index.html. QR-biblioteket i shared/ är MIT-licensierat, se QR-LICENSE.txt.

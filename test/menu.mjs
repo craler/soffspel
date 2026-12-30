@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
-const source=readFileSync(new URL('../menu.js',import.meta.url),'utf8')
+const source=readFileSync(new URL('../docs/meny/menu.js',import.meta.url),'utf8')
 function setup(){
   let click
   const panel={addEventListener(k,f){if(k==='click')click=f},querySelectorAll(){return []}}

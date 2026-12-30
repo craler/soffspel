@@ -1,139 +1,38 @@
-body{margin:0;color-scheme:dark;background:#101420}
-main{max-width:1050px;margin:auto}
-button{cursor:pointer}
-#kornhall-soffspel{container-type:inline-size}
-#kornhall-soffspel .ks{--night:light-dark(#192341,#101420);--ink:#121630;--gold:#ffda4b;--panel:light-dark(#283553,#20283b);--dim:#c7cfe3;--r:19px;--gap:clamp(12px,2.1cqw,22px);--edge:clamp(16px,4cqw,46px);color:#fff;background:radial-gradient(ellipse at 87% -12%,#344572,transparent 58%),var(--night);font:500 15px/1.4 system-ui,sans-serif;min-height:555px;padding:26px var(--edge) 29px;isolation:isolate;border-radius:20px;letter-spacing:0;text-align:left}
-#kornhall-soffspel .ks *{box-sizing:border-box}
-#kornhall-soffspel .ks :is(h1,h2,h3,p,button,small){margin:0;letter-spacing:normal;color:inherit;font-family:inherit}
-#kornhall-soffspel .ks button{font:800 14px/1.2 system-ui,sans-serif;border:none;appearance:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;min-height:44px;min-width:0;transition:transform .15s,background .15s;white-space:normal;text-align:center;border-radius:12px}
-#kornhall-soffspel .ks button:hover{transform:translateY(-2px);filter:brightness(1.075)}
-#kornhall-soffspel .ks button:active{transform:translateY(1px)}
-#kornhall-soffspel .ks button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#kornhall-soffspel .ks button.ks-go{background:var(--gold);color:var(--ink);padding:12px 19px;box-shadow:0 4px #af6e1d;font-size:16px}
-#kornhall-soffspel .ks button.ks-ghost{background:#ffffff16;padding:10px 15px;color:#fff}
-#kornhall-soffspel .ks svg{width:18px;height:18px;stroke-width:2.5;flex:none}
-#kornhall-soffspel .ks .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#kornhall-soffspel .ks .spread{justify-content:space-between}
-#kornhall-soffspel .ks .eyebrow{display:flex;align-items:center;gap:7px;letter-spacing:1.75px;font-size:11px;line-height:1.25;color:var(--gold);font-weight:850;text-transform:uppercase}
-#kornhall-soffspel .ks h1,#kornhall-soffspel .ks h2,#kornhall-soffspel .ks h3{font-weight:950;line-height:1.08;letter-spacing:-.04em;font-style:italic;text-align:left;text-wrap:balance}
-#kornhall-soffspel .ks h1{font-size:clamp(27px,4.7cqw,48px);margin:7px 0 20px}
-#kornhall-soffspel .ks h2{font-size:clamp(23px,3.55cqw,37px)}
-#kornhall-soffspel .ks h3{font-size:clamp(19px,2.5cqw,26px)}
-#kornhall-soffspel .ks p{color:var(--dim);font-size:15px;line-height:1.45}
-#kornhall-soffspel .ks .bill{isolation:isolate;position:relative;display:flex;align-items:center;overflow:hidden;border-radius:var(--r);background:linear-gradient(112deg,#5832c8 2%,#7046e7 56%,#9e7aff);min-height:232px;padding:26px 3.8%;box-shadow:inset 0 0 0 1px #ffffff30,0 12px 18px #09062724}
-#kornhall-soffspel .ks .bill h2{font-size:clamp(40px,6.6cqw,68px);text-shadow:0 .065em #342178;margin:5px 0 9px}
-#kornhall-soffspel .ks .bill p{color:white;font-weight:650;font-size:clamp(14px,1.8cqw,18px);max-width:28em;margin-bottom:19px}
-#kornhall-soffspel .ks .bill .copy{width:57%;position:relative;z-index:2}
-#kornhall-soffspel .ks .bill .ks-ghost{background:#341e8999}
-#kornhall-soffspel .ks .bill:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 6deg at 79% 64%,#ffffff0d 0 11deg,transparent 11deg 26deg);mask-image:linear-gradient(90deg,transparent 23%,black)}
-#kornhall-soffspel .ks .drawing{position:absolute;right:3.5%;width:39%;top:50%;transform:translateY(-50%);aspect-ratio:1.66;font-size:clamp(11px,1.72cqw,18px);pointer-events:none}
-#kornhall-soffspel .ks .drawing:before{content:"";position:absolute;left:8%;width:86%;height:13%;bottom:1%;border-radius:100%;background:#3514885e}
-#kornhall-soffspel .ks .tv{position:absolute;left:19%;width:63%;top:15%;height:70%;border:solid .25em var(--ink);background:#ffd450;box-shadow:inset .16em .28em #fff098,inset -.22em -.36em #ef8831,0 .38em var(--ink);border-radius:17%/22%;transform:rotate(-7deg);color:var(--ink)}
-#kornhall-soffspel .ks .tv:before,#kornhall-soffspel .ks .tv:after{content:"";position:absolute;left:10%;width:9%;height:14%;background:#211b4c;bottom:-16%;border-radius:0 0 40% 40%}
-#kornhall-soffspel .ks .tv:after{left:76%}
-#kornhall-soffspel .ks .screen{position:absolute;inset:9% 17% 12% 6%;background:linear-gradient(147deg,#c7f7ff 15%,#7ae6f3 15.5% 21%,#b5f7fb 21.5% 25%,#72e1ed 25.5% 80%,#39bfd9);border:.23em solid var(--ink);border-radius:19%/24%;box-shadow:inset 0 .23em #48b0cd}
-#kornhall-soffspel .ks .screen:after{content:"";position:absolute;left:107%;top:12%;width:10%;aspect-ratio:1;background:#f87687;border:.17em solid var(--ink);border-radius:50%;box-shadow:0 1.33em 0 -.16em #fff1b1,0 1.33em var(--ink)}
-#kornhall-soffspel .ks .antenna{position:absolute;left:41%;width:2em;height:2em;top:-2.28em;transform:rotate(45deg);border:solid .22em var(--ink);border-width:0 .22em .22em 0}
-#kornhall-soffspel .ks .device{position:absolute;left:2%;bottom:9%;width:20%;height:54%;border:.23em solid var(--ink);border-radius:19%/12%;background:#ff799d;box-shadow:inset -.2em -.26em #d04473,inset .17em .2em #ffbfce,0 .2em var(--ink);transform:rotate(-19deg)}
-#kornhall-soffspel .ks .device.mint{left:79%;bottom:13%;background:#56edb7;box-shadow:inset -.2em -.26em #22ac90,inset .17em .2em #bffada,0 .2em var(--ink);transform:rotate(18deg)}
-#kornhall-soffspel .ks .device:before{content:"";position:absolute;top:7%;left:30%;border-radius:12px;width:40%;height:6%;background:var(--ink)}
-#kornhall-soffspel .ks .smile{position:absolute;width:60%;height:52%;left:20%;top:29%;color:var(--ink)}
-#kornhall-soffspel .ks .smile:before,#kornhall-soffspel .ks .smile:after{content:"";position:absolute;top:4%;width:16%;height:39%;border-radius:45%;background:var(--ink)}
-#kornhall-soffspel .ks .smile:before{left:8%}
-#kornhall-soffspel .ks .smile:after{right:8%}
-#kornhall-soffspel .ks .smile b{position:absolute;top:49%;left:31%;width:38%;height:46%;border-radius:10% 10% 60% 60% / 10% 10% 90% 90%;background:radial-gradient(ellipse at 52% 117%,#ff6b92 47%,transparent 50%),var(--ink);border:2px solid var(--ink)}
-#kornhall-soffspel .ks .mint .smile:after{height:9%;width:23%;top:21%;transform:rotate(-12deg)}
-#kornhall-soffspel .ks .device .smile{width:77%;left:11%;height:36%;top:34%}
-#kornhall-soffspel .ks .spark{position:absolute;line-height:1;color:#ffef83;font-size:1.75em;transform:rotate(10deg);font-style:normal;text-shadow:0 .09em var(--ink)}
-#kornhall-soffspel .ks .ks-section{margin:24px 0 13px;gap:6px}
-#kornhall-soffspel .ks .ks-section h2{font-size:clamp(20px,2.75cqw,29px)}
-#kornhall-soffspel .ks .sub{color:var(--dim);font-size:13px;font-weight:600}
-#kornhall-soffspel .ks .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
-#kornhall-soffspel .ks button.tile{display:flex;align-items:stretch;justify-content:flex-start;flex-direction:column;gap:0;overflow:hidden;border-radius:var(--r);text-align:left;background:var(--panel);box-shadow:0 5px 13px #090d1a26,inset 0 0 0 1px #ffffff12}
-#kornhall-soffspel .ks button.tile:hover{box-shadow:0 0 0 3px var(--gold)}
-#kornhall-soffspel .ks .art{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;background:var(--c);height:clamp(110px,15cqw,155px);font-size:clamp(52px,8cqw,84px)}
-#kornhall-soffspel .ks .art:before{content:"";position:absolute;inset:-1px;z-index:-1;background:repeating-conic-gradient(from 5deg at 50% 62%,#ffffff22 0deg 12deg,transparent 12deg 26deg)}
-#kornhall-soffspel .ks .art .ks-symbol{transform:rotate(-10deg);filter:drop-shadow(0 .06em #18133380);font:inherit;line-height:1.2}
-#kornhall-soffspel .ks .art .a,#kornhall-soffspel .ks .art .b{position:absolute;left:13%;top:16%;font-size:35%;color:white;transform:rotate(-13deg);font-style:normal}
-#kornhall-soffspel .ks .art .b{left:auto;top:auto;bottom:15%;right:12%;color:#ffeb85;transform:rotate(15deg)}
-#kornhall-soffspel .ks .art .dotpad{width:1.37em;height:1.37em;transform:rotate(10deg);border:.075em solid #151223;border-radius:.13em;background:repeating-linear-gradient(90deg,#181527 0 5%,transparent 5% 20%),repeating-linear-gradient(0deg,#181527 0 5%,transparent 5% 20%),linear-gradient(145deg,#86eff2 20%,#b89bff,#fb66ac 70%,#ffe25f);box-shadow:0 .08em #151223}
-#kornhall-soffspel .ks .desc{display:flex;flex-direction:column;align-items:start;gap:7px;padding:14px 15px;flex:1}
-#kornhall-soffspel .ks .desc strong{font-size:clamp(17px,2.23cqw,24px);font-style:italic;font-weight:900;letter-spacing:-.04em;line-height:1.12}
-#kornhall-soffspel .ks .desc .sub{line-height:1.38;font-weight:500;flex:1}
-#kornhall-soffspel .ks .desc small{color:var(--gold);font-size:12px;font-weight:800;line-height:1.35}
-#kornhall-soffspel .ks .tabbar{display:flex;gap:6px;border-bottom:1px solid #ffffff28;margin-bottom:19px}
-#kornhall-soffspel .ks .tabbar button{padding:10px 15px;color:var(--dim);border-radius:0;border-bottom:3px solid transparent}
-#kornhall-soffspel .ks .tabbar button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
-#kornhall-soffspel .ks .subhead{margin-bottom:17px}
-#kornhall-soffspel .ks .joinbox{display:flex;align-items:center;gap:15px;flex-wrap:wrap;background:var(--panel);padding:16px 18px;border-radius:var(--r);margin-top:22px}
-#kornhall-soffspel .ks .joinbox .invite{flex:1;min-width:124px}
-#kornhall-soffspel .ks .number{font-size:21px;font-weight:900;letter-spacing:.07em;color:#fff}
-#kornhall-soffspel .ks .scan{background:white;border-radius:10px;display:grid;place-items:center;padding:6px;color:#13162a}
-#kornhall-soffspel .ks .scan svg{height:55px;width:55px;stroke-width:1.9}
-#kornhall-soffspel .ks .cast{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-#kornhall-soffspel .ks .person{display:inline-flex;align-items:center;flex-direction:column;gap:3px;font-size:12px;font-weight:750;min-width:46px}
-#kornhall-soffspel .ks .head{position:relative;width:40px;height:38px;border-radius:45% 45% 40% 40%;box-shadow:inset 0 -4px #14172e30;transform:rotate(-5deg);background:#fb96bc}
-#kornhall-soffspel .ks .person:nth-child(2) .head{background:#65dccc;border-radius:30%;transform:rotate(5deg)}
-#kornhall-soffspel .ks .person:nth-child(3) .head{background:#b69cfc;border-radius:60% 60% 45% 45%}
-#kornhall-soffspel .ks .person:nth-child(4) .head{background:#ffdb58;transform:rotate(6deg);border-radius:50%}
-#kornhall-soffspel .ks .ks-game{display:grid;grid-template-columns:40% 1fr;gap:var(--gap);align-items:center;background:var(--panel);padding:var(--gap);border-radius:var(--r)}
-#kornhall-soffspel .ks .ks-game .art{height:205px;border-radius:calc(var(--r) * .7);font-size:clamp(68px,11cqw,112px)}
-#kornhall-soffspel .ks .ks-game h2{margin:7px 0 9px}
-#kornhall-soffspel .ks .ks-game .row{margin-top:18px}
-#kornhall-soffspel .ks .remote{background:#141a2b;border:5px solid #48526e;box-shadow:0 10px 23px #090d1a35;padding:19px 16px 24px;border-radius:32px;max-width:300px;margin:12px auto 0;text-align:center}
-#kornhall-soffspel .ks .remote h2{font-size:26px;text-align:center;margin:15px 0 8px}
-#kornhall-soffspel .ks .remote .ear{width:59px;height:6px;border-radius:12px;background:#434b62;margin:0 auto 15px}
-#kornhall-soffspel .ks .remote button{width:100%;margin-top:10px}
-#kornhall-soffspel .ks .remote .ks-option{background:var(--panel);justify-content:flex-start;text-align:left;padding:13px 15px}
-#kornhall-soffspel .ks .remote .ks-option[aria-pressed=true]{background:var(--gold);color:#121630}
-#kornhall-soffspel .ks .remote .ks-option .ks-count{margin-left:auto}
-#kornhall-soffspel .ks .remote .ks-option .ks-em{font-size:24px}
-#kornhall-soffspel .ks .remote .art{height:116px;margin-top:12px;border-radius:15px;font-size:64px}
-#kornhall-soffspel .ks .remote .ks-feedback{margin-top:14px;color:#ffe47c}
-#kornhall-soffspel .ks .remote .ks-mobiletitle{display:flex;justify-content:center}
-#kornhall-soffspel .ks .voted{position:absolute;left:10px;bottom:10px;background:#121630;color:white;font-size:12px;line-height:1;border-radius:18px;padding:7px 10px;font-weight:800}
-#kornhall-soffspel .ks .ribbon{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:16px 0 0}
-#kornhall-soffspel .ks .ribbon p{flex:1;min-width:160px;font-size:14px}
-#kornhall-soffspel .ks .ks-footer{color:var(--dim);font-size:12px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px}
-@container (max-width:670px){
- #kornhall-soffspel .ks{padding-top:20px;min-height:578px}
- #kornhall-soffspel .ks .bill{padding:19px;min-height:214px}
- #kornhall-soffspel .ks .bill .copy{width:100%}
- #kornhall-soffspel .ks .bill p{max-width:55%}
- #kornhall-soffspel .ks .drawing{top:41%;width:39%;font-size:1.65cqw}
- #kornhall-soffspel .ks .tiles{grid-template-columns:1fr;gap:10px}
- #kornhall-soffspel .ks button.tile{flex-direction:row}
- #kornhall-soffspel .ks .tile .art{width:30%;min-width:83px;height:auto;min-height:85px;font-size:46px;flex-shrink:0}
- #kornhall-soffspel .ks .desc{gap:4px;padding:12px}
- #kornhall-soffspel .ks .ks-game{grid-template-columns:1fr;padding:17px}
- #kornhall-soffspel .ks .ks-game .art{height:139px}
- #kornhall-soffspel .ks .ks-game .row{gap:9px}
- #kornhall-soffspel .ks .voted{left:50%;transform:translateX(-50%);bottom:4px;white-space:nowrap;font-size:11px;padding:5px 8px}
- #kornhall-soffspel .ks .scan svg{width:44px;height:44px}
- #kornhall-soffspel .ks .joinbox{gap:13px;padding:14px}
- #kornhall-soffspel .ks .ks-section{margin-top:19px}
- #kornhall-soffspel .ks .ks-game button,#kornhall-soffspel .ks .bill button,#kornhall-soffspel .ks .tabbar button{padding:10px 12px;font-size:14px}
- #kornhall-soffspel .ks .subhead button{font-size:13px;padding:8px 12px}
-}
-@container (max-width:430px){
- #kornhall-soffspel .ks .bill{padding:16px 13px 20px}
- #kornhall-soffspel .ks .bill .row{gap:8px}
- #kornhall-soffspel .ks .bill .eyebrow{font-size:10px;letter-spacing:1px}
- #kornhall-soffspel .ks .bill p{font-size:13px;max-width:57%}
- #kornhall-soffspel .ks .drawing{top:45%;right:2%;width:39%}
- #kornhall-soffspel .ks .bill h2{font-size:34px}
- #kornhall-soffspel .ks .bill button{font-size:13px;padding:9px 10px;gap:4px}
- #kornhall-soffspel .ks .row{gap:8px}
- #kornhall-soffspel .ks .tabbar button{font-size:13px;gap:6px;padding:9px}
- #kornhall-soffspel .ks .eyebrow{letter-spacing:1px}
- #kornhall-soffspel .ks .ribbon{align-items:flex-start;flex-direction:column}
-}
-#kornhall-soffspel .ks .roomfirst{position:relative;overflow:hidden;padding:18px 22px;background:linear-gradient(105deg,#5134ae,#6845dc);border-radius:var(--r);margin-top:19px}
-#kornhall-soffspel .ks .roomfirst p{color:white;margin:6px 0 12px}
-#kornhall-soffspel .ks .roomfirst .drawing{width:min(27%,224px);font-size:clamp(8px,1.12cqw,12px)}
-#kornhall-soffspel .ks .roomfirst .copy{max-width:67%}
-@container (max-width:530px){
- #kornhall-soffspel .ks .roomfirst .drawing{display:none}
- #kornhall-soffspel .ks .roomfirst .copy{max-width:none}
-}
-@media(prefers-reduced-motion:reduce){#kornhall-soffspel .ks button{transition:none}}
+*{box-sizing:border-box}
+body{margin:0;color:#231c45;background:radial-gradient(#38227519 1.2px,transparent 1.5px) 0 0/19px 19px,#f6f1ff;font:600 clamp(17px,1.5vw,25px)/1.4 ui-rounded,'Avenir Next',system-ui,sans-serif;text-align:center}
+header,.row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+header{justify-content:space-between;padding:18px 5%;font-size:23px;letter-spacing:-1px}
+main{width:min(94%,1060px);margin:3vh auto}
+h1,h2,p{margin:0 auto .65em;overflow-wrap:anywhere}
+h1,h2{font-weight:1000;line-height:1.04;letter-spacing:-.055em;font-size:clamp(32px,5vw,78px)}
+h1{font-size:clamp(43px,9vw,108px);transform:rotate(-3deg);margin-bottom:.33em;color:#5733cc;text-shadow:0 4px white,0 7px #c7b5fc}
+p{max-width:38ch}
+small{display:block;color:#6145ad;letter-spacing:.11em;text-transform:uppercase;font-size:.78em;font-weight:900;margin:12px auto}
+button,input,.chip{font:inherit;font-weight:800;border:2px solid #251e48;border-radius:18px;background:white;color:inherit;padding:.62em 1.1em;max-width:100%}
+button{cursor:pointer;box-shadow:0 4px #251e48;transition:transform .12s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:#ffdb55}
+#exit,.minor{font-size:15px;box-shadow:none;background:transparent}
+.paper,article{background:white;border:3px solid;border-radius:26px;padding:clamp(14px,3vw,34px);box-shadow:6px 7px #c4b1f8;margin:18px auto;width:min(100%,660px);overflow-wrap:anywhere}
+.hero{width:min(85%,460px);display:block;margin:auto;transform:rotate(3deg)}
+canvas,img{display:block;width:100%;border-radius:16px;background:white}
+canvas{touch-action:none;cursor:crosshair;border:2px solid #e2d9fd}
+img{max-height:43vh;object-fit:contain}
+.tools{margin:16px 0;gap:9px}
+.tools button{padding:7px;min-width:36px;height:38px;border-radius:40px;font-size:15px;box-shadow:none}
+[aria-pressed=true]{outline:3px solid #7957ec;outline-offset:2px}
+form{display:grid;gap:14px;justify-items:center}
+input{width:100%;text-align:center;min-width:0}
+#error{color:#971143}
+.chip{background:#e5dcff;margin:3px;padding:.4em .8em;overflow-wrap:anywhere}
+.done{background:#91f2c4}
+#qr svg{display:block;width:min(62vw,33vh);height:auto;margin:auto}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:center;gap:18px}
+article{margin:0;padding:16px;font-size:1.4em}
+article small{font-size:14px}
+article:last-child{animation:pop .35s ease-out;border-color:#6945db}
+@keyframes pop{from{transform:scale(.88) rotate(-5deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){main{margin:10px auto}header{padding:12px 4%}.paper{padding:12px;box-shadow:3px 4px #c4b1f8}h2{font-size:30px}.tools{gap:7px}.tools button{min-width:33px}button{padding:.75em}small{margin:8px auto}}
