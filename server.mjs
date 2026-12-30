@@ -11,7 +11,7 @@ const files=[
   'index.html','style.css','shared/qrcode.js','shared/client.js',
   'games/ritstafetten/game.js','games/ritstafetten/art.js','games/ritstafetten/stafett.png',
   'games/ritstafetten/drawing.js','games/ritstafetten/ui.js',
-  'games/tick/game.js','games/tick/bomb.js','games/tick/panels.js',
+  'games/tick/game.js','games/tick/bomb.js','games/tick/mini.js','games/tick/panels.js',
   'games/tick/rooms.css','games/tick/verkstad.png','games/tick/valv.png',
   'games/tick/ui.js','games/tick/style.css','games/tick/vendor/three.module.min.js',
   'docs/stilar/index.html','docs/stilar/style.css','docs/stilar/ui.js','docs/stilar/ritstafetten.png'

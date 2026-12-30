@@ -13,7 +13,10 @@ function setup(n=3){
   const start=()=>act('start',room.host,'tick')
   const phone=i=>act('poll',keys[i]).tick
   const answer=(i,choice,attempt=0,version)=>act('tick',keys[i],{choice,attempt},version)
-  const solution=i=>phone(phone(i).source).clue
+  const solution=i=>{
+    const {stage,question,source}=phone(i)
+    return TickGame.solve(stage,question,phone(source).clue)
+  }
   return {room,keys,act,start,phone,answer,solution,advance:ms=>{time+=ms}}
 }
 
@@ -22,9 +25,45 @@ test('TICK! kan laddas som vanligt skript och spelas med samma tidsregler som p�
   const local=runInNewContext(source+'\nTickGame')
   assert.deepEqual(Object.keys(local),Object.keys(TickGame))
   const g=local.start(2,100)
-  assert.equal(local.answer(g,0,{choice:local.view(g,1,100).clue,attempt:0},100),false)
+  const choice=local.solve(0,local.view(g,0,100).question,local.view(g,1,100).clue)
+  assert.equal(local.answer(g,0,{choice,attempt:0},100),false)
   assert.equal(local.view(g,-1,120099).remainingMs,1)
   assert.equal(local.view(g,-1,120100).status,'lost')
+})
+
+const marks=['Blixt','Dödskalle','Låga','Timglas']
+const words=['blixten','dödskallen','lågan','timglaset']
+const nouns=['en blixt','en dödskalle','en låga','ett timglas']
+
+test('Tider väljs efter minsta, största eller exakt angivet sekundtal',()=>{
+  const times=[19,59,5,9]
+  assert.equal(TickGame.solve(0,'Vilken bomb smäller först?',times),2)
+  assert.equal(TickGame.solve(0,'Vilken bomb smäller sist?',times),1)
+  for(const [i,time] of ['19','59','05','09'].entries())
+    assert.equal(TickGame.solve(0,'Vilken bomb visar 00:'+time+'?',times),i)
+  assert.equal(TickGame.solve(0,'Vilken bomb visar 00:25?',times),-1)
+})
+
+test('Varje märke kan efterfrågas i varje riktning',()=>{
+  for(let offset=0;offset<4;offset++){
+    const clue=marks.map((_,i)=>marks[(i+offset)%4])
+    for(const [i,word] of words.entries())
+      assert.equal(TickGame.solve(1,'Var är bomben med '+word+'?',clue),(i+4-offset)%4)
+  }
+})
+
+test('Båda frågetyperna fungerar för alla sex par, även diagonalerna',()=>{
+  const pairs=['01','13','23','02','03','12']
+  assert.deepEqual(TickGame.pairs,pairs)
+  for(const [choice,pair] of pairs.entries()){
+    for(const [i,mark] of marks.entries()){
+      const singles=marks.filter(other=>other!==mark)
+      const clue=marks.map((_,j)=>pair.includes(String(j))?mark:singles.pop())
+      assert.equal(TickGame.solve(2,'Vilka två bomber har samma märke?',clue),choice)
+      assert.equal(TickGame.solve(2,'Vilka två bomber har '+nouns[i]+'?',clue),choice)
+      assert.equal(TickGame.solve(2,'Vilka två bomber har '+nouns[(i+1)%4]+'?',clue),-1)
+    }
+  }
 })
 
 test('Bara värden startar och avbryter, bara mobilerna löser låsen',()=>{
@@ -52,10 +91,21 @@ for(let n=2;n<=8;n++) test(`Alla ${n} spelare behöver varandras ledtrådar i va
     const tv=act('poll').tick
     assert.deepEqual(tv,{status:'playing',stage,remainingMs:120000-1000*stage,ready:[],mistakes:0})
     const phones=keys.map((_,i)=>phone(i))
+    assert.equal(new Set(phones.map(p=>JSON.stringify(p.clue))).size,n)
     for(const [i,p] of phones.entries()){
-      const {clue,target,source}=p
-      assert.deepEqual(p,{...tv,clue,target,source,attempt:0,lastWrong:null,retryMs:0})
-      assert.ok(Number.isInteger(clue)&&clue>=0&&clue<4)
+      const {clue,question,target,source}=p
+      assert.deepEqual(p,{...tv,clue,question,target,source,attempt:0,lastWrong:null,retryMs:0})
+      assert.equal(clue.length,4)
+      assert.equal(typeof question,'string')
+      assert.equal(new Set(clue).size,stage===2?3:4)
+      if(stage===0){
+        assert.ok(clue.every(s=>Number.isInteger(s)&&s>=5&&s<=59))
+        assert.match(question,/^Vilken bomb (smäller (först|sist)|visar 00:\d{2})\?$/)
+      }else{
+        assert.ok(clue.every(mark=>marks.includes(mark)))
+        if(stage===1) assert.ok(words.some(word=>question==='Var är bomben med '+word+'?'))
+        else assert.ok(['samma märke',...nouns].some(noun=>question==='Vilka två bomber har '+noun+'?'))
+      }
       assert.notEqual(i,target)
       assert.equal(phones[target].source,i)
       assert.equal(phones[source].target,i)
@@ -64,12 +114,16 @@ for(let n=2;n<=8;n++) test(`Alla ${n} spelare behöver varandras ledtrådar i va
     }
     advance(1000)
     for(const [i,p] of phones.entries()){
-      const choice=phones[p.source].clue
+      const choice=TickGame.solve(stage,p.question,phones[p.source].clue)
+      const limit=stage===2?6:4
+      assert.ok(choice>=0&&choice<limit)
+      assert.throws(()=>answer(i,limit,0,version))
       const result=answer(i,choice,0,version)
       if(i<n-1){
         assert.equal(result.version,version)
         assert.deepEqual(result.tick.ready,keys.slice(0,i+1).map((_,k)=>k))
-        assert.equal(result.tick.clue,p.clue)
+        assert.deepEqual(result.tick.clue,p.clue)
+        assert.equal(result.tick.question,p.question)
         assert.equal(result.tick.target,p.target)
       }else{
         assert.equal(result.version,version+1)
@@ -139,13 +193,36 @@ test('En sovande mobil återfår sin uppgift, tiden går och ingen kan hoppas ö
   const {act,start,answer,solution,advance,phone}=setup(2)
   const {version}=start()
   const first=phone(0)
-  answer(1,first.clue)
+  answer(1,solution(1))
   advance(16000)
   assert.deepEqual(act('poll').online,[false,false])
   assert.throws(()=>act('skip'))
   assert.deepEqual(phone(0),{...first,remainingMs:104000,ready:[1]})
   assert.deepEqual(act('poll').online,[true,false])
   assert.equal(answer(0,solution(0),0,version).tick.stage,1)
+})
+
+test('Äldre sparade ronder får nya privata uppgifter en enda gång, utan extra tid',()=>{
+  const {room,act,start,phone,solution,answer,advance}=setup(2)
+  start()
+  answer(0,solution(0))
+  const {version}=answer(1,solution(1))
+  answer(0,(solution(0)+1)%4)
+  for(const seat of room.g.seats){
+    seat.clue=1
+    delete seat.question
+  }
+  advance(9000)
+  const reloaded=act('poll')
+  assert.equal(reloaded.version,version+1)
+  assert.deepEqual(reloaded.tick,{status:'playing',stage:1,ready:[],mistakes:1,remainingMs:106000})
+  const first=phone(0)
+  assert.equal(first.clue.length,4)
+  assert.throws(()=>answer(0,1,0,version),/ändrats/)
+  first.clue[0]='Ändrad'
+  assert.notEqual(phone(0).clue[0],'Ändrad')
+  assert.deepEqual(act('poll'),reloaded)
+  assert.deepEqual(answer(0,solution(0)).tick.ready,[0])
 })
 
 test('Samma platser mellan spelen, sena eller felriktade svar påverkar ingen ny runda',()=>{

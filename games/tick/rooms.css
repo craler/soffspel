@@ -53,8 +53,8 @@ body[data-look] .tick-own{background:linear-gradient(150deg,#2c3032fa,#1b1f21fa)
 body[data-look] .tick-top [role=timer]{background:#110f0d;color:#ff9e74;padding:.15em .42em;border:1px solid #ffffff3b;border-radius:.2em}
 body[data-look] .urgent [role=timer]{color:#ff6446;border-color:currentColor}
 body[data-look] .tick-practice .tick-panel{gap:clamp(10px,1.6vh,18px)}
+body[data-look] .tick-practice .tick-top b{text-shadow:0 2px 6px #000,0 1px 3px #000}
 body[data-look] .tick-practice .tick-own{gap:.65em}
-body[data-look] .tick-practice .tick-choices svg{width:min(18vw,8.5svh,78px)}
 body[data-look] .tick-steps b{border-radius:.35em}
 body[data-look] .tick-steps li{color:#e2d5bf}
 body[data-look] .tick-steps .current{color:var(--light)}

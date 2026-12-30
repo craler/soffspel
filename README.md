@@ -15,7 +15,7 @@
 | Spel | Spelare | Så går det till |
 | --- | --- | --- |
 | [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Rita ett hemligt uppdrag. Nästa spelare gissar. När alla bidragit visar värden bildkedjorna på TV:n. |
-| [TICK!](games/tick/README.md) | 2–8 | Beskriv ledtrådar för varandra och lös tre lås på två minuter. TV:n visar bomben och lagets framsteg. |
+| [TICK!](games/tick/README.md) | 2–8 | Läs upp din bombfråga för kompisen som har bilden. Hitta rätt tid, riktning och bombpar innan de två minuterna är slut. |
 
 ### Om någon tappar kontakten
 

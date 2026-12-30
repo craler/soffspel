@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {DatabaseSync} from 'node:sqlite'
 import {setImmediate} from 'node:timers/promises'
 import {handleRoom} from '../shared/public-room.mjs'
+import TickGame from '../games/tick/game.js'
 
 const migration=await readFile(new URL('../hosting/drizzle/0000_rooms.sql',import.meta.url),'utf8')
 const address='https://spel.example'
@@ -151,6 +152,7 @@ test('Återanslutning och närvaro kräver ingen omskrivning av speldata vid var
   const started=await host('start',2,'tick')
   const replay=await post(db,joins[0])
   assert.equal(replay.key,players.find(p=>p.state.names[p.state.i]===joins[0].name).key)
+  const first=(await phone(1)).state.tick
   const before=db.sql.prepare('SELECT * FROM rooms').get()
   const changes=()=>db.sql.prepare('SELECT total_changes() AS n').get().n
   const baseline=changes()
@@ -167,7 +169,12 @@ test('Återanslutning och närvaro kräver ingen omskrivning av speldata vid var
   assert.equal(after.data,before.data)
   assert.equal(after.revision,before.revision)
   assert.deepEqual((await host('poll')).state.online,[true,false])
-  assert.equal((await phone(1)).state.version,started.state.version)
+  const restored=await phone(1)
+  assert.equal(restored.state.version,started.state.version)
+  assert.equal(restored.state.tick.clue.length,4)
+  assert.equal(typeof restored.state.tick.question,'string')
+  assert.equal(first.question,restored.state.tick.question)
+  assert.deepEqual(first.clue,restored.state.tick.clue)
   t.mock.timers.tick(104000)
   const expired=await Promise.all([host('poll'),phone(0),phone(1)])
   for(const result of expired){
@@ -182,7 +189,10 @@ test('Ett dubbelt felsvar kostar bara tid en gång, alla samtidiga rätta svar r
   let {version}=(await host('start',4,'tick')).state
   for(let stage=0;stage<3;stage++){
     const hands=await Promise.all(players.map((_,i)=>phone(i)))
-    const choices=hands.map(hand=>hands[hand.state.tick.source].state.tick.clue)
+    const choices=hands.map(hand=>{
+      const {question,source}=hand.state.tick
+      return TickGame.solve(stage,question,hands[source].state.tick.clue)
+    })
     if(!stage){
       const wrong={choice:(choices[0]+1)%4,attempt:0}
       const attempts=await Promise.all([phone(0,'tick',version,wrong),phone(0,'tick',version,wrong)])
@@ -198,6 +208,7 @@ test('Ett dubbelt felsvar kostar bara tid en gång, alla samtidiga rätta svar r
     assert.equal(tv.state.tick.remainingMs,114000)
     assert.equal(tv.state.tick.mistakes,1)
     assert.equal(tv.state.tick.clue,undefined)
+    assert.equal(tv.state.tick.question,undefined)
   }
 })
 
