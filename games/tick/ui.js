@@ -1,20 +1,71 @@
 // TICK! visar endast lagets läge på TV:n. Varje kontroll byggs från den egna mobilens vy.
 const TickUI = (() => {
-  const logo = '<span class="tick-logo" aria-label="TICK!">TICK<span>!</span></span>'
+  const logo = `<span class="tick-logo" role="img" aria-label="TICK!">
+    <svg viewBox="0 0 371 106" aria-hidden="true">
+      <defs><linearGradient id="steel" x2="0" y2="100%">
+        <stop stop-color="#fffdf3"/><stop offset=".46" stop-color="#f8e9d3"/>
+        <stop offset="1" stop-color="#c5b59d"/>
+      </linearGradient></defs>
+      <g fill="url(#steel)">
+        <path d="M1 3H78V26H54V103H25V26H1ZM88 3H116V103H88Z"/>
+        <path d="M144 3H199L215 19V41H186V27H155V79H186V65H215V87L199 103H144L127 86V20Z"/>
+        <path d="M227 3H256V42L283 3H316L281 51L318 103H283L256 64V103H227Z"/>
+        <path fill="#ff7036" d="M331 3H367L362 68H336ZM335 77H363V103H335Z"/>
+      </g>
+    </svg>
+  </span>`
+  const looks = {verkstad:'Verkstaden',valv:'Valvet'}
+  const lookKey = 'soffspel:tick:miljo'
+  const initial = location.hash.split('-')[1] || RoomClient.read(lookKey)
+  let look = Object.hasOwn(looks,initial) ? initial : 'verkstad'
+  function chooseLook() {
+    return '<div class="tick-looks" role="group" aria-label="Välj miljö på TV:n">'+
+      Object.entries(looks).map(([id,label])=>
+        `<button type="button" data-look-id="${id}" aria-pressed="${look===id}">${label}</button>`).join('')+'</div>'
+  }
+  function theme() {
+    document.body.dataset.look = look
+    $('meta[name="theme-color"]').content = '#151619'
+  }
+  function applyLook() {
+    theme()
+    if (bomb) bomb.destroy()
+    bomb = TickBomb.mount($('.tick-bomb'),look)
+    if (snapshot) { previous = null; step() }
+    else bomb.update(120,'playing',0)
+    bindLooks()
+  }
+  function bindLooks() {
+    document.querySelectorAll('[data-look-id]').forEach(b=>{
+      b.setAttribute('aria-pressed',look===b.dataset.lookId)
+      b.onclick = () => {
+        look = b.dataset.lookId
+        RoomClient.save(lookKey,look)
+        if (document.body.dataset.view==='tick-home' && !isFile)
+          history.replaceState(null,'',location.pathname+'#tick-'+look)
+        if (modal.open) modal.close()
+        applyLook()
+      }
+    })
+  }
   const icon = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="14" r="7.5"/><path d="m8 10-2 2m7-5 2-3 3 2-2 3m1-4 3-2m0 4 2 1m-6-6V1"/></svg>'
   const stages = ['Symboler','Kompass','Lampor']
   const time = s => [Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
-  const help = () => dialog('Så spelar ni TICK!',`<ol class="guide">
+  function help() {
+    dialog('Så spelar ni TICK!',`<ol class="guide">
     <li><b>Berätta</b> vad din bild visar för personen som står bredvid bilden.</li>
     <li><b>Lyssna</b> på den som har din ledtråd. Tryck på symbolen, vrid pilen eller tänd två lampor.</li>
     <li><b>Öppna alla tre lås</b> på två minuter. Alla behövs på varje lås. Ett fel kostar laget fem sekunder.</li>
-  </ol>`)
+  </ol>${bomb?chooseLook():''}`)
+    if (bomb) bindLooks()
+  }
   let bomb, interval, audio, previous, deadline, retryAt, snapshot, panelKey
 
   function stop() {
     clearInterval(interval)
     bomb?.destroy()
     bomb = previous = snapshot = panelKey = null
+    delete document.body.dataset.look
     if (audio) audio.close().catch(()=>{})
     audio = null
     delete main.dataset.status
@@ -25,7 +76,7 @@ const TickUI = (() => {
     return btn('sound',Art.icon('wait')+'Tickljud av','tick-audio','aria-pressed="false"')
   }
   function mount() {
-    bomb = TickBomb.mount($('.tick-bomb'))
+    applyLook()
     on('sound',async () => {
       const b = button('sound')
       if (audio) {
@@ -61,6 +112,7 @@ const TickUI = (() => {
         <p>En bomb. Tre lås. Alla har en bit av lösningen på sin mobil.</p>
         ${remote?'<form id="enter"><label for="digits">Rumskod från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet</button></form>':btn('host',Art.icon('tv')+'Skapa TV-rum','primary big')}
         ${btn('practice',Art.icon('group')+'Prova själv','tick-demo-link')}
+        ${chooseLook()}
       </div>
       <div class="tick-bomb"></div>
     </section>`)
@@ -220,6 +272,7 @@ const TickUI = (() => {
     else {
       if (started) {
         page('tick-phone','<section class="tick-panel"></section>')
+        theme()
         exit('')
       }
       $('#roomcode').textContent = s.names[s.i]
@@ -250,5 +303,5 @@ const TickUI = (() => {
     refresh()
     interval = setInterval(()=>{ if (TickGame.expire(g)) refresh(); else step() },100)
   }
-  return {home:landing,render,help,icon,stop}
+  return {home:landing,render,help,icon,stop,theme}
 })()

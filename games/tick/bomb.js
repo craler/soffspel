@@ -17,9 +17,9 @@ const TickBomb = (() => {
     const ctx = screen.getContext('2d')
     ctx.setTransform(1, 0, 0, screen.height / 420, 0, 0)
     const glass = ctx.createLinearGradient(0, 0, 60, 400)
-    glass.addColorStop(0, '#302439')
-    glass.addColorStop(.42, '#170f22')
-    glass.addColorStop(1, '#090714')
+    glass.addColorStop(0, '#241917')
+    glass.addColorStop(.42, '#110a08')
+    glass.addColorStop(1, '#080504')
     ctx.fillStyle = glass
     ctx.fillRect(0, 0, 1024, 420)
     ctx.shadowColor = color
@@ -35,12 +35,12 @@ const TickBomb = (() => {
       ctx.lineTo(length - 19, 20)
       ctx.lineTo(-length + 19, 20)
       ctx.closePath()
-      ctx.shadowBlur = lit ? 34 : 0
-      ctx.fillStyle = lit ? color : '#291927'
+      ctx.shadowBlur = lit ? 29 : 0
+      ctx.fillStyle = lit ? color : '#271312'
       ctx.fill()
       if (lit) {
         ctx.shadowBlur = 9
-        ctx.strokeStyle = '#ffffff6b'
+        ctx.strokeStyle = '#ffbf8f77'
         ctx.lineWidth = 3
         ctx.stroke()
       }
@@ -67,7 +67,7 @@ const TickBomb = (() => {
       segment(x - 71, 139, Math.PI / 2, 66, on(5))
       segment(x, 210, 0, 66, on(6))
     }
-    ctx.fillStyle = '#ffffff0d'
+    ctx.fillStyle = '#fff4d40e'
     ctx.beginPath()
     ctx.moveTo(0, 0)
     ctx.lineTo(1024, 0)
@@ -75,7 +75,8 @@ const TickBomb = (() => {
     ctx.fill()
   }
 
-  function flare(ctx, x, y, r, color, time) {
+  function flare(ctx, x, y, r, time) {
+    const color = '#ff820d'
     const glow = ctx.createRadialGradient(x, y, 0, x, y, r)
     glow.addColorStop(0, '#fff')
     glow.addColorStop(.07, '#ffffbc')
@@ -87,21 +88,28 @@ const TickBomb = (() => {
     ctx.save()
     ctx.translate(x, y)
     ctx.scale(r, r)
-    for (let i = 0; i < 17; i++) {
-      const travel = (time * (1.3 + i % 3 / 4) + i * .381) % 1
-      ctx.rotate(2.4)
-      ctx.fillStyle = i % 3 ? '#ffeb91' : '#fff'
+    for (let i = 0; i < 62; i++) {
+      const age = (time * (1.7 + i % 4 * .42) + i * .381) % 1
+      const a = i * 2.4 + time * .24
+      const d = age * (.53 + .32 * Math.sin(i * 1.17))
+      const vx = Math.cos(a), vy = Math.sin(a)
+      const endX = d * vx, endY = d * vy + .13 * age * age
+      const streak = Math.min(d, .03 + .11 * (1 - age))
+      ctx.globalAlpha = 1 - age ** 2
+      ctx.strokeStyle = i % 3 ? '#ffe9a7' : '#ffae36'
+      ctx.lineWidth = i % 4 ? .009 : .018
       ctx.beginPath()
-      ctx.moveTo(travel * .75, 0)
-      ctx.lineTo(travel * .8 + .09, .022 * (1 - travel))
-      ctx.lineTo(travel * .8 + .2, 0)
-      ctx.lineTo(travel * .8 + .09, -.022 * (1 - travel))
-      ctx.fill()
+      ctx.moveTo(endX - vx * streak, endY - (vy + .18 * age) * streak)
+      ctx.lineTo(endX, endY)
+      ctx.stroke()
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(endX, endY, .017, .017)
     }
     ctx.restore()
   }
 
-  function illustration(c, screen, state) {
+  function illustration(c, screen, state, cold) {
+    const dark = '#1c1916'
     const ctx = c.getContext('2d')
     ctx.setTransform(c.width / 800, 0, 0, c.height / 800, 0, 0)
     ctx.clearRect(0, 0, 800, 800)
@@ -120,14 +128,14 @@ const TickBomb = (() => {
     }
     const metal = ctx.createLinearGradient(0, 180, 0, 750)
     const gold = ctx.createLinearGradient(375, 0, 558, 0)
-    metal.addColorStop(0, '#d0efff')
-    metal.addColorStop(.35, '#60588e')
-    metal.addColorStop(.8, '#221938')
-    metal.addColorStop(1, '#ac82ff')
-    gold.addColorStop(0, '#b14d1b')
-    gold.addColorStop(.3, '#ffe291')
-    gold.addColorStop(.6, '#ff9624')
-    gold.addColorStop(1, '#8e3c16')
+    metal.addColorStop(0, '#aa9e86')
+    metal.addColorStop(.35, '#635748')
+    metal.addColorStop(.8, '#111113')
+    metal.addColorStop(1, '#0f0d0b')
+    gold.addColorStop(0, '#472f1c')
+    gold.addColorStop(.3, '#dfb87b')
+    gold.addColorStop(.6, '#956232')
+    gold.addColorStop(1, '#301d0d')
     ctx.lineCap = 'butt'
     ctx.beginPath()
     let x, y
@@ -137,35 +145,45 @@ const TickBomb = (() => {
       y = 163*u**3 + 3*166*u*t*t + 115*t**3
       ctx.lineTo(x, y)
     }
-    for (const [width, stroke] of [[40, '#8c411d'], [31, '#ed8f31'], [30, '#ffe093']]) {
+    for (const [width, stroke] of [[40, dark], [31, '#735336'], [30, '#b99465']]) {
       ctx.lineWidth = width
       ctx.strokeStyle = stroke
       if (width === 30) ctx.setLineDash([9, 13])
       ctx.stroke()
     }
     ctx.setLineDash([])
-    if (state.status === 'playing') flare(ctx, x, y, 100, '#ff8015', 0)
+    if (state.status === 'playing') flare(ctx, x, y, 86, 0)
     ctx.save()
     ctx.translate(459, 165)
     ctx.rotate(.21)
     ctx.translate(-459, -165)
-    rect(420, 125, 78, 40, 16, '#151229')
+    rect(420, 125, 78, 40, 16, dark)
     rect(375, 135, 168, 96, 17, gold)
-    for (let i = 0; i < 10; i++) rect(382 + i * 16, 149, 7, 37, 3, '#5c250d77')
-    rect(356, 193, 205, 39, 18, '#151229')
+    for (let i = 0; i < 10; i++) rect(382 + i * 16, 149, 7, 37, 3, '#320c0077')
+    rect(356, 193, 205, 39, 18, dark)
     rect(356, 187, 205, 22, 10, gold)
     ctx.restore()
-    rect(90, 426, 620, 125, 13, metal)
-    rect(94, 433, 612, 111, 13, '#fd7e27')
-    const shell = ctx.createRadialGradient(237, 313, 0, 400, 489, 285)
-    shell.addColorStop(0, '#a4ceff')
-    shell.addColorStop(.33, '#454173')
-    shell.addColorStop(.75, '#121027')
-    shell.addColorStop(.93, '#282145')
-    shell.addColorStop(1, '#8764df')
+    ctx.save()
+    ctx.translate(423, 772)
+    ctx.scale(1, .075)
+    const shade = ctx.createRadialGradient(0, 0, 30, 0, 0, 337)
+    shade.addColorStop(0, '#000000f0')
+    shade.addColorStop(1, '#00000000')
+    circle(0, 0, 337, shade)
+    ctx.restore()
+    const shell = ctx.createRadialGradient(240, 318, 0, 400, 489, 285)
+    shell.addColorStop(0, '#bc9d76')
+    shell.addColorStop(.36, cold ? '#40444a' : '#54493f')
+    shell.addColorStop(.8, cold ? '#1a2126' : '#1b1918')
+    shell.addColorStop(.97, '#0e0e0f')
+    shell.addColorStop(1, '#29282a')
     circle(400, 489, 288, metal)
-    circle(400, 489, 283, shell)
-    ctx.strokeStyle = '#0a061c'
+    circle(400, 489, 284, shell)
+    ctx.save()
+    ctx.translate(400, 489)
+    ctx.rotate(.026)
+    ctx.translate(-400, -489)
+    ctx.strokeStyle = dark
     ctx.lineWidth = 6
     for (const [y, w] of [[315, 220], [683, 205]]) {
       ctx.beginPath()
@@ -173,54 +191,112 @@ const TickBomb = (() => {
       ctx.quadraticCurveTo(400, y + 34, 400 + w, y)
       ctx.stroke()
       for (const dx of [-.8, -.33, .33, .8])
-        circle(400 + w * dx, y + (y < 400 ? -11 : 36), 8, '#b7cced')
+        circle(400 + w * dx, y + (y < 400 ? -11 : 36), 8, '#998268')
     }
-    rect(154, 360, 492, 265, 48, '#0b081b')
+    rect(154, 360, 492, 265, 48, dark)
     rect(161, 356, 478, 256, 46, metal)
-    rect(166, 362, 468, 244, 44, '#2e2c47')
-    rect(193, 391, 414, 186, 16, '#050316')
+    rect(166, 362, 468, 244, 44, '#1a1815')
+    rect(193, 391, 414, 186, 16, dark)
     ctx.drawImage(screen, 201, 402, 398, 164)
     for (const x of [192, 608]) for (const y of [384, 582]) {
-      circle(x, y, 12, '#100f22')
-      circle(x, y, 9, '#ffa231')
-      rect(x - 6, y - 2, 12, 4, 2, '#4d250e')
+      circle(x, y, 12, dark)
+      circle(x, y, 9, '#906036')
+      rect(x - 6, y - 2, 12, 4, 2, dark)
     }
     for (let i = 0; i < 3; i++) {
-      rect(295 + 72 * i, 644, 66, 31, 12, '#09091a')
-      rect(301 + 72 * i, 650, 54, 19, 9, i < Math.round(3 * state.progress) ? '#50ffbb' : '#373553')
+      rect(295 + 72 * i, 644, 66, 31, 12, '#544d45')
+      const on = i < Math.round(3 * state.progress)
+      rect(301 + 72 * i, 650, 54, 19, 9, on ? '#45af79' : dark)
     }
+    ctx.restore()
   }
 
-  // Ljusrör och mjuka reflexskärmar i en egen liten panoramatextur.
-  function studio(T) {
-    const sky = canvas(1024, 512)
+  // Repad svartlack och porig gjutjärnsyta. En enda gråskaletextur står för
+  // pigment, glans och relief. Samma struktur vid varje omgång.
+  function casting(T) {
+    const c = canvas(1024, 1024)
+    const ctx = c.getContext('2d')
+    let seed = 127
+    const random = () => (seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 4294967296
+    const noise = canvas(1024, 1024)
+    const n = noise.getContext('2d')
+    const pixels = n.createImageData(1024, 1024)
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      const value = 255 * random()
+      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value
+      pixels.data[i + 3] = 255
+    }
+    n.putImageData(pixels, 0, 0)
+    for (const [size, weight] of [[16, 1], [64, .5], [256, .35], [1024, .45]]) {
+      ctx.globalAlpha = weight
+      ctx.drawImage(noise, 0, 0, size, size, 0, 0, 1024, 1024)
+    }
+    ctx.lineWidth = .7
+    for (let i = 0; i < 3500; i++) {
+      const x = 1024 * random(), y = 1024 * random()
+      const d = 2 + 34 * Math.pow(random(), 18)
+      ctx.strokeStyle = i % 2 ? '#f5f5f5' : '#090909'
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.lineTo(x + d, y + d * (random() - .5))
+      ctx.stroke()
+    }
+    const texture = new T.CanvasTexture(c)
+    texture.wrapS = texture.wrapT = T.RepeatWrapping
+    texture.repeat.set(2, 1)
+    return texture
+  }
+
+  // Ett varmt fönster till vänster och ett kallare kantljus bakifrån.
+  function studio(T, cold) {
+    const sky = canvas(512, 256)
     const ctx = sky.getContext('2d')
-    const ground = ctx.createLinearGradient(0, 0, 0, 512)
-    for (const [stop, color] of [[0, '#aaaaee'], [.48, '#271d4e'], [.56, '#09071b'], [1, '#6440a5']]) {
+    const ground = ctx.createLinearGradient(0, 0, 0, 256)
+    for (const [stop, color] of [[0, cold ? '#8dabb5' : '#9a8872'], [.45, cold ? '#253844' : '#483c33'],
+      [.66, '#191716'], [1, cold ? '#1e2b30' : '#28180c']])
       ground.addColorStop(stop, color)
-    }
     ctx.fillStyle = ground
-    ctx.fillRect(0, 0, 1024, 512)
-    for (const [x, y, w, h, color] of [
-      [10, 78, 162, 116, '#f1f8ff'], [10, 201, 162, 12, '#aaffff'],
-      [200, 125, 32, 225, '#68cfff'], [342, 110, 108, 16, '#eb96ff'],
-      [461, 62, 52, 147, '#ffe2bd'], [527, 63, 24, 146, '#ff962c'],
-      [667, 0, 285, 52, '#fff'], [867, 397, 131, 46, '#ff77ff'],
-      [763, 167, 130, 77, '#dbdcff'], [764, 250, 130, 10, '#fff']
-    ]) {
-      ctx.fillStyle = color
-      ctx.fillRect(x, y, w, h)
+    ctx.fillRect(0, 0, 512, 256)
+    for (const x of [3, 35, 67]) {
+      ctx.fillStyle = '#ffdda9'
+      ctx.fillRect(x, 35, 28, 64)
+      ctx.fillRect(x, 102, 28, 21)
     }
+    ctx.fillStyle = cold ? '#99d6ff' : '#b4d7d9'
+    ctx.fillRect(226, 29, cold ? 65 : 22, 107)
+    ctx.fillStyle = '#a48266'
+    ctx.fillRect(350, 60, 83, 10)
     const environment = new T.CanvasTexture(sky)
     environment.colorSpace = T.SRGBColorSpace
     environment.mapping = T.EquirectangularReflectionMapping
     return environment
   }
 
-  function build(T, surface, screen, context) {
+  function tableShadow(T, scene) {
+    const c = canvas(512, 64)
+    const ctx = c.getContext('2d')
+    ctx.scale(8, 1)
+    const shadow = ctx.createRadialGradient(31, 51, 2, 32, 32, 32)
+    shadow.addColorStop(0, '#000000ff')
+    shadow.addColorStop(.34, '#030201e3')
+    shadow.addColorStop(.62, '#0f080598')
+    shadow.addColorStop(1, '#100b0600')
+    ctx.fillStyle = shadow
+    ctx.fillRect(0, 0, 64, 64)
+    const map = new T.CanvasTexture(c)
+    const ground = new T.Mesh(new T.PlaneGeometry(2.57, .285),
+      new T.MeshBasicMaterial({map, transparent: true, depthWrite: false}))
+    ground.position.set(.09, -1.247, -1.2)
+    scene.add(ground)
+    return map
+  }
+
+  function build(T, surface, screen, context, cold) {
     const renderer = new T.WebGLRenderer({canvas: surface, context, antialias: true, alpha: true})
     const scene = new T.Scene()
-    scene.environment = studio(T)
+    const grain = casting(T)
+    const shadow = tableShadow(T, scene)
+    scene.environment = studio(T, cold)
     const camera = new T.OrthographicCamera(-1.39, 1.39, 1.39, -1.39, .1, 15)
     camera.position.z = 6
 
@@ -229,10 +305,10 @@ const TickBomb = (() => {
       beam.position.set(x, y, z)
       scene.add(beam)
     }
-    light(0xffecd3, 2.4, -4, 5, 3)
-    light(0x54b8ff, 6, -4, 2, -3)
-    light(0xc157ff, 5, 3, 0, -2)
-    light(0x7740ff, 2, -1, -3, .5)
+    light(0xffc789, cold ? 1.8 : 4.65, -4, 4, 1)
+    light(cold ? 0xb2d9ec : 0xffead1, .84, 0, 3, 3)
+    light(cold ? 0x85cbff : 0x8ac5cc, cold ? 4.1 : 2.15, 4, 2, -3)
+    light(cold ? 0x93afbb : 0xf4943e, .46, -3, -6, -1)
 
     const group = (parent, x = 0, y = 0, z = 0) => {
       const node = new T.Group()
@@ -264,15 +340,16 @@ const TickBomb = (() => {
         depth, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 5
       }), mat, 0, 0, z)
     }
-    const material = (color, roughness = .27, metalness = .62) =>
-      new T.MeshStandardMaterial({color, roughness, metalness, envMapIntensity: 1.75})
-    const shell = material(0x343867, .245)
-    const steel = material(0x535575, .33)
-    const brass = material(0xffa42f, .22, .71)
-    const copper = material(0xb34b12, .29)
-    const tangerine = material(0xff6406, .3, .33)
-    const black = material(0x110e21, .46, .22)
-    const nickel = material(0xa6bfda, .22, .74)
+    const material = (color, roughness = .6, metalness = .52, relief = .001) =>
+      new T.MeshStandardMaterial({color, roughness, metalness, envMapIntensity: 1.37,
+        map: grain, bumpMap: grain, bumpScale: relief, roughnessMap: grain})
+    const shell = material(0x48494a, .86, .67, .0037)
+    const steel = material(0x393834, .72, .58, .0011)
+    const brass = material(0xcd9a52, .6, .78)
+    const copper = material(0x755337, .8)
+    const trim = material(0x72685a, .72)
+    const black = material(0x131414, 1, .12)
+    const nickel = material(0x958877, .62, .76)
     // Baka in de mjuka kontaktskuggorna en gång utan extra renderingspass.
     const sphere = new T.SphereGeometry(1, 112, 80)
     const colors = []
@@ -291,19 +368,13 @@ const TickBomb = (() => {
     const node = group(scene, 0, -.34)
     mesh(node, sphere, shell)
 
-    // Höljet med falsar, sidovred och nitar.
+    // Höljet med falsar och nitar.
     for (const y of [-.67, .57]) {
       const radius = Math.sqrt(1 - y * y)
       ring(node, radius - .002, .015, y, black)
       ring(node, radius - .01, .008, y + Math.sign(y) * .016, steel)
     }
     for (const side of [-1, 1]) {
-      const dial = group(node, side * .96)
-      dial.rotation.z = -side * Math.PI / 2
-      cylinder(dial, .25, .085, 0, black)
-      cylinder(dial, .22, .085, .06, tangerine, 12)
-      cylinder(dial, .18, .023, .11, brass)
-      ring(dial, .176, .01, .112, brass)
       for (const y of [.65, -.74]) {
         for (const a of [.39, 1.12]) {
           const pivot = group(node)
@@ -316,10 +387,10 @@ const TickBomb = (() => {
       }
     }
 
-    // Varningsmärke av orange emalj.
+    // Emaljskylt med varningssymbol som byts mot en bock vid vinst.
     const badge = group(node)
     badge.rotation.x = -.77
-    const enamel = tangerine.clone()
+    const enamel = material(0xe4b54e, .82, .22)
     const triangle = new T.Shape()
     triangle.moveTo(0, .123)
     triangle.lineTo(-.12, -.071)
@@ -354,13 +425,13 @@ const TickBomb = (() => {
 
     const v = (x, y, z = 0) => new T.Vector3(x, y, z)
     const arc = new T.CubicBezierCurve3(v(0, 1.16), v(-.02, 1.64), v(.39, 1.325, .05), v(.636, 1.56, .06))
-    const threads = [material(0xffc15b, .65, .05), material(0xffe6a8, .66, .05), copper]
+    const threads = [material(0xd0a76e, 1, .03, .003), material(0xc3ac88, 1, .02, .003), material(0x976f48, 1, .04, .003)]
     const sections = 160, sides = 8
     const wick = threads.map((thread, index) => {
       const points = []
       for (let i = 0; i <= sections; i++) {
         const t = i / sections
-        const angle = turn * (5 * t + index / 3)
+        const angle = turn * (6 * t + index / 3)
         const normal = arc.getTangentAt(t).cross(v(0, 0, 1)).normalize()
         const point = arc.getPointAt(t).addScaledVector(normal, .039 * Math.cos(angle))
         point.z += .039 * Math.sin(angle)
@@ -368,8 +439,23 @@ const TickBomb = (() => {
       }
       return mesh(top, new T.TubeGeometry(new T.CatmullRomCurve3(points), sections, .041, sides), thread)
     })
+    // Små lösa fibrer följer flätans kurva och försvinner i takt med glöden.
+    const hairs = []
+    for (let i = 0; i < 720; i++) {
+      const t = i / 720
+      const a = i * 2.399
+      const tangent = arc.getTangentAt(t)
+      const normal = tangent.clone().cross(v(0, 0, 1)).normalize()
+      const radial = normal.multiplyScalar(Math.cos(a)).add(v(0, 0, Math.sin(a)))
+      const p = arc.getPointAt(t).addScaledVector(radial, .067)
+      hairs.push(p, p.clone().addScaledVector(radial, .021 + .012 * Math.sin(i))
+        .addScaledVector(tangent, .026 * Math.cos(i * 3.7)))
+    }
+    const fibers = new T.LineSegments(new T.BufferGeometry().setFromPoints(hairs),
+      new T.LineBasicMaterial({color: 0xe9bf7e, transparent: true, opacity: .43, depthWrite: false}))
+    top.add(fibers)
     const fire = group(top)
-    mesh(fire, new T.SphereGeometry(.074, 16, 8), black)
+    mesh(fire, new T.SphereGeometry(.078, 16, 8), black)
     const spark = canvas(256, 256)
     const flash = new T.CanvasTexture(spark)
     flash.colorSpace = T.SRGBColorSpace
@@ -379,16 +465,16 @@ const TickBomb = (() => {
     sparks.position.z = .13
     sparks.scale.setScalar(.69)
     fire.add(sparks)
-    const flame = new T.PointLight(0xff7800, 1.5, 1.6)
+    const flame = new T.PointLight(0xff952c, 1.5, 1.2)
     fire.add(flame)
-    const warning = new T.PointLight(0xff3722, .5, 1.4)
+    const warning = new T.PointLight(0xff3722, .5, 1.04)
     node.add(warning)
     warning.position.set(0, .51, 1.02)
 
     // Upphöjd frontpanel med försänkta spårskruvar och mörkt displayglas.
     const panel = group(node, 0, -.01, 0)
     plate(panel, 1.61, .836, .152, .33, .045, .55, black)
-    plate(panel, 1.607, .829, .141, .043, .033, .907, tangerine)
+    plate(panel, 1.607, .829, .141, .043, .033, .907, trim)
     plate(panel, 1.57, .788, .124, .044, .038, .947, steel)
     plate(panel, 1.36, .572, .048, .019, .022, 1.024, black)
     const texture = new T.CanvasTexture(screen)
@@ -411,7 +497,7 @@ const TickBomb = (() => {
       mount.rotation.y = i * .29
       mount.rotation.x = .594
       plate(mount, .194, .087, .035, .035, .011, .979, black)
-      const lamp = material(0x332444, .34, .27)
+      const lamp = material(0x47483d, .62, .26)
       plate(mount, .154, .05, .02, .006, .007, 1.021, lamp)
       lamps.push(lamp)
     }
@@ -422,20 +508,21 @@ const TickBomb = (() => {
         const playing = status === 'playing'
         const dt = Math.max(0, Math.min(1, time - state.tickAt))
         const pulse = playing ? Math.exp(-6 * dt) : 0
-        node.rotation.x = .104 + .013 * Math.sin(time * 1.7)
-        node.rotation.y = -.07 + .075 * Math.sin(time * 1.3)
-        node.rotation.z = -.022 + .014 * Math.cos(time * 1.8)
-        node.position.y = -.335 + .012 * Math.sin(time * 2)
+        node.rotation.x = .10 + .005 * Math.sin(time * 1.7)
+        node.rotation.y = -.09 + .035 * Math.sin(time * 1.3)
+        node.rotation.z = -.027 + .005 * Math.cos(time * 1.8)
+        node.position.y = -.328
         // Minska ritlängden på alla tre trådarna. Gnistan följer den sista biten.
         const length = wickLength(seconds - (playing ? dt : 0))
         for (const part of wick) part.geometry.setDrawRange(0, 6 * sides * Math.floor(sections * length))
+        fibers.geometry.setDrawRange(0, 2 * Math.floor(hairs.length / 2 * length))
         arc.getPointAt(length, fire.position)
-        flame.intensity = .84 + pulse * .85
-        warning.intensity = .36 + pulse * (seconds <= 15 ? 1.3 : .43)
+        flame.intensity = .56 + pulse * .18 + .105 * Math.sin(time * 23)
+        warning.intensity = .08 + pulse * (seconds <= 15 ? .35 : .085)
         if (playing) {
           const ctx = spark.getContext('2d')
           ctx.clearRect(0, 0, 256, 256)
-          flare(ctx, 128, 128, 128, '#ff780e', time)
+          flare(ctx, 128, 128, 128, time)
           flash.needsUpdate = true
         }
         if (changed) {
@@ -443,17 +530,18 @@ const TickBomb = (() => {
           flame.visible = sparks.visible = playing
           exclamation.visible = !won
           check.visible = won
-          enamel.color.set(won ? 0x32ffb5 : 0xff6406)
+          enamel.color.set(won ? 0x67ce92 : 0xe9aa48)
           warning.color.set(won ? 0x00ff95 : 0xff351f)
           texture.needsUpdate = true
           lamps.forEach((lamp, i) => {
-            lamp.emissive.set(i < Math.round(progress * 3) ? 0x37ffc0 : 0x000000)
+            const lit = i < Math.round(progress * 3)
+            lamp.emissive.set(lit ? 0x45af79 : 0x000000)
           })
         }
         renderer.render(scene, camera)
       },
-      resize(size) {
-        renderer.setSize(size, size, false)
+      resize(side) {
+        renderer.setSize(side, side, false)
       },
       destroy() {
         const materials = new Set()
@@ -463,6 +551,8 @@ const TickBomb = (() => {
         })
         materials.forEach(m => m.dispose())
         scene.environment.dispose()
+        grain.dispose()
+        shadow.dispose()
         texture.dispose()
         flash.dispose()
         renderer.dispose()
@@ -471,7 +561,8 @@ const TickBomb = (() => {
     }
   }
 
-  function mount(container) {
+  function mount(container, look = 'verkstad') {
+    const cold = look === 'valv'
     const screen = canvas(1024, 512)
     const flat = canvas(800, 800)
     const surface = canvas(1, 1)
@@ -484,7 +575,7 @@ const TickBomb = (() => {
 
     function redraw(changed = false) {
       cancelAnimationFrame(frame)
-      if (!model) return illustration(flat, screen, state)
+      if (!model) return illustration(flat, screen, state, cold)
       const animate = !motion.matches && state.status === 'playing'
       const now = performance.now()
       if (changed || now - last >= 1000 / 32) {
@@ -501,7 +592,7 @@ const TickBomb = (() => {
       const tickAt = state?.seconds === seconds ? state.tickAt : performance.now() / 1000
       state = {seconds, status, progress, tickAt}
       const text = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60)
-      const color = status === 'won' ? '#3dffc6' : seconds <= 15 ? '#ff4952' : '#ff7546'
+      const color = status === 'won' ? '#59c393' : seconds <= 15 ? '#ff2116' : '#ff3824'
       display(screen, text, color)
       for (const c of [flat, surface]) c.setAttribute('aria-label', 'Nedräkning ' + text)
       redraw(true)
@@ -530,7 +621,7 @@ const TickBomb = (() => {
         const options = {alpha: true, antialias: true}
         const context = surface.getContext('webgl2', options) || surface.getContext('webgl', options)
         if (!context) return
-        model = build(T, surface, screen, context)
+        model = build(T, surface, screen, context, cold)
         surface.addEventListener('webglcontextlost', fallback, {once: true})
         resize()
         flat.replaceWith(surface)

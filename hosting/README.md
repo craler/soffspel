@@ -1,25 +1,23 @@
-# Publik drift
+# GitHub Pages
 
-Webbsidan körs som en Cloudflare Worker i ChatGPT Sites. `shared/public-room.mjs` använder D1 för rummen och bilderna. Värden, deltagarna och servern delar spelregler med den lokala versionen. Macen behövs bara vid lokal utveckling.
+[Spelsidan](https://craler.github.io/soffspel/) använder roten på `gh-pages` i `craler/soffspel`. Den statiska versionen behöver ingen Node-server i drift. Spela på TV och mobiler genom **Skapa TV-rum**. Värden behöver ha TV-fliken öppen.
 
-## Bygg från projektroten
+## Bygg och prova lokalt
 
-Använd Node 24. För ett rent arbetsområde behövs en separat utcheckning för den befintliga webbplatsen i `.sites-output/`. Den mappen ignoreras av Git i projektet. Hämta utcheckningen via Sites och behåll platsens `.openai/hosting.json` med befintligt projekt-id, databaskopplingen `"d1": "DB"` och `"r2": null`. Inga inloggningsuppgifter ingår i Soffspel.
+Kör från projektroten med Node 24. Byggsteget behöver inga npm-paket.
 
 ```sh
 node --test test/*.mjs
-node hosting/prepare.mjs
-cd .sites-output
-node hosting/build.mjs
-node --check dist/server/index.js
+node hosting/pages.mjs
+python3 -m http.server 4383 --bind 127.0.0.1 --directory dist
 ```
 
-Byggsteget kopierar de publika resurserna i `hosting/files.mjs` och de separata serverfilerna. Bara resurser i listan kan hämtas via webben. Testsidor, gamla skisser och den lokala utvecklingsservern ingår inte. Worker-koden ligger i `dist/server/index.js`. Vid publicering tar Sites även med SQL-migreringarna i utcheckningens `drizzle/`. Ändra aldrig en redan tillämpad migrering. Lägg till en ny, och ta med den i `hosting/prepare.mjs`.
+Öppna [förhandsvisningen](http://127.0.0.1:4383/soffspel/). En statisk server på localhost räcker för provspel i flera flikar. Det krävs internet för PeerJS-signalering. För helt lokal drift kan du i stället köra `node server.mjs --lan`.
 
-En lokal byggning ändrar inte den publika sidan. Följ projektets publiceringsregler i [AGENTS.md](../AGENTS.md) och använd samma webbplats vid godkända uppdateringar. GitHub och webbplatsen uppdateras separat.
+`hosting/pages.mjs` kopierar enbart filer som ingår i spelet till `dist/soffspel/`. Det lägger till PeerJS och bygger `shared/host.js` från `shared/room.js`, så TV-värden och den lokala servern använder samma spelregler. Redigera källfilerna i utvecklingsgrenen. Ändringar i det genererade paketet skrivs över vid nästa bygge.
 
-## Lagring och trafik
+## Vid godkänd publicering
 
-- En revision per skrivning hindrar parallella svar från att skriva över varandra. Bilddata lagras separat och hämtas bara för den som ska se bilden. Servern skickar inga privata bildledtrådar från TICK! till TV:n.
-- `reset` tar bort omgångens teckningar och svar. `close` tar bort rummet och dess teckningar. Ett inaktivt rum slutar fungera efter en timme. Rensningen sker vid nästa rumsstart, anslutning eller åtkomst till det utgångna rummet.
-- Webbsidan har gränser för rum och anslutningsförsök. Flikar i bakgrunden slutar fråga efter status. Det begränsar användningen, men utgör inget kostnadstak hos webbhotellet. Kontrollera [Sites aktuella villkor](https://learn.chatgpt.com/docs/sites/usage-and-cost) före ändrad drift.
+Följ [AGENTS.md](../AGENTS.md). Använd en separat, ren utcheckning av `gh-pages`. Kör `node hosting/pages.mjs /absolut/sökväg/till/utcheckningen` från projektroten. Granska nya, ändrade och eventuellt utgångna filer före en vanlig commit och push. Verifiera den publicerade adressen, QR-koden och båda spelen med separata profiler.
+
+Den tidigare webbversionen använde en Worker och en D1-databas. `hosting/prepare.mjs`, `hosting/build.mjs`, `hosting/worker.js`, `hosting/drizzle/` och `shared/public-room.mjs` avser bara den versionen. De ingår inte i GitHub Pages. Den gamla webbplatsen hänvisar nu till GitHub.

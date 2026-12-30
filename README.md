@@ -1,6 +1,8 @@
 # Soffspel
 
-[Spela Soffspel](https://soffspel.craler.chatgpt.site/) i en webbläsare. Visa värdens flik på TV:n. Alla andra spelar på varsin mobil. Den publicerade versionen kräver varken en särskild värddator, gemensamt wifi eller inloggning.
+[Spela Soffspel](https://craler.github.io/soffspel/) i en webbläsare. Visa värdens flik på TV:n. Alla andra spelar på varsin mobil. Värdens webbläsare håller i spelet. Låt TV-fliken vara öppen och skärmen vaken under spelkvällen. Datorn där spelet utvecklas behöver inte vara på.
+
+[Ritstafetten](https://craler.github.io/soffspel/) har en tryckt pappersstil. TICK! har två rum med en tickande 3D-bomb. Prova [Verkstaden](https://craler.github.io/soffspel/#tick-verkstad) eller [Valvet](https://craler.github.io/soffspel/#tick-valv).
 
 ## Spelkväll med TV och mobiler
 
@@ -26,7 +28,11 @@
 
 Webbplatsen är publik. Alla med rumskoden kan ansluta i lobbyn. Dela koden enbart med spelarna. Använd smeknamn och rita inga känsliga uppgifter. Spelarna får egna uppdrag. Värden visar svaren i Ritstafettens galleri.
 
-Webbservern sparar tillfälligt rumsdata och teckningar i en databas. När värden återgår till lobbyn raderas omgången. Vid stängning tas hela rummet bort. Rum blir ogiltiga efter en timme utan anslutning eller aktivitet i spelet. Utgångna rum rensas vid nästa anslutning, skapande av rum eller försök att använda det utgångna rummet. Webbtjänsten hanterar som mest 24 samtidiga rum.
+GitHub Pages levererar spelets filer. När ni skapar eller ansluter till ett rum hjälper en extern signaleringstjänst, [PeerServer Cloud](https://peerjs.com/server/getting-started), webbläsarna att hitta varandra. Speluppgifter och teckningar går över WebRTC mellan mobilerna och värdfliken. Varje mobil får endast sin egen uppgift. Värden avgör vilken omgång och vilka svar som gäller.
+
+- Prova samma vanliga wifi om det är svårt att ansluta. Gästnät och en del företagsnät kan stoppa direktanslutning. Internet behövs för att öppna sajten och hitta rummet.
+- För återanslutning sparas en krypterad lokal kopia i värdens IndexedDB. Nyckeln ligger i samma fliks session. Vid **Till lobbyn** rensas svaren. Vid **Stäng rummet** tas rummet bort. Om värdfliken stängs utan att avsluta rummet rensas den gamla kopian nästa gång värdsidan öppnas efter en timmes inaktivitet.
+- GitHub-repot är offentligt. Spara aldrig riktiga spelaruppgifter, nycklar eller lösenord där.
 
 ## Köra lokalt
 
@@ -47,4 +53,4 @@ Lokala rum finns bara i serverns minne. De rensas vid stängning, serverstopp el
 
 Läs [AGENTS.md](AGENTS.md) och kör `node --test test/*.mjs` från roten med Node 24. Med `node server.mjs` körs servern bara på den egna datorn. Skapa ett TV-rum och öppna länken med koden i nya flikar för att prova flera spelare.
 
-Den lokala servern och [webbversionen](hosting/README.md) använder samma rums- och spelregler. Se även [stilprover](docs/stilar/index.html), [menyskissen](docs/meny/index.html), [QR-bibliotekets licens](shared/QR-LICENSE.txt) och [Three.js-licensen](games/tick/vendor/THREE-LICENSE.txt).
+Den lokala servern och [webbversionen](hosting/README.md) använder samma rums- och spelregler. Se även [stilprover](docs/stilar/index.html), [menyskissen](docs/meny/index.html), [QR-bibliotekets licens](shared/QR-LICENSE.txt) [Three.js-licensen](games/tick/vendor/THREE-LICENSE.txt) och [PeerJS-licensen](shared/vendor/PEERJS-LICENSE.txt).

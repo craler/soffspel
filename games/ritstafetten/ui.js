@@ -9,7 +9,7 @@ const isHost = published || ['127.0.0.1','localhost'].includes(location.hostname
 const draftKey = 'soffspel:ritstafetten:utkast:' + code
 let local, stamp, version
 const hasTick = typeof TickUI !== 'undefined'
-let tickSelected = hasTick && location.hash === '#tick'
+let tickSelected = hasTick && /^#tick(?:-verkstad|-valv)?$/.test(location.hash)
 let privateWifi = false
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn = (id,label,cls='',attrs='') =>
@@ -60,7 +60,7 @@ function page(name, html) {
   $('#joinCode').hidden = !published || !['home','tick-home'].includes(name)
   $('#games').hidden = true
   document.title = (name.startsWith('tick') ? 'TICK!' : name === 'home' ? 'Ritstafetten' : 'Spelrum') + ' · Soffspel'
-  $('meta[name="theme-color"]').content = name.startsWith('tick') ? '#16132c' : '#fff3da'
+  $('meta[name="theme-color"]').content = '#fff0d5'
   if (modal.open && modal.querySelector('.contribution')) modal.close()
   if (local || name==='select') $('#storage').hidden = $('#network').hidden = true
   error('')
@@ -361,7 +361,7 @@ function lobby(data) {
     return
   }
 
-  const loopback = address.includes('127.0.0.1')
+  const loopback = !published && address.includes('127.0.0.1')
   const link = address + '/#' + code
   const n = s.names.length
   const min = tickSelected ? 2 : 3
@@ -385,6 +385,7 @@ function lobby(data) {
     </section>
   </div>`)
   const qr = qrcode(0,'M')
+  if (tickSelected) TickUI.theme()
   qr.addData(link)
   qr.make()
   $('#qr').innerHTML = qr.createSvgTag(8,32)
@@ -455,7 +456,8 @@ function render(data) {
 
 const client = RoomClient.create({
   code, view:render, error,
-  storage(ok) { $('#storage').hidden = ok },
+  send:typeof PeerRoom==='undefined'?undefined:PeerRoom.send,
+  storage(ok) { $('#storage').hidden = ok && (typeof PeerRoom==='undefined'||PeerRoom.persistent) },
   network(lost) {
     $('#network').hidden = !lost
     if (lost) $('#network').textContent = 'Ingen kontakt. Kontrollera wifi.'
