@@ -6,6 +6,8 @@ export const files=[
   'games/tick/game.js','games/tick/bomb.js','games/tick/mini.js','games/tick/panels.js','games/tick/ui.js',
   'games/tick/controls.js','games/tick/controls.css',
   'games/tick/instruments.js','games/tick/instruments.css','games/tick/blast.js',
+  'games/tick/optics.js','games/tick/optics.css','games/tick/mechanics.js',
+  'games/tick/mechanics.css','games/tick/signals.js','games/tick/signals.css',
   'games/tick/rooms.css','games/tick/verkstad.png',
   'games/tick/style.css','games/tick/vendor/three.module.min.js','games/tick/vendor/THREE-LICENSE.txt'
 ]

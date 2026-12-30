@@ -16,6 +16,7 @@ const TickUI = (() => {
   </span>`
   const icon = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="14" r="7.5"/><path d="m8 10-2 2m7-5 2-3 3 2-2 3m1-4 3-2m0 4 2 1m-6-6V1"/></svg>'
   const modules = {
+    ...Object.fromEntries(Object.entries(TickGame.kits).map(([id,k])=>[id,[k.title,k.lead,k.help]])),
     timers:['Tidsbomber','Läs upp frågan. Kompisen jämför tiderna.','Tryck på rätt bokstav.'],
     radar:['Bombradar','Hitta märket på radarn. Vrid pilen.','Vrid pilen med knapparna och lås.'],
     pairs:['Dubbelgångare','Hitta paret. Markera båda platserna.','Markera båda platserna, även diagonalt.'],
@@ -49,7 +50,7 @@ const TickUI = (() => {
       <li><b>Fråga</b> den som står vid din fråga. Kompisen har bilden du behöver. Du väljer svaret.</li>
       <li><b>Hjälp</b> en annan spelare med din bild. Den finns kvar när du svarat rätt.</li>
       <li><b>Undersök Verkstaden.</b> Vrid bomben och kika på väggen. På bordet ligger lappen till sladdarna.</li>
-      <li><b>Alla behövs.</b> Lös tre gåtor och klipp varsin sladd. Ett fel kostar fem sekunder.</li>
+      <li><b>Alla behövs.</b> Lös tre gåtor och klipp varsin sladd. Ett fel kostar fem sekunder. Alla ${TickGame.challenges.length} gåtor kommer med innan en upprepas i rummet.</li>
     </ol>${document.body.dataset.view==='tick-demo'?'<p>I övningen visar Lo sin bild direkt på din skärm.</p>':''}`)
   }
   function stop() {
@@ -102,7 +103,10 @@ const TickUI = (() => {
         <h1>${logo}</h1>
         <p>Du har frågan. En kompis har bilden. Hinner ni klippa alla sladdar?</p>
         ${remote?'<form id="enter"><label for="digits">Rumskod från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet</button></form>':btn('host',Art.icon('tv')+'Skapa TV-rum','primary big')}
-        ${btn('practice',Art.icon('group')+'Prova själv','tick-demo-link')}
+        <div class="tick-start-links">
+          ${btn('practice','Prova själv','tick-demo-link')}
+          ${btn('training','Öva moment','tick-demo-link')}
+        </div>
       </div>
       <div class="tick-showcase"><div class="tick-bomb"></div>
         <div class="tick-variants">
@@ -127,7 +131,12 @@ const TickUI = (() => {
     on('modelPrev',()=>draw(-1))
     on('modelNext',()=>draw(1))
     on('practice',()=>practice(index))
+    on('training',()=>drills(index))
     draw(0)
+    if (!quickOpened && location.hash==='#tick-ovningar') {
+      quickOpened=true
+      drills(index)
+    }
   }
 
   function progress(t) {
@@ -252,7 +261,7 @@ const TickUI = (() => {
     }
     const picture=hint?hint.clue:t.clue
     const long=!['radar','pairs','route','punch'].includes(id)
-    const instruction={
+    const instruction=TickGame.kits[id]?.hint || {
       safe:'Märke · Vägg · Sista siffran på baksidan',
       wires:hint?'Se kabelkortet i Verkstaden':'Se kabelkortet på TV:n',
       switches:'Fäll upp numren du får som svar',
@@ -405,10 +414,47 @@ const TickUI = (() => {
     })
   }
 
+  const categories=[
+    ['Optik',TickGame.groups[0]],
+    ['Mekanik',TickGame.groups[1]],
+    ['El',TickGame.groups[2]],
+    ['Koder',['safe','signal','punch','pairs','route','radio']],
+    ['Mätare',['pressure','gears','fuses','switches','timers','radar']]
+  ]
+  let lastCategory=0
+  function drills(model,active) {
+    const here=categories.findIndex(([,ids])=>ids.includes(active))
+    if (here!==-1) lastCategory=here
+    dialog('Välj en övning',`<div class="tick-drill-tabs" role="group" aria-label="Typ av gåta">
+        ${categories.map(([name],i)=>btn('group'+i,name)).join('')}
+      </div>
+      <div class="tick-drills"></div>
+      <div class="tick-extras">
+        ${btn('drill-wires','Sladdar')}${btn('blast','Se explosionen')}
+        ${btn('full-round','Spela en hel runda','primary')}
+      </div>`)
+    const action=(id,fn)=>{modal.querySelector('[data-id="'+id+'"]').onclick=fn}
+    const choose=id=>{modal.close();practice(model,id)}
+    const tabs=modal.querySelectorAll('.tick-drill-tabs button')
+    function select(i) {
+      lastCategory=i
+      tabs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+      const ids=categories[i][1]
+      $('.tick-drills').innerHTML=ids.map(id=>btn('drill-'+id,modules[id][0])).join('')
+      for (const id of ids) action('drill-'+id,()=>choose(id))
+    }
+    tabs.forEach((b,i)=>{b.onclick=()=>select(i)})
+    select(lastCategory)
+    action('drill-wires',()=>choose('wires'))
+    action('full-round',()=>choose())
+    action('blast',()=>{modal.close();previewBlast()})
+    $('#cancel').textContent=document.body.dataset.view==='tick-demo'?'Fortsätt spela':'Till start'
+  }
+
   function practice(selectedModel,exercise) {
     const g=exercise?TickGame.exercise(exercise,selectedModel):TickGame.start(2,Date.now(),previousDemo)
     if (selectedModel!==undefined) g.model=selectedModel
-    if (!exercise) previousDemo={model:g.model,modules:g.modules}
+    if (!exercise) previousDemo={model:g.model,modules:g.modules,remaining:g.remaining}
     const tv=TickGame.view(g,-1)
     page('tick-demo',`<section class="tick-practice">
       <div class="tick-coach">
@@ -425,17 +471,7 @@ const TickUI = (() => {
     main.dataset.lens='panel'
     on('toRoom',()=>{main.dataset.lens='room'})
     on('toPanel',()=>{main.dataset.lens='panel'})
-    on('training',()=>{
-      dialog('Välj en övning',`<div class="tick-drills">${Object.entries(modules).map(([id,[label]])=>
-        btn('drill-'+id,label)).join('')}${btn('blast','Se explosionen')}${btn('full-round','Spela en hel runda','primary')}</div>`)
-      const start=id=>{modal.close();practice(g.model,id)}
-      for (const id of Object.keys(modules)) {
-        modal.querySelector('[data-id="drill-'+id+'"]').onclick=()=>start(id)
-      }
-      modal.querySelector('[data-id="full-round"]').onclick=()=>start()
-      modal.querySelector('[data-id="blast"]').onclick=()=>{modal.close();previewBlast()}
-      $('#cancel').textContent='Fortsätt spela'
-    })
+    on('training',()=>drills(g.model,g.modules[g.stage]))
     exitPractice()
     mount()
     bindProps(tv)

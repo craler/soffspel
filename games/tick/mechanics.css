@@ -1,0 +1,88 @@
+/* De mekaniska instrumenten sitter infällda i en mörk plåt. */
+.tick-picture[data-readings]{
+  place-items:center;min-width:0;border:1px solid #6f85836e;border-radius:.45em;
+  background:linear-gradient(160deg,#142528,#0a171a);
+  box-shadow:inset 0 3px 6px #000b,0 1px 0 #ffffff17;padding:.28em;
+}
+.tick-picture[data-readings] svg{
+  display:block;width:100%;height:auto;max-height:clamp(98px,17svh,148px);
+  font-family:ui-monospace,monospace;filter:drop-shadow(0 2px 1px #0008);
+}
+.tick-picture.rings svg{width:clamp(94px,16.5svh,145px)}
+.mech-keys,.mech-dial{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em}
+.mech-bit,.mech-valve,.mech-pulley{grid-template-columns:repeat(4,minmax(0,1fr));gap:.38em}
+.mech-keys button,.mech-dial button{
+  padding:.38em .1em;flex-direction:column;gap:.22em;min-width:0;touch-action:manipulation;
+}
+.mech-keys b{font:900 1.4em/1 ui-monospace,monospace}
+.mech-keys svg{width:min(82%,clamp(38px,6.6svh,54px));filter:drop-shadow(0 2px 1px #0009)}
+body[data-view^=tick] main .mech-keys button.wrong{border-color:#ff8b67;background:#5e2e41}
+body[data-view^=tick] main .mech-keys button[aria-pressed=true]{
+  border-color:var(--mint);background:linear-gradient(#195d55,#122b2c);
+  color:var(--mint);box-shadow:inset 0 3px 9px #0007;
+}
+.mech-weight button[aria-pressed=true]::after{
+  content:'✓';position:absolute;right:.3em;top:.08em;font-size:.95em;
+}
+.mech-weight button{position:relative}
+.mech-bit small{font-size:clamp(11px,1.9svh,14px);letter-spacing:-.03em}
+.mech-dial{grid-template-columns:1fr clamp(76px,14svh,116px) 1fr;align-items:center}
+.mech-dial b{font:900 1.5em/1 system-ui;color:#ffc15a}
+.mech-dial button:last-child b{color:#7fffe0}
+.mech-dial svg{width:100%}
+.mech-marker{transform-origin:58px 58px}
+.mech-valve button{font:850 1.05em/1 ui-monospace,monospace}
+.mech-valve i{
+  display:grid;place-items:center;width:clamp(30px,5.2svh,52px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#ddd5bd 10%,#43423d 14%,#12191a 60%,#787263 62%,#d1caba 65%,#797466 72%);
+  box-shadow:0 2px 3px #000b;
+}
+.mech-valve i::before{
+  content:'';width:96%;height:28%;border-radius:.12em;
+  background:linear-gradient(#ffdaa0,#ef8c31 45%,#98461a);box-shadow:0 2px 2px #0009;
+}
+.mech-valve [aria-pressed=true] i::before{
+  transform:rotate(90deg);background:linear-gradient(#daffeb,#64ead5 45%,#2d8e86);
+}
+.mech-pulley b{
+  display:grid;place-items:center;width:min(93%,2.2em);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(#152827 55%,#71c6b5 58%,#bafff2 63%,#347571 68%,#131714 71%);
+  box-shadow:0 3px 3px #000b;
+}
+.mech-teeth{gap:.22em}
+.mech-teeth button{height:clamp(62px,11svh,88px);position:relative;overflow:hidden;padding:0}
+.mech-teeth button::before,.mech-teeth button::after{content:'';position:absolute;bottom:0}
+.mech-teeth button::before{
+  width:51%;height:calc(18% * var(--steps) + 16%);border-radius:.28em .28em 0 0;
+  background:linear-gradient(90deg,#95511a,#ffcb78 20%,#fff0ae 28%,#df983e 68%,#a55620);
+}
+.mech-teeth button::after{
+  width:100%;height:14%;background:linear-gradient(#ffd780,#c57a2e 55%,#9f5621);
+}
+.mech-teeth b{
+  position:absolute;bottom:calc(18% * var(--steps) - 2%);
+  display:grid;place-items:center;border:1px solid #fcd584;border-radius:50%;width:1.45em;aspect-ratio:1;
+  background:#251d14;font-size:clamp(17px,2.7svh,24px);
+}
+.mech-spring button{gap:0;overflow:hidden}
+.mech-spring b{
+  width:74%;padding:.17em 0;color:#23190e;border-radius:.22em;
+  background:linear-gradient(#ffe49e,#e69d4b);box-shadow:0 3px 4px #0008;
+}
+.mech-spring i{
+  width:40%;height:1.7em;transform-origin:bottom;
+  background:repeating-linear-gradient(-9deg,#686963 0 2px,#e6d9bb 2px 4px,transparent 4px 8px);
+}
+@media(prefers-reduced-motion:no-preference){
+  .mech-marker,.mech-valve i::before{transition:transform .19s ease-out}
+  .mech-teeth button::before{transition:height .14s ease-out}
+  .mech-teeth b{transition:bottom .14s ease-out}
+  .mech-spring button:active i{transform:scaleY(.5)}
+  .mech-spring button:active b{transform:translateY(.6em)}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .tick-picture[data-readings]{padding:.2em}
+  .tick-picture.rings svg{width:82px}
+  .mech-keys button,.mech-dial button{padding-block:.24em}
+  .mech-dial{grid-template-columns:1fr 70px 1fr}
+}

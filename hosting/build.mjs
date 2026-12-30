@@ -8,6 +8,9 @@ for(const path of ['games/ritstafetten/game.js','games/tick/game.js','shared/roo
   const source=await read(path)
   modules.push(`'../${path}': (module,require)=>{\n${source}\n}`)
 }
+for(const name of ['optics','mechanics','signals']){
+  modules.push(`'./${name}.js': (module,require)=>{\n${await read('games/tick/'+name+'.js')}\n}`)
+}
 const room=await read('shared/public-room.mjs')
 const worker=await read('hosting/worker.js')
 const assets={}

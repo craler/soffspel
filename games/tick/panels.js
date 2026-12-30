@@ -6,6 +6,7 @@ const TickPanels = (() => {
   // Den övre bilden hör till en annan spelares fråga. Märkena har även namn
   // och varje placering går att läsa upp utan att tolka färg eller form.
   function picture(module,clue) {
+    if (TickGame.kits[module]) return TickGame.kits[module].picture(clue)
     if (['pressure','gears','fuses'].includes(module)) return TickInstruments.picture(module,clue)
     if (module==='punch') return '<div class="tick-picture punch">'+
       Array.from({length:9},(_,i)=>clue.includes(i)?'<b>'+(i+1)+'</b>':'<i></i>').join('')+'</div>'

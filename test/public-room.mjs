@@ -185,6 +185,8 @@ test('Återanslutning och närvaro kräver ingen omskrivning av speldata vid var
 
 test('Ett dubbelt felsvar kostar bara tid en gång, alla samtidiga rätta svar räknas',async t=>{
   t.mock.timers.enable({apis:['Date'],now:10000000})
+  // Den här kontrollen behöver ett giltigt felsvar. En oblandad lek börjar med Tidsbomber.
+  t.mock.method(Math,'random',()=>.999999)
   const {host,phone,players}=await setup(t,4)
   const start=(await host('start',4,'tick')).state
   let version=start.version
@@ -198,11 +200,8 @@ test('Ett dubbelt felsvar kostar bara tid en gång, alla samtidiga rätta svar r
     })
     if(!stage){
       const correct=choices[0]
-      let choice
-      if(!Array.isArray(correct)) choice=correct===0?1:0
-      else if(['route','fuses'].includes(modules[0])) choice=correct.slice().reverse()
-      else choice=[correct[0]===0?1:0,...correct.slice(1)]
-      const wrong={choice,attempt:0}
+      assert.equal(modules[0],'timers')
+      const wrong={choice:(correct+1)%4,attempt:0}
       const attempts=await Promise.all([phone(0,'tick',version,wrong),phone(0,'tick',version,wrong)])
       assert.deepEqual(attempts.map(r=>r.status).sort(),[200,400])
       t.mock.timers.tick(1000)

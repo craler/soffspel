@@ -266,9 +266,6 @@ body[data-look] main[data-module=safe] .tick-plate:not(.primary){filter:drop-sha
   .tick-tools{gap:.36em;font-size:.81em}
   .tick-demo-head .tick-lens{font-size:.92em;white-space:nowrap}
 }
-.tick-drills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65em;font-size:clamp(14px,1.3vw,20px)}
-.tick-drills button{padding:.52em .25em;overflow-wrap:anywhere}
-.tick-drills .primary{grid-column:1/-1}
 body[data-look] .tick-demo-head .tick-training:not(.primary){font-size:.92em;white-space:nowrap;box-shadow:none;background:#1a1713d9;border:1px solid #fff4;padding:.55em .75em}
 @media (max-width:355px){.tick-demo-head{font-size:.81em}}
 .tick-bomb[data-oblique] + .tick-tools [role=timer][hidden]{display:inline-block!important}
@@ -337,17 +334,6 @@ body[data-look] main[data-module=radio] .tick-uv:not(.primary){
 .tick-uv-marks svg g{fill:currentColor}
 @media(max-width:420px){.tick-objects .tick-uv{font-size:.87em}}
 @media(max-height:500px) and (orientation:landscape){.tick-objects .tick-uv{font-size:.84em}}
-.tick-drills button{min-height:44px}
-@media(max-height:660px){
-  dialog:has(.tick-drills){gap:.67em;padding:.85em}
-  .tick-drills{gap:.44em}
-  dialog:has(.tick-drills) .row{margin-top:0}
-}
-@media(max-height:500px) and (orientation:landscape){
-  .tick-drills{grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px}
-  dialog[open]:has(.tick-drills){padding:.55em;gap:.36em;font-size:15px}
-  dialog:has(.tick-drills) h2{font-size:1.24em}
-}
 main[data-status=lost] .tick-tools{visibility:hidden}
 .tick-preview{display:grid;place-items:center;gap:.45em}
 .tick-preview .tick-bomb{width:min(68svh,85vw)}
@@ -366,3 +352,53 @@ body.tick-blasting{overflow:clip}
 .tick-blasting .tick-object{z-index:3;pointer-events:none}
 .tick-blasting .tick-bomb{transform-origin:50% 48%}
 .tick-blasting .tick-countdown{visibility:hidden}
+
+/* Välj en av fem hyllor. Alla gåtor i en grupp får plats samtidigt. */
+.tick-start-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;width:min(100%,22rem)}
+body[data-look] main .tick-start-links .tick-demo-link:not(.primary){
+  font-size:.96em;letter-spacing:-.02em;white-space:nowrap;max-width:100%;
+  margin:0;padding:.6em .2em;min-width:0;background:#191611db;border:1px solid #fff3dc99
+}
+body[data-look] dialog[open]:has(.tick-drills){
+  width:min(33em,94vw);padding:1.2em;gap:.8em;
+  font-size:clamp(16px,min(1.42vw,2.4svh),28px);max-height:96svh;
+  background:linear-gradient(115deg,#333430,#191c1b 80%);color:#fff3dc;
+  border:2px solid #8e816e;border-radius:.72em
+}
+dialog:has(.tick-drills) h2{font-size:1.5em}
+.tick-drill-tabs,.tick-drills,.tick-extras{
+  display:grid;width:100%;gap:.55em;grid-template-columns:repeat(2,minmax(0,1fr))
+}
+.tick-drill-tabs{grid-template-columns:1fr 1.36fr minmax(44px,.74fr) 1fr 1.18fr;gap:.22em}
+.tick-drills{grid-auto-rows:1fr}
+.tick-drills button:only-child,.tick-extras .primary{grid-column:1/-1}
+.tick-extras{border-top:1px solid #b5a58963;padding-top:.82em}
+dialog:has(.tick-drills) button{
+  padding:.62em .18em;min-height:44px;min-width:0;white-space:normal;
+  color:#fff3dc;background:linear-gradient(#454b48,#2f3431);
+  border:1px solid #827d73;border-radius:.35em;box-shadow:0 3px #0f1210;
+  font-size:1em;font-weight:800;letter-spacing:-.015em
+}
+dialog .tick-drill-tabs button{font-size:.92em;box-shadow:none;background:#171916;border-color:transparent}
+dialog .tick-drill-tabs button[aria-pressed=true]{color:#102d28;background:#8be7d2}
+dialog .tick-extras button:not(.primary){background:#201c18;color:var(--glow);border-color:#be965a}
+dialog .tick-extras .primary{color:#211509;background:var(--accent);box-shadow:0 3px #995423}
+dialog:has(.tick-drills) .row{margin:0;width:100%}
+dialog:has(.tick-drills) #cancel{color:#f4dfc3;background:none;box-shadow:none;border:0;width:100%;padding:.32em}
+dialog:has(.tick-drills) button:hover{filter:brightness(1.14)}
+@media(max-width:425px),(max-height:660px){
+  body[data-look] dialog[open]:has(.tick-drills){gap:.58em;padding:.85em;font-size:15px}
+  .tick-drills,.tick-extras{gap:.44em}
+  .tick-extras{padding-top:.56em}
+}
+@media(max-width:355px){
+  body[data-look] dialog[open]:has(.tick-drills){padding:.77em;font-size:14px}
+  dialog .tick-drill-tabs button{font-size:.88em}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .tick-drills{grid-template-columns:repeat(4,minmax(0,1fr));gap:.36em}
+  .tick-extras{grid-template-columns:1fr 1.2fr 1.65fr;padding-top:.38em}
+  .tick-extras .primary{grid-column:auto}
+  body[data-look] dialog[open]:has(.tick-drills){width:min(96vw,48em);padding:.55em;gap:.34em;font-size:14px}
+  dialog:has(.tick-drills) h2{font-size:1.28em}
+}

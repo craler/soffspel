@@ -116,7 +116,7 @@ test('TV-ledtrådar behålls lokalt för kodlås, radio och sista kabeln',async 
   const players=await Promise.all(phones.map((p,i)=>p.send({op:'join',code,name:'Test '+i})))
   const mobile=(i,op,version,value)=>phones[i].send({op,code,key:players[i].key,version,value})
   let lobby=5,start
-  for(let trial=0;trial<200;trial++){
+  for(let trial=0;trial<1800;trial++){
     start=await tv.send({op:'start',code,key,version:lobby,value:'tick'})
     roll.mock.resetCalls()
     if(['safe','radio'].every(id=>start.state.tick.modules.includes(id))) break

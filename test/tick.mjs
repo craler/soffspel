@@ -12,7 +12,10 @@ const wires=[...marks,'Stjärna','Måne','Krona','Nyckel']
 const wireWords=[...words,'stjärnan','månen','kronan','nyckeln']
 const palette=['#f64235','#36a5ff','#ffd33e','#30d58b','#cb81fc','#ff8e31','#f8f2de','#ff64b7']
 const modules=['timers','radar','pairs','signal','switches','safe','route',
-  'pressure','gears','punch','fuses','radio']
+  'pressure','gears','punch','fuses','radio',
+  'mirror','shadow','prism','scope','film','grid','focus',
+  'balance','bolts','rings','coolant','belts','lockpick','springs',
+  'pulse','relay','binary','antenna','patch','stamp','echo']
 const cardLength={signal:3,route:5,pressure:2,gears:3}
 const answerLength={switches:4,signal:3,safe:3,route:5,gears:3,fuses:4,radio:2}
 const ids=n=>Array.from({length:n},(_,i)=>i)
@@ -56,7 +59,8 @@ function setup(n=3){
 }
 
 test('Samma klassiska skript och spelregler i webbläsaren som på servern',async()=>{
-  const source=await readFile(new URL('../games/tick/game.js',import.meta.url),'utf8')
+  const source=(await Promise.all(['optics','mechanics','signals','game'].map(file=>
+    readFile(new URL('../games/tick/'+file+'.js',import.meta.url),'utf8')))).join('\n;\n')
   const local=runInNewContext(source+'\nTickGame')
   assert.deepEqual(Object.keys(local),Object.keys(TickGame))
   const g=local.start(2,100)
@@ -274,27 +278,45 @@ test('Modell och trio varierar även när värden startar om och slumpen är kon
   assert.notDeepEqual(sorted(c.modules),sorted(a.modules))
 })
 
-test('Varje modell och alla 220 trior kan dras utan någon direkt upprepning',t=>{
+test('Ingen gåta upprepas på elva rundor, även när värden byter spel däremellan',t=>{
   const roll=seeded(t)
-  const models=new Set(),trios=new Set()
+  assert.deepEqual(sorted(TickGame.challenges),sorted(modules))
+  assert.equal(new Set(modules).size,33)
+  const {act,start}=setup(4)
+  const models=new Set()
   let previous
-  for(let i=0;i<4000&&trios.size<220;i++){
-    const g=TickGame.start(8,0,previous)
-    roll.mock.resetCalls()
-    checkBomb(g,8)
-    if(previous){
-      assert.notEqual(g.model,previous.model)
-      assert.notDeepEqual(sorted(g.modules),sorted(previous.modules))
+  for(let deck=0;deck<5;deck++){
+    const seen=[]
+    for(let i=0;i<11;i++){
+      const {tick}=start()
+      roll.mock.resetCalls()
+      checkBomb(tick,4)
+      assert.ok(!('remaining' in tick))
+      if(previous){
+        assert.notEqual(tick.model,previous.model)
+        for(const id of tick.modules.slice(0,3)) assert.ok(!previous.modules.includes(id))
+      }
+      seen.push(...tick.modules.slice(0,3))
+      models.add(tick.model)
+      previous=tick
+      act('reset')
+      if(i===4){act('start');act('reset')}
     }
-    models.add(g.model)
-    trios.add(sorted(g.modules).join())
-    previous={model:g.model,modules:g.modules}
+    assert.deepEqual(sorted(seen),sorted(modules))
   }
   assert.equal(models.size,4)
-  assert.equal(trios.size,220)
 })
 
 function checkPuzzle(module,clue,question,n){
+  if(TickGame.kits[module]){
+    const kit=TickGame.kits[module]
+    assert.ok(kit.title && kit.lead && kit.help)
+    assert.ok(Array.isArray(clue)&&clue.length>0&&clue.every(Number.isInteger))
+    assert.ok(typeof question==='string'&&question.trim())
+    assert.equal(typeof kit.mount,'function')
+    assert.equal(typeof kit.picture,'function')
+    return
+  }
   const length=module==='wires'?n:cardLength[module]??4
   assert.equal(clue.length,length)
   assert.equal(typeof question,'string')
@@ -353,11 +375,11 @@ function checkPuzzle(module,clue,question,n){
 for(let n=2;n<=8;n++) test(`Alla ${n} spelare behöver varandras ledtrådar i varje modul`,t=>{
   const played=new Set()
   const roll=seeded(t,n)
-  for(let run=0;run<100&&played.size<modules.length+1;run++){
-    const {keys,act,start,phone,answer,advance}=setup(n)
+  const {keys,act,start,phone,answer,advance}=setup(n)
+  for(let run=0;run<11;run++){
+    if(run) act('reset')
     const initial=start()
     roll.mock.resetCalls()
-    if(initial.tick.modules.every(module=>played.has(module))) continue
     let version=initial.version
     const {model,seed,colors,modules:order,roomHints}=initial.tick
     const common={model,seed,colors,modules:order,mistakes:0}
@@ -390,9 +412,11 @@ for(let n=2;n<=8;n++) test(`Alla ${n} spelare behöver varandras ledtrådar i va
       for(const [i,p] of phones.entries()){
         const choice=TickGame.solve(module,p.question,phones[p.source].clue,roomHints)
         const limit={timers:4,radar:4,pairs:6,wires:n,pressure:10,punch:9}[module]
-        if(limit) assert.ok(Number.isInteger(choice)&&choice>=0&&choice<limit)
+        const kit=TickGame.kits[module]
+        if(kit) assert.ok(kit.valid(choice),module)
+        else if(limit) assert.ok(Number.isInteger(choice)&&choice>=0&&choice<limit)
         else assert.equal(choice.length,answerLength[module])
-        assert.throws(()=>answer(i,limit??0,0,version))
+        assert.throws(()=>answer(i,kit?null:limit??0,0,version))
         const result=answer(i,choice,0,version)
         if(module==='wires') cut.push(choice)
         assert.deepEqual(result.tick.cut,cut)
@@ -422,9 +446,9 @@ for(let n=2;n<=8;n++) test(`Alla ${n} spelare behöver varandras ledtrådar i va
   assert.deepEqual(sorted([...played]),sorted([...modules,'wires']))
 })
 
-test('En miss kostar fem sekunder en gång och spärrar bara den egna mobilen',()=>{
-  const {keys,act,start,phone,solution,answer,advance}=setup()
-  const {version}=start()
+test('En miss kostar fem sekunder en gång och spärrar bara den egna mobilen',t=>{
+  const {keys,act,initial,phone,solution,answer,advance}=withModule(t,'timers',3)
+  const {version}=initial
   const correct=solution(0),wrong=incorrect(correct)
   const before=phone(0)
   for(const value of [null,1,{},[0],{choice:correct},{choice:correct,attempt:'0'},
@@ -577,9 +601,9 @@ test('Fel kabel förblir hel. En kapad kabel kan inte ge fler poäng eller straf
   assert.deepEqual(win.tick.cut,[choices[0],choices[1],choices[3],choices[2]])
 })
 
-for(const end of ['poll','svar','tidsstraff']) test('Förlust registreras en gång vid '+end,()=>{
-  const {act,start,answer,solution,advance}=setup(2)
-  const {version,tick}=start()
+for(const end of ['poll','svar','tidsstraff']) test('Förlust registreras en gång vid '+end,t=>{
+  const {act,initial,answer,solution,advance}=withModule(t,'timers')
+  const {version,tick}=initial
   answer(1,solution(1))
   const correct=solution(0)
   advance(end==='tidsstraff'?176000:180000)

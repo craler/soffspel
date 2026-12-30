@@ -283,3 +283,23 @@ body[data-look] .tick-radio input{
   main[data-module=radio] .tick-controls .primary{min-height:44px;padding:.24em}
   .tick-receiver output{font-size:1.2em}
 }
+
+/* På smala skärmar får långa namn brytas bredvid figuren. */
+body[data-view=tick-phone] .tick-who{flex-wrap:nowrap}
+body[data-view=tick-phone] .tick-who .avatar{flex-shrink:0}
+body[data-view=tick-phone] .tick-who strong{min-width:0}
+@media(orientation:portrait){
+  body[data-view=tick-phone] .tick-panel{font-size:clamp(16px,2.2svh,19px)}
+  body[data-view=tick-phone] .tick-own:has(.miss){gap:.38em}
+  body[data-view=tick-phone] .tick-own:has(.miss) .tick-controls{gap:.42em}
+  body[data-view=tick-phone] main .tick-harness button:not(.primary){height:clamp(48px,8.8svh,96px)}
+}
+@media(max-height:610px){
+  body[data-view=tick-phone] .tick-who strong{font-size:1.04em}
+  body[data-view=tick-phone] .tick-own:has(.miss){gap:.33em}
+}
+@media(orientation:landscape) and (max-height:380px){
+  body[data-view=tick-phone] .tick-clue .tick-who{font-size:13px;gap:.22em}
+  body[data-view=tick-phone] .tick-clue .tick-who strong{font-size:1em}
+  body[data-view=tick-phone] .tick-clue .avatar{width:1.8em}
+}
