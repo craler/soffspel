@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="sv" data-style="papper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Ritstafetten · Stilprov · Soffspel</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="ui.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Soffspel <span>Ritstafetten · Tidiga stilprov</span></h1>
+    <nav aria-label="Välj grafisk stil">
+      <button data-style="lerstudion" aria-pressed="false"><img src="ritstafetten.png" alt="">Lerstudion</button>
+      <button data-style="papper" aria-pressed="true"><img src="ritstafetten.png" alt="">Papper &amp; tryck</button>
+      <button data-style="neonhallen" aria-pressed="false"><img src="ritstafetten.png" alt="">Neonhallen</button>
+    </nav>
+  </header>
+  <main>
+    <div class="devices">
+      <section class="tv" aria-label="Så ser det ut på TV:n">
+        <div class="screen">
+          <img src="ritstafetten.png" alt="Ritstafetten med en orange katt på skateboard">
+          <div class="round">
+            <b class="tag">Steg 1 av 4</b>
+            <h2>Alla<br><span id="action">ritar!</span></h2>
+            <div class="progress">
+              <div aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <strong id="score" role="status">3 av 4 klara</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="phone" aria-label="Prova att rita på mobilen">
+        <div class="screen">
+          <b class="tag" id="task">Ditt uppdrag</b>
+          <h2>En sol med<br>solglasögon</h2>
+          <canvas width="600" height="600" aria-label="Rityta med en exempelbild. Rita med mus eller finger."></canvas>
+          <div class="tools" role="group" aria-label="Ritverktyg">
+            <button data-pen="#242136" aria-label="Svart penna" aria-pressed="true"></button>
+            <button data-pen="#ee523a" aria-label="Röd penna" aria-pressed="false"></button>
+            <button data-pen="#ffb516" aria-label="Gul penna" aria-pressed="false"></button>
+            <button data-pen="#077d80" aria-label="Turkos penna" aria-pressed="false"></button>
+            <button id="undo" aria-label="Ångra senaste strecket" title="Ångra">↺</button>
+            <button id="clear" aria-label="Töm ritytan" title="Töm ritytan">×</button>
+          </div>
+          <button id="send">Skicka →</button>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <div aria-live="polite">
+        <h2 id="name">Papper &amp; tryck</h2>
+        <p id="description">Utklippta bokstäver och trycksvärta. Prova att skicka teckningen.</p>
+      </div>
+      <div class="arrows">
+        <button id="previous" aria-label="Föregående stil">←</button>
+        <button id="next" aria-label="Nästa stil">→</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

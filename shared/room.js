@@ -1,6 +1,6 @@
 const game=require('../games/ritstafetten/game.js')
-const {randomBytes}=require('node:crypto')
-const token=()=>randomBytes(24).toString('hex')
+const TickGame=require('../games/tick/game.js')
+const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('')
 const onlineMs=15000
 class Room {
   host=token()
@@ -62,11 +62,15 @@ class Room {
         this.usedIds.clear()
         return {closed:true}
       }
-      if(host && op==='start'&&!g&&n>=3) this.g=game.start(n)
+      if(host&&op==='start'&&!g&&value==='tick') this.g=TickGame.start(n,this.used)
+      else if(host&&op==='start'&&!g&&n>=3) this.g=game.start(n)
       else if(host&&op==='remove'&&!g&&Number.isInteger(value)&&this.players[value]) this.players.splice(value,1)
       else if(host&&op==='reset'){
         this.g=null
         this.lobbyVersion=this.version+1
+      } else if(g?.game==='tick'){
+        if(host||op!=='tick') throw Error('Ogiltigt val')
+        if(!TickGame.answer(g,i,value,this.used)) return this.view(i)
       } else if(g&&g.step<g.turns){
         if(!host&&op==='send'){
           game.send(g,i,value)
@@ -88,9 +92,11 @@ class Room {
   }
   view(i){
     const g=this.g,now=this.now()
+    if(g?.game==='tick'&&TickGame.expire(g,now)) this.version++
     const state={version:this.version,i,names:this.players.map(p=>p.name),
       avatars:this.players.map(p=>p.avatar),online:this.players.map(p=>now-p.seen<onlineMs)}
     if(!g) return state
+    if(g.game==='tick') return {...state,tick:TickGame.view(g,i,now)}
     if(g.step===g.turns) return {...state,show:i<0?game.reveal(g):true}
     return {...state,step:g.step,turns:g.turns,ready:g.ready.slice(),
       task:i>=0&&!g.ready.includes(i)?game.task(g,i):null}

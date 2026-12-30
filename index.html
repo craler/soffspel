@@ -3,29 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f2ff">
-  <title>Ritstafetten · Soffspel</title>
+  <meta name="theme-color" content="#fff0d5">
+  <title>Soffspel</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="games/tick/style.css">
   <script defer src="shared/qrcode.js"></script>
   <script defer src="shared/client.js"></script>
   <script defer src="games/ritstafetten/game.js"></script>
   <script defer src="games/ritstafetten/drawing.js"></script>
   <script defer src="games/ritstafetten/art.js"></script>
+  <script defer src="games/tick/game.js"></script>
+  <script defer src="games/tick/panels.js"></script>
+  <script defer src="games/tick/bomb.js"></script>
+  <script defer src="games/tick/ui.js"></script>
   <script defer src="games/ritstafetten/ui.js"></script>
 </head>
 <body>
   <header>
     <div class="brand"></div>
+    <div id="games" role="group" aria-label="Välj spel" hidden></div>
     <div id="roomcode"></div>
     <nav aria-label="Spelmeny">
+      <button id="joinCode" class="quiet" hidden>Ange kod</button>
       <button id="help" class="quiet" aria-label="Så spelar ni"></button>
       <button id="full" class="quiet" hidden></button>
       <button id="exit" class="quiet" hidden></button>
     </nav>
     <p id="storage" role="status" hidden>Håll fliken öppen. Vid omladdning förlorar du din plats.</p>
   </header>
-  <main><noscript>Slå på JavaScript för att spela Ritstafetten.</noscript></main>
+  <main><noscript>Slå på JavaScript för att spela Soffspel.</noscript></main>
   <div class="messages">
     <p id="network" role="status" hidden></p>
     <p id="error" role="alert"></p>

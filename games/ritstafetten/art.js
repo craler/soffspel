@@ -23,11 +23,38 @@ const Art = (() => {
   }
   const icon = id => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
 
-  const logo = `<svg class="sofa" aria-hidden="true" viewBox="0 0 56 41" fill="#ad91ff" stroke="currentColor" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M12 31v7m32-7v7M8 21V12Q8 4 17 4h22q9 0 9 8v9"/>
-    <path d="M4 26q-5-12 4-12 7 0 7 9h26q0-9 7-9 9 0 4 12v4q0 4-5 4H9q-5 0-5-4Z" fill="#ffda54"/>
-    <path d="M21 12v1m14-1v1m-10 3q3 3 6 0" fill="none"/>
+  const logo = `<svg class="sofa" aria-hidden="true" viewBox="0 0 56 41" fill="#fb714d" stroke="#1d1915" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M11 31v7m33-7v7M8 21 9 10Q9 4 16 4l23-1q8 0 8 8l1 10"/>
+    <path d="M4 26q-5-12 4-12 7 0 7 9l26-1q0-8 7-8 9 0 4 12v4q0 4-5 4L9 35q-5 0-5-4Z" fill="#18ac9f"/>
+    <path d="M21 11v1m14-1v1m-10 3q3 3 6 0" fill="none"/>
   </svg>Soffspel`
+
+  // Egen handskuren ordbild. Sidans h1 innehåller också titeln som text.
+  const wordmark = `<svg class="wordmark" aria-hidden="true" viewBox="0 0 856 188" fill="currentColor" fill-rule="evenodd">
+    <defs>
+      <filter id="tryck">
+        <feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="2" result="korn"/>
+        <feDisplacementMap in="SourceGraphic" in2="korn" scale="3" xChannelSelector="R" yChannelSelector="G" result="text"/>
+        <feColorMatrix in="korn" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 8 -1.92"/>
+        <feComposite in="text" operator="in"/>
+      </filter>
+    </defs>
+    <g transform="translate(19 5) skewX(-5)" filter="url(#tryck)">
+      <path d="M3 19 63 3 92 14 104 37 93 66 66 84 110 123 82 149 36 102 36 141 0 161ZM38 43 37 71 65 51 66 37Z"/>
+      <path d="M111 41 125 15 149 22 144 47 125 56ZM115 67 145 59 141 132 112 139Z"/>
+      <path d="M150 76 151 47 169 44 169 20 201 10 198 40 219 37 216 64 196 69 195 129 163 137 166 73Z"/>
+      <path d="M230 100 243 110 249 102 220 79 223 62 250 38 277 53 266 75 250 65 246 72 273 94 269 112 242 139 214 121Z"/>
+      <path d="M277 47 296 44 298 15 326 6 325 40 344 37 341 66 322 69 323 128 294 138 294 73 278 77Z"/>
+      <path d="M330 127 363 37 390 30 419 118 393 130 389 112 362 115 358 134ZM369 93 386 90 377 61Z"/>
+      <path d="M420 22 485 7 482 39 451 45 449 61 476 54 475 82 449 88 448 126 418 132Z"/>
+      <path d="M489 34 549 19 547 48 518 53 517 64 542 60 541 83 517 87 516 100 549 93 547 122 487 132Z"/>
+      <path d="M554 28 621 15 620 45 602 50 599 126 567 132 571 55 551 59Z"/>
+      <path d="M624 24 689 14 689 43 669 48 668 119 638 128 639 52 623 54Z"/>
+      <path d="M694 29 750 17 753 44 722 49 722 62 747 57 746 82 721 85 721 98 752 92 754 117 692 127Z"/>
+      <path d="M758 26 782 19 807 68 806 14 833 8 831 113 807 120 784 70 785 120 759 126Z"/>
+      <path d="M107 166Q342 131 624 143L599 147Q737 144 819 155L826 159Q642 152 243 174L278 169 86 178Z" fill="#ea371f"/>
+    </g>
+  </svg>`
 
   const faces = [
     ['#ff9b80','M8 29 10 8l16 10q6-2 12 0L54 8l2 21q9 26-24 27T8 29Z','M9 35H3m8 5-6 2m50-7h6m-8 5 6 2'],
@@ -41,63 +68,36 @@ const Art = (() => {
   ]
   function avatar(id) {
     const [fill,shape,detail] = faces[id]
-    return `<svg aria-hidden="true" class="avatar" viewBox="0 0 64 64" fill="${fill}" stroke="#271e43" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    return `<svg aria-hidden="true" class="avatar" viewBox="0 0 64 64" fill="${fill}" stroke="#1d1915" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="${shape}"/><path d="${detail}" fill="none"/>
       <path d="M23 31v2m18-2v2" stroke-width="5"/><path d="M28 38q4 5 8 0" fill="none"/>
     </svg>`
   }
 
-  const hero = `<svg class="hero" aria-hidden="true" viewBox="0 0 600 540" fill="none" stroke="#271e43" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="rotate(8 290 260)">
-      <rect x="101" y="58" width="410" height="398" rx="22" fill="#271e43"/>
-      <rect x="94" y="50" width="410" height="398" rx="22" fill="#bea6ff"/>
+  // Reservmotiv för lokala servrar som bara levererar JS och CSS.
+  const hero = `<svg class="hero" aria-hidden="true" viewBox="0 0 600 500" fill="#1d1915">
+    <g transform="translate(16 67) rotate(-13)">
+      <path d="M-5 5h193v132H-5Z"/><path d="M1 0 195-3V128L1 126Z" fill="#fffaf0" stroke="#1d1915" stroke-width="2"/>
+      <path d="M48 51 24 33 31 64 25 94 52 73Q108 115 162 62 105 3 48 51Z" fill="none" stroke="#e53720" stroke-width="10"/>
+      <circle cx="127" cy="56" r="6"/>
     </g>
-    <g transform="rotate(-8 274 265)">
-      <rect x="66" y="70" width="413" height="393" rx="21" fill="#271e43"/>
-      <rect x="60" y="63" width="413" height="393" rx="21" fill="#fffdf8"/>
-      <path d="M216 39l130 9-6 52-125-12 6-7-5-6 7-6-5-7 6-6-6-7Z" stroke="#ffce47" fill="#ffdf71" stroke-width="2"/>
-      <path d="M239 45l-20 32m45-31-26 42m51-39-26 40m50-40-26 43m53-42-29 44m31-16-9 16" stroke="#fff1a1" stroke-width="7"/>
-      <path d="M142 409q91 15 263 3m-178 12 105 3" stroke="#d4c6ff" stroke-width="8"/>
-      <g transform="rotate(6 280 256)">
-        <path d="M236 311q-49 29-78-11t-38-4q-7 27 30 47 43 23 89 0" fill="#ffac46"/>
-        <path d="m146 297-18 19m32 4-12 13" stroke-width="9"/>
-        <path d="M222 301q0 20 13 32l-25 11q-15 19 14 21l38-5 8-30m13-3 11 30 40 3q18-17-10-23l-5-32" fill="#ffa842"/>
-        <g transform="rotate(-4 276 365)">
-          <circle cx="208" cy="391" r="13" fill="#ff7fa1"/><circle cx="342" cy="391" r="13" fill="#ff7fa1"/>
-          <path d="M154 346q14 15 35 15h177q21 0 32-16l9 12q-10 25-41 25H183q-29 0-38-25Z" fill="#57dcb9"/>
-          <path d="M213 391h-6m136 0h-1M168 380l-35 2m7-22h-33" stroke-width="4"/>
-        </g>
-        <path d="M225 261q-46 12-61-12-5-12-17-9-11 0-5 18t24 24q32 10 55 5m99-28q38 8 62-15 9-10 18-3 11 8-11 30t-62 19" fill="#ffab49"/>
-        <path d="M222 235q-14 11-35 22l8 40 24-7 1 38q59 12 111-5l-8-33 20 7 11-43-44-13Z" fill="#9c7aff"/>
-        <path d="m269 263 8 14 17 2-12 12 4 17-16-8-15 9 3-17-12-11 17-4Z" fill="#ffdb4f" stroke-width="4"/>
-        <path d="M182 190l6-79q2-8 11-3l47 30q37-9 70-1l43-33q11-8 12 4l3 72q29 71-80 77-126 11-112-67Z" fill="#ffaf4e"/>
-        <path d="M205 132l-3 24 22-9Zm150-5 2 24-22-9Z" stroke="none" fill="#ff7677"/>
-        <path d="M258 139l5 13m17-16 2 15m19-13-1 13" stroke-width="8"/>
-        <path d="m159 207 35 3m-31 16 34-7m200-21-32 6m32 12-28-3" stroke-width="4"/>
-        <path d="M200 171q38-9 73 0 0 38-37 38-30-1-36-38Zm87 0q38-11 73-3-3 38-40 38-29-1-33-35Z" fill="#271e43"/>
-        <path d="M271 180q7-6 17 0m-88-6-19-5m179 1 14-6"/>
-        <path d="M220 192l13-16m0 20 9-11m68 4 14-16m-1 19 8-11" stroke="white" stroke-width="4"/>
-        <path d="M277 209h8l-4 4Zm4 7q-7 15-21 6m21-6q10 15 23 4"/>
-        <path d="M266 229q19 29 32-3-10 2-17-6-6 9-15 9Z" fill="#ff7f8d" stroke-width="4"/>
+    <g transform="translate(262 38) rotate(9)">
+      <path d="M-8 7h317v198H-8Z"/><path d="M-1 0 313-3V198L0 196Z" fill="#fffaf0" stroke="#1d1915" stroke-width="2"/>
+      <path d="M233 121Q117 157 136 89C117 21 32 89 32 136Q224 198 251 93 281 90 284 47 252 53 239 74 226 56 194 59 205 87 234 95Z" fill="#007c7e"/>
+      <path d="M87 54Q84 7 62 23M98 54Q116 26 132 32" stroke="#007c7e" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <circle cx="79" cy="107" r="6"/>
+    </g>
+    <g transform="translate(84 290) rotate(-5)">
+      <path d="M-8 7h405v202H-8Z"/><path d="M1 0 406 2V202L-2 200Z" fill="#fffaf0" stroke="#1d1915" stroke-width="2"/>
+      <path d="M35 2 62 4 48-1 133-21 139-3 44 26Z" fill="#007c7e"/>
+      <path d="M159 68V24H202V42H180V68Z"/>
+      <path d="M112 87V57H224L231 82H269Q316 77 316 124T271 172H91Q36 172 36 131T112 87" fill="#e53720"/>
+      <path d="M315 127C350 55 378 114 326 128 378 147 350 193 315 127Z" fill="#007c7e"/>
+      <g fill="#fffaf0" stroke="#1d1915" stroke-width="8">
+        <circle cx="100" cy="124" r="21"/><circle cx="170" cy="124" r="21"/><circle cx="240" cy="124" r="21"/>
       </g>
-      <path d="M121 190q-8 16-2 29m19-38q-8 13-7 23m257 91 31-4m-21 21 30 5" stroke="#805af1" stroke-width="6"/>
     </g>
-    <g transform="translate(437 79) rotate(24 48 110)">
-      <path d="M13 44H84v135l-35 61-36-61Z" fill="#ffdd56"/>
-      <path d="M13 177l18-11 19 12 17-12 17 11-35 63Z" fill="#ffdfb8"/>
-      <path d="M39 219h20l-10 21Z" fill="#271e43"/>
-      <path d="M13 37V19Q13 4 29 4h38q17 0 17 15v18" fill="#ff849c"/>
-      <rect x="10" y="37" width="77" height="20" rx="6" fill="#84e7cf"/>
-      <path d="M28 66v90" stroke="#fff7a7" stroke-width="8"/>
-      <path d="M42 96v5m26-5v5" stroke-width="7"/><path d="M49 111q6 9 13-1"/>
-    </g>
-    <path d="M68 74 47 53m51 0-4-26m-45 75-30-8m499 218q32-1 49-23m-40 43 30 5" stroke="#7551da" stroke-width="7"/>
-    <path d="m73 280 8 25 25 10-25 8-8 27-9-27-24-8 24-9Zm463-220 9 18 18 6-18 7-9 19-6-19-20-7 20-7Z" fill="#ffdf55" stroke-width="4"/>
-    <g transform="rotate(6 401 441)">
-      <path d="M280 436l-23-50 67 22h182q47 0 47 44 0 43-47 43H292q-45 0-45-39 0-17 33-20Z" fill="#271e43"/>
-      <path d="M274 429l-23-50 67 22h182q47 0 47 44 0 43-47 43H286q-45 0-45-39 0-17 33-20Z" fill="#ffabc6"/>
-      <text x="395" y="455" stroke="none" text-anchor="middle" fill="#271e43" font-size="31" font-weight="900">En cool tiger?</text>
-    </g>
+    <path d="M165 40Q222-3 266 35L275 17 286 69 230 58 253 49Q224 19 165 40M540 201Q531 276 416 294L438 305 371 303 428 256 418 277Q483 267 540 201"/>
   </svg>`
-  return {logo, icon, avatar, hero}
+  return {logo, icon, avatar, hero, wordmark}
 })()

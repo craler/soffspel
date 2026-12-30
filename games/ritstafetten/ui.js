@@ -4,9 +4,13 @@ const main = $('main'), modal = $('dialog'), quit = $('#exit')
 const {icon, avatar} = Art
 const code = /^#\d{6}$/.test(location.hash) ? location.hash.slice(1) : ''
 const isFile = location.protocol === 'file:'
-const isHost = ['127.0.0.1','localhost'].includes(location.hostname)
+const published = !!$('meta[name="public-rooms"]')
+const isHost = published || ['127.0.0.1','localhost'].includes(location.hostname)
 const draftKey = 'soffspel:ritstafetten:utkast:' + code
 let local, stamp, version
+const hasTick = typeof TickUI !== 'undefined'
+let tickSelected = hasTick && location.hash === '#tick'
+let privateWifi = false
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn = (id,label,cls='',attrs='') =>
   `<button type="button" class="${cls}" data-id="${id}" ${attrs}>${label}</button>`
@@ -20,7 +24,7 @@ const subheading = label => `<div class="eyebrow">${label}</div>`
 
 $('.brand').innerHTML = Art.logo
 $('#help').innerHTML = icon('help') + '<span>Så spelar ni</span>'
-$('#help').onclick = () => dialog('Så spelar ni', `
+$('#help').onclick = () => tickSelected ? TickUI.help() : dialog('Så spelar ni', `
   <ol class="guide">
     <li><b>Rita</b> ditt hemliga uppdrag utan bokstäver. Alla spelar samtidigt på varsin mobil.</li>
     <li><b>Gissa</b> vad någon annan har ritat. Nästa person ritar din gissning.</li>
@@ -52,6 +56,11 @@ function dialog(title, text, label, action) {
   modal.showModal()
 }
 function page(name, html) {
+  if (hasTick) TickUI.stop()
+  $('#joinCode').hidden = !published || !['home','tick-home'].includes(name)
+  $('#games').hidden = true
+  document.title = (name.startsWith('tick') ? 'TICK!' : name === 'home' ? 'Ritstafetten' : 'Spelrum') + ' · Soffspel'
+  $('meta[name="theme-color"]').content = name.startsWith('tick') ? '#16132c' : '#fff3da'
   if (modal.open && modal.querySelector('.contribution')) modal.close()
   if (local || name==='select') $('#storage').hidden = $('#network').hidden = true
   error('')
@@ -70,26 +79,61 @@ function homeLink() {
 }
 window.addEventListener('hashchange', () => location.reload())
 
+function pickGame(refresh) {
+  if (!hasTick) return
+  const menu = $('#games')
+  menu.hidden = false
+  menu.innerHTML = btn('relayGame',icon('pencil')+'Ritstafetten','','aria-pressed="'+!tickSelected+'"') +
+    btn('tickGame',TickUI.icon+'TICK!','','aria-pressed="'+tickSelected+'"')
+  menu.querySelectorAll('button').forEach((el,i) => el.onclick = () => {
+    if (tickSelected === !!i) return
+    const keyboard = el.matches(':focus-visible')
+    tickSelected = !!i
+    if (['home','tick-home'].includes(document.body.dataset.view) && !isFile)
+      history.replaceState(null,'',location.pathname+(tickSelected?'#tick':''))
+    refresh()
+    if (keyboard) menu.children[i].focus()
+  })
+}
+function hostRoom() {
+  if (isFile) dialog('Spela med mobiler','<p>Dubbelklicka på <b>Starta.command</b> i mappen Soffspel på din Mac. Anslut mobilerna till samma wifi.</p>')
+  else request('create')
+}
+function enterRoom() {
+  $('#enter').onsubmit = event => {
+    event.preventDefault()
+    location.hash = $('#digits').value
+  }
+}
+$('#joinCode').onclick = () => {
+  dialog('Ange rumskod', '<form id="enter"><label for="digits">Sex siffror från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet</button></form>')
+  $('#cancel').textContent = 'Avbryt'
+  $('#digits').focus()
+  enterRoom()
+}
 function home() {
   const remote = !isHost && !isFile
+  if (tickSelected) {
+    TickUI.home(remote)
+    if (remote) enterRoom()
+    else on('host',hostRoom)
+    pickGame(home)
+    return
+  }
   page('home', `<div class="welcome">
     <div class="intro">
       <div class="meta">${icon('group')}3–8 spelare <i></i> ${icon('phone')}En mobil var</div>
-      <h1>Ritstafetten<svg viewBox="0 0 400 28" aria-hidden="true"><path d="M5 22Q144 1 393 9Q250 9 142 23" fill="none" stroke="#ffcd40" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></h1>
+      <h1>Ritstafetten${Art.wordmark}</h1>
       <p>Rita ett hemligt uppdrag. Gissa vad kompisen ritat. Se hur allt spårar ur!</p>
       ${remote ? '<form id="enter"><label for="digits">Rumskod från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet'+icon('arrow')+'</button></form>' :
         btn('host',icon('tv') + forward('Skapa TV-rum'),'primary big')}
       <div class="alternatives">${btn('pass',icon('group')+'Dela en skärm')}${btn('solo',icon('pencil')+'Prova själv')}</div>
     </div>
-    ${Art.hero}
+    ${hasTick ? '<img class="hero paper-art" width="1200" height="1000" src="games/ritstafetten/stafett.png" alt="En fisk blir en val som blir en ubåt">' : Art.hero}
   </div>`)
-  on('host', () => isFile
-    ? dialog('Spela med mobiler','<p>Dubbelklicka på <b>Starta.command</b> i mappen Soffspel på din Mac. Anslut mobilerna till samma wifi.</p>')
-    : request('create'))
-  if (remote) $('#enter').onsubmit = event => {
-    event.preventDefault()
-    location.hash = $('#digits').value
-  }
+  pickGame(home)
+  on('host',hostRoom)
+  if (remote) enterRoom()
   on('solo', () => startLocal(1))
   on('pass', () => {
     exit('Till start',homeLink)
@@ -105,8 +149,9 @@ function join() {
   exit('Till start',homeLink)
   page('join', `<section class="sheet">
     <div class="cast">${avatar(1)}${avatar(0)}${avatar(3)}</div>
-    ${subheading('Ritstafetten · Rum ' + formatted(code))}
+    ${subheading('Rum ' + formatted(code))}
     <h2>Vad heter du?</h2>
+    ${published?'<p>Använd ett smeknamn. De andra i rummet ser det du skickar.</p>':''}
     <form><input required maxlength="16" autocomplete="off" placeholder="Smeknamn" aria-label="Smeknamn" value="${esc(client.pendingName())}">
       <button class="primary">${forward('Hoppa in!')}</button></form>
   </section>`)
@@ -304,7 +349,9 @@ function people(s, slots=false) {
   const compact = s.i >= 0 && s.names.some(name => name.length > 10)
   return '<ul class="people'+(compact?' compact':'')+'">'+rows.join('')+'</ul>'
 }
-function lobby({state:s,address,code}) {
+function lobby(data) {
+  const {state:s,code,privateAddress} = data
+  const address = privateWifi && privateAddress || data.address
   overview = false
   if (s.i >= 0) {
     page('joined', `<section class="sheet">
@@ -317,11 +364,14 @@ function lobby({state:s,address,code}) {
   const loopback = address.includes('127.0.0.1')
   const link = address + '/#' + code
   const n = s.names.length
+  const min = tickSelected ? 2 : 3
   page('lobby', `<div class="lobby">
     <section class="invite">
       <h2>${loopback?'Prova på datorn':'Skanna med mobilen'}</h2>
       <div id="qr" role="img" aria-label="QR-kod till rummet"></div>
-      ${loopback?'<p>Endast denna dator. För mobilspel, kör Starta.command på wifi.</p>':'<p>Samma wifi som TV-datorn</p>'}
+      ${privateAddress ? '<div class="net-picker" role="group" aria-label="Nät för QR-kod">'+
+        btn('wifi','Wifi','','aria-pressed="'+!privateWifi+'"')+btn('private','Tailscale','','aria-pressed="'+privateWifi+'"')+'</div>' : ''}
+      ${published?'<p>Eller öppna adressen och ange koden</p>':loopback?'<p>Endast denna dator. För mobilspel, kör Starta.command på wifi.</p>':privateWifi?'<p>Öppna med Tailscale på</p>':'<p>Samma wifi som TV-datorn</p>'}
       <div class="address">${loopback?'<a target="_blank" rel="noopener" href="'+esc(link)+'">'+esc(link)+'</a>':esc(address)}</div>
       <div class="digits">Kod <b>${formatted(code)}</b></div>
     </section>
@@ -329,8 +379,8 @@ function lobby({state:s,address,code}) {
       <div class="split"><h2>Vilka är med?</h2>${subheading(n+' av 8')}</div>
       ${people(s,true)}
       <div class="start">
-        <p>${n<3?'Väntar på '+(3-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':'Alla får ett hemligt uppdrag.'}</p>
-        ${btn('start',forward('Börja rita!'),'primary',n<3?'disabled':'')}
+        <p>${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':tickSelected?'Tre lås på två minuter.':'Alla får ett hemligt uppdrag.'}</p>
+        ${btn('start',forward(tickSelected?'Starta TICK!':'Börja rita!'),'primary',n<min?'disabled':'')}
       </div>
     </section>
   </div>`)
@@ -338,7 +388,10 @@ function lobby({state:s,address,code}) {
   qr.addData(link)
   qr.make()
   $('#qr').innerHTML = qr.createSvgTag(8,32)
-  on('start',() => request('start'))
+  pickGame(() => lobby(data))
+  on('wifi',() => { privateWifi = false; lobby(data) })
+  on('private',() => { privateWifi = true; lobby(data) })
+  on('start',() => request('start',tickSelected?'tick':undefined))
   s.names.forEach((name,j) => on('drop'+j,() =>
     dialog('Ta bort '+esc(name)+'?','<p>Platsen blir ledig och spelaren behöver ansluta igen.</p>','Ta bort',() => request('remove',j))))
 }
@@ -369,7 +422,7 @@ function render(data) {
   const next = s.show && !host ? 'watch' : JSON.stringify([
     s.version, !!s.task, ...(s.task || s.show ? [] : [s.ready,s.online])
   ])
-  if (next === stamp) return
+  if (next === stamp && !s.tick) return
   stamp = next
   if (modal.open && version !== s.version && $('#confirm')) modal.close()
   version = s.version
@@ -377,11 +430,17 @@ function render(data) {
   if (draft && (!s.task || draft.version!==version)) RoomClient.save(draftKey,null)
   document.body.dataset.device = host?'tv':'phone'
   $('#roomcode').textContent = 'Rum ' + formatted(data.code)
+  if (s.tick) {
+    tickSelected = true
+    return TickUI.render(s)
+  }
   if (!s.ready && !s.show) {
+    if (!host) tickSelected = false
     if (host) exit('Stäng rummet',() => dialog('Stäng rummet?','<p>Alla spelare kopplas från.</p>','Stäng rummet',() => request('close')))
     else exit('Lämna',() => dialog('Lämna rummet?','<p>Din plats blir ledig.</p>','Lämna',() => request('leave')))
     return lobby(data)
   }
+  tickSelected = false
   exit(host?'Till lobbyn':'',() => dialog('Till lobbyn?',
     '<p>Bilder och gissningar raderas. Alla behåller sina platser.</p>','Till lobbyn',() => request('reset')))
   if (s.show) {
