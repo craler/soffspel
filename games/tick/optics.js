@@ -72,17 +72,24 @@ const TickOptics = shuffle => {
     mount:pad('mirror',range(5),i=>'Lampa '+(i+1),bulb,'Lås spegelbilden',true)
   })
 
-  // Två upphöjda tänder av fyra. Samma skärning används i skuggan och i mässingen.
+  // Samma profil på ljusbordets negativ och på de frästa nycklarna.
   const teeth=[[1,2],[1,4],[2,3],[3,4]]
   const toothLabel=i=>'Tänder på plats '+teeth[i].join(' och ')
-  function keyShape(i) {
-    const profile=range(4,1).map(n=>teeth[i].includes(n)?'v-13h12v13h6':'h18').join('')
-    return `<svg viewBox="0 0 124 55" aria-hidden="true">
-      <path d="M37 24h7${profile}l5 6-5 6H37a18 18 0 1 1 0-12Z
-        M13 30a7 7 0 1 0 14 0a7 7 0 1 0-14 0Z" fill-rule="evenodd"
-        stroke-linejoin="round" stroke-width="2" fill="currentColor"/>
-      <g text-anchor="middle" fill="currentColor" font-size="15" font-weight="850">
-        ${range(4).map(n=>`<text x="${50+18*n}" y="53">${n+1}</text>`).join('')}
+  function keyShape(i,negative=false) {
+    const profile=range(4,1).map(n=>teeth[i].includes(n)?'v-13l2-2h8l2 2v13h6':'h18').join('')
+    return `<svg viewBox="0 0 124 59" aria-hidden="true">
+      ${negative ? '' : `<defs><linearGradient id="optic-key-${i}" x2=".15" y2="1">
+        <stop stop-color="#f6f7f6"/><stop offset=".46" stop-color="#818e99"/>
+        <stop offset=".6" stop-color="#f8f5e5"/><stop offset="1" stop-color="#869099"/>
+      </linearGradient></defs>`}
+      <path d="M36 21h8${profile}l6 6-6 7H36l-7 8H10l-8-8V20l8-8h19Z
+        M10 23v8l2 2h10l2-2v-8l-2-2H12Z" fill-rule="evenodd"
+        fill="${negative?'currentColor':'url(#optic-key-'+i+')'}"/>
+      ${negative ? '' : `<path d="M30 18V36M34 22v11M38 27h77M38 31h74" fill="none" stroke="#394149" stroke-width="2"/>
+        <path d="M11 14H28L35 22M38 28.5H115M38 32.5H112" fill="none" stroke="#fff"/>`}
+      <path d="M50 35v6M68 35v6M86 35v6M104 35v6" stroke="currentColor" stroke-width="2"/>
+      <g text-anchor="middle" fill="currentColor" font-size="17" font-weight="850">
+        ${range(4).map(n=>`<text x="${50+18*n}" y="56">${n+1}</text>`).join('')}
       </g></svg>`
   }
   const shadow=instrument('shadow',{
@@ -95,7 +102,7 @@ const TickOptics = shuffle => {
     read:(card,q)=>card[q],
     valid:number(0,3),
     draw:card=>card.map((v,i)=>`<div role="img" aria-label="Skugga ${'AB'[i]}. ${toothLabel(v)}">
-      <b>${'AB'[i]}</b>${keyShape(v)}</div>`).join(''),
+      <b>${'AB'[i]}</b>${keyShape(v,true)}</div>`).join(''),
     mount:pad('shadow',range(4),toothLabel,keyShape,'Vrid om nyckeln')
   })
 
@@ -103,11 +110,14 @@ const TickOptics = shuffle => {
   const lamps=['Röd','Grön','Blå']
   const shapes=['cirkel','triangel','plus']
   const filters=['<circle cx="30" cy="30" r="24"/>','<path d="M30 9 10 43H50Z"/>','<path d="M30 20v16M22 28h16"/>']
-  const lights=['','#ff7861','#76f394','#ffe769','#75baff','#ff92f0','#7dfaff','#fffbec']
+  const lights=['','#ff4e3e','#33e963','#ffdb3d','#389aff','#ff49d7','#3aebff','#fffef7']
   const mixtures={3:'Gul',5:'Magenta',6:'Cyan',7:'Vit'}
   function spot(mask) {
-    return `<svg viewBox="0 0 60 60" aria-hidden="true">
+    return `<svg viewBox="-4 -4 68 68" aria-hidden="true">
+      <circle cx="30" cy="30" r="32" fill="#060a0e" stroke="#91999f" stroke-width="2"/>
       <circle cx="30" cy="30" r="29" fill="${lights[mask]}"/>
+      <path d="M4 20A28 28 0 0 1 56 20Q30 11 4 20" fill="#fff" opacity=".36"/>
+      <path d="M6 45Q30 56 54 45A28 28 0 0 1 6 45" fill="#000" opacity=".25"/>
       <g fill="none" stroke="#15191b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
       ${filters.filter((path,i)=>mask&(1<<i)).join('')}</g></svg>`
   }
@@ -115,11 +125,16 @@ const TickOptics = shuffle => {
     const active=shapes.filter((shape,j)=>mask&(1<<j))
     return `<div role="img" aria-label="Ljus ${'AB'[i]}. ${mixtures[mask]}. ${active.join(', ')}">
       <b>${'AB'[i]}</b>
-      <svg viewBox="0 0 50 42" aria-hidden="true">
-        <path d="M0 26H50" stroke="${lights[mask]}" stroke-width="4"/>
-        <path d="M24 2 4 38H44Z" fill="#e1fcff67" stroke="#beeeee" stroke-width="2"/>
-        <path d="M24 2 19 34 4 38Z" fill="#ddf8ff95"/>
-        <path d="M44 38 19 34 24 2Z" fill="#84c7ff60"/>
+      <svg viewBox="0 0 56 46" aria-hidden="true">
+        <path d="M6 39 22 5 31 2 49 35 40 39Z" fill="#244665" stroke="#9ebdd6"/>
+        <path d="M22 5 40 39 49 35 31 2Z" fill="#b5bec6" opacity=".56"/>
+        <path d="M6 39 16 35H49L40 39Z" fill="#c7edff"/>
+        <path d="M22 5 16 35 6 39Z" fill="#8bbadc"/>
+        <path d="M22 5 40 39M31 2 16 35" stroke="#fff" opacity=".7"/>
+        ${range(3).filter(j=>mask&(1<<j)).map(j=>`<path d="M0 ${16+8*j}H12L35 24" fill="none" stroke="${lights[1<<j]}" stroke-width="3"/>`).join('')}
+        <path d="M35 24H56" stroke="${lights[mask]}" stroke-width="4"/>
+        <path d="M35 24H56" stroke="#fff" opacity=".8"/>
+        <path d="M6 42H42" stroke="#939ba0" stroke-width="3"/>
       </svg><div>${spot(mask)}<small>${mixtures[mask]}</small></div></div>`
   }
   const prism=instrument('prism',{
@@ -138,19 +153,25 @@ const TickOptics = shuffle => {
   // Tre toppar på en kalibrerad skärm. Läs höjden, inte antalet toppar.
   function trace(heights) {
     const y=n=>88-n*14
-    const grid=range(6).map(n=>`<path d="M22 ${y(n)}H280"/>`).join('')+
-      range(19).map(n=>`<path d="M${25+n*14} 8v80"/>`).join('')
-    const ticks=range(5,1).map(n=>`<text x="10" y="${y(n)+5}">${n}</text>`).join('')
+    const ticks=range(5,1).map(n=>`<path d="M19 ${y(n)}h6" stroke="#e1fff4" stroke-width="2"/>
+      <text x="10" y="${y(n)+5}">${n}</text>`).join('')
     const wave=heights.map((height,i)=>{
       const x=25+i*84, peak=y(height)
       return `C${x+20} 88 ${x+18} ${peak} ${x+42} ${peak}S${x+64} 88 ${x+84} 88`
     }).join('')
-    const peaks=heights.map((height,i)=>`<circle cx="${67+i*84}" cy="${y(height)}" r="4" fill="#fff099"/>
-      <text x="${67+i*84}" y="104">${'ABC'[i]}</text>`).join('')
+    const peaks=heights.map((height,i)=>`<g transform="translate(${67+i*84} 0)">
+      <circle cy="${y(height)}" r="4" fill="#ffd34c" stroke="#271e0f"/>
+      <path d="M-9 ${y(height)}h18M0 ${y(height)-8}v16" stroke="#fff9cd" stroke-width="1.3"/>
+      <text y="105" fill="#ffda86">${'ABC'[i]}</text></g>`).join('')
     return `<svg viewBox="0 0 286 110" preserveAspectRatio="none" role="img" aria-label="${heights.map((h,i)=>'Topp '+'ABC'[i]+' har höjd '+h).join(', ')}"
       fill="#d2ffe3" font-size="15" font-weight="800" text-anchor="middle">
-      <g stroke="#3b7564" stroke-width="1">${grid}</g>${ticks}
-      <path d="M25 88${wave}" fill="none" stroke="#6affe0" stroke-width="3"/>${peaks}</svg>`
+      <path d="${range(19).map(n=>'M'+(25+14*n)+' 8V88').join('')}" stroke="#23514c"/>
+      <path d="${range(6).map(n=>'M24 '+y(n)+'H277').join('')}" stroke="#58968b"/>
+      <path d="M25 6V88H277M25 7H277M277 8V88" stroke="#91bab0" fill="none"/>
+      <path d="M25 10V88M277 10V88M25 7H277M25 88H277" stroke="#91bab0" stroke-width="5" stroke-dasharray=".9 2.6"/>
+      <path d="M67 7V89M151 7V89M235 7V89" stroke="#efcc72" stroke-dasharray="3 3"/>
+      ${ticks}
+      <path class="optic-trace" d="M25 88${wave}" fill="none" stroke="#75ffd7" stroke-width="3"/>${peaks}</svg>`
   }
   const levels=range(5,1)
   const scope=instrument('scope',{
@@ -170,8 +191,10 @@ const TickOptics = shuffle => {
   // En saknad ruta får värdet 8. Två synliga grannar avgör alltid steget.
   const directions=['Upp','Snett upp åt höger','Höger','Snett ner åt höger','Ner','Snett ner åt vänster','Vänster','Snett upp åt vänster','Saknas']
   function arrow(d) {
-    return `<svg viewBox="0 0 44 44" aria-hidden="true"><path transform="rotate(${45*d} 22 22)"
-      d="M22 3 39 21 33 27 27 20V39H17V20L11 27 5 21Z" fill="currentColor"/></svg>`
+    return `<svg viewBox="0 0 44 44" aria-hidden="true">
+      <path d="M2 9V2H9M35 2H42V9M42 35V42H35M9 42H2V35" stroke="currentColor" fill="none" opacity=".6" stroke-width="1.5"/>
+      <path transform="rotate(${45*d} 22 22)" fill="currentColor"
+        d="M22 3 39 20 34 25 26 17V34H18V17L10 25 5 20ZM18 36H26V40H18Z"/></svg>`
   }
   const film=instrument('film',{
     title:'Filmremsan',
@@ -194,14 +217,20 @@ const TickOptics = shuffle => {
     const labels=range(8).map(i=>`<text x="${x(i%4)}" y="${y(i>>2)+7}">${i+1}</text>`).join('')
     return `<svg role="img" aria-label="Cirkeln i kolumn ${circle+1}, triangeln i kolumn ${triangle+1}, pilen på rad ${row+1}"
         viewBox="0 0 282 112">
-      <path d="M27 29H275V105H27ZM89 29V105M151 29V105M213 29V105M27 67H275" fill="none" stroke="#48686a" stroke-width="2"/>
-      <circle cx="${x(circle)}" cy="14" r="10" fill="#78ffde"/>
-      <path d="M${x(triangle)} 26l-12-21h24Z" fill="#78ffde"/>
-      <path d="M${x(circle)} 26V105M${x(triangle)} 26V105" stroke="#78ffde" stroke-width="4"/>
-      <path d="M1 ${y(row)-10}h12v-6l14 16-14 16v-6H1Z" fill="#ffb751"/>
-      <path d="M27 ${y(row)}H275" stroke="#ffb751" stroke-width="4"/>
-      <g text-anchor="middle" font-weight="900" font-size="21" fill="#fffce8"
-        stroke="#101c20" stroke-width="5" paint-order="stroke">${labels}</g></svg>`
+      <path d="M27 29H275V105H27ZM89 29V105M151 29V105M213 29V105M27 67H275" fill="none" stroke="#698281"/>
+      <path d="M27 31H275M27 103H275M29 29V105M273 29V105" stroke="#9eb0a9" stroke-dasharray="1 3" stroke-width="4"/>
+      ${range(8).map(i=>`<path transform="translate(${x(i%4)} ${y(i>>2)})" d="M-21-7v-5h6M21-7v-5h-6M-21 7v5h6M21 7v5h-6" fill="none" stroke="#689188"/>`).join('')}
+      <g fill="#4dffcf">
+        <circle cx="${x(circle)}" cy="14" r="10"/>
+        <path d="M${x(triangle)} 26l-12-21h24Z"/>
+        <path d="M${x(circle)} 24V106M${x(triangle)} 24V106" class="optic-trace" stroke="#4dffcf" stroke-width="4"/>
+        <path d="M${x(circle)} 24V106M${x(triangle)} 24V106" stroke="#effffb"/>
+      </g>
+      <path d="M1 ${y(row)-8}h12v-7l14 15-14 15v-7H1Z" fill="#ffaf35"/>
+      <path class="optic-trace" d="M25 ${y(row)}H276" stroke="#ffaf35" stroke-width="4"/>
+      <path d="M25 ${y(row)}H276" stroke="#fff3dc"/>
+      <g text-anchor="middle" font-weight="900" font-size="21" fill="#fff"
+        stroke="#091316" stroke-width="6" paint-order="stroke">${labels}</g></svg>`
   }
   const grid=instrument('grid',{
     title:'Laserkorset',
@@ -222,18 +251,29 @@ const TickOptics = shuffle => {
     const markers=digits.map((digit,i)=>{
       const a=i*Math.PI/3
       return `<text x="${65+42*Math.sin(a)}" y="${72-42*Math.cos(a)}"
-        fill="${start===i?'#18120c':'#fff3cf'}">${digit}</text>`
+        fill="${start===i?'#120f0a':'#f4f4ef'}">${digit}</text>`
     }).join('')
     return `<svg role="img" aria-label="Linsen visar ${digits[start]}. Medurs från toppen är siffrorna ${digits.join(', ')}"
         viewBox="0 0 130 130">
-      <circle cx="65" cy="65" r="62" fill="#181d1e" stroke="#b8996a" stroke-width="4"/>
-      <circle cx="65" cy="65" r="56" fill="none" stroke="#f4cb82" stroke-dasharray="1 4.86" stroke-width="4"/>
+      <defs><linearGradient id="optic-steel" x2=".28" y2="1">
+        <stop stop-color="#f8f2df"/><stop offset=".25" stop-color="#737b87"/>
+        <stop offset=".6" stop-color="#303841"/><stop offset="1" stop-color="#a8b2bc"/>
+      </linearGradient></defs>
+      <circle cx="65" cy="65" r="64" fill="url(#optic-steel)" stroke="#090b0e"/>
+      <circle cx="65" cy="65" r="60" fill="#181f24" stroke="#000" stroke-width="2"/>
+      <circle cx="65" cy="65" r="56" fill="none" stroke="#b7c3c6" stroke-dasharray="1.3 2.61" stroke-width="4"/>
+      <circle cx="65" cy="65" r="27" fill="#0c1013" stroke="#757e84" stroke-width="1.5"/>
+      <circle cx="65" cy="65" r="22" fill="none" stroke="#434a52" stroke-dasharray="1 2.84" stroke-width="6"/>
+      <path d="M65 6V14M65 116V124M14 35.5l7 4M109 90.5l7 4M14 94.5l7-4M109 39.5l7-4" stroke="#fff" stroke-width="2.5"/>
       <g transform="rotate(${start*60} 65 65)">
-        <path d="M65 66V40" stroke="#84521f" stroke-width="12"/><path d="M63 66V40" stroke="#ffcd7b" stroke-width="5"/>
-        <circle cx="65" cy="23" r="18" fill="#ffd987" stroke="#bd7731" stroke-width="3"/>
-        <path d="M52 23Q53 9 69 10" stroke="#fff9e2" fill="none" stroke-width="3"/>
+        <path d="M58 67V37H72V67" fill="url(#optic-steel)" stroke="#111"/>
+        <path d="M65 61V37" stroke="#f9aa19" stroke-width="4"/>
+        <circle cx="65" cy="23" r="19" fill="#0a1116" stroke="#d3d9d8" stroke-width="2"/>
+        <circle cx="65" cy="23" r="16" fill="#ffb32a"/>
+        <path d="M50 23Q52 4 76 14L74 17Q58 13 50 23" fill="#fff5da" opacity=".8"/>
       </g>
-      <circle cx="65" cy="65" r="8" fill="#aa713a" stroke="#f6da92" stroke-width="3"/>
+      <circle cx="65" cy="65" r="10" fill="url(#optic-steel)" stroke="#111" stroke-width="2"/>
+      <path d="M60 69L70 61" stroke="#0a0b0c" stroke-width="3"/>
       <g font-size="21" font-weight="900" text-anchor="middle">${markers}</g></svg>`
   }
   const focus=instrument('focus',{

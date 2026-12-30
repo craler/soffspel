@@ -4,10 +4,10 @@
 }
 body[data-view^=tick] main button.tc-face:not(.primary){
   display:grid;place-items:center;position:relative;padding:.32em 1.4em;min-height:54px;
-  background:linear-gradient(115deg,#112529,#0a161b);border:1px solid #477773;
-  color:#e4fffa;box-shadow:inset 0 2px 6px #0008;font-size:.94em
+  background:linear-gradient(115deg,#191d20,#0a0c0e);border:1px solid #575f65;border-radius:3px;
+  color:#f1f3f4;box-shadow:inset 0 0 0 2px #07090a,0 1px #fff3;font-size:.94em
 }
-.tc-speech{position:absolute;right:.4em;bottom:.4em;width:1em;color:var(--mint)}
+.tc-speech{position:absolute;right:.4em;bottom:.4em;width:1em;color:#d4d7da}
 .tc-words,.tc-target{grid-area:1/1}
 .tc-words{visibility:hidden;font-size:.92em;line-height:1.28;text-wrap:balance}
 .tc-face[aria-pressed=true] .tc-words{visibility:visible}
@@ -17,13 +17,13 @@ body[data-view^=tick] main button.tc-face:not(.primary){
 .tick-picture.rotor .tc-target{grid-template-columns:repeat(3,calc(var(--chip)*1.5));gap:.9em}
 .tick-picture.rotor .tc-target>span{aspect-ratio:auto}
 .tc-target .tc-dial+b{font-size:.86em}
-.tick-picture.trace .tc-target{grid-template-columns:auto minmax(30px,76px) auto;gap:.45em;color:var(--mint)}
+.tick-picture.trace .tc-target{grid-template-columns:auto minmax(30px,76px) auto;gap:.45em;color:#e3e7e9}
 .tick-picture.trace .tc-target span{
-  width:1.7em;font:900 1.45em/1 ui-monospace,monospace;color:#2d1f0a;
-  border-radius:50%;background:#ffcb77;box-shadow:0 0 0 2px #965b27,inset 0 2px 3px #fff8
+  width:1.7em;font:800 1.45em/1 ui-monospace,monospace;color:#ff9145;
+  border:1px solid currentColor;background:#090c0d;box-shadow:inset 0 -3px currentColor
 }
 .tick-picture.trace .tc-target span+svg{width:100%}
-.tick-picture.trace .tc-target span:last-child{background:var(--mint);box-shadow:0 0 0 2px #45928a,inset 0 2px 3px #fff8}
+.tick-picture.trace .tc-target span:last-child{color:#7ee3b3}
 
 /* En ångra- och en omstartsknapp lämnar plats åt hela spelplanen även i liggande läge. */
 .tc-console{
@@ -37,72 +37,80 @@ body[data-view^=tick] main .tc-actions button{
 body[data-view^=tick] main .tc-actions .primary{font-size:1em}
 .tc-grid{
   display:grid;grid-template-columns:repeat(3,var(--square));gap:4px;align-items:center;
-  border:1px solid #73777b;border-radius:.54em;box-shadow:inset 0 3px 7px #000a,0 1px #fff2;
-  background:#101819;padding:4px
+  border:1px solid #666d71;border-radius:4px;box-shadow:inset 0 3px 7px #000a,0 1px #fff2;
+  background:#0a0c0e;padding:4px
 }
 body[data-view^=tick] main .tc-grid button:not(.primary){
   display:grid;grid-template-columns:100%;place-items:center;gap:0;padding:0;width:var(--square);height:var(--square);
-  color:#edfff9;box-shadow:inset 0 2px 3px #fff3,0 1px 3px #000a;line-height:1;font-size:1em;
-  border:1px solid #4e5e5e;border-radius:.32em;background:linear-gradient(#3a4242,#21292b)
+  color:#eef0f2;box-shadow:inset 0 1px #fff3,inset 0 -2px #111518;line-height:1;font-size:1em;
+  border:1px solid #51575c;border-radius:3px;background:linear-gradient(145deg,#373c41,#1a1e21)
 }
 .tc-grid button:focus-visible{position:relative;z-index:5}
 .tc-bulb{
   width:82%;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;
-  font:800 1.08em/1 ui-monospace,monospace;font-style:normal;color:#e3e7e7;
-  background:radial-gradient(circle at 38% 25%,#606d71,#233235 65%);
-  box-shadow:inset 0 0 0 2px #849493,0 0 0 2px #111919;transition:box-shadow .16s,background .16s
+  font:800 1.08em/1 ui-monospace,monospace;color:#dfe3e6;
+  background:linear-gradient(150deg,#272c30,#121518 66%);
+  box-shadow:inset 0 0 0 1px #878e93,0 0 0 2px #080a0b;transition:box-shadow .16s
 }
 .tc-target .tc-bulb{width:92%;font-size:1em}
 .tc-cascade [aria-pressed=true] .tc-bulb,.cascade [data-goal="1"] .tc-bulb{
-  border-radius:.32em;color:#3c240b;background:radial-gradient(at 38% 32%,#fffaca,#ffc467 67%,#ea8929);
-  box-shadow:inset 0 0 0 2px #ffe4a0,0 0 0 2px #774b23,0 0 11px #ffae3277
+  border-radius:2px;color:#190e06;
+  background:repeating-linear-gradient(#fff1 0 1px,transparent 1px 3px),linear-gradient(#ffac64,#f37a25);
+  box-shadow:inset 0 0 0 1px #ffe0bc,0 0 0 2px #210f04,0 0 9px #f86e214d
 }
 .tc-rotor .tc-grid{gap:6px;padding:8px 4px}
 body[data-view^=tick] main .tc-rotor button[data-cell]{
-  height:auto;aspect-ratio:auto;gap:.28em;padding:.35em 0;color:#ffdea2
+  height:auto;aspect-ratio:auto;gap:.28em;padding:.35em 0;color:#eff2f4
 }
-.tc-dial{width:100%;transform:rotate(var(--spin,0));transition:transform .23s ease-out}
+.tc-dial{width:100%}
+.tc-hand{transform-origin:0 0;transform:rotate(var(--spin,0));transition:transform .23s ease-out}
 .tc-rotor .tc-dial{width:94%}
 .tc-slider .tc-grid{
   --pitch:calc(var(--square) + 4px);
   grid-template-rows:repeat(2,var(--square));
-  background:repeating-linear-gradient(45deg,#0d1516,#0d1516 5px,#1c292a 6px,#1c292a 8px)
+  background:repeating-linear-gradient(45deg,#0b0d0f 0 5px,#272d31 6px 8px)
 }
 body[data-view^=tick] main .tc-slider button[data-cell],.slider .tc-target>span{
-  color:#221c14;border:1px solid #b68b53;
-  background:linear-gradient(151deg,#fff1ce,#e7c585 67%,#ddb87d);
-  border-radius:.2em;box-shadow:inset 0 -3px 1px #976125,inset 0 2px #fffbe6;
-  font:900 1.52em/1 ui-monospace,monospace
+  color:#101418;border:1px solid #81898e;
+  background:repeating-linear-gradient(#fff2 0 1px,transparent 1px 3px),linear-gradient(147deg,#e1e4e6,#a0a9af);
+  border-radius:3px;box-shadow:inset 0 -3px #616a71,inset 0 1px #fff;
+  font:900 1.52em/1 ui-monospace,monospace;text-shadow:0 1px #fffc
 }
 .slider .tc-target>span{font-size:1.2em}
-.slider .tc-target [data-goal="0"]{border:1px dashed #7b9899;background:#080e10;box-shadow:none}
+.slider .tc-target [data-goal="0"]{border:1px dashed #717980;background:#080a0c;box-shadow:none}
 body[data-view^=tick] main .tc-slider button[data-cell]{
   grid-area:1/1;touch-action:none;user-select:none;position:relative;
   transform:translate(calc(var(--x)*var(--pitch) + var(--dx,0px)),calc(var(--y)*var(--pitch) + var(--dy,0px)));
   transition:transform .15s ease-out
 }
-body[data-view^=tick] main .tc-slider button[aria-disabled=true]{filter:brightness(.77);cursor:default}
+.tc-slider button[data-cell]::before,.tc-slider button[data-cell]::after{
+  content:"";position:absolute;top:24%;height:46%;width:7%;
+  background:repeating-linear-gradient(#464f55 0 1px,#edf0f2 1px 2px,transparent 2px 4px)
+}
+.tc-slider button[data-cell]::before{left:10%}
+.tc-slider button[data-cell]::after{right:10%}
+body[data-view^=tick] main .tc-slider button[aria-disabled=true]{filter:brightness(.72);cursor:default}
 body[data-view^=tick] main .tc-slider button.tc-drag{transition:none;z-index:4;filter:brightness(1.09)}
 
-/* Hörnrör i koppar, ström i mint. Ljus och rörelse markerar den anslutna vägen. */
+/* Ström i stålrören markeras med ett rörligt streck. */
 .tc-trace{--square:clamp(44px,min(14.5vw,8svh),68px);gap:.45em}
 .tc-trace .tc-grid{
   grid-template-columns:1.22em repeat(3,var(--square)) 1.22em;
   grid-template-rows:1.22em repeat(2,var(--square)) 1.22em;gap:0;padding:.1em
 }
-.tc-post{font:800 .95em/1.15 ui-monospace,monospace;color:#b1bfbe;text-align:center;border-radius:.2em}
-.tc-post.tc-arrival{color:#102522;background:var(--mint);box-shadow:0 0 10px #69fce09c}
-.tc-post.tc-source{color:#231c12;background:var(--flame);box-shadow:0 0 10px #ffa5396b}
+.tc-post{font:800 .95em/1.15 ui-monospace,monospace;color:#c5cace;text-align:center;border-radius:2px}
+.tc-post.tc-arrival{color:#0d1915;background:#7ee3b3}
+.tc-post.tc-source{color:#190d05;background:#ff9145}
 .tc-trace [data-cell="0"]{grid-area:2/2}
 .tc-trace [data-cell="1"]{grid-area:2/3}
 .tc-trace [data-cell="2"]{grid-area:2/4}
 .tc-trace [data-cell="3"]{grid-area:3/2}
 .tc-trace [data-cell="4"]{grid-area:3/3}
 .tc-trace [data-cell="5"]{grid-area:3/4}
-body[data-view^=tick] main .tc-trace button[data-cell]{border-radius:.2em}
+body[data-view^=tick] main .tc-trace button[data-cell]{border-radius:1px}
 .tc-trace button svg{width:100%;fill:none;transition:transform .18s ease-out;transform:rotate(var(--spin,0))}
 .tc-live .tc-current{
-  stroke:var(--mint);stroke-width:7;stroke-dasharray:12 3;filter:drop-shadow(0 0 4px #80f9eb);
+  stroke:#7effb2;stroke-width:7;stroke-dasharray:12 3;filter:drop-shadow(0 0 3px #2ed888);
   animation:tc-power .95s linear infinite
 }
 .tc-reverse .tc-current{animation-direction:reverse}
@@ -119,5 +127,5 @@ body[data-view^=tick] main .tc-trace button[data-cell]{border-radius:.2em}
   .tc-console{grid-template-columns:max-content minmax(80px,130px);justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){
-  .tc-console :is(.tc-current,.tc-dial,button,svg){animation:none;transition:none!important}
+  .tc-console :is(.tc-current,.tc-hand,button,svg){animation:none;transition:none!important}
 }

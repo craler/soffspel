@@ -1,4 +1,4 @@
-/* Privata instrument. Givaren ser mässingsmärkta koder, mottagaren ett reglage. */
+/* Privata instrument. Givaren ser märkningen och mottagaren har reglaget. */
 .tick-hint{font-size:.84em;color:var(--secondary);margin-top:-.28em;line-height:1.2}
 .tick-clue.wide{flex-direction:column;align-items:stretch}
 .tick-clue:not(.wide) .tick-who{flex-direction:column;align-items:start}
@@ -8,8 +8,9 @@
 }
 .tick-picture.signal{--cells:3}
 .tick-picture:is(.safe,.switches,.signal,.wires) .tick-target{
-  background:linear-gradient(155deg,#1d2b2e,#10191a);
-  border:1px solid #5e858288;border-radius:.42em;
+  background:linear-gradient(143deg,#20292b,#0d1214 85%);
+  box-shadow:inset 0 1px 5px #030607bf,0 1px 0 #f1f3ea12;
+  border:1px solid #64727491;border-radius:2px;
   padding:.34em .1em;position:relative;align-items:center;
 }
 .tick-picture:is(.safe,.signal,.wires) svg{width:min(9vw,5.4svh,48px)}
@@ -22,7 +23,7 @@
 .tick-picture.switches span{font-size:.85em;color:#e1e6e2}
 .tick-picture:is(.signal,.wires) .tick-target>span{
   position:absolute;top:.28em;left:.28em;display:grid;place-items:center;
-  font:900 .95em/1 ui-monospace,monospace;color:var(--glow)
+  font:700 .95em/1 var(--numbers);color:var(--glow)
 }
 .tick-picture.wires .tick-target svg{width:min(8.4vw,4svh,39px);margin-left:.6em}
 .tick-picture.wires .tick-target b{font-size:clamp(10px,1.55svh,15px);letter-spacing:-.03em}
@@ -52,12 +53,12 @@
 .tick-switches button{flex:1;flex-direction:column;padding:.5em .1em;gap:.35em}
 .tick-switches i{
   width:1.45em;height:clamp(36px,7.5svh,65px);background:#121514;
-  border-radius:1em;border:2px solid #857d6f;box-shadow:inset 0 4px 7px #0008;position:relative
+  border-radius:2px;border:2px solid #7d8184;box-shadow:inset 0 4px 7px #0008;position:relative
 }
 .tick-switches i::after{
   content:'';position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
-  background:linear-gradient(#faf7eb,#8f8e87 35%,#555654 70%,#d1caaf);width:1.9em;height:1.15em;
-  border:2px solid #201f1e;border-radius:.25em;box-shadow:0 6px 6px #0008;
+  background:linear-gradient(#f3f5f4,#b0b4b6 32%,#595e62 35%,#33373a 77%,#dce2e5);width:1.9em;height:1.15em;
+  border:2px solid #101416;border-radius:2px;box-shadow:0 6px 6px #0008;
 }
 .tick-switches [aria-checked=true] i::after{top:-4px;bottom:auto}
 .tick-switches [aria-checked=true] i{background:#166358;box-shadow:inset 0 3px 6px #0006,0 0 10px #70c4ae66}
@@ -76,8 +77,11 @@ body[data-view^=tick] main .tick-drums button:last-child{border-radius:0 0 .4em 
 .tick-wheel{
   user-select:none;-webkit-user-select:none;touch-action:none;cursor:ns-resize;
   font:900 clamp(32px,5.5svh,54px)/1.25 ui-monospace,monospace;text-align:center;
-  color:#282219;text-shadow:0 1px 0 white;background:linear-gradient(#625a50,#c4b8a2 18%,#fcf0d7 55%,#c2af8d 85%,#554b3c);
-  box-shadow:inset 0 5px 6px #20150699;border-inline:3px solid #171614
+  color:#131619;text-shadow:0 1px 0 white;background:
+    repeating-linear-gradient(#20283280 0 1px,transparent 1px 5px) left center/7% 100% no-repeat,
+    repeating-linear-gradient(#20283280 0 1px,transparent 1px 5px) right center/7% 100% no-repeat,
+    linear-gradient(#484e54,#b6bec2 18%,#eff1ec 51%,#afb5b6 83%,#4e5458);
+  box-shadow:inset 0 4px 7px #141517a6;border-inline:3px solid #121415
 }
 .tick-wheel:focus-visible{outline:3px solid var(--mint);z-index:1}
 .tick-lock-row{gap:.65em}
@@ -105,7 +109,9 @@ body[data-view^=tick] main .tick-board button:not(.primary){
 body[data-view^=tick] main .tick-harness button:not(.primary){
   display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;align-items:stretch;
   height:clamp(68px,11svh,106px);gap:0;position:relative;isolation:isolate;
-  background:linear-gradient(95deg,#111617,#292e2e 46%,#101313);padding:0;
+  background:
+    repeating-linear-gradient(130deg,#ffffff06 0 1px,transparent 1px 5px),
+    linear-gradient(95deg,#0b0e11,#252a2c 46%,#0d1013);padding:0;
   box-shadow:inset 0 5px 7px #000c,0 1px 0 #ffffff2b;border:2px solid #575751;overflow:hidden
 }
 body[data-view^=tick] main .tick-harness button[aria-pressed=true]:not(.primary){
@@ -113,15 +119,21 @@ body[data-view^=tick] main .tick-harness button[aria-pressed=true]:not(.primary)
 }
 .tick-harness b{
   min-width:1.65em;font:900 1.15em/1.3 ui-monospace,monospace;border:1px solid #1a1711;
-  background:linear-gradient(#907e61,#ffefd0 26%,#f7dca5 65%,#836a4c);
-  border-radius:.22em;color:#191810;position:relative;z-index:1;box-shadow:0 3px 4px #0009
+  background:linear-gradient(101deg,#b3b0a7,#f9f8ef 24%,#ecebe5 76%,#bdbdb7);
+  border-radius:1px;color:#121415;position:relative;z-index:1;
+  box-shadow:inset 0 -3px var(--wire),0 0 0 1px #121516,0 3px 4px #0009
 }
 .tick-harness i{
-  width:clamp(13px,2.4vh,24px);background:linear-gradient(to right,#0007,#fff6 28%,transparent 54%,#0007),var(--wire);
+  width:clamp(13px,2.4vh,24px);background:
+    linear-gradient(90deg,#0007,#fff3 16%,#fff5 27%,transparent 41%,#0002 70%,#0009),
+    repeating-linear-gradient(-13deg,#0001 0 1px,transparent 1px 5px),var(--wire);
   box-shadow:4px 2px 3px #0007;border-inline:1px solid #0008;transform:skewX(-9deg);margin-bottom:-2px;
   transform-origin:bottom
 }
 .tick-harness i:last-child{transform:skewX(9deg);transform-origin:top;margin-top:-3px}
+.tick-harness button:nth-child(even) i:first-child{transform:skewX(8deg)}
+.tick-harness button:nth-child(even) i:last-child{transform:skewX(-11deg)}
+.tick-harness button[aria-pressed=true] b{outline:2px solid var(--flame);outline-offset:2px}
 .tick-harness button.severed i:first-child{transform:translate(8px,-9px) rotate(30deg);border-bottom:4px solid #e89849}
 .tick-harness button.severed i:last-child{transform:translate(-12px,11px) rotate(20deg);border-top:4px solid #e89849}
 .tick-harness button.severed b::after{content:'✓'}

@@ -1,24 +1,32 @@
 /* Lysrör, lampor och stämpelpapper till TICK! */
 .tick-picture:is(.pulse,.relay,.binary,.antenna,.patch,.stamp,.echo){
-  width:min(100%,36svh,310px);margin:auto;place-items:center
+  width:min(100%,46svh,324px);margin:auto;place-items:center
 }
 .tick-picture:is(.pulse,.relay,.binary,.antenna,.patch,.stamp,.echo)>svg{
-  display:block;width:100%;height:auto;overflow:visible
+  display:block;width:100%;height:auto;overflow:visible;font-family:ui-monospace,monospace
 }
-.tick-picture:is(.pulse,.echo,.antenna,.patch){
-  border-radius:.5em;border:1px solid #498285;padding:.15em;
-  background:radial-gradient(ellipse,#163537,#0b191d);box-shadow:inset 0 2px 6px #000a
+.tick-picture:is(.pulse,.echo,.antenna,.patch,.binary,.relay){
+  border:1px solid #0a1116;border-radius:.2em;padding:.32em;
+  background:repeating-linear-gradient(#0002 0 1px,transparent 1px 3px),radial-gradient(ellipse,#14372f,#071314);
+  box-shadow:inset 0 2px 6px #000a,0 1px #dce5ef66
 }
-.tick-picture:is(.patch,.antenna){width:min(100%,35svh,265px)}
+.tick-picture:is(.patch,.binary,.relay){
+  background:repeating-linear-gradient(#cdedfa07 0 1px,transparent 1px 3px),
+    linear-gradient(160deg,#303e48,#131b22 60%,#1e2b34);
+  box-shadow:inset 0 1px #e4eef03d,inset 0 -3px 4px #0008,0 1px #dce5ef66
+}
+.tick-picture:is(.patch,.antenna){width:min(100%,42svh,284px)}
 .tick-picture .ts-trace{
-  fill:none;stroke:#84ffdf;stroke-width:3.2;stroke-linejoin:round;
-  filter:drop-shadow(0 0 3px #4bd8b890)
+  fill:none;stroke:#7dffcc;stroke-width:2.5;
+  filter:drop-shadow(0 0 2px #4bd8b890)
 }
-.tick-picture .ts-lit{filter:drop-shadow(0 0 5px #ffae358f)}
+.tick-picture.echo .ts-trace{stroke-linejoin:round}
+.tick-picture .ts-lit{filter:drop-shadow(0 0 4px #ffae358f)}
 .tick-picture.stamp{
-  padding:.25em .15em;box-shadow:0 2px 4px #0007;border-radius:.2em;
-  background:repeating-linear-gradient(124deg,#4b371709 0 1px,transparent 1px 3px),
-    linear-gradient(14deg,#f8eaca,#e3c9a2 50%,#faedd3)
+  padding:.25em .24em;box-shadow:0 2px 4px #0008,inset 0 0 12px #50412b33;
+  background:repeating-linear-gradient(121deg,#4b37170b 0 1px,transparent 1px 3px),
+    linear-gradient(90deg,transparent 46%,#0001 50%,#fff5 50.2%,transparent 55%),
+    linear-gradient(14deg,#d4d0c3,#f1eee1 65%,#c2bcaf)
 }
 
 /* En bekräftelseknapp under varje instrument. */
@@ -35,23 +43,29 @@ body[data-view^=tick] main .ts-keys button[aria-pressed=true]:not(.primary){
   color:#bcffef;box-shadow:inset 0 3px 4px #0007,0 0 10px #89edd822
 }
 body[data-view^=tick] main .ts-keys:is(.ts-antenna,.ts-pulse) button:not(.primary){font-size:.87em}
-.ts-antenna svg{width:1.75em;height:1.75em}
+.ts-antenna svg{width:1.75em;height:1.75em;filter:drop-shadow(0 2px 1px #0009)}
 .ts-pulse i{
-  width:.85em;height:.85em;border-radius:1em;background:currentColor;
-  box-shadow:0 0 6px #e6fff93b
+  display:grid;place-items:center;width:85%;height:1.5em;
+  background:linear-gradient(#406453,#406453) center 85% / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg,#14302a 0 1px,transparent 1px 5px),#091617;
+  box-shadow:inset 0 2px 3px #0009,0 1px #fff3
 }
-.ts-pulse [aria-pressed=true] i{width:2.4em}
+.ts-pulse i::before{content:'';width:22%;height:62%;border:2px solid #92ffce;border-bottom:0}
+.ts-pulse [aria-pressed=true] i::before{width:63%}
 .ts-relay{grid-template-columns:repeat(3,minmax(0,1fr))}
 body[data-view^=tick] main .ts-relay button:not(.primary){grid-template-columns:auto auto;justify-content:center;gap:.4em}
 .ts-relay i{
-  display:grid;place-items:center;width:1.4em;height:1.4em;background:#1a2222;
-  color:#aab8bc;border:1px solid #87979a;border-radius:50%;font-style:normal
+  display:grid;place-items:center;width:1.4em;height:1.4em;background:linear-gradient(140deg,#525f65,#111b24 55%);
+  color:#d5d9d9;border:1px solid #87979a;border-radius:.14em;font-style:normal;
+  box-shadow:inset 0 2px 3px #090f14,0 1px #cdd9dc66
 }
 .ts-relay [aria-pressed=true] i{color:#102f24;background:var(--mint);box-shadow:0 0 7px #89edd855}
 .ts-stamp span{
-  width:1.8em;height:1.8em;display:grid;place-items:center;
-  outline:2px dashed currentColor;border-radius:.3em;font-size:1.16em
+  width:1.9em;height:1.8em;display:grid;place-items:center;
+  outline:1px dashed #d1d2c8;outline-offset:2px;
+  color:#202425;background:#dedbd1;font:850 1.16em/1 ui-monospace,monospace
 }
+.ts-stamp [aria-pressed=true] span{outline-color:var(--mint);background:var(--mint)}
 .ts-count{
   grid-template-columns:repeat(2,1fr) 1.65fr repeat(2,1fr);
   gap:clamp(4px,1.3vw,8px)
@@ -60,13 +74,16 @@ body[data-view^=tick] main .ts-relay button:not(.primary){grid-template-columns:
   display:grid;place-items:center;min-height:44px;white-space:nowrap;
   font:800 1.34em/1 ui-monospace,monospace;color:var(--flame);
   text-shadow:0 0 .45em #ffab4a66;box-shadow:inset 0 3px 5px #000c;
-  border-radius:.24em;border:1px solid #6f5e54;background:#171414
+  border-radius:.1em;border:1px solid #5f686a;background:repeating-linear-gradient(#231f19 0 1px,#120f0c 1px 3px)
 }
 .ts-patch{grid-template-columns:1.9em repeat(4,1fr);gap:.45em}
 .ts-patch b{font:900 1.35em/1 ui-monospace,monospace;color:var(--flame)}
 body[data-view^=tick] main .ts-patch button:not(.primary){
-  border-radius:1.5em;background:radial-gradient(circle,#111c1f 48%,#515451 50%,#292e31 80%);
-  min-height:44px
+  min-height:44px;font:850 1.2em/1 ui-monospace,monospace
+}
+body[data-view^=tick] main .ts-patch button[aria-pressed=false]:not(.primary){
+  background:radial-gradient(circle,#10171d 12px,#03070a 13px 15px,transparent 16px 18px,#141c22 19px),
+    linear-gradient(150deg,#d7e2e2 30%,#424952 60%,#bbc1c6)
 }
 @media (max-height:610px){
   body[data-view^=tick] main .ts-keys button:not(.primary){min-height:44px;padding:.3em .05em}

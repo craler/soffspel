@@ -14,7 +14,7 @@ const TickUI = (() => {
       </g>
     </svg>
   </span>`
-  const icon = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="14" r="7.5"/><path d="m8 10-2 2m7-5 2-3 3 2-2 3m1-4 3-2m0 4 2 1m-6-6V1"/></svg>'
+  const icon = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9h20v11H2zM5 8C3-1 10 2 10 8M14 8c0-6 8-7 6 0M5 12h10v5H5zM18 12v2m0 1v2"/></svg>'
   const modules = {
     ...Object.fromEntries(Object.entries(TickGame.kits).map(([id,k])=>[id,[k.title,k.lead,k.help]])),
     timers:['Tidsbomber','Läs upp frågan. Kompisen jämför tiderna.','Tryck på rätt bokstav.'],
@@ -68,17 +68,22 @@ const TickUI = (() => {
   }
 
   function theme() {
-    document.body.dataset.look = 'verkstad'
+    document.body.dataset.look = 'bevisrum'
     $('meta[name="theme-color"]').content='#151619'
   }
 
   function help() {
+    if(document.body.dataset.view==='tick-models'){
+      dialog('Undersök bomben',`<p>Vrid med ett svep i sidled eller tryck på Vänd. Tryck på en sladd eller dess nummer för att provklippa. Med tangentbord kan du fokusera modellen och trycka på en siffra.</p>
+        <p>Öppna de tre låsen i tur och ordning. Välj Återställ för att prova igen. I närbild står klockan stilla.</p>`)
+      return
+    }
     const id = snapshot?.status==='playing' && current(snapshot)
     dialog('Så spelar ni TICK!',`${id?`<p><b>${modules[id][0]}</b> · ${id==='wires'?cableHelp(snapshot):modules[id][2]}</p>`:''}
     <ol class="guide">
       <li><b>Fråga</b> den som står vid din fråga. Kompisen har bilden du behöver. Du väljer svaret.</li>
       <li><b>Hjälp</b> en annan spelare med din bild. Den finns kvar när du svarat rätt.</li>
-      <li><b>Undersök Verkstaden.</b> Vrid bomben och kika på väggen. På bordet ligger lappen till sladdarna.</li>
+      <li><b>Undersök rummet.</b> Vrid bomben och kika på väggen. På bordet ligger lappen till sladdarna.</li>
       <li><b>Alla behövs.</b> Lös tre gåtor och klipp varsin sladd. ${id?'Ett fel kostar '+penalty(snapshot)+' sekunder.':'Värden väljer Blandat eller en av fem nivåer.'} Alla ${TickGame.challenges.length} gåtor kommer med innan en upprepas i rummet.</li>
     </ol>${document.body.dataset.view==='tick-demo'?'<p>I övningen visar Lo sin bild direkt på din skärm.</p>':''}`)
   }
@@ -93,10 +98,10 @@ const TickUI = (() => {
     if (modal.open && modal.querySelector('.tick-prop')) modal.close()
   }
 
-  function mount() {
+  function mount(tryWire) {
     theme()
     const container = $('.tick-bomb')
-    bomb = TickBomb.mount(container,'verkstad')
+    bomb = TickBomb.mount(container,'bevisrum',tryWire)
     const b = button('rotate')
     if (b) {
       on('rotate',()=>bomb.turn(bomb.side?0:1))
@@ -127,10 +132,19 @@ const TickUI = (() => {
       </div></div>`
   }
 
+  const arrows=()=>`<div class="tick-variants">
+    ${btn('modelPrev','‹','','aria-label="Föregående bomb"')}
+    <span aria-live="polite"></span>
+    ${btn('modelNext','›','','aria-label="Nästa bomb"')}
+  </div>`
+  const magnifier='<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M10 6v8M6 10h8m1 1 7 7"/></svg>'
+  const modelName=index=>'Nivå '+(index+1)+' · '+TickGame.models[index]
+  const modelIndex=i=>(i+TickGame.models.length)%TickGame.models.length
+
   function landing(remote) {
     page('tick-home',`<section class="tick-intro">
       <div class="tick-pitch">
-        <div class="tick-cap">Verkstaden · 2–8 spelare</div>
+        <div class="tick-cap">Bevisrummet · 2–8 spelare</div>
         <h1>${logo}</h1>
         <p>Du har frågan. En kompis har bilden. Hinner ni klippa alla sladdar?</p>
         ${remote?'<form id="enter"><label for="digits">Rumskod från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet</button></form>':btn('host',Art.icon('tv')+'Skapa TV-rum','primary big')}
@@ -140,26 +154,25 @@ const TickUI = (() => {
         </div>
       </div>
       <div class="tick-showcase"><div class="tick-bomb"></div>
-        <div class="tick-variants">
-          ${btn('modelPrev','‹','','aria-label="Föregående bomb"')}
-          <span aria-live="polite"></span>
-          ${btn('modelNext','›','','aria-label="Nästa bomb"')}
-        </div>
+        ${btn('detail',magnifier+'<span>Närbild</span>','tick-detail','aria-label="Visa bomben i närbild"')}
+        ${arrows()}
         <small></small>
       </div>
     </section>`)
     mount()
     let index = selectedLevel?selectedLevel-1:0
+    let preview
     const draw = dir=>{
-      index = (index+dir+TickGame.models.length)%TickGame.models.length
+      index = modelIndex(index+dir)
       if (dir) {effect('lever');selectedLevel=index+1}
-      const preview = TickGame.start(4,Date.now(),null,index+1)
+      preview = TickGame.start(4,Date.now(),null,index+1)
       const level=TickGame.levels[index]
-      $('.tick-variants span').textContent = 'Nivå '+(index+1)+' · '+TickGame.models[index]
-      $('.tick-showcase small').textContent='Dra för att vrida · '+time(level.seconds)+' · −'+level.penalty+' s vid fel'
+      $('.tick-variants span').textContent = modelName(index)
+      $('.tick-showcase small').textContent='Dra i sidled för att vrida · '+time(level.seconds)+' · −'+level.penalty+' s vid fel'
       bomb.turn(0)
       display(TickGame.view(preview,-1),level.seconds)
     }
+    on('detail',()=>closeup(index,preview))
     on('modelPrev',()=>draw(-1))
     on('modelNext',()=>draw(1))
     on('practice',()=>practice(index))
@@ -169,6 +182,80 @@ const TickUI = (() => {
       quickOpened=true
       drills(index)
     }
+  }
+
+  // En större visning av samma modell. Här skickas inget till rummet och
+  // spelarnas aktuella etapp ändras aldrig. Startsidans nivåval är kvar.
+  function closeup(index,initial) {
+    page('tick-models',`<section class="tick-closeup">
+      <div class="tick-detail-title">${logo}<span role="status"></span></div>
+      <div class="tick-bomb" tabindex="0" role="group"></div>
+      <div class="tick-detail-controls">
+        ${arrows()}
+        <div>
+          ${btn('flip',angleIcon+'Vänd','', 'aria-label="Vänd bomben"')}
+          ${btn('change','Byt variant')}
+          ${btn('unlock','Lås upp','primary')}
+        </div>
+      </div>
+    </section>`)
+    if(!isFile)history.replaceState(null,'',location.pathname+'#tick-modeller')
+    exitPractice()
+    let preview=initial,stage=0
+    const snip=i=>{
+      if(i<0 || i>=preview.colors.length || preview.cut.includes(i))return
+      preview.cut.push(i)
+      effect('snip')
+      show()
+    }
+    mount(snip)
+    const object=$('.tick-closeup .tick-bomb')
+    $('.tick-closeup').addEventListener('keydown',event=>{
+      if(event.altKey || event.metaKey || event.ctrlKey || event.repeat || !/^[1-8]$/.test(event.key))return
+      snip(Number(event.key)-1)
+    })
+    const done=()=>preview.cut.length===preview.colors.length
+    const show=()=>{
+      const visible=TickGame.view(preview,-1)
+      const seconds=TickGame.levels[index].seconds
+      $('.tick-variants span').textContent=modelName(index)
+      const left=visible.colors.length-visible.cut.length
+      const last=visible.cut.at(-1)
+      const hint=last===undefined?'Dra för att vrida. Tryck på en sladd för att klippa.':
+        left?'Sladd '+(last+1)+' klippt · '+left+' kvar':'Alla sladdar klippta'
+      $('.tick-detail-title [role=status]').textContent=hint
+      object.setAttribute('aria-label',modelName(index)+'. Klipp med siffertangenterna 1 till '+visible.colors.length+'. '+hint)
+      button('unlock').textContent=stage===3 || done()?'Återställ':'Lås upp '+(stage+1)+'/3'
+      bomb.update(seconds,done()?'won':'playing',done()?1:stage/4,{
+        ...visible,serial:visible.roomHints.serial,count:visible.colors.length,
+        module:['safe','pressure','signal','wires'][stage],active:true,
+        arrow:index===2?visible.roomHints.shift:undefined
+      })
+    }
+    const change=(dir)=>{
+      if(dir)index=modelIndex(index+dir)
+      const last=preview
+      const count=!dir && last?.colors.length===4 ? 8 : 4
+      preview=TickGame.start(count,Date.now(),null,index+1)
+      // Växla mellan de två utförandena även om slumpen gav samma igen.
+      if(!dir && last)preview.seed=(preview.seed & ~1) | ((last.seed & 1) ^ 1)
+      stage=0
+      bomb.turn(0)
+      effect('lever')
+      show()
+    }
+    on('modelPrev',()=>change(-1))
+    on('modelNext',()=>change(1))
+    on('change',()=>change(0))
+    on('flip',()=>{effect('dial');bomb.turn(bomb.side?0:1)})
+    on('unlock',()=>{
+      stage=stage===3 || done()?0:stage+1
+      if(!stage)preview.cut=[]
+      effect('lever')
+      show()
+    })
+    if(!preview)preview=TickGame.start(4,Date.now(),null,index+1)
+    show()
   }
 
   function progress(t) {
@@ -209,7 +296,7 @@ const TickUI = (() => {
     setTimeout(()=>flash.remove(),1550)
   }
 
-  // Verkstadens gemensamma ledtrådar finns bara på värdskärmen och i övningen.
+  // Rummets gemensamma ledtrådar finns bara på värdskärmen och i övningen.
   function note(t) {
     return `<span class="tick-slip"><b>Kabelkort</b><span class="tick-pins">
       ${t.roomHints.cables.map((c,i)=>`<span><strong>${TickPanels.letters[i]}</strong> → <b>${c+1}</b></span>`).join('')}
@@ -223,7 +310,7 @@ const TickUI = (() => {
   }
   function props(t) {
     return `<div class="tick-bench"><button type="button" class="tick-plate" data-id="plate" aria-label="Förstora väggskylten">
-        <small>VERKSTAD</small><b>${t.roomHints.wall}</b></button>
+        <small>BEVISRUM</small><b>${t.roomHints.wall}</b></button>
       ${btn('uv',uv(t),'tick-uv','aria-label="Förstora UV-märkena"')}
       ${btn('note',note(t),'tick-note','aria-label="Förstora kabelkortet"')}</div>`
   }
@@ -305,12 +392,12 @@ const TickUI = (() => {
     const instruction=TickGame.kits[id]?.hint || {
       safe:'Märke · Vägg · Sista siffran på baksidan',
       wires:t.level>=4?(hint?'Gå skyltens antal steg från lappen. Högre slutsiffra på baksidan? Framåt, annars bakåt.':'Från lappen · Gå skyltens antal steg'):t.level===3?'Från lappen · Ett steg med pilen':
-          hint?'Se kabelkortet i Verkstaden':'Se kabelkortet på TV:n',
+          hint?'Se kabelkortet på bordet':'Se kabelkortet på TV:n',
       switches:'Fäll upp numren du får som svar',
       gears:'Räkna alla hjul. Varje möte vänder hållet.',
       pressure:'Dra visaren eller tryck på − och +',
       fuses:'Tryck på bokstäverna i rätt ordning',
-      radio:hint?'Se märkena i Verkstaden':'Se märkena på TV-väggen',
+      radio:hint?'Se märkena på väggen':'Se märkena på TV-väggen',
       punch:'Välj hålet som också finns hos kompisen',
       route:'Dra eller tryck på fem punkter'
     }[id]
@@ -365,7 +452,7 @@ const TickUI = (() => {
     if (bomb) display(t,seconds)
   }
 
-  // Behåll resultatknappen och rummet även när Verkstaden försvinner.
+  // Behåll resultatknappen och rummet även när bordet försvinner.
   function heaven(t,party,animate) {
     if($('.tick-heaven'))return
     if(modal.open)modal.close()
@@ -451,6 +538,11 @@ const TickUI = (() => {
 
   let quickOpened=false
   function openExercise(hash) {
+    if(!quickOpened && hash==='#tick-modeller'){
+      quickOpened=true
+      closeup(TickGame.models.length-1)
+      return true
+    }
     if (!quickOpened && hash==='#tick-explosion') {
       quickOpened=true
       previewBlast()
@@ -465,7 +557,7 @@ const TickUI = (() => {
 
   function exitPractice() {
     exit('Till start',()=>{
-      if (!isFile) history.replaceState(null,'',location.pathname+'#tick-verkstad')
+      if (!isFile) history.replaceState(null,'',location.pathname+'#tick')
       exit('')
       home()
     })
@@ -542,7 +634,7 @@ const TickUI = (() => {
     const g=exercise?TickGame.exercise(exercise,selectedModel):TickGame.start(level>=3?4:2,Date.now(),previousDemo,level)
     if (!exercise) {
       if (level) selectedLevel=level
-      previousDemo={model:g.model,modules:g.modules,remaining:g.remaining}
+      previousDemo=TickGame.history(g,previousDemo)
     }
     const tv=TickGame.view(g,-1)
     page('tick-demo',`<section class="tick-practice">
@@ -553,7 +645,7 @@ const TickUI = (() => {
       </div>
       <div class="tick-player">
         <div class="tick-demo-head">${btn('training','Öva moment ▾','tick-training')}
-        ${btn('toRoom',icon+'Se Verkstaden','tick-lens')}</div>
+        ${btn('toRoom',icon+'Se bordet','tick-lens')}</div>
         <section class="tick-panel"></section>
       </div>
     </section>`)

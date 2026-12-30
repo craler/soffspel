@@ -1,4 +1,4 @@
-// Verkstadens mätare, kugghjul och stubiner. Bilden tillhör en annan spelare.
+// Manometrar, kugghjul och stubiner. Bilden tillhör en annan spelare.
 const TickInstruments = (() => {
   const letters = 'ABCD'
   const repeat = (n,draw) => Array.from({length:n},(_,i)=>draw(i)).join('')
@@ -23,15 +23,23 @@ const TickInstruments = (() => {
       `role="img" aria-label="Tryck ${value}"`
     return `<div class="tick-meter" ${attrs}>
       <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" stroke="#616665" fill="none" stroke-width="1.1"/>
+        <circle cx="60" cy="60" r="49.5" stroke="#545652" fill="none" stroke-width=".6"/>
+        <circle cx="60" cy="60" r="24" stroke="#8e989b" fill="none" stroke-width=".7" stroke-dasharray="1 3"/>
+        <g fill="#4a5354" stroke="#aab1b0" stroke-width=".8">
+          <circle cx="27" cy="90" r="3.1"/><circle cx="93" cy="90" r="3.1"/>
+          <path d="m25 91 4-2m62 0 4 2"/>
+        </g>
         <path d="M85 17a50 50 0 0 1 18 68" fill="none" stroke="#d64c2e" stroke-width="5"/>
         <g stroke="#222421">${scale}</g>
         <g class="tick-needle" style="transform:rotate(${angle(value)}deg)">
           <path d="M58 62 62 14 66 64Z" fill="#271a1450"/>
           <path d="M55 61 60 14 65 61 63 70H57Z" fill="#d5351b" stroke="#7b250e" stroke-width="1.5"/>
         </g>
-        <g fill="#242522" stroke="#fff5d8" stroke-width="2.5" paint-order="stroke"
+        <g fill="#191c1e" stroke="#ecebe4" stroke-width="2.5" paint-order="stroke"
           font-size="14" font-weight="900" text-anchor="middle">${numbers}</g>
-        <circle cx="60" cy="60" r="7" fill="#272720"/><circle cx="60" cy="60" r="3" fill="#ecb758"/>
+        <circle cx="60" cy="60" r="7" fill="#272720"/><circle cx="60" cy="60" r="3" fill="#b9bbba"/>
+        <path d="M58 62l4-4" stroke="#404445" stroke-width=".95"/>
       </svg><b>${value}</b>
     </div>`
   }
@@ -90,7 +98,7 @@ const TickInstruments = (() => {
     }
     return points.join(' ')
   }
-  const iron = cog(14), brass = cog(8)
+  const iron = cog(14), reducer = cog(8)
   function assembly(clue) {
     let x = 34, phase = false
     function wheel(small,label) {
@@ -98,10 +106,11 @@ const TickInstruments = (() => {
       const rotation = phase ? 180/(small?8:14) : 0
       phase = !phase
       return `<g transform="translate(${x} 34)">
-        <polygon points="${small?brass:iron}" transform="rotate(${rotation})" stroke="#131a1b" stroke-width="1.2"
-          fill="url(#tick-${small?'bronze':'steel'})"/>
-        ${small ? '<circle r="9" fill="#1e201d" stroke="#92531b" stroke-width="2"/><circle r="4" fill="#ffce78"/>' :
-          `<circle r="19" fill="#162122" stroke="#606363" stroke-width="2"/>
+        <polygon points="${small?reducer:iron}" transform="rotate(${rotation})" stroke="#131a1b" stroke-width="1.2"
+          fill="url(#tick-${small?'idler':'steel'})"/>
+        ${small ? '<circle r="9.7" fill="#161819" stroke="#703215" stroke-width="1.5"/><circle r="6" fill="#d2d7d4" stroke="#788086" stroke-width="1.4"/><path d="M-3.5 2 3.5-2" stroke="#222629" stroke-width="2"/>' :
+          `<circle r="24" fill="none" stroke="#515b5c" stroke-width="1.3"/><circle r="21.5" fill="#22282d" stroke="#d4d7d3" stroke-width="1.2"/>
+          <circle r="18.8" fill="#0f171b" stroke="#667278" stroke-width="1.2" stroke-dasharray="2 4"/>
           <text y="9" fill="#fff5de" font-size="26" text-anchor="middle" font-weight="900">${label}</text>`}
       </g>`
     }
@@ -119,10 +128,13 @@ const TickInstruments = (() => {
           <stop stop-color="#fcf5e1"/><stop offset=".45" stop-color="#a8b2b5"/>
           <stop offset=".8" stop-color="#6e787a"/><stop offset="1" stop-color="#cac8bf"/>
         </linearGradient>
-        <linearGradient id="tick-bronze" x2=".35" y2="1">
-          <stop stop-color="#fff5b4"/><stop offset=".52" stop-color="#ffb24d"/><stop offset="1" stop-color="#a75524"/>
+        <linearGradient id="tick-idler" x2=".35" y2="1">
+          <stop stop-color="#ffe2c4"/><stop offset=".42" stop-color="#fb9951"/><stop offset=".53" stop-color="#d05e20"/><stop offset="1" stop-color="#793011"/>
         </linearGradient>
-      </defs>${wheels}
+      </defs>
+      <path d="M2 4H${x+31}M2 64H${x+31}" stroke="#737d82" stroke-width="1.5" stroke-dasharray="1.5 6"/>
+      <path d="M2 34H${x+31}" stroke="#eff0e5" stroke-width=".7" stroke-dasharray="9 3"/>
+      ${wheels}
     </svg>`
   }
   const arrow = `<svg viewBox="0 0 64 64" aria-hidden="true">

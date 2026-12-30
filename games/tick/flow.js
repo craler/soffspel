@@ -29,13 +29,18 @@ const TickFlow = shuffle => {
   }
 
   // Rita samma mätkurva på båda skärmarna. Höjden anges i rutor.
+  const graticule=`
+    <path d="${ids(13).map(i=>'M'+24*i+' 0v78').join('')+ids(7).map(i=>'M0 '+(6+11*i)+'h288').join('')}" stroke="#345148"/>
+    <path d="M0 39H288M144 0V78" stroke="#90a99f" stroke-width="1.25"/>
+    <path d="M0 39h288" stroke="#c8dcd4" stroke-width="6" stroke-dasharray="1 5"/>
+    <path d="${ids(25).map(i=>'M141 '+(6+2.75*i)+'h6').join('')}" stroke="#a9beb6"/>
+    <path d="${ids(13).map(i=>'M'+24*i+' 0v4m0 70v4').join('')}" stroke="#b3c2bd" stroke-width="1.5"/>`
   function wave([cycles,height,phase]){
     const points=ids(145).map(i=>(i*2)+','+(39-11*height*Math.sin(Math.PI*(cycles*i/72+phase))).toFixed(2))
-    return '<svg viewBox="0 0 288 78" role="img" aria-label="'+cycles+' varv, höjd '+height+', börjar '+(phase?'nedåt':'uppåt')+'">'+
-      '<path stroke="#215150" d="'+ids(13).map(i=>'M'+24*i+' 0v78').join('')+ids(7).map(i=>'M0 '+(6+11*i)+'h288').join('')+'"/>'+
-      '<path d="M0 39H288" stroke="#90cfc8" stroke-dasharray="4 3"/>'+
-      '<polyline points="'+points.join(' ')+'" fill="none" stroke="#80ffe0" stroke-width="2.8"/>'+
-      '<path class="flow-sweep" d="M2 0V78" stroke="#dbfff9" stroke-width="2"/></svg>'
+    return '<svg viewBox="0 0 288 78" preserveAspectRatio="none" role="img" aria-label="'+cycles+' varv, höjd '+height+', börjar '+(phase?'nedåt':'uppåt')+'">'+
+      graticule+'<polyline points="'+points.join(' ')+'" fill="none" stroke="#85f8b5" stroke-width="2.6" stroke-linejoin="round"/>'+
+      '<path d="M0 33L8 39 0 45Z" fill="#ff8c43"/>'+
+      '<path class="flow-sweep" d="M2 0V78" stroke="#c7ffe6" stroke-width="1.5"/></svg>'
   }
   const waves=ids(4).flatMap(i=>ids(3).flatMap(j=>[[i+2,j+1,0],[i+2,j+1,1]]))
   const tune=game('tune',{
@@ -89,7 +94,7 @@ const TickFlow = shuffle => {
     return queue.filter(x=>x.moves>=3&&x.moves<=7).map(x=>x.row)
   }
   const tanks=volumes()
-  const vessel=(v,i)=>'<span class="flow-glass" style="--volume:'+v/capacities[i]+'"><i></i><b>'+v+'</b></span>'
+  const vessel=(v,i)=>'<span class="flow-glass" style="--step:'+100/capacities[i]+'%;--volume:'+v/capacities[i]+'"><i></i><b>'+v+'</b></span>'
   const sluice=game('sluice',{
     title:'Slussen',lead:'Häll mellan glasen tills ni fått rätt mängder.',
     help:'Glasen rymmer 8, 5 och 3 liter. Tryck först på ett glas med vätska och sedan på ett annat. Du häller tills det första är tomt eller det andra fullt. Kompisen har målet.',

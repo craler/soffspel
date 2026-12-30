@@ -1,15 +1,21 @@
-/* En mörk spelplan med självlysande instrument. */
+/* TICK! har eget typsnitt, pappersvitt tryck och orange funktionsfärg. */
 body[data-view^=tick] {
-  --mint:#89edd8;
-  --flame:#ffb455;
-  --light:#fff4df;
-  --secondary:#d2c8bc;
+  --mint:#92dec6;
+  --flame:#ff9951;
+  --light:#f5f4ed;
+  --secondary:#c6cbcd;
+  --numbers:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  font-family:'Helvetica Neue',Arial,system-ui,sans-serif;
+  font-weight:500;
+  font-variant-numeric:tabular-nums;
   --edge:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right));
   color:var(--light);
-  background:linear-gradient(160deg,#2c3032,#101316 65%);
+  background:
+    radial-gradient(ellipse at 34% 0,#23282a 0,transparent 55%),
+    linear-gradient(160deg,#171b1e,#0b0e10 72%);
 }
 body[data-view^=tick] main {padding:0 0 max(2vh,env(safe-area-inset-bottom));width:min(calc(100% - var(--edge)*2),178vh)}
-body[data-view^=tick] :is(#roomcode,.tick-cap){color:var(--mint)}
+body[data-view^=tick] #roomcode,body[data-view^=tick] .tick-cap{color:var(--mint)}
 body[data-view^=tick] #joinCode{color:var(--light)}
 body[data-view^=tick] #roomcode{max-width:37vw;overflow:hidden;text-overflow:ellipsis}
 body[data-view^=tick] :is(#exit,#games){border-color:#aaa09277}
@@ -23,27 +29,30 @@ body[data-view^=tick] #games button {color:var(--light);background:transparent}
 body[data-view^=tick] #games [aria-pressed=true] {color:#161514;background:var(--flame)}
 body[data-view^=tick] dialog,body[data-view^=tick] input{color:var(--ink)}
 body[data-view^=tick] button:focus-visible {outline-color:var(--flame)}
-body[data-view^=tick] main button:not(.primary) {color:var(--light);background:linear-gradient(#454b4d,#242728);border:2px solid #626769;box-shadow:0 4px #070909,inset 0 2px #ffffff12}
-body[data-view^=tick] main button {border-radius:.46em;min-height:44px}
-body[data-view^=tick] main button.primary {background:var(--flame);color:#1d1610;box-shadow:0 5px #8d451a;border:0}
+body[data-view^=tick] main button:not(.primary) {color:var(--light);background:linear-gradient(162deg,#414549,#2a2d30 79%);border:1px solid #636a6f;box-shadow:0 2px 0 #070909,inset 0 1px #ffffff20}
+body[data-view^=tick] main button {border-radius:4px;min-height:44px;font-weight:700}
+body[data-view^=tick] main button.primary {background:var(--flame);color:#21150c;box-shadow:inset 0 1px #fff3,0 2px #612b10;border:0}
 body[data-view^=tick] main button:enabled:hover {filter:brightness(1.13)}
+@media(any-hover:hover) {
+  body[data-view^=tick] main button.primary:enabled:hover {background:var(--flame);color:#171410}
+}
 body[data-view^=tick] main button:enabled:active{box-shadow:inset 0 3px #0004}
 .tick-logo{display:inline-block;width:3.2em;max-width:100%;vertical-align:middle;filter:drop-shadow(0 5px 8px #0006)}
 .tick-logo svg{width:100%;height:auto}
-.tick-cap{text-transform:uppercase;letter-spacing:.11em;font-size:.88em;font-weight:900}
+.tick-cap{text-transform:uppercase;letter-spacing:.14em;font:700 .85em/1.26 var(--numbers)}
 .tick-bomb{position:relative;isolation:isolate;width:100%;aspect-ratio:1}
 .tick-intro,.tick-practice,.tick-stage{display:grid;align-items:center;margin:auto}
 .tick-intro{grid-template-columns:42% 58%;width:min(100%,150vh)}
 .tick-pitch{display:grid;text-align:left;justify-items:start;gap:1em;padding-left:4%}
 .tick-pitch h1{width:auto;color:inherit;transform:none;font-size:min(11.5vw,20vh);margin:.04em 0 .12em;line-height:1;text-shadow:none}
 .tick-pitch h1::after{display:none}
-.tick-pitch p{max-width:26ch;font-size:1.28em;line-height:1.35}
+.tick-pitch p{max-width:28ch;font-size:1.28em;line-height:1.35;font-weight:500;letter-spacing:-.012em}
 .tick-pitch form,.tick-pitch .big,.tick-pitch .tick-demo-link{width:min(100%,22rem);justify-content:center}
 .tick-intro .tick-bomb{max-width:79svh;justify-self:center}
 .tick-stage{text-align:left}
 .tick-left,.tick-right{position:relative;z-index:1;min-width:0}
 .tick-steps,.tick-team{list-style:none;padding:0;display:grid;gap:.45em}
-.tick-steps li,.tick-team li{display:flex;align-items:center;gap:.6em;color:var(--secondary);font-weight:800}
+.tick-steps li,.tick-team li{display:flex;align-items:center;gap:.6em;color:var(--secondary);font-weight:600}
 .tick-steps b{display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:50%;border:2px solid #998873cc}
 .tick-steps .current{color:var(--light)}
 .tick-steps .current b{background:var(--flame);color:#1b1812;border-color:transparent}
@@ -68,12 +77,13 @@ body[data-view^=tick] main button:enabled:active{box-shadow:inset 0 3px #0004}
 .tick-panel .tick-result h2{font-size:2em}
 .tick-top,.tick-clue,.tick-who,.tick-check,.tick-dial{display:flex;align-items:center;gap:.55em;justify-content:center}
 .tick-top,.tick-clue{justify-content:space-between}
-.tick-top [role=timer]{font:900 1.4em/1.1 ui-monospace,monospace;color:var(--mint)}
+.tick-top>b{font-weight:700;letter-spacing:.025em}
+.tick-top [role=timer]{font:700 1.32em/1.1 var(--numbers);color:var(--mint);letter-spacing:-.036em}
 .urgent .tick-top [role=timer],.tick-feedback.miss{color:#ff946a}
-.tick-clue,.tick-own{border:1.5px solid #ffffff27;background:#242829;border-radius:.7em;padding:1em}
+.tick-clue,.tick-own{border:1px solid #ffffff32;background:#242829;border-radius:4px;padding:1em}
 .tick-clue{background:linear-gradient(110deg,#123c3c,#192e32);border-color:#65efd966;text-align:left;color:var(--mint);padding:.75em 1em}
-.tick-who{font-size:.96em;line-height:1.2;gap:.4em;flex-wrap:wrap;min-width:0}
-.tick-who strong{color:var(--light);font-weight:850;font-size:1.14em;overflow-wrap:anywhere;max-width:100%}
+.tick-who{font:700 .88em/1.22 var(--numbers);gap:.45em;flex-wrap:wrap;min-width:0}
+.tick-who strong{color:var(--light);font:700 1.22em/1.1 'Helvetica Neue',Arial,system-ui,sans-serif;overflow-wrap:anywhere;max-width:100%}
 .tick-who .avatar{width:1.85em}
 .tick-clue .tick-who{justify-content:flex-start}
 .tick-clue.wide{flex-direction:column;align-items:stretch}
@@ -103,10 +113,10 @@ body[data-view^=tick] main button:enabled:active{box-shadow:inset 0 3px #0004}
 .tick-own{display:grid;gap:.75em;align-content:center}
 .tick-own .tick-who{color:var(--flame)}
 .tick-check{font-weight:900;font-size:1.6em}
-.tick-question{font-size:1.13em;font-weight:850;line-height:1.24;text-wrap:balance}
+.tick-question{font-size:1.15em;font-weight:700;letter-spacing:-.012em;line-height:1.21;text-wrap:balance}
 .tick-choices,.tick-lamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
 .tick-choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:.32em}
-.tick-choices button{font:900 1.65em/1.35 ui-monospace,monospace;padding:.48em 0}
+.tick-choices button{font:700 1.55em/1.35 var(--numbers);padding:.48em 0}
 body[data-view^=tick] main .tick-choices button.wrong{border-color:#ff8b67;background:#5e2e41}
 .tick-controls{display:grid;gap:.8em}
 .tick-controls[inert]{opacity:.64}

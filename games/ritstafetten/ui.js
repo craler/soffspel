@@ -9,7 +9,7 @@ const isHost = published || ['127.0.0.1','localhost'].includes(location.hostname
 const draftKey = 'soffspel:ritstafetten:utkast:' + code
 let local, stamp, version, finishDrawing
 const hasTick = typeof TickUI !== 'undefined'
-let tickSelected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas|-explosion|-ovningar)?$/.test(location.hash)
+let tickSelected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas|-explosion|-ovningar|-modeller)?$/.test(location.hash)
 let privateWifi = false
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn = (id,label,cls='',attrs='') =>

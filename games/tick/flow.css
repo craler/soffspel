@@ -7,51 +7,100 @@
   font:800 1em/1.1 ui-monospace,monospace;padding:.28em .1em
 }
 .flow-action button.primary{flex:1.75;padding:.48em .24em}
-.flow-row button b{font-size:1.2em;color:var(--mint)}
+.flow-row button b{font-size:1.2em;color:#9be7bb}
 .flow-row button span{font-size:.87em}
-.flow-tune,.flow-scope,.flow-rail,.flow-tape{
-  border-radius:.4em;background:#081917;border:1px solid #536e6c;overflow:hidden;
-  box-shadow:inset 0 3px 4px #0005
+.flow-tune,.flow-scope,.flow-rail,.flow-tape,.flow-ratchet{
+  border-radius:3px;background:#0b0d0e;border:1px solid #596168;overflow:hidden;
+  box-shadow:inset 0 2px 4px #0009,0 1px #ffffff18
 }
+.flow-tune,.flow-scope{
+  background:repeating-linear-gradient(#ffffff06 0 1px,transparent 1px 3px),#091310;
+  padding-inline:2px
+}
+.flow-tune polyline,.flow-scope polyline{filter:drop-shadow(0 0 2px #5fe78670)}
 .flow-tune svg,.flow-scope svg{width:100%;height:clamp(54px,9svh,85px)}
+
+/* Ritsningen på varje glas följer dess egen kapacitet i liter. */
 .flow-glass{
   display:flex;align-items:center;justify-content:center;position:relative;
-  border:2px solid #98bdb6;border-radius:3px 3px 8px 8px;isolation:isolate;
-  height:clamp(45px,9svh,90px);width:100%;background:#10222b;overflow:hidden
+  border:2px solid #69737b;border-radius:2px;isolation:isolate;
+  height:clamp(45px,9svh,90px);width:100%;background:#0b161a;overflow:hidden;
+  box-shadow:0 1px #fff3,0 -1px #000
 }
 .flow-glass i{
   position:absolute;bottom:0;left:0;right:0;height:100%;z-index:-1;
-  background:linear-gradient(90deg,#0e6064,#40bdab 16%,#238f86 29%,#076563 92%,#4bb7aa);
-  transform:scaleY(var(--volume));transform-origin:bottom;border-top:4px solid #e4ffff
+  background:linear-gradient(90deg,#165254,#3ea198 22%,#187875 61%,#124c4e);
+  transform:scaleY(var(--volume));transform-origin:bottom;border-top:3px solid #c9fcf8
 }
 .flow-glass::before{
-  content:'';position:absolute;inset:0 auto 0 8%;width:14%;
-  background:repeating-linear-gradient(0deg,#e6fff6 0 1px,transparent 1px 12.5%)
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#05070899 2%,#fff4 6%,transparent 9% 76%,#fff2 81% 85%,transparent 86% 92%,#06090b88 97%)
 }
-.flow-glass b{font:900 1.15em ui-monospace,monospace;color:#fff;text-shadow:1px 1px 3px #001c1a,0 0 4px #000}
+.flow-glass::after{
+  content:'';position:absolute;inset:0 auto 0 10%;width:14%;
+  background:repeating-linear-gradient(0deg,#f3f8f8 0 1px,transparent 1px var(--step))
+}
+.flow-glass b{
+  font:800 1.15em/1.26 ui-monospace,monospace;color:#fff;width:1.22em;
+  background:#080c0edb;box-shadow:0 0 0 1px #a4acaf77;text-align:center
+}
 .flow-sluice>span{width:29%;font-weight:700}
-.flow-sluice small,.flow-tanks small{font-size:.83em;white-space:nowrap;letter-spacing:0}
+.flow-sluice small,.flow-tanks small{font-size:.83em;white-space:nowrap;letter-spacing:0;color:#e3e7e9}
 .flow-tanks button{border:2px solid;display:grid;grid-template-columns:100%;padding:.17em;gap:.21em}
-.flow-tanks [aria-pressed=true]:not(.primary) .flow-glass{border-color:var(--flame);box-shadow:0 0 6px var(--flame)}
-.flow-tanks [aria-pressed=true] small{color:var(--flame)}
-.flow-lamps b,.flow-ratchet b{
-  background:#272b29;color:#d9dbd2;width:1.85em;border:2px solid #827459;
-  border-radius:50%;box-shadow:inset 0 4px 3px #0009
+.flow-tanks [aria-pressed=true]:not(.primary) .flow-glass{border-color:#ff8c43;box-shadow:0 0 0 1px #ff8c43}
+.flow-tanks [aria-pressed=true] small{color:#ffa469;text-decoration:underline}
+
+/* Läshuvud, lampor och hålband. */
+.flow-lamps b{
+  background:linear-gradient(#252a2e,#191c1e);color:#e4e6e8;width:1.85em;
+  border:1px solid #606970;border-radius:2px;box-shadow:inset 0 -3px #090a0b;
+  padding-block:.45em;position:relative
+}
+.flow-lamps b::before{
+  content:"";position:absolute;inset:9% 20% auto;height:9%;background:#080a0b
 }
 .flow-lamps .on,.flow-rail .on{
-  background:#ffc650;color:#201512;box-shadow:0 0 12px #f6a123;
-  border-color:#ffe6a5;text-decoration:underline
+  background:repeating-linear-gradient(#fff1 0 1px,transparent 1px 3px),#ff8938;color:#190e06;
+  box-shadow:inset 0 0 0 1px #ffba86,0 0 9px #f37e333d;border-color:#ffc294;text-decoration:underline
 }
+.flow-lamps .on::before{background:#ffeddc}
 .flow-lamps{gap:.24em}
-.flow-tape{font-size:1.16em;gap:1em;color:var(--mint)}
+.flow-tape{font-size:1.16em;gap:1em;color:#f2f4f6}
+.flow-tape:not(.tick-picture){
+  background:repeating-linear-gradient(90deg,#656b70 0 4px,transparent 4px 10px) 2px 3px/100% 2px no-repeat,
+    repeating-linear-gradient(90deg,#656b70 0 4px,transparent 4px 10px) 2px calc(100% - 3px)/100% 2px no-repeat,
+    linear-gradient(#1b1e20,#0c0e0f);
+  padding-block:2px
+}
+.flow-tape:not(.tick-picture) b{width:1.45em;text-align:center}
 body[data-view^=tick] main .tick-picture.flow-tape button{font-size:.82em;min-width:72px;padding:.18em}
 .tick-picture.flow-tape{gap:.5em}
-.flow-ratchet b{color:#ffdc95;font:800 1.4em/1.8 ui-monospace,monospace}
-.flow-rail b{flex:1;text-align:center;border-radius:4px;padding-block:.4em}
-.flow-rail{padding:3px;gap:4px;background:linear-gradient(#091818 42%,#507976 43% 55%,#091818 56%)}
+
+/* Tre sifferfönster och en graderad linjär skala. */
+.flow-ratchet{
+  padding-block:4px;background:repeating-linear-gradient(#fff1 0 1px,transparent 1px 3px),#3b4146;
+  box-shadow:inset 0 1px #fff4,inset 0 -2px #101214
+}
+.flow-ratchet b{
+  background:linear-gradient(#080a0b,#24292e 49%,#13171a 50%,#0b0d0e);
+  color:#fafcfd;font:800 1.4em/1.8 ui-monospace,monospace;width:1.75em;
+  border:1px solid #111416;box-shadow:inset 0 2px 3px #000,0 1px #fff5;text-align:center
+}
+.flow-rail b{
+  position:relative;flex:1;text-align:center;border-radius:1px;padding-block:.45em;
+  color:#e1e4e6;background:#171b20
+}
+.flow-rail b::before{
+  content:"";position:absolute;inset:0 0 auto;height:3px;
+  background:repeating-linear-gradient(90deg,#9aa2a7 0 1px,transparent 1px 12.5%)
+}
+.flow-rail b::after{
+  content:"";position:absolute;left:calc(50% - 1px);top:0;width:2px;height:5px;background:#e2e8eb
+}
+.flow-rail .on::after{left:calc(50% - 5px);width:10px;background:#101315;clip-path:polygon(0 0,100% 0,50% 100%)}
+.flow-rail{padding:3px;gap:2px;background:#080a0b}
 @media(prefers-reduced-motion:no-preference){
   .flow-glass i{transition:transform .28s ease-in-out}
-  .flow-tanks [aria-pressed=true] .flow-glass{transform:translateY(-3px) rotate(4deg)}
   .flow-sweep{animation:sweep-line 2.4s linear infinite}
   @keyframes sweep-line{to{transform:translateX(284px)}}
 }
@@ -66,8 +115,9 @@ body[data-view^=tick] main .tick-picture.flow-tape button{font-size:.82em;min-wi
 @media(orientation:landscape) and (max-height:500px){
   .tick-picture.flow-tape{flex-wrap:wrap;gap:.19em}
   .flow-sluice small{font-size:.74em}
-  .flow-scope svg{height:40px}
-  .flow-rail b,.flow-tape b{padding:.12em}
+  .flow-scope svg,.flow-tune svg{height:40px}
+  .flow-rail b,.flow-tape b{padding:.3em .12em .18em}
+  .flow-rail b::after{height:4px}
   main:is([data-module=tune],[data-module=ratchet],[data-module=sluice]) .tick-controls .primary{padding:.32em .16em}
   .flow-glass{height:39px}
 }

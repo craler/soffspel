@@ -2,13 +2,16 @@
 .tick-panel:has(.optic-card) .tick-who{flex-wrap:nowrap}
 .optic-card{
   min-width:0;place-items:center;gap:.45em;
-  color:var(--light);border-radius:.5em
+  color:#e4e6e5;border-radius:.22em
 }
-.optic-card:is(.mirror,.prism,.scope,.grid){
-  background:linear-gradient(150deg,#061719,#162e2e);border:1px solid #758a87;
-  box-shadow:inset 0 3px 6px #000b,0 1px #8cdac233
+.optic-card:is(.mirror,.prism,.scope,.grid,.focus){
+  background:repeating-linear-gradient(#a0b7bc08 0 1px,transparent 1px 3px),
+    linear-gradient(153deg,#344149,#131a1f 53%,#222c32);
+  border:1px solid #0b1014;
+  box-shadow:inset 0 1px #cbd4da52,inset 0 -2px 3px #000a,0 1px #ccc5
 }
 .optic-card :is(b,small){line-height:1.15}
+.optic-card text,.optic-pad text{font-family:ui-monospace,monospace}
 .optic-card svg{display:block;width:100%;height:auto}
 .optic-pad{
   display:grid;grid-template-columns:repeat(var(--keys,4),minmax(0,1fr));gap:.5em;min-width:0
@@ -26,95 +29,115 @@ body[data-view^=tick] main .optic-pad [aria-pressed=true]:not(.primary){
 .optic-pad:is(.mirror,.scope){--keys:5}
 .optic-pad:is(.focus,.prism){--keys:3}
 
-/* Fem matta glödlampor med en stjärna på de som lyser. */
-.optic-card.mirror{grid-template-columns:repeat(5,1fr);padding:.48em .2em;gap:.14em}
-.optic-card.mirror>div{display:grid;justify-items:center;gap:.22em}
+/* Facetterade kontrollampor på en märkt plint. */
+.optic-card.mirror{grid-template-columns:repeat(5,1fr);padding:.6em .2em .35em;gap:.14em}
+.optic-card.mirror>div{display:grid;justify-items:center;gap:.44em;width:100%}
+.optic-card.mirror>div+div{border-left:1px solid #8494a441}
 .optic-card.mirror b,.optic-pad.mirror b{font:800 .95em/1 ui-monospace,monospace}
+.optic-card.mirror b{padding:1px .5em;background:#d3d4c9;color:#0a0c0e;box-shadow:0 1px 2px #000b}
 :is(.optic-card,.optic-pad).mirror i{
   display:grid;place-items:center;width:clamp(29px,5.25svh,47px);aspect-ratio:1;border-radius:50%;
-  border:3px solid #8e877a;box-shadow:0 2px 2px #000b,inset 0 2px 4px #000d;
-  background:radial-gradient(circle at 34% 26%,#586066,#172025 60%,#434540)
+  border:3px solid transparent;box-shadow:0 0 0 2px #0e1114,0 3px 4px #000b,inset 0 2px 4px #000d;
+  --rim:conic-gradient(#d3d9d7,#677279 18%,#33393e 30%,#919da3,#495060 65%,#eef1e8 89%,#d3d9d7) border-box;
+  background:linear-gradient(160deg,#495862,#11181e 60%,#26323a) padding-box,var(--rim)
 }
-:is(.optic-card,.optic-pad).mirror i::before{content:"";width:46%;height:11%;border-radius:1em;background:#b9c1c4}
+:is(.optic-card,.optic-pad).mirror i::before{content:"";width:46%;height:11%;background:#c9d1d4}
 .mirror :is([data-lit="1"],[aria-pressed=true]) i{
-  border-color:#fed98d;background:radial-gradient(#fff9a6,#ffb744 60%,#ee7a29);
-  box-shadow:0 0 .58em #ffa937bf,inset 0 0 3px #ffd176
+  background:repeating-conic-gradient(#ffbd3600 0 6deg,#fff5 7deg 9deg) padding-box,
+    radial-gradient(#fff9a6,#ffb21a 60%,#c0510a) padding-box,var(--rim);
+  box-shadow:0 0 0 2px #291506,0 1px .65em #ff941e9e,inset 0 0 3px #ffef85
 }
 .mirror :is([data-lit="1"],[aria-pressed=true]) i:before{
-  width:82%;height:82%;background:#562608;
+  width:82%;height:82%;background:#241705;
   clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)
 }
 
 /* Skuggorna ligger på en bakbelyst glasskiva. */
 .optic-card.shadow,.optic-card.prism{grid-template-columns:repeat(2,minmax(0,1fr));gap:.34em}
 .optic-card.shadow>div{
-  width:100%;display:flex;align-items:center;color:#121719;
-  background:radial-gradient(#fffbe4,#d2e3cc 78%,#a9b897);
-  box-shadow:0 2px 2px #0008,inset 0 0 4px #274534aa;border-radius:.32em;padding:.24em .2em
+  width:100%;display:flex;align-items:center;color:#101619;
+  background:linear-gradient(#25536d23 1px,transparent 1px) center / 10px 10px,
+    linear-gradient(90deg,#25536d23 1px,transparent 1px) center / 10px 10px,
+    radial-gradient(#fff,#c8d8dc 72%,#95abb5);
+  box-shadow:0 2px 2px #0008,inset 0 0 4px #111f2a99;border-radius:.12em;padding:.44em .15em
 }
-.optic-card.shadow b{padding:0 .2em;font:900 1em/1 ui-monospace,monospace}
+.optic-card.shadow b{padding:.1em .2em;font:900 1em/1 ui-monospace,monospace;background:#0d1920;color:white}
 .optic-card.shadow svg{min-width:0}
 .optic-pad.shadow{--keys:2}
 .optic-pad.shadow button{padding:.1em}
 .optic-pad.shadow svg{
-  width:min(100%,clamp(97px,17svh,134px));color:#ffd37a;
-  filter:drop-shadow(0 2px #784421) drop-shadow(0 1px 1px #000b)
+  width:min(100%,clamp(108px,19svh,136px));color:#f7f5ea;
+  filter:drop-shadow(0 1px 1px #000b)
 }
-.optic-pad.shadow path{stroke:#ffedb9}
-.optic-pad.shadow [aria-pressed=true] svg{color:#fff3b7}
+.optic-pad.shadow [aria-pressed=true] svg{color:#a7ffeb}
 
 /* Två prismor. Samma konturer på tangenterna och i det blandade ljuset. */
-.optic-card.prism{padding:.37em}
+.optic-card.prism{padding:.38em .1em}
 .optic-card.prism>div{
-  display:flex;align-items:center;justify-content:center;gap:.32em;min-width:0
+  display:flex;align-items:center;justify-content:center;gap:.26em;min-width:0
 }
-.optic-card.prism>div>svg{width:clamp(35px,6svh,56px);min-width:0}
+.optic-card.prism b{font:800 1em/1 ui-monospace,monospace}
+.optic-card.prism>div>svg{width:clamp(42px,8svh,62px);min-width:0}
 .optic-card.prism>div>div{display:grid;justify-items:center;gap:.24em}
-.optic-card.prism>div>div svg{width:clamp(43px,7.8svh,65px);filter:drop-shadow(0 0 .25em #b3ffe33d)}
-.optic-card.prism small{font-size:.77em;font-weight:750}
-.optic-pad.prism svg{width:clamp(38px,6svh,54px);filter:drop-shadow(0 1px 2px #0009)}
+.optic-card.prism>div>div svg{width:clamp(48px,8svh,68px);filter:drop-shadow(0 0 .25em #b3ffe33d)}
+.optic-card.prism small{font:750 .8em/1 system-ui,sans-serif}
+.optic-pad.prism svg{width:clamp(41px,6.6svh,54px);filter:drop-shadow(0 1px 2px #0009)}
 .optic-pad.prism [aria-pressed=true] svg{filter:drop-shadow(0 0 4px #c5fffa)}
 .optic-pad.prism small{font-size:.85em;font-weight:800}
 
 /* Oscilloskopet och laserfältet. */
-.optic-card:is(.scope,.grid) svg{max-height:clamp(96px,17svh,144px)}
-.optic-card.scope svg path[fill="none"]{filter:drop-shadow(0 0 3px #15fdb5)}
+.optic-card:is(.scope,.grid){
+  padding:.12em;
+  background:repeating-linear-gradient(#0002 0 1px,transparent 1px 3px),radial-gradient(ellipse,#11312f,#081618 78%);
+  box-shadow:inset 0 0 .55em #000,0 1px #d2e6e75c
+}
+.optic-card:is(.scope,.grid) svg{max-height:clamp(100px,18svh,151px)}
+.optic-trace{filter:drop-shadow(0 0 2px #6fffc395)}
+.optic-card.grid svg>.optic-trace{filter:drop-shadow(0 0 2px #ffac33ba)}
 .optic-pad.scope button{justify-content:flex-end;gap:.45em;padding:.5em .12em}
 .optic-pad.scope i{
   display:block;width:52%;height:calc(var(--level) * .46em);
-  background:linear-gradient(var(--mint) 76%,transparent 76%) 0 0 / 100% .46em;
-  filter:drop-shadow(0 0 2px #4bd7a571)
+  background:linear-gradient(#91ffdc 20%,#42dca9 72%,#0a1114 73%) 0 0 / 100% .46em;
+  box-shadow:0 0 0 2px #151c1d,0 1px 3px #0007
 }
-.optic-card.grid path[stroke-width="4"]{filter:drop-shadow(0 0 3px #afffeb94)}
 .optic-pad.grid button{font:800 1.28em/1 ui-monospace,monospace}
 
 /* En perforerad filmremsa med fyra rutor. */
 .optic-card.film{
   position:relative;grid-template-columns:repeat(4,1fr);gap:4px;
-  padding:.65em .24em;background:#161211;border-radius:.1em;
+  padding:.68em .34em;background:linear-gradient(165deg,#070807,#323536 25%,#101315 68%);border-radius:.1em;
   box-shadow:0 2px 4px #0009
 }
 .optic-card.film::before,.optic-card.film::after{
   content:"";position:absolute;inset:3px 4px auto;
-  background:repeating-linear-gradient(90deg,#6e928e 0 6px,transparent 6px 12px);height:4px
+  background:repeating-linear-gradient(90deg,#aeb3a4 0 6px,transparent 6px 12px);height:4px
 }
 .optic-card.film::after{top:auto;bottom:3px}
 .optic-card.film>div{
-  width:100%;height:clamp(47px,9svh,72px);position:relative;
-  display:grid;place-items:center;color:#2b1d0e;background:radial-gradient(#fff1ab,#d79a45);
-  box-shadow:inset 0 0 5px #311b08ae
+  width:100%;height:clamp(54px,9.5svh,78px);position:relative;
+  display:grid;place-items:center;color:#0e1518;
+  background:repeating-linear-gradient(90deg,#00000008 0 1px,transparent 1px 4px),
+    linear-gradient(110deg,transparent 43%,#fff5 44%,transparent 45%),radial-gradient(#eeeee4,#adbaaf);
+  box-shadow:inset 0 0 6px #0910109c
 }
-.optic-card.film b{position:absolute;left:4%;top:3%;font:900 .66em/1 ui-monospace,monospace}
-.optic-card.film svg{width:69%;max-height:82%}
-.optic-card.film span{font-size:1.65em;font-weight:900}
+.optic-card.film b{position:absolute;left:3%;top:4%;font:900 .76em/1 ui-monospace,monospace}
+.optic-card.film svg{width:68%;max-height:79%}
+.optic-card.film span{font:900 1.8em/1 ui-monospace,monospace}
+.optic-card.film>div:has(span){background:repeating-linear-gradient(135deg,#15191a 0 4px,#262828 4px 8px);color:#ffc650}
 .optic-pad.film button{padding:.18em}
 .optic-pad.film svg{width:clamp(32px,5.4svh,48px)}
-.optic-card.focus svg{width:clamp(104px,19svh,162px);filter:drop-shadow(0 2px 3px #0009)}
+.optic-card.focus{
+  padding:.25em;background:
+    linear-gradient(#87929466,#87929466) center / 80% 1px no-repeat,
+    repeating-linear-gradient(90deg,#8c979e 0 1px,transparent 1px 5px) center / 80% 5px no-repeat,
+    linear-gradient(150deg,#26313a,#11161a)
+}
+.optic-card.focus svg{width:clamp(112px,20svh,165px);filter:drop-shadow(0 2px 3px #000b)}
 .optic-pad.focus button{padding:.12em}
 .optic-pad.focus b{
   display:grid;place-items:center;width:clamp(31px,5svh,42px);aspect-ratio:1;border-radius:50%;
-  font:900 1.18em/1 ui-monospace,monospace;color:#ffe4ae;
-  background:#26231e;border:2px solid #c69d60;box-shadow:0 2px 2px #101213,inset 0 2px 3px #000b
+  font:900 1.18em/1 ui-monospace,monospace;color:#f0f3f4;
+  background:#191f23;border:2px solid #869299;box-shadow:0 2px 2px #101213,inset 0 2px 3px #000b
 }
 .optic-pad.focus [aria-pressed=true] b{
   color:#261d14;background:linear-gradient(140deg,#fff1bc,#ffc064);border-color:#ffe19e
@@ -126,6 +149,7 @@ body[data-view^=tick] main .optic-pad [aria-pressed=true]:not(.primary){
   .tick-panel:has(.optic-card) .tick-controls{gap:.46em}
   .optic-pad{gap:.4em}
   .optic-pad:is(.focus,.grid) button{padding:0}
+  .optic-card.focus svg{width:104px}
 }
 @media(orientation:landscape) and (max-height:500px){
   .optic-card:is(.shadow,.prism){grid-template-columns:minmax(0,1fr)}
@@ -142,6 +166,7 @@ body[data-view^=tick] main .optic-pad [aria-pressed=true]:not(.primary){
 }
 @media(orientation:landscape) and (max-width:710px) and (max-height:500px){
   .optic-card.scope text{transform-box:fill-box;transform-origin:center;transform:scaleX(1.42)}
+  .optic-card.grid text{transform-box:fill-box;transform-origin:center;transform:scale(1.28)}
 }
 @media(prefers-reduced-motion:no-preference){
   .optic-pad.prism [aria-pressed=true] svg,.optic-pad.mirror [aria-pressed=true] i{
