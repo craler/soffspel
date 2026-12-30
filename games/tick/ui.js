@@ -238,7 +238,7 @@ const TickUI = (() => {
   }
   function television(s) {
     const t = s.tick, playing = t.status==='playing'
-    if(t.status==='lost' && $('.tick-heaven')) return
+    if(bomb && t.status==='lost' && $('.tick-heaven')) return
     if (!bomb) {
       page('tick-tv',`<section class="tick-stage">
         ${props(t)}

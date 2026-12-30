@@ -488,7 +488,7 @@ body[data-look] .roster .start{margin-top:.9em}
 
 /* Efter den sista tryckvågen byter rummet scen, inte rumskod. */
 body:has(.tick-heaven){overflow:clip}
-body[data-look]:has(.tick-heaven) header{position:relative;z-index:5}
+body[data-look]:has(.tick-heaven) header{z-index:5}
 body[data-look]:has(.tick-heaven) #roomcode{color:#ffdc8c}
 body .tick-heaven{
   position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;
