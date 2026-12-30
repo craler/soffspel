@@ -15,7 +15,8 @@ const modules=['timers','radar','pairs','signal','switches','safe','route',
   'pressure','gears','punch','fuses','radio',
   'mirror','shadow','prism','scope','film','grid','focus',
   'balance','bolts','rings','coolant','belts','lockpick','springs',
-  'pulse','relay','binary','antenna','patch','stamp','echo']
+  'pulse','relay','binary','antenna','patch','stamp','echo',
+  'cascade','rotor','slider','trace','maze','crane','rover','sonar','tune','sluice','tape','ratchet']
 const cardLength={signal:3,route:5,pressure:2,gears:3}
 const answerLength={switches:4,signal:3,safe:3,route:5,gears:3,fuses:4,radio:2}
 const ids=n=>Array.from({length:n},(_,i)=>i)
@@ -59,7 +60,7 @@ function setup(n=3){
 }
 
 test('Samma klassiska skript och spelregler i webbläsaren som på servern',async()=>{
-  const source=(await Promise.all(['optics','mechanics','signals','game'].map(file=>
+  const source=(await Promise.all(['optics','mechanics','signals','circuits','navigation','flow','game'].map(file=>
     readFile(new URL('../games/tick/'+file+'.js',import.meta.url),'utf8')))).join('\n;\n')
   const local=runInNewContext(source+'\nTickGame')
   assert.deepEqual(Object.keys(local),Object.keys(TickGame))
@@ -228,7 +229,7 @@ test('Bara värden startar och avbryter, bara mobilerna löser låsen',()=>{
 })
 
 function checkBomb(tick,n){
-  assert.ok([0,1,2,3].includes(tick.model))
+  assert.ok([0,1,2,3,4].includes(tick.model))
   assert.ok(Number.isInteger(tick.seed)&&tick.seed>=0&&tick.seed<=65535)
   assert.equal(tick.colors.length,n)
   assert.equal(new Set(tick.colors).size,n)
@@ -250,7 +251,7 @@ test('TV-ledtrådarna är privata för värden och kartan är omblandad även n�
   const {act,start,phone}=setup(8)
   const {tick}=start()
   checkBomb(tick,8)
-  assert.equal(tick.model,3)
+  assert.equal(tick.model,4)
   assert.equal(tick.roomHints.serial,'012')
   assert.equal(tick.roomHints.wall,'9')
   assert.equal(tick.seed,65535)
@@ -264,7 +265,7 @@ test('TV-ledtrådarna är privata för värden och kartan är omblandad även n�
 test('Modell och trio varierar även när värden startar om och slumpen är konstant',t=>{
   t.mock.method(Math,'random',()=>0.5)
   assert.deepEqual(TickGame.palette,palette)
-  assert.deepEqual(TickGame.models,['Klassikern','Kassaskåpet','Reaktorn','Väckarklockan'])
+  assert.deepEqual(TickGame.models,['Gjutjärnet','Fältväskan','Tryckkärlet','Kronometern','Dynamiten'])
   const {act,start}=setup(8)
   const a=start().tick
   act('reset')
@@ -278,19 +279,22 @@ test('Modell och trio varierar även när värden startar om och slumpen är kon
   assert.notDeepEqual(sorted(c.modules),sorted(a.modules))
 })
 
-test('Ingen gåta upprepas på elva rundor, även när värden byter spel däremellan',t=>{
+test('Ingen gåta upprepas på femton rundor, även när värden byter spel däremellan',t=>{
   const roll=seeded(t)
   assert.deepEqual(sorted(TickGame.challenges),sorted(modules))
-  assert.equal(new Set(modules).size,33)
+  assert.equal(new Set(modules).size,45)
+  const minigames=new Set(TickGame.groups.slice(3).flat())
+  assert.equal(minigames.size,12)
   const {act,start}=setup(4)
   const models=new Set()
   let previous
   for(let deck=0;deck<5;deck++){
     const seen=[]
-    for(let i=0;i<11;i++){
+    for(let i=0;i<15;i++){
       const {tick}=start()
       roll.mock.resetCalls()
       checkBomb(tick,4)
+      assert.equal(tick.modules.filter(id=>minigames.has(id)).length,i%5===4?0:1)
       assert.ok(!('remaining' in tick))
       if(previous){
         assert.notEqual(tick.model,previous.model)
@@ -304,7 +308,135 @@ test('Ingen gåta upprepas på elva rundor, även när värden byter spel därem
     }
     assert.deepEqual(sorted(seen),sorted(modules))
   }
-  assert.equal(models.size,4)
+  assert.equal(models.size,5)
+})
+
+const levels=[{seconds:240,penalty:3},{seconds:180,penalty:5},{seconds:150,penalty:7},{seconds:120,penalty:10},{seconds:105,penalty:12}]
+test('Nivån låser modellen och starttiden för alla gruppstorlekar',()=>{
+  assert.deepEqual(TickGame.levels,levels)
+  assert.equal(TickGame.levels.length,TickGame.models.length)
+  for(const [model,{seconds}] of levels.entries()) for(let n=2;n<=8;n++){
+    const level=model+1,ms=(seconds+(n>4?30:0))*1000
+    const g=TickGame.start(n,1234,{model},level)
+    const tv=TickGame.view(g,-1,1234)
+    checkBomb(tv,n)
+    assert.equal(tv.model,model)
+    assert.equal(tv.level,level)
+    assert.equal(tv.remainingMs,ms)
+    const mobile=TickGame.view(g,n-1,1234+ms-1)
+    assert.equal(mobile.level,level)
+    assert.equal(mobile.model,model)
+    assert.equal(mobile.remainingMs,1)
+    assert.ok(!('roomHints' in mobile))
+    assert.equal(TickGame.view(g,-1,1234+ms).status,'lost')
+    assert.equal(TickGame.view(g,0,1234+ms).level,level)
+  }
+})
+
+test('Bara värden väljer nivå i aktuell lobby. Felaktiga val får inte starta något spel',()=>{
+  const {act,room,keys}=setup(3)
+  const lobby=act('poll')
+  const chosen={game:'tick',level:4}
+  assert.throws(()=>act('start',keys[1],chosen))
+  for(const level of [0,-1,6,1.5,'1',null,true,{},[2],NaN,Infinity]){
+    assert.throws(()=>TickGame.start(3,0,undefined,level))
+    assert.throws(()=>act('start',room.host,{game:'tick',level}))
+  }
+  for(const invalid of [{game:'tick'},{level:1},{game:'felskrivet',level:3},null,'tick4'])
+    assert.throws(()=>act('start',room.host,invalid))
+  assert.equal(room.previousTick,undefined)
+  assert.deepEqual(act('poll'),lobby)
+  const before=act('start',room.host,{...chosen,model:0,seconds:999,penalty:0})
+  assert.equal(before.tick.model,3)
+  assert.equal(before.tick.remainingMs,120000)
+  assert.throws(()=>act('start',room.host,{game:'tick',level:1}))
+  assert.deepEqual(act('poll'),before)
+  const reset=act('reset')
+  assert.throws(()=>act('start',room.host,chosen,lobby.version),/ändrats/)
+  assert.deepEqual(act('poll'),reset)
+  const again=act('start',room.host,chosen)
+  assert.equal(again.tick.model,3)
+  assert.throws(()=>act('tick',keys[0],{choice:0,attempt:0},before.version),/ändrats/)
+  assert.deepEqual(act('poll'),again)
+})
+
+test('Blandat och nivåerna använder samma lek utan att ärva varandras tidsregler',t=>{
+  seeded(t)
+  const {act,room,start}=setup(6)
+  const seen=[]
+  let previous
+  for(const level of [1,1,0,2,3,4,0,4,0,1,0,5,3,2,5]){
+    const {tick}=level?act('start',room.host,{game:'tick',level}):start()
+    if(level) assert.equal(tick.model,level-1)
+    else {
+      assert.ok(!('level' in tick))
+      assert.notEqual(tick.model,previous.model)
+    }
+    assert.equal(tick.remainingMs,((levels[level-1]?.seconds??180)+30)*1000)
+    assert.equal(tick.modules[3],'wires')
+    seen.push(...tick.modules.slice(0,3))
+    previous=tick
+    act('reset')
+  }
+  assert.deepEqual(sorted(seen),sorted(modules))
+})
+
+test('Direktträning med Lo kan köra en hel runda på var och en av de fem nivåerna',t=>{
+  seeded(t)
+  let previous
+  for(const [model,{seconds}] of levels.entries()){
+    const level=model+1
+    const g=TickGame.start(2,0,previous,level)
+    const tv=TickGame.view(g,-1,0)
+    assert.equal(tv.model,model)
+    assert.equal(tv.remainingMs,seconds*1000)
+    for(let stage=0;stage<4;stage++){
+      // I övningen svarar Lo först, utom vid sista klippet.
+      for(const i of stage===3?[0,1]:[1,0]){
+        const player=TickGame.view(g,i,stage)
+        const partner=TickGame.view(g,player.source,stage)
+        assert.equal(player.level,level)
+        assert.equal(player.stage,stage)
+        const choice=TickGame.solve(tv.modules[stage],player.question,partner.clue,tv.roomHints)
+        TickGame.answer(g,i,{attempt:0,choice},stage)
+      }
+    }
+    assert.equal(g.status,'won')
+    assert.equal(g.mistakes,0)
+    previous={model,modules:g.modules,remaining:g.remaining}
+  }
+})
+
+for(const [model,{seconds,penalty}] of levels.entries())
+test('Nivå '+(model+1)+' behåller straff, uppdrag och tid vid återanslutning och vinst',t=>{
+  seeded(t)
+  const n=model+2,level=model+1
+  const {act,room,answer,solution,advance,phone}=setup(n)
+  act('start',room.host,{game:'tick',level})
+  for(let stage=0;stage<3;stage++) for(const i of ids(n)) answer(i,solution(i))
+  const right=solution(0),wrong=(right+1)%n
+  const miss=answer(0,wrong).tick
+  assert.equal(miss.remainingMs,(seconds+(n>4?30:0)-penalty)*1000)
+  assert.throws(()=>answer(0,wrong))
+  room.g=JSON.parse(JSON.stringify(room.g))
+  advance(16000)
+  assert.ok(act('poll').online.every(online=>!online))
+  const reconnected=phone(0)
+  assert.deepEqual(reconnected,{...miss,remainingMs:miss.remainingMs-16000,retryMs:0})
+  assert.equal(reconnected.level,level)
+  assert.equal(solution(0),right)
+  assert.throws(()=>answer(0,wrong))
+  const second=answer(0,wrong,1).tick
+  assert.equal(second.mistakes,2)
+  assert.equal(second.remainingMs,reconnected.remainingMs-penalty*1000)
+  advance(1000)
+  answer(0,right,2)
+  for(let i=1;i<n;i++) answer(i,solution(i))
+  const winner=act('poll').tick
+  assert.equal(winner.status,'won')
+  assert.equal(winner.remainingMs,second.remainingMs-1000)
+  assert.equal(winner.level,level)
+  assert.equal(phone(0).level,level)
 })
 
 function checkPuzzle(module,clue,question,n){
@@ -376,7 +508,7 @@ for(let n=2;n<=8;n++) test(`Alla ${n} spelare behöver varandras ledtrådar i va
   const played=new Set()
   const roll=seeded(t,n)
   const {keys,act,start,phone,answer,advance}=setup(n)
-  for(let run=0;run<11;run++){
+  for(let run=0;run<15;run++){
     if(run) act('reset')
     const initial=start()
     roll.mock.resetCalls()
@@ -568,6 +700,127 @@ test('Kodlåset kräver både bilden och två ledtrådar från rummet i rätt or
   assert.deepEqual(answer(0,correct,3).tick.ready,[0])
 })
 
+test('På nivå 3 och 4 kan lappen leda åt båda håll med varv från sista till första och tillbaka',t=>{
+  const roll=seeded(t)
+  for(let n=2;n<=8;n++) for(const level of [3,4,5]){
+    const directions=new Set()
+    let equal=false
+    for(let i=0;i<300;i++){
+      const {roomHints}=TickGame.start(n,0,undefined,level)
+      roll.mock.resetCalls()
+      const {shift,cables,serial,wall}=roomHints
+      directions.add(shift)
+      assert.equal(new Set(serial).size,3)
+      if(level===3) assert.equal(Math.abs(shift),1)
+      else {
+        const steps=Number(wall)
+        assert.ok(steps>=1&&steps<n)
+        if(serial[2]===wall) equal=true
+        assert.equal(shift,Number(serial[2])>steps?steps:-steps)
+      }
+      const ring=ids(n)
+      for(let j=0;j<Math.abs(shift);j++){
+        if(shift>0) ring.push(ring.shift())
+        else ring.unshift(ring.pop())
+      }
+      for(const j of ids(n)){
+        const question='Vilken bokstav hör till '+wireWords[j]+'?'
+        assert.equal(TickGame.solve('wires',question,wires.slice(0,n),roomHints),ring[cables[j]])
+      }
+      if(directions.size===(level===3?2:2*(n-1))&&(level===3||equal)) break
+    }
+    assert.equal(directions.size,level===3?2:2*(n-1))
+    if(level>=4) assert.ok(equal)
+  }
+})
+
+test('Varje mobil äger en enda sladd, även med förskjutning och efter återanslutning',t=>{
+  const roll=seeded(t)
+  for(let n=2;n<=8;n++) for(const level of [undefined,1,2,3,4,5]){
+    const {room,keys,answer,solution,advance,act,phone}=setup(n)
+    const {tick}=act('start',room.host,level?{game:'tick',level}:'tick')
+    const {cables,shift}=tick.roomHints
+    assert.equal('shift' in tick.roomHints,level>=3)
+    for(let stage=0;stage<3;stage++) for(const i of ids(n)) answer(i,solution(i))
+    const {version}=room
+    assert.deepEqual(act('poll').tick.roomHints,tick.roomHints)
+    const before=ids(n).map(phone)
+    const answers=ids(n).map(solution)
+    assert.deepEqual(sorted(answers),ids(n))
+    for(const [i,p] of before.entries()){
+      assert.equal(p.modules[p.stage],'wires')
+      for(const secret of ['shift','cables','serial','wall','roomHints','answer','solution'])
+        assert.equal(secret in p,false)
+      const mark=wireWords.findIndex(word=>p.question.endsWith(word+'?'))
+      const number=cables[before[p.source].clue.indexOf(wires[mark])]
+      if(level>=3) assert.notEqual(answers[i],number)
+      assert.equal(answers[i],(n+number+(shift??0))%n)
+    }
+    if(!(level>=4)) assert.throws(()=>act('inspect',keys[0]))
+    if(level>=3){
+      const wrong=(answers[0]-shift+n)%n
+      const miss=answer(0,wrong).tick
+      assert.equal(miss.mistakes,1)
+      assert.deepEqual(miss.cut,[])
+      room.g=JSON.parse(JSON.stringify(room.g))
+      assert.deepEqual(act('poll').tick.roomHints,tick.roomHints)
+      assert.deepEqual(phone(0),miss)
+      advance(1000)
+    }
+    for(const i of ids(n)){
+      const result=answer(i,answers[i],i===0&&level>=3?1:0,version)
+      assert.deepEqual(result.tick.cut,answers.slice(0,i+1))
+      if(i+1<n) assert.throws(()=>answer(i+1,answers[i]),/redan klippt/)
+    }
+    const won=act('poll')
+    assert.equal(won.tick.status,'won')
+    assert.equal(won.version,version+1)
+    assert.equal(won.tick.mistakes,level>=3?1:0)
+    assert.throws(()=>act('inspect',keys[0]))
+    roll.mock.resetCalls()
+  }
+})
+
+test('Varje mobil får vända på nytt i nivå 4-finalen efter kodlåset i samma runda',t=>{
+  seeded(t)
+  const {room,keys,act,phone,solution,answer}=setup(3)
+  for(let i=0;i<15;i++){
+    const {tick}=act('start',room.host,{game:'tick',level:4})
+    if(tick.modules.includes('safe')) break
+    act('reset')
+  }
+  const inspect=(i,version)=>act('inspect',keys[i],undefined,version)
+  let safeVersion
+  for(let step=0;step<3;step++){
+    const {tick,version}=act('poll')
+    if(tick.modules[step]==='safe'){
+      safeVersion=version
+      assert.equal(inspect(0).tick.inspected,true)
+      assert.equal(act('poll').tick.inspections,1)
+    }else assert.throws(()=>inspect(0))
+    for(const i of ids(3)) answer(i,solution(i))
+  }
+  assert.ok(safeVersion)
+  const initial=act('poll')
+  assert.equal(TickGame.canInspect(initial.tick),true)
+  assert.equal('inspections' in initial.tick,false)
+  assert.equal('inspected' in phone(0),false)
+  assert.throws(()=>inspect(0,safeVersion),/ändrats/)
+  assert.throws(()=>act('inspect',room.host))
+  for(const i of ids(3)){
+    const before=phone(i)
+    const after=inspect(i)
+    assert.deepEqual(after.tick,{...before,inspected:true})
+    assert.deepEqual(inspect(i),after)
+    assert.equal('roomHints' in after.tick,false)
+    assert.equal('inspections' in after.tick,false)
+    assert.deepEqual(act('poll'),{...initial,tick:{...initial.tick,inspections:i+1}})
+  }
+  for(const i of ids(3)) answer(i,solution(i))
+  assert.equal(TickGame.canInspect(phone(0)),false)
+  assert.equal('inspections' in act('poll').tick,false)
+})
+
 test('Fel kabel förblir hel. En kapad kabel kan inte ge fler poäng eller straff',()=>{
   const {room,keys,start,solution,answer,phone,advance,act}=setup(4)
   start()
@@ -691,11 +944,13 @@ test('Samma platser mellan spelen, sena eller felriktade svar påverkar ingen ny
 test('Varje moment kan övas lokalt utan att ett TV-rum eller andra spelare behövs',()=>{
   assert.throws(()=>TickGame.exercise('okänt'))
   for(const id of [...modules,'wires']){
-    for(const model of [0,1,2,3]){
+    for(const model of [0,1,2,3,4]){
       const g=TickGame.exercise(id,model,1234)
       const tv=TickGame.view(g,-1,1234)
       assert.deepEqual(tv.modules,[id])
       assert.equal(tv.model,model)
+      assert.ok(!('level' in tv))
+      assert.equal(tv.remainingMs,180000)
       const selections=[]
       for(let i=0;i<g.order.length;i++){
         const t=TickGame.view(g,i,1234)

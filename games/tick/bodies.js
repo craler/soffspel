@@ -3,13 +3,80 @@
 const turn = Math.PI * 2
 
 export function buildBody(kit, state) {
-  return [classic, safe, reactor, alarm][state.model](kit, state.seed)
+  return [iron, fieldCase, vessel, chronometer, dynamite][state.model](kit, state.seed)
 }
 
-function classic(kit, seed) {
+const travel = (stage, n) => Math.min(1, Math.max(0, stage - n))
+
+// Slagna nitar, en emaljerad typskylt och gallret förekommer på flera modeller.
+// Inga tal på typskylten som kan förväxlas med den gemensamma serienummerplåten.
+function stud({T, group, cylinder, mesh, nickel, black}, parent, x, y, z, size = .05) {
+  const bolt = group(parent, x, y, z)
+  bolt.rotation.x = Math.PI / 2
+  cylinder(bolt, size*1.3, .012, 0, black, 16)
+  cylinder(bolt, size, .027, .013, nickel, 8)
+  mesh(bolt, new T.BoxGeometry(size*1.46, .007, size*.24), black, 0, .027).rotation.y = .52
+}
+
+function badge({T, group, mesh, plate, canvas, texture, brass}, parent, y, z, title) {
+  const holder = group(parent, 0, y, z)
+  if (z < 0) holder.rotation.y = Math.PI
+  const face = canvas(512, 96)
+  const c = face.getContext('2d')
+  c.fillStyle = '#262421'
+  c.fillRect(0, 0, 512, 96)
+  c.fillStyle = c.strokeStyle = '#debf89'
+  c.lineWidth = 3
+  c.strokeRect(7, 7, 498, 82)
+  c.font = 'bold 53px Arial, sans-serif'
+  c.textAlign = 'center'
+  c.fillText(title.toUpperCase(), 256, 66, 394)
+  for (const x of [30, 482]) {
+    c.beginPath()
+    c.arc(x, 48, 9, 0, turn)
+    c.fill()
+  }
+  c.fillStyle = '#171610a6'
+  for (let i=0;i<650;i++) c.fillRect((i*i*113)%509,(i*71)%95,i%23?3:26,1.6)
+  plate(holder, .81, .152, .013, .113, .01, -.121, brass)
+  mesh(holder, new T.PlaneGeometry(.795,.148), new T.MeshBasicMaterial({map:texture(face)}), 0,0,.005)
+}
+
+function gauze({T, canvas, texture}, across, high) {
+  const cloth = canvas(64,64)
+  const ctx = cloth.getContext('2d')
+  for (const [width,color] of [[16,'#292824'],[10,'#735e43'],[4,'#ad9878']]) {
+    ctx.strokeStyle = color
+    ctx.lineWidth = width
+    ctx.beginPath()
+    for (let i=-1;i<=1;i++) {
+      ctx.moveTo(64*i,0); ctx.lineTo(64*i+64,64)
+      ctx.moveTo(64*i,64); ctx.lineTo(64*i+64,0)
+    }
+    ctx.stroke()
+  }
+  const map = texture(cloth)
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.repeat.set(across,high)
+  return new T.MeshStandardMaterial({map,metalness:.52,roughness:.62,side:T.DoubleSide,alphaTest:.45})
+}
+
+// Ett ledat spärrbleck för vart och ett av de två första låsen.
+function catchArm(kit, parent, x, y, z, finish) {
+  const {group, plate, black, brass} = kit
+  const lever = group(parent, x, y, z)
+  const stem = group(lever, 0, -.092)
+  plate(stem,.109,.316,.035,.043,.012,0,black)
+  plate(stem,.088,.296,.024,.024,.009,.048,finish)
+  plate(group(lever,0,-.184),.119,.047,.015,.029,.008,.075,brass)
+  stud(kit,lever,0,0,.082,.038)
+  return lever
+}
+
+function iron(kit, seed) {
   const {T, node, material, mesh, group, cylinder, ring, flare, canvas, texture, wickLength, repeat,
-    brass, copper, black, steel, nickel} = kit
-  const shell = material([0x48494a, 0x484642, 0x40464e][seed % 3], .86, .67, .0037)
+    brass, copper, black, steel, nickel, contact} = kit
+  const shell = material([0x3e4242, 0x443f38, 0x41444a][seed % 3], .9, .65, .0065)
   // Baka in de mjuka kontaktskuggorna en gång utan extra renderingspass.
   const sphere = new T.SphereGeometry(1, 112, 80)
   const colors = []
@@ -26,23 +93,61 @@ function classic(kit, seed) {
   sphere.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   shell.vertexColors = true
   mesh(node, sphere, shell)
+  const oxide = material(0x72583e, .75, .68, .003)
+  const red = material(0xab4226,.79,.34,.0027)
+  // En bred gummisula tar upp tyngden. Den runda kroppen vilar i en fläns.
+  contact(0,0,1.74,1.74)
+  cylinder(node,.605,.083,-1.0145,black)
+  cylinder(node,.641,.084,-.943,steel)
+  ring(node,.632,.021,-.976,nickel)
+  ring(node,.645,.028,-.906,oxide)
+  cylinder(node,.554,.123,-.835,black)
+  repeat(node,24,(arm,i)=>{arm.rotation.y=i*turn/24},arm=>{
+    mesh(arm,new T.BoxGeometry(.061,.083,.061),oxide,0,-.94,.628)
+  })
+  badge(kit,node,-.596,-.863,'Gjutjärnet')
 
   // Höljet med falsar och nitar.
-  for (const y of [-.72, .62]) {
+  for (const y of [-.67, .62]) {
     const radius = Math.sqrt(1 - y * y)
     ring(node, radius - .002, .015, y, black)
     ring(node, radius - .01, .008, y + Math.sign(y) * .016, steel)
   }
-  for (const side of [-1, 1]) {
-    for (const y of [.704, -.81]) {
-      const pivot = group(node)
-      pivot.rotation.order = 'YXZ'
-      pivot.rotation.y = side * 1.16
-      pivot.rotation.x = -Math.asin(y)
-      const rivet = mesh(pivot, new T.SphereGeometry(.041, 16, 8), nickel, 0, 0, 1)
-      rivet.scale.z = .55
+  repeat(node,14,(pivot,i)=>{
+    pivot.rotation.order = 'YXZ'
+    pivot.rotation.y = (.5+i)*turn/14
+    pivot.rotation.x = -.619
+  }, pivot=>stud(kit,pivot,0,0,.99,.034))
+  // Två skydd över de fiktiva trummorna glider isär när det tredje låset öppnas.
+  const windows = [-1,1].map(side=>{
+    const port = group(node,side*.934,-.082,.166)
+    port.rotation.y = side*1.09
+    const hub = group(port)
+    hub.rotation.x = Math.PI/2
+    cylinder(hub,.421,.124,0,black)
+    ring(hub,.391,.038,.058,oxide)
+    ring(hub,.328,.017,.071,nickel)
+    const core = material(0xac4624,.6,.44)
+    cylinder(hub,.3,.087,.033,core)
+    ring(hub,.209,.029,.086,brass)
+    cylinder(hub,.122,.057,.091,black)
+    mesh(port,new T.CircleGeometry(.319,48),gauze(kit,7,7),0,0,.13)
+    for (const y of [-.157,.157])
+      mesh(port,new T.BoxGeometry(.423,.031,.042),nickel,side*.283,y,.126)
+    const hatch = group(port,-side*.009,0,.153)
+    hatch.rotation.x = Math.PI/2
+    cylinder(hatch,.325,.061,0,steel)
+    ring(hatch,.304,.016,.026,oxide)
+    const cap = group(port,0,0,.187)
+    const arm = catchArm(kit,cap,0,.09,0,red)
+    return (stage)=>{
+      const open = travel(stage,2)
+      arm.rotation.z = -side*travel(stage,side<0?0:1)*1.8
+      cap.position.x = hatch.position.x = side*(.289*open+.106*travel(stage,3))
+      core.emissive.set(stage>=4?0x328c69:0xbf5024)
+      core.emissiveIntensity = open*.52
     }
-  }
+  })
 
   // Mässingskragen sitter på sned. Tre olikfärgade trådar slingrar sig runt en kurva.
   const top = group(node)
@@ -60,7 +165,7 @@ function classic(kit, seed) {
   ring(top, .111, .018, 1.193, nickel)
 
   const v = (x, y, z = 0) => new T.Vector3(x, y, z)
-  const arc = new T.CubicBezierCurve3(v(0, 1.16), v(-.02, 1.64), v(.39, 1.325 + Math.sin(seed * 1.21) * .045, .05), v(.6 + .04 * Math.cos(seed), 1.56, .06))
+  const arc = new T.CubicBezierCurve3(v(0, 1.16), v(-.02, 1.57), v(.35, 1.258 + Math.sin(seed * 1.21) * .032, .05), v(.55 + .032 * Math.cos(seed), 1.43, .06))
   const threads = [material(0xd0a76e, 1, .03, .003), material(0xc3ac88, 1, .02, .003), material(0x976f48, 1, .04, .003)]
   const sections = 160, sides = 8
   const wick = threads.map((thread, index) => {
@@ -97,19 +202,20 @@ function classic(kit, seed) {
   flash.generateMipmaps = false
   flash.minFilter = T.LinearFilter
   const sparks = new T.Sprite(new T.SpriteMaterial({map: flash, depthWrite: false}))
-  sparks.scale.setScalar(.69)
+  sparks.scale.setScalar(.54)
   fire.add(sparks)
   const flame = new T.PointLight(0xff952c, 1.5, 1.2)
   fire.add(flame)
 
-  return ({seconds, playing, dt, pulse, time}) => {
+  return ({seconds, playing, dt, time, stage}) => {
+    windows.forEach(open=>open(stage))
     flame.visible = sparks.visible = playing
     // Minska ritlängden på alla tre trådarna. Gnistan följer den sista biten.
     const length = wickLength(seconds - (playing ? dt : 0))
     for (const part of wick) part.geometry.setDrawRange(0, 6 * sides * Math.floor(sections * length))
     fibers.geometry.setDrawRange(0, 2 * Math.floor(hairs.length / 2 * length))
     arc.getPointAt(length, fire.position)
-    flame.intensity = .56 + pulse * .18 + .105 * Math.sin(time * 23)
+    flame.intensity = .57
     if (playing) {
       sparks.position.set(-.12 * Math.sin(node.rotation.y), 0, .12 * Math.cos(node.rotation.y))
       const ctx = spark.getContext('2d')
@@ -123,7 +229,7 @@ function classic(kit, seed) {
 // Svarvad låsratt med ett eget graderat hjul bakom systemlampan.
 function lockWheel(kit, seed) {
   const {T, node, group, cylinder, ring, brass, black, nickel, mesh, canvas, texture} = kit
-  const mount = group(node, 0, .731, .606)
+  const mount = group(node, 0, .731, .747)
   mount.rotation.x = Math.PI / 2
   kit.loose.push({part: mount, x: -.983, y: -1.02, rx: 1.19, rz: -.53})
   cylinder(mount, .242, .068, .04, black)
@@ -151,27 +257,28 @@ function lockWheel(kit, seed) {
   point.rotation.x = Math.PI / 2
   mesh(mount, new T.BoxGeometry(.061, .138, .046), black, 0, .061, -.226)
   const start = seed % 50 * turn / 50
-  return ({time, playing, progress, seconds}) => {
-    dial.rotation.y = start + progress * Math.PI + (playing ? Math.sin(time * .82) * .44 : seconds * .04)
-  }
+  return stage => { dial.rotation.y = start + stage * Math.PI/2 }
 }
 
-function footShadow({T, node, shadow}, x, y, z) {
-  const spot = new T.Sprite(new T.SpriteMaterial({map: shadow, transparent: true, depthWrite: false}))
-  spot.position.set(x, y, z)
-  spot.scale.set(.51, .109, 1)
-  node.add(spot)
-}
-
-function safe(kit, seed) {
-  const {T, node, group, cylinder, ring, plate, mesh, material, brass, copper, black, steel, nickel} = kit
-  const paint = material([0x28616a, 0x7d3123, 0x45513f, 0x394751][seed % 4], .71, .31)
-  const rail = material(0x9b7855, .61, .73)
+function fieldCase(kit, seed) {
+  const {T, node, group, cylinder, ring, plate, mesh, material, brass, copper, black, steel, nickel, repeat, contact} = kit
+  const paint = material([0x666d4e, 0x464d42, 0x686044, 0x405655][seed % 4], .89, .34, .0029)
+  const rail = material(0x8c7c60, .65, .71,.002)
+  const lever = material(0xbe5026,.82,.39,.002)
+  const rubber = material(0x211c16,.98,.08,.005)
+  const lamp = material(0xa55327,.36,.33)
+  const doors = []
+  contact(0,0,2.944,1.58)
   // Dubbel dörr, tätningslist och genomgående skyddsbeslag.
   plate(node, 2.03, 1.91, .104, .94, .079, -.47, paint)
   plate(node, 1.97, 1.867, .102, .066, .029, .519, black)
   plate(node, 1.93, 1.83, .088, .035, .02, .557, rail)
   plate(node, 1.897, 1.793, .074, .036, .015, .571, paint)
+  badge(kit,node,-.68,-.592,'Fältväskan')
+  // Fast instrumentbrygga. Två skjutluckor löper bakom den utan att
+  // skymma etappens ikon, lysdioderna eller den stora displayen.
+  plate(group(node,0,.718),1.166,.119,.052,.066,.006,.764,steel)
+  plate(group(node,0,.718),1.729,.437,.056,.046,.017,.599,black)
   for (const side of [-1, 1]) {
     const x = side * .989
     for (const sign of [-1, 1]) {
@@ -189,51 +296,79 @@ function safe(kit, seed) {
         ring(hinge, .079, .008, y + .021, nickel)
       }
       const foot = group(node, side * .734, -1.072, sign * .31)
-      cylinder(foot, .126, .14, 0, black)
-      cylinder(foot, .13, .023, .017, rail)
-      footShadow(kit, side * .734, -1.136, sign * .31)
+      cylinder(foot, .153, .14, 0, rubber)
+      cylinder(foot, .158, .027, .017, rail)
+      contact(side*.734,sign*.31,.551,.551)
     }
     const bar = group(node, side * .488, 1, .013)
     cylinder(bar, .158, .081, .054, black)
     cylinder(bar, .135, .068, .088, brass)
     cylinder(bar, .071, .215, .185, nickel)
     mesh(bar, new T.SphereGeometry(.076, 18, 12), rail, 0, .284)
-    const sidePanel = group(node, side * 1.073)
+    const sidePanel = group(node, side * 1.048)
     sidePanel.rotation.y = side * Math.PI / 2
     plate(sidePanel, .863, 1.253, .045, .032, .016, .004, steel)
     plate(sidePanel, .819, 1.214, .03, .028, .009, .032, paint)
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       const slat = group(sidePanel, 0, .47 - i * .128)
       plate(slat, .67, .055, .019, .018, .003, .064, black)
-      mesh(slat, new T.BoxGeometry(.675, .036, .081), rail, 0, .029, .104).rotation.x = .27
+      mesh(slat, new T.BoxGeometry(.675, .036, .081), steel, 0, .029, .104).rotation.x = .27
     }
-    // Slitsarna och mässingsknopparna gör varianterna av skåpet lätta att skilja åt.
-    for (let j = 0; j < 3 + seed % 3; j++) {
-      const vent = group(node, side * (.625 + j * .051), .698)
-      plate(vent, .024, .158, .011, .018, .003, .616, black)
-    }
-    const clasp = group(node, side * .852, 0, .672)
-    mesh(clasp, new T.BoxGeometry(.061, 1.38, .073), copper)
-    for (const y of [-.732, .521]) {
-      const boss = group(clasp, 0, y)
-      plate(boss, .126, .156, .024, .089, .014, -.052, brass)
-      cylinder(boss, .059, .05, .01, rail)
-    }
+    // Smala sidoluckor med gångjärn samt en egen arm som måste frigöras först.
+    const hinge = group(node,side*.995,-.097,.654)
+    const wing = group(hinge, -side*.092)
+    plate(wing,.146,1.126,.04,.055,.014,0,rail)
+    plate(wing,.128,1.088,.025,.017,.008,.062,paint)
+    const arm = catchArm(kit,wing,0,.232,.093,lever)
+    repeat(wing,5,(piece,i)=>{piece.position.y=-.445+i*.059},piece=>{
+      mesh(piece,new T.BoxGeometry(.096,.028,.034),copper,0,0,.09)
+    })
+    // Den synliga kärnan är ett stiliserat instrument med glaskapslar.
+    const bay = group(node,side*.52,.718,.67)
+    repeat(bay,5,(part,i)=>{part.position.x=(i-2)*.108},part=>{
+      cylinder(part,.043,.346,0,lamp)
+      for (const y of [-.145,.145]) ring(part,.043,.011,y,brass)
+    })
+    const cover = group(node,side*.541,.721,.727)
+    plate(cover,.552,.395,.039,.034,.013,-.012,rail)
+    plate(cover,.538,.381,.031,.023,.008,.017,paint)
+    repeat(cover,6,(part,i)=>{part.position.x=-.19+i*.076},part=>{
+      plate(part,.033,.266,.016,.009,.002,.048,black)
+    })
+    doors.push(stage=>{
+      const release = travel(stage,side<0?0:1)
+      arm.rotation.z = side*release*1.41
+      hinge.rotation.y = side*Math.max(0,release-.49)*4.34
+      cover.position.x = side*(.541+.31*travel(stage,2)+.066*travel(stage,3))
+    })
+    const ridge = group(node,side*.894,0,-.565)
+    plate(ridge,.124,1.676,.042,.054,.014,-.042,steel)
+    plate(ridge,.072,1.481,.018,.019,.009,-.071,paint)
   }
   const grip = group(node, 0, 1.284, .013)
   grip.rotation.z = Math.PI / 2
   cylinder(grip, .075, .98, 0, nickel)
-  cylinder(grip, .097, .703, 0, black)
+  cylinder(grip, .097, .703, 0, rubber)
   for (let i = -6; i <= 6; i++)
     ring(grip, .094, .009, .055 * i, Math.abs(i) === 6 ? brass : steel)
-  return lockWheel(kit, seed)
+  const dial = lockWheel(kit,seed)
+  return ({stage})=>{
+    dial(stage)
+    doors.forEach(open=>open(stage))
+    lamp.emissive.set(stage>=4?0x4a966c:0xb75619)
+    lamp.emissiveIntensity = .45*travel(stage,2)
+  }
 }
 
-function reactor(kit, seed) {
+function vessel(kit, seed) {
   const {T, node, group, cylinder, ring, plate, mesh, material, brass, copper, black, steel, nickel,
-    canvas, texture, repeat} = kit
-  const enamel = material([0xb66021, 0x23556c, 0x6d3925, 0x44484e][seed % 4], .72, .24)
-  const hue = [0x27edff, 0xaaf342, 0x56ffae, 0x9587ff, 0xff9b27, 0xff6397][seed % 6]
+    canvas, texture, repeat, contact} = kit
+  const enamel = material([0x9e4b21, 0x405e65, 0x713620, 0x535652][seed % 4], .84, .39,.0027)
+  const hue = [0xb3723a,0x59716c,0x954324,0x697774][seed%4]
+  const oxide = material(0x876846,.72,.72,.003)
+  const guards = []
+  contact(0,0,2.305,2.305)
+  badge(kit,node,-.712,-.923,'Tryckkärlet')
   // Rörens insidor har lysande längsgående kärnor och sotade ändar.
   const core = canvas(256, 256)
   const c = core.getContext('2d')
@@ -250,7 +385,7 @@ function reactor(kit, seed) {
     c.fillStyle = tube
     c.fillRect(32*i,0,32,256)
   }
-  const glow = new T.MeshStandardMaterial({color: 0x305b65, metalness: .34, roughness: .24,
+  const glow = new T.MeshStandardMaterial({color: 0x533822, metalness: .4, roughness: .33,
     emissive: hue, emissiveMap: texture(core)})
   const glass = new T.MeshStandardMaterial({color: 0xa7cccd, metalness: .33, roughness: .12,
     transparent: true, opacity: .24, depthWrite: false, envMapIntensity: 2.4})
@@ -262,28 +397,32 @@ function reactor(kit, seed) {
     cylinder(node, .948, .063, y, black)
     ring(node, .936, .025, y + .025, nickel)
   }
-  for (let i = 0; i < 4; i++) {
-    cylinder(node, .917 - .061 * i, .044, 1.06 + .052 * i, i%2 ? steel : copper)
-  }
-  cylinder(node, .695, .053, 1.234, black)
-  ring(node, .545, .014, 1.264, nickel)
-  cylinder(node, .466, .018, 1.268, enamel)
-  ring(node, .347, .011, 1.277, glow)
-  repeat(node, 8, (holder, i) => { holder.rotation.y = turn * i / 8 }, holder => {
-    const pin = group(holder, 0, 1.269, .618)
-    cylinder(pin, .034, .023, 0, brass, 6)
+  const vent = cylinder(node,.714,.153,1.001,glow)
+  const cap = group(node)
+  cylinder(cap,.885,.061,1.066,oxide)
+  ring(cap,.825,.021,1.097,nickel)
+  cylinder(cap,.705,.049,1.119,black)
+  ring(cap,.559,.017,1.143,nickel)
+  cylinder(cap,.526,.034,1.136,enamel)
+  ring(cap,.346,.016,1.146,brass)
+  repeat(cap,12,(holder,i)=>{ holder.rotation.y = turn*i/12 },holder=>{
+    const pin = group(holder,0,1.1,.756)
+    cylinder(pin,.045,.033,0,nickel,6)
+    cylinder(pin,.023,.042,0,black,8)
   })
   cylinder(node, .876, .087, -1.163, nickel)
   cylinder(node, .833, .058, -1.217, black)
-  ring(node, .864, .016, -1.15, glow)
+  ring(node, .864, .016, -1.15, oxide)
   const cage = group(node)
-  const cells = 24 + 2 * (seed % 4)
+  const cells = 24 + 2 * (seed % 3)
   repeat(cage, cells, (arm, i) => { arm.rotation.y = turn * i / cells }, arm => {
     const tube = group(arm, 0, .756, .902)
     cylinder(tube, .057, .408, 0, glow, 12)
     cylinder(tube, .079, .403, 0, glass, 16)
-    for (const y of [-.187, .187]) cylinder(tube, .08, .045, y, brass, 12)
+    for (const y of [-.187, .187]) cylinder(tube, .08, .045, y, oxide, 12)
   })
+  const net = gauze(kit,11,4)
+  const safety = material(0x994426,.78,.28)
   // Sidocellerna sitter på separata ok utanför huvudcylindern.
   for (const side of [-1, 1]) {
     const tank = group(node, side * 1.032, -.075, .013)
@@ -297,7 +436,7 @@ function reactor(kit, seed) {
       ring(tank, .184, .024, y * .858, brass)
       ring(tank, .184, .019, y * 1.1, steel)
     }
-    for (const y of [-.383, .383]) {
+    for (const y of [-.43,-.344,.382]) {
       cylinder(tank, .19, .053, y, steel)
       ring(tank, .183, .016, y, nickel)
     }
@@ -306,7 +445,30 @@ function reactor(kit, seed) {
       cylinder(brace, .021, 1.423, 0, nickel, 10)
     }
     const guard = group(node, side * .818, -.211, .545)
-    plate(guard, .075, 1.298, .022, .106, .016, -.087, brass)
+    plate(guard, .075, 1.298, .022, .106, .016, -.087, oxide)
+    // Avläsningsstreck i skyddsglasets ytterkant.
+    repeat(tank,12,(mark,i)=>{mark.position.y=-.298+i*.057},mark=>{
+      mesh(mark,new T.BoxGeometry(.089,.013,.008),nickel,side*.051,0,.186)
+    })
+    for (const y of [-.55,.55]) stud(kit,guard,0,y,.041,.028)
+    const handle = catchArm(kit,tank,0,.386,.216,safety)
+    // Gallren löper runt manteln på var sin skena. I slutläget når de
+    // olika radierna runt baksidan utan att skära genom varandra.
+    const guardRail = group(node,0,.756)
+    const start = side<0?-1.512:.16
+    const radius = side<0?.992:1.021
+    mesh(guardRail,new T.CylinderGeometry(radius,radius,.422,24,1,true,start,1.352),net)
+    for (const y of [-.211,.211])
+      mesh(guardRail,new T.CylinderGeometry(radius+.009,radius+.009,.05,24,1,true,start,1.352),nickel,0,y)
+    for (const a of [start,start+.676,start+1.352]) {
+      const support = group(guardRail,Math.sin(a)*radius,0,Math.cos(a)*radius)
+      cylinder(support,.029,.459,0,oxide)
+    }
+    guards.push(stage=>{
+      const lifted = travel(stage,side<0?0:1)
+      handle.rotation.z = side*lifted*1.52
+      guardRail.rotation.y = side*(.49*lifted+.67*travel(stage,2)+.32*travel(stage,3))
+    })
   }
   const instrument = group(node, 0, .736, .95)
   const bridge = group(node, 0, .736)
@@ -323,86 +485,275 @@ function reactor(kit, seed) {
   const needle = group(instrument)
   mesh(needle, new T.BoxGeometry(.024, .015, .06),
     new T.MeshBasicMaterial({color: 0xff4127}), 0, .109, .171)
-  return ({time, seconds, status, pulse, dt}) => {
-    cage.rotation.y = time * .106
-    glow.emissiveIntensity = status === 'lost' ? .06 : 1.13 + pulse * .45
-    needle.rotation.y = (seconds - dt) * turn / 60 + .055 * pulse
+  return ({seconds, status, stage}) => {
+    guards.forEach(open=>open(stage))
+    cap.position.y = .076*travel(stage,2)+.039*travel(stage,3)
+    vent.position.y = 1.001+cap.position.y
+    glow.emissive.set(stage>=4?0x60937b:hue)
+    glow.emissiveIntensity = status==='lost' ? .06 : .325+.27*travel(stage,2)
+    needle.rotation.y = seconds*turn/60
   }
 }
 
-// Väckarklockans mässingsklockor, lyftögla och hammare är egna solider.
-// En lätt stöt på hammaren ersätter ett blinkande larm de sista sekunderna.
-function alarm(kit, seed) {
-  const {T, node, group, cylinder, ring, mesh, material, brass, black, nickel, steel, repeat} = kit
-  const patina = material([0x345149, 0x592f21, 0x3f4350, 0x501e11][seed%4], .74, .44)
-  const polished = new T.MeshStandardMaterial({color: [0xd07f44,0xd99054,0xc88948][seed%3],
-    metalness: .8, roughness: .275, envMapIntensity: 1.77})
+// Marin kronometer. Två gångjärnsförsedda glaslock skyddar var sitt
+// urverk och en tredje lucka lyfter upp kronan mellan bärbygelns fästen.
+function chronometer(kit, seed) {
+  const {T,node,group,cylinder,ring,plate,mesh,material,brass,black,nickel,steel,repeat,contact} = kit
+  const patina = material([0x345149,0x592f21,0x3f4350,0x501e11][seed%4],.82,.48,.0026)
+  const bronze = material([0xbc8150,0xcd8944,0xb77b4b][seed%3],.53,.81,.0011)
+  const mahogany = material(0x653123,.82,.22,.003)
   const dial = group(node)
-  dial.rotation.x = Math.PI / 2
-  cylinder(dial, 1.03, .527, 0, polished, 96)
-  cylinder(dial, 1.031, .128, -.041, patina, 96)
-  for (const z of [-.244, .245]) {
-    ring(dial, 1.015, .048, z, polished)
-    ring(dial, 1.027, .014, z*.46, brass)
+  dial.rotation.x = Math.PI/2
+  cylinder(dial,1.03,.527,0,bronze,96)
+  cylinder(dial,1.031,.235,-.041,patina,96)
+  for (const z of [-.244,.245]) {
+    ring(dial,1.015,.048,z,bronze)
+    ring(dial,1.027,.014,z*.55,brass)
   }
-  cylinder(dial, 1.014, .116, -.283, patina, 80)
-  ring(dial, .975, .022, -.349, brass)
-  cylinder(dial, .989, .1, .282, black, 80)
-  cylinder(dial, .956, .034, .334, patina, 96)
-  ring(dial, .968, .042, .369, polished)
-  ring(dial, .876, .009, .356, brass)
-  // Timstreck runt urtavlan och ett par skruvar på bakstycket.
-  const cream = new T.MeshStandardMaterial({color: 0xfce6b5, roughness: .47,
-    emissive: 0x765030, emissiveIntensity: .46})
-  repeat(dial, 12, (hand, i) => { hand.rotation.y = turn * i / 12 }, hand => {
-    mesh(hand, new T.BoxGeometry(.042, .016, .068), cream, 0, .356, -.907)
-    for (let i = 1; i < 5; i++) {
+  cylinder(dial,1.014,.116,-.283,patina,80)
+  ring(dial,.975,.022,-.349,brass)
+  cylinder(dial,.989,.1,.282,black,80)
+  cylinder(dial,.956,.034,.334,patina,96)
+  ring(dial,.968,.042,.369,bronze)
+  ring(dial,.876,.009,.356,brass)
+  badge(kit,node,-.596,-.412,'Kronometern')
+
+  // Graverad minutskala och mässingsbeslag kring det mörka glaset.
+  const cream = material(0xffdfae,.57,.27)
+  cream.emissive.set(0x644d31)
+  repeat(dial,12,(hand,i)=>{ hand.rotation.y=turn*i/12 },hand=>{
+    mesh(hand,new T.BoxGeometry(.042,.016,.068),cream,0,.356,-.907)
+    for (let i=1;i<5;i++) {
       const minute = group(hand)
-      minute.rotation.y = turn * i / 60
-      mesh(minute, new T.BoxGeometry(.015, .016, .033), cream, 0, .356, -.907)
+      minute.rotation.y=turn*i/60
+      mesh(minute,new T.BoxGeometry(.015,.016,.033),cream,0,.356,-.907)
     }
   })
-  repeat(dial, 6, (hand, i) => { hand.rotation.y = turn * i / 6 }, hand => {
-    const pin = group(hand, 0, 0, .84)
-    cylinder(pin, .046, .032, -.345, brass, 8)
-    mesh(pin, new T.BoxGeometry(.061, .015, .01), black, 0, -.362)
+  repeat(dial,8,(hand,i)=>{ hand.rotation.y=turn*i/8 },hand=>{
+    const pin = group(hand,0,0,.84)
+    cylinder(pin,.046,.032,-.345,brass,8)
+    mesh(pin,new T.BoxGeometry(.061,.015,.01),black,0,-.362)
   })
-  const ear = group(node, 0, .989)
-  mesh(ear, new T.TorusGeometry(.302, .028, 10, 56, Math.PI), nickel)
-  const striker = group(node, 0, .997)
-  cylinder(striker, .021, .185, .091, nickel, 12)
-  const mallet = group(striker, 0, .179)
-  mallet.rotation.z = Math.PI / 2
-  cylinder(mallet, .049, .231, 0, steel)
-  for (const y of [-.112, .112]) cylinder(mallet, .061, .028, y, brass)
 
-  const rim = [[.01,.021],[.389,.021],[.409,.049],[.416,.062],[.39,.071],
-    [.375,.114],[.346,.168],[.304,.219],[.263,.25],[.181,.289],
-    [.118,.304],[.052,.31],[0,.31]].map(p=>new T.Vector2(...p))
-  const bells = [-1,1].map(side => {
-    const leg = group(node, .607*side, -.784, .021)
-    leg.rotation.z = side * .446
-    cylinder(leg, .08, .356, -.166, polished)
-    cylinder(leg, .096, .054, -.342, brass)
-    cylinder(leg, .094, .046, -.379, black)
-    footShadow(kit, .776 * side, -1.145, .021)
-    const arm = group(node, .582*side, .808)
-    cylinder(arm,.06,.42,.032,nickel)
-    const bell = group(arm, side * .06, .147)
-    kit.loose.push({part: bell, x: .884 * side, y: -.978, rx: -.3, rz: side * .79})
-    bell.rotation.z = -side * .412
-    mesh(bell, new T.LatheGeometry(rim,64), polished)
-    ring(bell, .407, .018, .046, brass)
-    cylinder(bell, .399, .051, .012, black)
-    cylinder(bell, .069, .044, .318, black)
-    cylinder(bell, .051, .051, .346, brass, 8)
-    return bell
-  })
-  return ({time, playing, seconds, pulse}) => {
-    const ringing = playing && seconds <= 15
-    striker.rotation.z = ringing ? .64 * Math.sin(time*15) : .15 * pulse
-    bells.forEach((bell,i)=>{
-      bell.rotation.z = (i ? -1 : 1) * (.412 + (ringing ? .033 * Math.sin(time*23) : 0))
+  // En bred sockel av trä, mässing och gummi bär hela instrumentet.
+  contact(0,0,2.88,1.56)
+  const stand = group(node,0,-1.05)
+  plate(stand,2.228,.157,.058,.761,.029,-.381,mahogany)
+  plate(stand,2.215,.039,.012,.787,.013,-.393,bronze)
+  const coverGlass = new T.MeshStandardMaterial({color:0xb6dfdf,metalness:.5,roughness:.16,
+    opacity:.24,transparent:true,depthWrite:false,envMapIntensity:2.4})
+  const wheels = []
+  for (const side of [-1,1]) {
+    const base = group(node,side*.886,-1.146)
+    plate(base,.342,.046,.018,.665,.011,-.332,black)
+    contact(side*.886,0,.752,1.052)
+    const upright = group(node,side*1.061,-.447)
+    plate(upright,.126,1.128,.054,.352,.021,-.176,bronze)
+    plate(upright,.052,.864,.024,.021,.011,.197,patina)
+    const trunnion = group(node,side*1.069,.029)
+    trunnion.rotation.z = -side*Math.PI/2
+    cylinder(trunnion,.166,.318,0,steel)
+    cylinder(trunnion,.21,.128,.082,bronze)
+    ring(trunnion,.188,.021,.14,brass)
+    cylinder(trunnion,.128,.087,.148,black)
+    cylinder(trunnion,.098,.126,.159,nickel,8)
+
+    const hub = group(node,side*.49,.643,.38)
+    const shaft = group(hub)
+    shaft.rotation.x = Math.PI/2
+    cylinder(shaft,.161,.035,0,black)
+    ring(shaft,.155,.014,.028,bronze)
+    const gear = group(shaft)
+    ring(gear,.101,.016,.04,brass)
+    cylinder(gear,.032,.039,.04,nickel)
+    repeat(gear,16,(spoke,i)=>{ spoke.rotation.y=i*turn/16 },spoke=>{
+      mesh(spoke,new T.BoxGeometry(.022,.02,.033),brass,0,.04,.119)
     })
+    repeat(gear,5,(spoke,i)=>{ spoke.rotation.y=i*turn/5 },spoke=>{
+      mesh(spoke,new T.BoxGeometry(.022,.024,.098),brass,0,.04,.047)
+    })
+    cylinder(shaft,.14,.012,.066,coverGlass,48)
+    const hinge = group(hub,side*.169,0,.099)
+    cylinder(hinge,.025,.148,0,nickel)
+    const lid = group(hinge,-side*.168)
+    lid.rotation.x = Math.PI/2
+    cylinder(lid,.151,.034,0,bronze)
+    ring(lid,.123,.012,.02,brass)
+    cylinder(lid,.107,.041,0,patina)
+    mesh(lid,new T.BoxGeometry(.113,.023,.024),brass,0,.029,0)
+    kit.loose.push({part:lid,x:.925*side,y:-1.099,rx:.41,rz:side*.8})
+    wheels.push((stage,seconds)=>{
+      hinge.rotation.y = side*(1.9*travel(stage,side<0?0:1)+.72*travel(stage,2))
+      gear.rotation.y = side*(stage*2+seconds*.072)
+    })
+  }
+  const lamp = material(0x804527,.6,.51)
+  const stem = cylinder(node,.123,.251,.931,lamp)
+  const crown = group(node,0,1.046)
+  cylinder(crown,.184,.076,0,bronze)
+  ring(crown,.174,.015,-.029,brass)
+  repeat(crown,24,(arm,i)=>{arm.rotation.y=i*turn/24},arm=>{
+    mesh(arm,new T.BoxGeometry(.025,.056,.022),nickel,0,0,.181)
+  })
+  const bow = group(node,0,.614)
+  mesh(bow,new T.TorusGeometry(.628,.033,10,64,Math.PI),bronze)
+  for (const side of [-1,1]) {
+    const eye = group(node,side*.548,.924)
+    eye.rotation.z = -side*.59
+    cylinder(eye,.065,.201,0,black)
+    ring(eye,.067,.017,.089,brass)
+  }
+  return ({stage,seconds})=>{
+    wheels.forEach(open=>open(stage,seconds))
+    crown.position.y = 1.046+.094*travel(stage,2)+.033*travel(stage,3)
+    stem.position.y = crown.position.y-.115
+    crown.rotation.y = stage*1.2
+    lamp.emissive.set(stage>=4?0x1aa879:0xa54716)
+    lamp.emissiveIntensity = travel(stage,2)
+  }
+}
+
+// Rött teaterpapper med veck, bortskavd färg och mörkare kanter.
+function paper({T, canvas, texture}, seed) {
+  const sheet = canvas(512,512)
+  const c = sheet.getContext('2d')
+  const ground = c.createLinearGradient(0,0,0,512)
+  for (const [stop,color] of [[0,'#651a10'],[.04,'#b52e16'],[.13,'#c73c22'],
+    [.42,'#ba2e1c'],[.72,'#b62b12'],[.96,'#ce3822'],[1,'#792016']]) ground.addColorStop(stop,color)
+  c.fillStyle = ground
+  c.fillRect(0,0,512,512)
+  const rnd = ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  for (let i=0;i<19000;i++) {
+    const x = rnd()*512, y = rnd()*512
+    c.fillStyle = i%2?'#66170630':'#ffb4902d'
+    c.fillRect(x,y,rnd()*3,1+Math.pow(rnd(),19)*30)
+  }
+  for (const y of [0,512]) {
+    for (let i=0;i<200;i++) {
+      c.fillStyle = i%3?'#ffc68d91':'#711c07db'
+      c.fillRect(rnd()*512,y,2+rnd()*14,Math.pow(rnd(),6)*(y?-22:22))
+    }
+  }
+  const map = texture(sheet)
+  return new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.0018,roughness:.91,metalness:.045})
+}
+
+// Filmrekvisita. Pappersformen, remmarna och urtavlan är fristående dekordelar.
+function dynamite(kit, seed) {
+  const {T,node,group,mesh,cylinder,ring,plate,material,texture,canvas,repeat,contact,black,steel,brass,nickel} = kit
+  const red = paper(kit,seed)
+  const kraft = material(0xac3520,.94,.06,.0031)
+  const leather = material(0x301f17,.93,.12,.0059)
+  const seam = material(0x96714f,.78,.26,.004)
+  const roll = group(node)
+  roll.rotation.z = Math.PI/2
+  cylinder(roll,.832,2.035,0,kraft,64)
+  const folded = canvas(192,192)
+  const paint = folded.getContext('2d')
+  paint.translate(96,96)
+  paint.fillStyle='#9f2917'
+  paint.fillRect(-96,-96,192,192)
+  for (let i=0;i<23;i++) {
+    paint.rotate(turn/23)
+    const color = paint.createLinearGradient(-18,77,6,81)
+    color.addColorStop(0,'#74210e')
+    color.addColorStop(.64,'#c64426')
+    color.addColorStop(1,'#812014')
+    paint.fillStyle = color
+    paint.beginPath()
+    paint.moveTo(-21,99)
+    paint.lineTo(13,97)
+    paint.lineTo(8,45+12*Math.sin(i*12))
+    paint.fill()
+  }
+  const crimp = new T.MeshStandardMaterial({map:texture(folded),roughness:.86,metalness:.08})
+  // Buktande papperssilhuett med präglade ändytor.
+  const flutes = [[0,0],[.4,0],[-.4,0],[0,.4],[0,-.4]]
+  for (let i=0;i<12;i++) {
+    const a=turn*i/12
+    flutes.push([.793*Math.cos(a),.737*Math.sin(a)])
+  }
+  repeat(roll,flutes.length,(part,i)=>{
+    part.position.set(flutes[i][0],.018*Math.sin(i+seed),flutes[i][1])
+    part.rotation.y = i*1.72
+  },end=>{
+    cylinder(end,.21,2.254,0,red,36)
+    for (const side of [-1,1]) {
+      ring(end,.188,.021,side*1.124,kraft)
+      cylinder(end,.173,.018,side*1.132,kraft,28)
+      ring(end,.153,.008,side*1.143,red)
+      mesh(end,new T.CircleGeometry(.148,28),crimp,0,side*1.144).rotation.x=-side*Math.PI/2
+    }
+  })
+  const catches = []
+  for (const side of [-1,1]) {
+    const strap = group(roll,0,side*.894)
+    const band = mesh(strap,new T.CylinderGeometry(1.034,1.034,.166,72,1,true),leather)
+    band.scale.z = .941
+    for (const y of [-.087,.087]) {
+      const piping = ring(strap,1.025,.018,y,black)
+      piping.scale.y = .941
+    }
+    repeat(strap,84,(part,i)=>{
+      const a = i*turn/84
+      part.rotation.y = a
+      part.position.set(Math.sin(a)*1.038,0,Math.cos(a)*.976)
+    },part=>{
+      for (const y of [-.059,.059])
+        mesh(part,new T.BoxGeometry(.044,.014,.006),seam,0,y,0)
+    })
+    const buckle = group(node,side*.891,0,.974)
+    plate(buckle,.203,.401,.039,.036,.011,-.019,brass)
+    plate(buckle,.16,.339,.02,.025,.009,.019,black)
+    const arm = catchArm(kit,buckle,0,.114,.032,nickel)
+    arm.rotation.order = 'YXZ'
+    arm.scale.setScalar(.91)
+    if (side<0) kit.loose.push({part:buckle,x:-1.008,y:-1.127,rx:.57,rz:1.04})
+    const pad = group(node,side*.848,-1.012)
+    plate(pad,.343,.088,.021,.684,.018,-.342,black)
+    contact(side*.848,0,.708,1.134)
+    // Små skjutlock med mekaniska färgfält i stället för lysrör.
+    const flag = group(node,side*.632,.63,.876)
+    plate(flag,.204,.186,.018,.036,.011,0,black)
+    plate(flag,.172,.158,.012,.014,.006,.034,brass)
+    const cap = group(flag,0,0,.062)
+    plate(cap,.205,.191,.021,.035,.01,0,steel)
+    stud(kit,cap,0,0,.046,.039)
+    const green = material(0x58b796,.79,.08)
+    const tab = plate(group(flag),.175,.161,.012,.014,.006,.036,green)
+    catches.push(stage=>{
+      const release = side*travel(stage,side<0?0:1)
+      arm.rotation.y=release*.829
+      arm.rotation.z=release*1.29
+      cap.position.x=side*travel(stage,2)*.204
+      tab.position.y=-.192*(1-travel(stage,3))
+      tab.visible=stage>3
+    })
+  }
+  plate(group(node,0,-.582),1.532,.586,.086,.463,.026,.356,steel)
+  badge(kit,node,-.674,-.79,'Dynamiten')
+
+  const clock = group(node,0,.754,.891)
+  clock.rotation.x=Math.PI/2
+  cylinder(clock,.337,.247,-.021,black,64)
+  ring(clock,.319,.025,.128,brass)
+  const dial = canvas(384,384)
+  const c = dial.getContext('2d')
+  c.fillStyle='#ead6ac'
+  c.fillRect(0,0,384,384)
+  c.translate(192,192)
+  for (let i=0;i<60;i++) {
+    c.fillStyle = i<5?'#b34025':'#271d16'
+    c.fillRect(i%5?-2:-5,-184,i%5?4:10,i%5?17:39)
+    c.rotate(turn/60)
+  }
+  const face = mesh(clock,new T.CircleGeometry(.301,64),new T.MeshBasicMaterial({map:texture(dial)}),0,.117)
+  face.rotation.x = -Math.PI/2
+  const hand = group(clock)
+  mesh(hand,new T.BoxGeometry(.024,.012,.183),material(0x9b210f,.75,.22),0,.132,-.196)
+  plate(group(node,0,.736),1.138,.107,.04,.119,.012,.826,steel)
+  return ({stage,seconds})=>{
+    catches.forEach(open=>open(stage))
+    hand.rotation.y = -seconds*turn/60
   }
 }

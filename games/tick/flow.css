@@ -1,0 +1,73 @@
+/* Reglagen delar skala med mätglasen och signalerna på hjälparens kort. */
+.flow-card,.flow-row,.flow-action,.flow-tape,.flow-rail,.flow-lamps,.flow-tanks{
+  display:flex;align-items:center;justify-content:center;gap:.45em;min-width:0
+}
+.flow-row button,.flow-action button,.flow-tanks button{flex:1;min-width:0}
+.flow-row button,.flow-tanks button,.flow-action button:not(.primary),.flow-tape b,.flow-lamps b,.flow-rail b{
+  font:800 1em/1.1 ui-monospace,monospace;padding:.28em .1em
+}
+.flow-action button.primary{flex:1.75;padding:.48em .24em}
+.flow-row button b{font-size:1.2em;color:var(--mint)}
+.flow-row button span{font-size:.87em}
+.flow-tune,.flow-scope,.flow-rail,.flow-tape{
+  border-radius:.4em;background:#081917;border:1px solid #536e6c;overflow:hidden;
+  box-shadow:inset 0 3px 4px #0005
+}
+.flow-tune svg,.flow-scope svg{width:100%;height:clamp(54px,9svh,85px)}
+.flow-glass{
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border:2px solid #98bdb6;border-radius:3px 3px 8px 8px;isolation:isolate;
+  height:clamp(45px,9svh,90px);width:100%;background:#10222b;overflow:hidden
+}
+.flow-glass i{
+  position:absolute;bottom:0;left:0;right:0;height:100%;z-index:-1;
+  background:linear-gradient(90deg,#0e6064,#40bdab 16%,#238f86 29%,#076563 92%,#4bb7aa);
+  transform:scaleY(var(--volume));transform-origin:bottom;border-top:4px solid #e4ffff
+}
+.flow-glass::before{
+  content:'';position:absolute;inset:0 auto 0 8%;width:14%;
+  background:repeating-linear-gradient(0deg,#e6fff6 0 1px,transparent 1px 12.5%)
+}
+.flow-glass b{font:900 1.15em ui-monospace,monospace;color:#fff;text-shadow:1px 1px 3px #001c1a,0 0 4px #000}
+.flow-sluice>span{width:29%;font-weight:700}
+.flow-sluice small,.flow-tanks small{font-size:.83em;white-space:nowrap;letter-spacing:0}
+.flow-tanks button{border:2px solid;display:grid;grid-template-columns:100%;padding:.17em;gap:.21em}
+.flow-tanks [aria-pressed=true]:not(.primary) .flow-glass{border-color:var(--flame);box-shadow:0 0 6px var(--flame)}
+.flow-tanks [aria-pressed=true] small{color:var(--flame)}
+.flow-lamps b,.flow-ratchet b{
+  background:#272b29;color:#d9dbd2;width:1.85em;border:2px solid #827459;
+  border-radius:50%;box-shadow:inset 0 4px 3px #0009
+}
+.flow-lamps .on,.flow-rail .on{
+  background:#ffc650;color:#201512;box-shadow:0 0 12px #f6a123;
+  border-color:#ffe6a5;text-decoration:underline
+}
+.flow-lamps{gap:.24em}
+.flow-tape{font-size:1.16em;gap:1em;color:var(--mint)}
+body[data-view^=tick] main .tick-picture.flow-tape button{font-size:.82em;min-width:72px;padding:.18em}
+.tick-picture.flow-tape{gap:.5em}
+.flow-ratchet b{color:#ffdc95;font:800 1.4em/1.8 ui-monospace,monospace}
+.flow-rail b{flex:1;text-align:center;border-radius:4px;padding-block:.4em}
+.flow-rail{padding:3px;gap:4px;background:linear-gradient(#091818 42%,#507976 43% 55%,#091818 56%)}
+@media(prefers-reduced-motion:no-preference){
+  .flow-glass i{transition:transform .28s ease-in-out}
+  .flow-tanks [aria-pressed=true] .flow-glass{transform:translateY(-3px) rotate(4deg)}
+  .flow-sweep{animation:sweep-line 2.4s linear infinite}
+  @keyframes sweep-line{to{transform:translateX(284px)}}
+}
+@media(max-height:700px){
+  main:is([data-module=tune],[data-module=ratchet],[data-module=sluice]) :is(.tick-own,.tick-controls){gap:.38em}
+  .flow-glass{height:44px}
+  .flow-row,.flow-action,.flow-lamps,.flow-tanks{gap:.26em}
+  .flow-row button{gap:.27em;font-size:.92em}
+  .flow-tape{font-size:1em}
+  .flow-scope svg,.flow-tune svg{height:52px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .tick-picture.flow-tape{flex-wrap:wrap;gap:.19em}
+  .flow-sluice small{font-size:.74em}
+  .flow-scope svg{height:40px}
+  .flow-rail b,.flow-tape b{padding:.12em}
+  main:is([data-module=tune],[data-module=ratchet],[data-module=sluice]) .tick-controls .primary{padding:.32em .16em}
+  .flow-glass{height:39px}
+}

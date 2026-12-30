@@ -156,6 +156,30 @@ test('TV-ledtrådar behålls lokalt för kodlås, radio och sista kabeln',async 
   for(const secret of ['roomHints','"serial"','"wall"','"cables"','"uvMarks"',key]) assert.ok(!wire.join('').includes(secret))
 })
 
+test('TV:n bestämmer nivån och en mobil får tillbaka rätt modell vid ny anslutning',async t=>{
+  const {tab,wire}=network(t),tv=tab()
+  const {code,key}=await tv.send({op:'create'})
+  const a=tab(code),b=tab(code)
+  const player=await a.send({op:'join',code,name:'Test A'})
+  await b.send({op:'join',code,name:'Test B'})
+  const start={op:'start',code,key,version:2,value:{game:'tick',level:4}}
+  assert.ok((await a.send({...start,key:player.key})).error)
+  const {state}=await tv.send(start)
+  assert.equal(state.tick.level,4)
+  assert.equal(state.tick.model,3)
+  assert.equal(Math.abs(state.tick.roomHints.shift),1)
+  const poll={op:'poll',code,key:player.key}
+  const before=(await a.send(poll)).state.tick
+  const after=(await tab(code).send(poll)).state.tick
+  assert.equal(after.level,4)
+  assert.equal(after.model,3)
+  assert.equal(after.question,before.question)
+  assert.deepEqual(Array.from(after.clue),Array.from(before.clue))
+  assert.ok(after.remainingMs<=before.remainingMs&&before.remainingMs<=120000)
+  assert.ok(!('roomHints' in after))
+  assert.doesNotMatch(wire.join(''),/"(shift|roomHints|serial|wall|cables)"/)
+})
+
 test('Försenad avläsning, samtidig teckning och en ny mobilflik behåller samma spelstatus',async t=>{
   const {tab}=network(t),tv=tab()
   const {code,key}=await tv.send({op:'create'})

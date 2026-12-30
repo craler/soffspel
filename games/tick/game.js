@@ -1,19 +1,35 @@
 const TickGame = (() => {
-  const penaltyMs=5000, retryMs=1000
+  const retryMs=1000
+  const mixed={seconds:180,penalty:5}
+  const levels=Object.freeze([
+    {seconds:240,penalty:3},
+    {seconds:180,penalty:5},
+    {seconds:150,penalty:7},
+    {seconds:120,penalty:10},
+    {seconds:105,penalty:12}
+  ].map(Object.freeze))
+  function rules(level){
+    // Blandat och äldre sparade rundor har ingen nivå.
+    if(level===undefined) return mixed
+    if(!Number.isInteger(level)||level<1||level>levels.length) throw Error('Välj nivå 1–5')
+    return levels[level-1]
+  }
   const random=n=>Math.floor(Math.random()*n)
   const indices=n=>Array.from({length:n},(_,i)=>i)
   const marks=Object.freeze(['Blixt','Dödskalle','Låga','Timglas'])
-  const models=Object.freeze(['Klassikern','Kassaskåpet','Reaktorn','Väckarklockan'])
+  const models=Object.freeze(['Gjutjärnet','Fältväskan','Tryckkärlet','Kronometern','Dynamiten'])
   const wireMarks=Object.freeze([...marks,'Stjärna','Måne','Krona','Nyckel'])
   const palette=Object.freeze(['#f64235','#36a5ff','#ffd33e','#30d58b','#cb81fc','#ff8e31','#f8f2de','#ff64b7'])
   const pairs=Object.freeze(['01','13','23','02','03','12'])
   // Samma regelpaket körs hos TV-värden på webben och i Node på Macen.
   // DOM-koden i respektive paket används först när en mobil bygger sin kontroll.
-  const factories=typeof module==='undefined' ? [TickOptics,TickMechanics,TickSignals] :
-    [require('./optics.js'),require('./mechanics.js'),require('./signals.js')]
+  const factories=typeof module==='undefined' ? [TickOptics,TickMechanics,TickSignals,TickCircuits,TickNavigation,TickFlow] :
+    [require('./optics.js'),require('./mechanics.js'),require('./signals.js'),
+      require('./circuits.js'),require('./navigation.js'),require('./flow.js')]
   const sets=factories.map(factory=>factory(shuffle))
   const kits=Object.assign(Object.create(null),...sets)
   const groups=sets.map(set=>Object.keys(set))
+  const minigames=new Set(groups.slice(3).flat())
   const challenges=['timers','radar','pairs','signal','switches','safe','route',
     'pressure','gears','punch','fuses','radio',...Object.keys(kits)]
   const digits=indices(9).map(i=>i+1)
@@ -58,7 +74,11 @@ const TickGame = (() => {
     const index=questions[module].indexOf(question)
     if(module==='wires'){
       const letter=index<0?-1:clue.indexOf(wireMarks[index])
-      return roomHints?.cables?.[letter]??-1
+      const number=roomHints?.cables?.[letter]
+      if(!Number.isInteger(number)) return -1
+      const n=roomHints.cables.length
+      // Flytta numret efter uppslag på lappen. Samma skift för alla bevarar unika svar.
+      return (number+(roomHints.shift??0)+n)%n
     }
     if(module==='signal'){
       if(index<0||clue.length!==3||!clue.every(mark=>marks.includes(mark))) return -1
@@ -219,31 +239,50 @@ const TickGame = (() => {
     })
   }
 
-  function hints(n){
+  function hints(n,level){
     const cables=shuffle(indices(n))
     if(n>2&&cables.every((value,i)=>value===i)) cables.push(cables.shift())
-    return {serial:shuffle(indices(10)).slice(0,3).join(''),wall:String(random(10)),cables}
+    const digits=shuffle(indices(10))
+    if(level>=4){
+      // Lika chans åt båda håll, oavsett skyltens tal. Lika siffror betyder bakåt.
+      const steps=1+random(n-1),forward=random(2)===1
+      const last=digits.find(d=>(d>steps)===forward)
+      const serial=digits.filter(d=>d!==last).slice(0,2).join('')+last
+      return {serial,wall:String(steps),cables,shift:forward?steps:-steps}
+    }
+    const roomHints={serial:digits.slice(0,3).join(''),wall:String(random(10)),cables}
+    if(level===3) roomHints.shift=random(2)?1:-1
+    return roomHints
   }
 
-  function bomb(n,previous){
+  function bomb(n,previous,level){
     const available=indices(models.length).filter(id=>id!==previous?.model)
     // Dra hela kortleken innan någon gåta återkommer. Vid omblandning
     // sparar vi förra trion till senare så att gränsen inte märks.
     let remaining=challenges.filter(id=>previous?.remaining?.includes(id))
     if(remaining.length<3) remaining=challenges
     const draw=remaining.filter(id=>!previous?.modules?.includes(id))
-    const modules=shuffle(draw.length>=3 ? draw : remaining).slice(0,3)
+    const deck=shuffle(draw.length>=3 ? draw : remaining)
+    // Fyra av fem rundor får ett minispel, på olika platser i rundan.
+    // Ett gammalt sparat rum kan ha en kortlek utan minispel kvar.
+    const hands=deck.filter(id=>minigames.has(id))
+    const cards=deck.filter(id=>!minigames.has(id))
+    const handsCount=hands.length&&remaining.length%15!==3 ? 1 : 0
+    const pick=Math.min(hands.length,Math.max(handsCount,3-cards.length))
+    const modules=shuffle([...cards.slice(0,3-pick),...hands.slice(0,pick)])
     remaining=remaining.filter(id=>!modules.includes(id))
     modules.push('wires')
-    return {modules,remaining,model:available[random(available.length)],seed:random(65536),
-      colors:shuffle(palette).slice(0,n),cut:[],roomHints:hints(n)}
+    const model=level===undefined?available[random(available.length)]:level-1
+    return {modules,remaining,model,seed:random(65536),
+      colors:shuffle(palette).slice(0,n),cut:[],roomHints:hints(n,level)}
   }
 
-  function start(n,now=Date.now(),previous){
+  function start(n,now=Date.now(),previous,level){
     if(!Number.isInteger(n)||n<2||n>8) throw Error('TICK! behöver 2–8 spelare')
-    const durationMs=n>4?210000:180000
-    const g={game:'tick',...bomb(n,previous),order:shuffle(indices(n)),status:'playing',
+    const durationMs=(rules(level).seconds+(n>4?30:0))*1000
+    const g={game:'tick',...bomb(n,previous,level),order:shuffle(indices(n)),status:'playing',
       stage:0,deadline:now+durationMs,mistakes:0}
+    if(level!==undefined) g.level=level
     deal(g)
     return g
   }
@@ -258,11 +297,17 @@ const TickGame = (() => {
     return g
   }
 
+  function canInspect(g){
+    const id=g.modules?.[g.stage]
+    return g.status==='playing'&&(id==='safe'||(g.level>=4&&id==='wires'))
+  }
+
   function deal(g){
     // Flytta ledtråden ett steg längre runt samma bord för varje nytt lås.
     const {order,stage}=g,n=order.length,distance=1+stage%(n-1)
     g.ready=[]
     g.seats=[]
+    delete g.inspections
     order.forEach((i,k)=>{
       g.seats[i]={
         target:order[(k+distance)%n],source:order[(k+n-distance)%n],
@@ -281,14 +326,14 @@ const TickGame = (() => {
     // men byt rumsversion så att gamla knapptryckningar inte kan räknas.
     const legacy=!g.modules||!g.roomHints
     if(!g.modules){
-      Object.assign(g,bomb(g.order.length))
+      Object.assign(g,bomb(g.order.length,undefined,g.level))
       g.modules=['timers','radar','pairs','wires']
       if(g.status==='won'){
         g.stage=3
         g.cut=indices(g.order.length)
       }
     }else if(!g.roomHints){
-      g.roomHints=hints(g.order.length)
+      g.roomHints=hints(g.order.length,g.level)
       if(g.status==='playing'&&['safe','wires'].includes(g.modules[g.stage])){
         g.cut=[]
         deal(g)
@@ -346,7 +391,7 @@ const TickGame = (() => {
       seat.lastWrong=copy(choice)
       seat.retryAt=now+retryMs
       g.mistakes++
-      g.deadline-=penaltyMs
+      g.deadline-=rules(g.level).penalty*1000
       return expire(g,now)
     }
     g.ready.push(i)
@@ -367,12 +412,13 @@ const TickGame = (() => {
     const {status,stage,mistakes,model,seed}=g
     const state={status,stage,remainingMs:g.remainingMs??(g.deadline-now),ready:g.ready.slice(),mistakes,
       model,seed,modules:g.modules.slice(),colors:g.colors.slice(),cut:g.cut.slice()}
+    if(g.level!==undefined) state.level=g.level
     if(i===-1) state.roomHints={...g.roomHints,cables:g.roomHints.cables.slice()}
     if(status!=='playing'||!Number.isInteger(i)||!g.seats[i]) return state
     const {clue,question,target,source,attempt,lastWrong,retryAt}=g.seats[i]
     return {...state,clue:clue.slice(),question,target,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
   }
 
-  return {start,exercise,answer,expire,view,solve,uvMarks,pairs,marks,wireMarks,palette,models,kits,groups,challenges}
+  return {start,exercise,answer,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,challenges}
 })()
 if(typeof module!=='undefined') module.exports=TickGame

@@ -130,27 +130,6 @@ body[data-look] .tick-stage .tick-right:has(.tick-team){padding:1em .75em}
 .tick-bottom span{font-size:.96em}
 main.urgent .tick-bottom,main.urgent .tick-rotate{color:#ffc19e}
 
-/* Ledtrådar inne i rummet. Stansad nummerplåt på väggen och vikt papper på bordet. */
-body[data-look] main .tick-plate:not(.primary){
-  display:grid;place-items:center;line-height:1;gap:.15em;
-  position:relative;justify-self:center;transform:rotate(-1.5deg);
-  padding:.42em 1.25em;letter-spacing:.11em;border-radius:.32em;
-  background:linear-gradient(150deg,#313e37,#112323 64%,#1d352e);
-  border:3px solid #7e7055;
-  box-shadow:0 5px 8px #0009,inset 0 0 0 2px #30291f,inset 0 0 0 4px #cab690;
-  color:#f8eaca;text-shadow:0 2px 3px #000a
-}
-.tick-plate small{font-size:.68em;margin-top:.23em}
-.tick-plate b{font:900 2.45em/1 ui-monospace,monospace}
-.tick-plate::before,.tick-plate::after{
-  position:absolute;content:'';height:.4em;width:.4em;border-radius:50%;background:linear-gradient(145deg,#fff1bc,#776346 46%,#443425 50%,#b0946d 76%);top:48%;box-shadow:0 1px 2px #000
-}
-.tick-plate::before{left:.55em}.tick-plate::after{right:.55em}
-body[data-look] main .tick-note:not(.primary){
-  transform:rotate(-5deg);grid-row:3;justify-self:center;max-width:100%;
-  border:0;background:transparent;border-radius:0;padding:0;box-shadow:none;
-  filter:drop-shadow(3px 6px 5px #0e0606a1)
-}
 .tick-slip{
   display:grid;justify-items:center;gap:.5em;position:relative;min-width:10em;
   color:#25251f;font:750 1em/1.1 ui-monospace,monospace;text-align:center;
@@ -165,14 +144,6 @@ body[data-look] main .tick-note:not(.primary){
 .tick-pins>span{display:flex;align-items:center;justify-content:space-between;gap:.25em;color:#615037}
 .tick-pins strong,.tick-pins b{color:#211f19;font-weight:900}
 .tick-pins b{color:#91301b}
-.tick-note::before{
-  content:'';position:absolute;top:-.55em;left:34%;z-index:2;
-  width:34%;height:1.25em;transform:rotate(5deg);background:#d0aa61b8;
-  box-shadow:0 2px 2px #58361842
-}
-.tick-stage .tick-note{font-size:clamp(14px,min(1.4vw,2.5svh),32px)}
-body[data-look] main[data-module=wires] .tick-note:not(.primary),
-body[data-look] main[data-module=safe] .tick-plate:not(.primary){filter:drop-shadow(0 0 .65em #ffcd6599) drop-shadow(2px 4px 5px #0007)}
 .tick-prop{display:grid;place-items:center;color:#151511;font-size:clamp(22px,3.4vw,40px);margin:.55em 0}
 .tick-prop>strong{font:900 2.5em/1 ui-monospace,monospace}
 @media(min-width:1920px){
@@ -194,9 +165,8 @@ body[data-look] main[data-module=safe] .tick-plate:not(.primary){filter:drop-sha
 
 /* På en liten skärm växlar man mellan Lo:s bild och en egen vy över rummet. */
 .tick-practice{grid-template-columns:55% 43%;gap:2%;width:min(100%,148vh)}
-.tick-coach{width:100%;align-items:center;display:grid;grid-template-columns:33% 67%}
-.tick-objects{display:grid;align-content:center;justify-items:center;gap:3.2em;font-size:clamp(13px,1.14vw,22px)}
-.tick-objects .tick-note{font-size:.92em}
+.tick-coach{width:100%;align-items:center;display:grid;grid-template-columns:43% 57%}
+.tick-coach .tick-object{grid-column:2}
 .tick-coach .tick-bomb{width:100%}
 .tick-demo-head{font-size:.9em}
 .tick-player{min-width:0}
@@ -210,7 +180,6 @@ body[data-look] main[data-module=safe] .tick-plate:not(.primary){filter:drop-sha
   .tick-stage .tick-steps{font-size:15px}
   .tick-stage .tick-log-title b{font-size:20px}
   body[data-look] .tick-stage .tick-right:has(.tick-team){margin-left:-1em;margin-right:-1em}
-  .tick-objects{font-size:12px}
   .tick-object .tick-rear{font-size:.85em}
 }
 @media(max-width:800px){
@@ -223,7 +192,6 @@ body[data-look] main[data-module=safe] .tick-plate:not(.primary){filter:drop-sha
   body[data-look] .tick-stage{display:flex;gap:.8em;width:100%}
   .tick-stage .tick-object{order:-1}
   .tick-stage .tick-left{display:flex;justify-content:space-evenly;align-items:center;height:auto;width:100%;font-size:13px}
-  .tick-stage .tick-note{font-size:13px}
   .tick-stage .tick-steps,.tick-log-title{display:none}
   .tick-stage .tick-log,.tick-stage .tick-result{width:100%}
   .tick-stage .tick-bottom b,.tick-stage .tick-result h2{font-size:1.15em}
@@ -234,7 +202,6 @@ body[data-look] main[data-module=safe] .tick-plate:not(.primary){filter:drop-sha
   .tick-practice .tick-lens{display:inline-flex;font-size:.85em;padding:.55em .65em}
   [data-lens=room] .tick-player,[data-lens=panel] .tick-coach{display:none}
   [data-lens=room] .tick-practice .tick-coach{display:grid;grid-template-columns:1fr;gap:1.35em}
-  .tick-practice .tick-objects{display:flex;align-items:center;gap:2em}
   .tick-practice .tick-object{order:-1}
   .tick-coach .tick-bomb{width:min(86vw,42svh)}
   .tick-demo-head .tick-cap{font-size:.8em}
@@ -249,7 +216,6 @@ body[data-look] main[data-module=safe] .tick-plate:not(.primary){filter:drop-sha
   body[data-look] .tick-pitch .big{padding:.52em 1em}
   body[data-look] .tick-variants button{height:44px}
   body[data-look] .tick-practice .tick-own{gap:.4em}
-  .tick-practice .tick-objects{font-size:12px}
   .tick-practice .tick-coach{gap:1em}
   .tick-demo-head .tick-cap{font-size:.74em}
 }
@@ -258,10 +224,6 @@ body[data-look] main[data-module=safe] .tick-plate:not(.primary){filter:drop-sha
   border:1px solid #fff3;border-radius:.28em;padding:.35em
 }
 .urgent .tick-tools [role=timer]{color:#ff7745}
-@media(min-width:801px){
-  body[data-view=tick-tv] main .tick-plate:not(.primary){justify-self:end;margin-right:2.5%}
-  .tick-stage .tick-note{font-size:clamp(14px,min(1.54vw,2.7svh),60px)}
-}
 @media(max-width:420px){
   .tick-tools{gap:.36em;font-size:.81em}
   .tick-demo-head .tick-lens{font-size:.92em;white-space:nowrap}
@@ -277,7 +239,7 @@ body[data-look] .tick-demo-head .tick-training:not(.primary){font-size:.92em;whi
   body[data-view=tick-demo] header .brand{display:none}
   body[data-view=tick-demo] header{justify-content:end}
   body[data-view=tick-demo] .tick-demo-head{
-    position:absolute;top:5px;left:var(--edge);gap:.5em;justify-content:start;
+    position:fixed;top:5px;left:var(--edge);gap:.5em;justify-content:start;z-index:3;
     width:auto;font-size:13px
   }
   body[data-view=tick-demo] .tick-drums span{font-size:.76em}
@@ -288,8 +250,6 @@ body[data-look] .tick-demo-head .tick-training:not(.primary){font-size:.92em;whi
     grid-template-columns:56% 44%;grid-template-rows:1fr auto;gap:.45em;width:100%
   }
   .tick-coach .tick-object{grid-column:1;grid-row:1/3;align-self:center}
-  .tick-coach .tick-objects{display:grid;grid-column:2;grid-row:1;gap:.85em}
-  .tick-objects .tick-plate{font-size:.83em}
   .tick-coach .tick-bomb{width:min(46vw,61svh)}
   .tick-coach .tick-tools{font-size:.76em}
   .tick-coach .tick-lens{grid-column:2}
@@ -315,14 +275,6 @@ body[data-look] .tick-demo-head .tick-training:not(.primary){font-size:.92em;whi
   @keyframes tick-penalty{0%{transform:translateY(.5em) scale(.8)}15%,75%{transform:none;opacity:1}100%{transform:translateY(-.35em);opacity:0}}
 }
 
-/* Under UV-radion blir verkstadsskylten en lysande kod för hela laget. */
-body[data-look] main .tick-uv:not(.primary){display:none}
-body[data-look] main[data-module=radio] .tick-plate:not(.primary){display:none}
-body[data-look] main[data-module=radio] .tick-uv:not(.primary){
-  display:block;position:relative;justify-self:center;transform:rotate(-2deg);
-  padding:0;border:1px solid #b1a1e080;border-radius:.28em;
-  background:#291f4f;box-shadow:0 -4px 35px #985aff66,0 6px 6px #0008
-}
 .tick-uv-marks{
   display:flex;justify-content:center;gap:.62em;color:#e6d5ff;
   background:linear-gradient(#7653d9,#25124d 17%,#170d27);
@@ -332,8 +284,6 @@ body[data-look] main[data-module=radio] .tick-uv:not(.primary){
 .tick-uv-marks b{font-size:.76em;text-shadow:0 0 9px #9a5df9}
 .tick-uv-marks svg{width:2.22em;filter:drop-shadow(0 0 .36em #ae7fff)}
 .tick-uv-marks svg g{fill:currentColor}
-@media(max-width:420px){.tick-objects .tick-uv{font-size:.87em}}
-@media(max-height:500px) and (orientation:landscape){.tick-objects .tick-uv{font-size:.84em}}
 main[data-status=lost] .tick-tools{visibility:hidden}
 .tick-preview{display:grid;place-items:center;gap:.45em}
 .tick-preview .tick-bomb{width:min(68svh,85vw)}
@@ -353,7 +303,7 @@ body.tick-blasting{overflow:clip}
 .tick-blasting .tick-bomb{transform-origin:50% 48%}
 .tick-blasting .tick-countdown{visibility:hidden}
 
-/* Välj en av fem hyllor. Alla gåtor i en grupp får plats samtidigt. */
+/* Välj kategori. Alla gåtor i en grupp får plats samtidigt. */
 .tick-start-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;width:min(100%,22rem)}
 body[data-look] main .tick-start-links .tick-demo-link:not(.primary){
   font-size:.96em;letter-spacing:-.02em;white-space:nowrap;max-width:100%;
@@ -369,7 +319,7 @@ dialog:has(.tick-drills) h2{font-size:1.5em}
 .tick-drill-tabs,.tick-drills,.tick-extras{
   display:grid;width:100%;gap:.55em;grid-template-columns:repeat(2,minmax(0,1fr))
 }
-.tick-drill-tabs{grid-template-columns:1fr 1.36fr minmax(44px,.74fr) 1fr 1.18fr;gap:.22em}
+.tick-drill-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:.22em}
 .tick-drills{grid-auto-rows:1fr}
 .tick-drills button:only-child,.tick-extras .primary{grid-column:1/-1}
 .tick-extras{border-top:1px solid #b5a58963;padding-top:.82em}
@@ -396,9 +346,206 @@ dialog:has(.tick-drills) button:hover{filter:brightness(1.14)}
   dialog .tick-drill-tabs button{font-size:.88em}
 }
 @media(orientation:landscape) and (max-height:500px){
+  .tick-drill-tabs{grid-template-columns:1fr 1.23fr 44px 1fr 1.12fr 1.1fr 1.26fr minmax(44px,.82fr)}
+  dialog .tick-drill-tabs button{font-size:.84em}
   .tick-drills{grid-template-columns:repeat(4,minmax(0,1fr));gap:.36em}
   .tick-extras{grid-template-columns:1fr 1.2fr 1.65fr;padding-top:.38em}
   .tick-extras .primary{grid-column:auto}
   body[data-look] dialog[open]:has(.tick-drills){width:min(96vw,48em);padding:.55em;gap:.34em;font-size:14px}
   dialog:has(.tick-drills) h2{font-size:1.28em}
+}
+
+/* Bilden är 1672 × 941. Träskåp, skylt, penna och kort finns i fotot.
+   Samma koordinatsystem för ljus, tryck och tryckyta även vid skärmbyte. */
+.tick-bench{
+  container-type:size;position:fixed;inset:0;pointer-events:none;
+  background:
+    linear-gradient(#090805b9,transparent 23% 86%,#090705ce),
+    linear-gradient(90deg,#13090530,transparent 42%,#04060880),url('arbetsbank.png') center / 100% 100% no-repeat
+}
+body[data-look]:has(.tick-bench) header{position:relative;z-index:2}
+body[data-look] main .tick-bench button:not(.primary){
+  display:grid;place-items:center;align-content:center;position:absolute;pointer-events:auto;
+  padding:0;box-shadow:none;background:none;border:0;min-height:44px;
+  transform:none;transition:none;line-height:1;gap:.12em
+}
+body[data-look] main .tick-bench :is(.tick-plate,.tick-uv):not(.primary){
+  left:9.35%;top:24.6%;width:18%;height:16.55%;font-size:min(1.66cqw,2.95cqh);
+  color:#f6dfa6;text-shadow:0 2px 2px #100a07
+}
+.tick-plate small{font:800 .91em/1.1 'Arial Narrow',system-ui,sans-serif;letter-spacing:.18em}
+.tick-plate b{font:900 2.85em/.98 ui-monospace,monospace;text-shadow:0 1px 0 #bea263,0 2px 4px #000b}
+body[data-look] main .tick-bench .tick-uv:not(.primary),
+body[data-look] main[data-module=radio] .tick-bench .tick-plate:not(.primary){display:none}
+body[data-look] main[data-module=radio] .tick-bench .tick-uv:not(.primary){display:grid}
+.tick-bench .tick-uv-marks{
+  border:none;background:radial-gradient(closest-side,#6541ae70,transparent);
+  padding:0;gap:.32em;filter:drop-shadow(0 1px 5px #9871ee)
+}
+.tick-bench .tick-uv-marks>span{min-width:3.45em}
+.tick-bench .tick-uv-marks b{font-size:.77em}
+body[data-look] main .tick-bench .tick-note:not(.primary){
+  left:6.5%;top:68.65%;width:22.45%;height:18.9%;
+  font-size:min(2.07cqw,3.8cqh);color:#441d0c;mix-blend-mode:multiply
+}
+.tick-note .tick-slip{
+  gap:.25em;padding:0;clip-path:none;min-width:0;background:none;
+  transform:perspective(28em) rotateZ(-3.3deg) rotateX(31deg);
+  font-family:'Courier New',monospace;font-weight:900
+}
+.tick-note .tick-slip::before,.tick-note .tick-slip::after{display:none}
+.tick-note .tick-slip>b{letter-spacing:.13em;color:#8a4022}
+.tick-note .tick-pins{gap:.02em 1.1em}
+.tick-note .tick-pins>span{gap:.14em;line-height:1.04}
+.tick-note:has(.tick-pins span:nth-child(5)) .tick-slip{font-size:.86em}
+.tick-note:has(.tick-pins span:nth-child(7)) .tick-slip{font-size:.73em}
+.tick-note .tick-pins strong,.tick-note .tick-pins b{font-weight:1000}
+.tick-stage .tick-bottom,.tick-player,.tick-log,.tick-lens{position:relative}
+.tick-stage .tick-steps{position:fixed;top:54.3%;left:8.4%;transform:translateY(-50%);gap:min(.47em,1.05vh)}
+.tick-stage .tick-steps b{height:1.72em;width:1.72em}
+.tick-stage .tick-log-title>b{font-size:min(1.64vw,2.95vh)}
+.tick-stage .tick-result+button+button{margin-top:.7em}
+.tick-coach .tick-lens{position:relative}
+.tick-bench~.tick-object .tick-tools{min-height:46px}
+.tick-tools :is(.tick-rear,[role=timer]){white-space:nowrap}
+.tick-stage .tick-log,.tick-stage .tick-left{z-index:1}
+@media(min-width:801px) and (min-height:501px){
+  .tick-coach .tick-tools{white-space:nowrap;font-size:min(1.1vw,2.05vh)}
+  .tick-coach .tick-object{min-width:0;grid-template-columns:100%}
+  .tick-stage .tick-left{pointer-events:none}
+  .tick-stage .tick-steps{font-size:min(1.56vw,2.58vh)}
+  body[data-view=tick-tv] .tick-stage .tick-object{grid-template-columns:100%}
+}
+@media(max-width:800px),(orientation:landscape) and (max-height:500px){
+  body[data-view=tick-demo] [data-lens=room] .tick-coach,
+  body[data-view=tick-tv] .tick-stage{
+    --desk-h:min(72svh,97vw);--desk-w:150%;position:relative;width:100vw;
+    display:flex;flex-direction:column;align-items:center;gap:.6em;isolation:isolate;overflow:clip
+  }
+  .tick-stage .tick-left{display:none}
+  .tick-bench{position:absolute;z-index:-1;overflow:clip;inset:0 auto auto 0;width:var(--desk-w);height:var(--desk-h)}
+  body:has(.tick-bench){overflow-x:clip}
+  body[data-view=tick-tv] .tick-stage .tick-object,
+  body[data-view=tick-demo] [data-lens=room] .tick-coach .tick-object{
+    width:55%;margin-left:41%;height:var(--desk-h);position:relative;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding-top:4%;gap:0
+  }
+  body[data-look] :is(.tick-coach,.tick-stage) .tick-bomb{width:min(59vw,calc(var(--desk-h) - 62px))}
+  body[data-look] .tick-tools{font-size:clamp(12px,2.75vw,16px);gap:.25em;flex-wrap:wrap}
+  body[data-look] .tick-tools .tick-rotate:not(.primary){font-size:.97em;padding:.35em .6em}
+  body[data-look] .tick-stage .tick-log{padding:0 4vw}
+  body[data-look] .tick-stage .tick-bottom{padding:0 4vw}
+  .tick-coach>.tick-lens{margin-top:.75em}
+  body[data-view=tick-demo]:has([data-lens=room]),body[data-view=tick-tv]{background-image:none}
+}
+@media(orientation:landscape) and (max-height:500px){
+  body[data-view=tick-demo] [data-lens=room] .tick-coach{--desk-w:109%;--desk-h:calc(100svh - 61px);margin-top:0}
+  body[data-view=tick-demo] [data-lens=room] .tick-coach .tick-object{margin-left:6%;padding:0}
+  .tick-coach>.tick-lens{position:absolute;right:4%;top:41%;margin:0}
+  .tick-coach .tick-tools{font-size:12px}
+}
+
+/* Nivån kan ändras av värden ända fram till start. */
+.tick-levels{margin-top:1.15em;display:grid;gap:.55em}
+.tick-levels [role=group]{display:grid;grid-template-columns:1.26fr repeat(5,1fr);gap:.35em}
+body[data-look] .tick-levels button{
+  padding:.55em .18em;color:#f6e8d5;font-size:.95em;line-height:1.12;min-height:44px;
+  border:1px solid #b8ac9199;border-radius:.32em;background:#1a1918e6;box-shadow:0 3px #100f0f
+}
+body[data-look] .tick-levels button[aria-pressed=true]{color:#1d170f;background:#ffbc61;border-color:#ffe0a2}
+.tick-level-info{display:flex;justify-content:space-between;align-items:center;font-size:.92em;gap:.68em;text-align:left;color:#ffefce}
+.tick-level-info strong{color:var(--glow);flex-shrink:0;white-space:nowrap}
+body[data-look] .roster .start{margin-top:.9em}
+.tick-cut-row{display:flex;gap:.35em}
+.tick-cut-row button{flex:1}
+.tick-cut-row:has([data-id=inspect]) button{font-size:.87em;padding:.25em .17em}
+.tick-cut-row:has([data-id=inspect]) .tick-snip{flex:1.4;padding:.28em .18em!important}
+.tick-cut-row:has([data-id=inspect]) .tick-snip svg{width:1.75em;flex-shrink:0}
+@media(max-width:500px){
+  body[data-look] .tick-levels button{font-size:12px;min-width:0}
+  .tick-level-info{font-size:14px;flex-wrap:wrap}
+  .tick-variants span{font-size:.97em}
+}
+@media(max-width:1060px),(max-height:700px){
+  body[data-look] .roster .split{margin-bottom:.55em}
+  body[data-look] .roster .start,.tick-levels{margin-top:.65em}
+  body[data-look] .tick-level-info{font-size:14px}
+}
+/* Timern och serienumret får inte flytta kameran när baksidan visas. */
+@media(max-width:800px),(orientation:landscape) and (max-height:500px){
+  body[data-look] .tick-bench~.tick-object .tick-tools{
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:30px 44px;
+    flex-shrink:0;gap:3px;margin-top:-22px;align-items:center
+  }
+  .tick-bench~.tick-object .tick-tools .tick-rotate{grid-column:1/3;grid-row:2;justify-self:center}
+  .tick-bench~.tick-object .tick-tools [role=timer]{justify-self:end}
+  .tick-bench~.tick-object .tick-tools .tick-rear{justify-self:start}
+}
+@media(orientation:landscape) and (max-height:500px){
+  body[data-view=tick-demo] [data-lens=room] .tick-coach{--desk-h:calc(100svh - 66px)}
+}
+
+/* Efter den sista tryckvågen byter rummet scen, inte rumskod. */
+body:has(.tick-heaven){overflow:clip}
+body[data-look]:has(.tick-heaven) header{position:relative;z-index:5}
+body[data-look]:has(.tick-heaven) #roomcode{color:#ffdc8c}
+body .tick-heaven{
+  position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;
+  align-items:center;text-align:center;padding:12svh 4vw 5svh;
+  color:#fff9e9;text-shadow:0 2px 6px #183352c9;
+  background:linear-gradient(#041934bd,transparent 23% 68%,#5f30184d),url('himmel.png') center 55% / cover no-repeat,#0a427b;
+  overflow:auto
+}
+.tick-heaven .tick-result{display:flex;flex-direction:column;align-items:center;gap:.24em}
+body .tick-heaven .tick-result h2{
+  color:#fff7de;line-height:1.04;font-size:min(7vw,10svh);font-weight:900;
+  font-family:Georgia,'Times New Roman',serif;letter-spacing:-.05em;
+  text-shadow:0 2px 0 #c0995c,0 6px 21px #0925447a
+}
+.tick-heaven .tick-result p{font-size:clamp(16px,min(2vw,3svh),48px)}
+.tick-angels{
+  display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;
+  margin-top:5.1svh;gap:4.4svh 0;width:100%
+}
+.tick-angel{
+  width:min(calc(100% / var(--souls)),21svh);display:grid;justify-items:center;gap:.25em;
+  font-size:clamp(14px,min(1.54vw,2.7svh),48px);min-width:0
+}
+.tick-angel>div{display:flex;position:relative;align-items:center;justify-content:center;width:100%}
+.tick-angel>div:before{
+  content:'';position:absolute;top:-19%;width:38%;height:13%;border-radius:100%;
+  border:clamp(2px,.4svh,8px) solid #ffe68e;transform:rotate(-7deg);box-shadow:0 0 .45em #ffcd5b,inset 0 0 .28em #ffbe48
+}
+.tick-angel svg{width:26%}
+.tick-angel svg:last-child{transform:scaleX(-1)}
+.tick-angel svg.avatar{width:43%;flex:none;position:relative;z-index:1;margin-inline:-5%}
+.tick-angel b{white-space:nowrap;text-overflow:ellipsis;max-width:96%;overflow:hidden;color:white;font-weight:850;line-height:1.3;text-shadow:0 1px 5px #071a37,0 1px 14px #061e3e}
+.tick-return{margin-top:auto;padding-top:1.3em;font-size:clamp(16px,min(1.65vw,3svh),44px);font-weight:850;text-shadow:0 1px 6px #172f59,0 1px 15px #1c1824}
+body[data-view^=tick] main .tick-return button.primary{
+  background:#113859;color:#ffefbe;border:2px solid #ffdc99;
+  box-shadow:0 .2em .3em #40291570,0 .15em 0 #5f4526;min-height:44px
+}
+@media(orientation:portrait){
+  body .tick-heaven{padding-top:max(14svh,70px)}
+  body .tick-heaven .tick-result h2{font-size:min(11vw,7.6svh)}
+  .tick-angel{width:min(24.8%,15svh)}
+  .tick-angels{margin-top:5svh;row-gap:3.3svh}
+  .tick-return{background:#122842b0;padding:.65em 1em;border-radius:.42em}
+  .tick-return:has(button){padding:0;background:none}
+}
+@media(orientation:landscape) and (max-height:500px){
+  body .tick-heaven{padding-top:16svh}
+  .tick-heaven .tick-cap{font-size:12px}
+  .tick-heaven .tick-result{gap:0}
+  .tick-angels{margin-top:6svh}
+  .tick-angel{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .tick-heaven.arriving{animation:afterglow .82s 1.14s ease-out backwards}
+  .tick-heaven.arriving .tick-angel{animation:ascend .78s calc(1.51s + var(--order)*.065s) cubic-bezier(.15,.83,.3,1.14) backwards}
+  .tick-heaven .tick-angel>div{animation:float-badge 2.4s calc(var(--order)*-.41s) ease-in-out infinite alternate}
+  @keyframes afterglow{from{opacity:0;filter:brightness(2.2)}to{opacity:1;filter:brightness(1)}}
+  @keyframes ascend{from{opacity:0;transform:translateY(34vh) scale(.1)}to{opacity:1;transform:none}}
+  @keyframes float-badge{from{transform:translateY(-3%)}to{transform:translateY(5%)}}
 }

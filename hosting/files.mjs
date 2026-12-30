@@ -9,5 +9,9 @@ export const files=[
   'games/tick/optics.js','games/tick/optics.css','games/tick/mechanics.js',
   'games/tick/mechanics.css','games/tick/signals.js','games/tick/signals.css',
   'games/tick/rooms.css','games/tick/verkstad.png',
+  'games/tick/circuits.js','games/tick/circuits.css',
+  'games/tick/navigation.js','games/tick/navigation.css',
+  'games/tick/flow.js','games/tick/flow.css',
+  'games/tick/arbetsbank.png','games/tick/himmel.png','games/tick/identity.js','games/tick/identity.css',
   'games/tick/style.css','games/tick/vendor/three.module.min.js','games/tick/vendor/THREE-LICENSE.txt'
 ]

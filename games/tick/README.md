@@ -13,9 +13,20 @@ Alla får en egen bild och löser en egen fråga samtidigt. En formulering kan �
 
 ## Tre gåtor och en final
 
-Ni har 3 minuter tillsammans. Är ni minst fem får ni 3 minuter och 30 sekunder. Ett fel kostar fem sekunder. Efter en sekund kan du försöka igen. Klockan fortsätter om någon tappar kontakten. När alla är klara går ni vidare.
+Värden väljer nivå i lobbyn. Alla nivåer går att välja direkt. I **Blandat** byter ni bombmodell varje runda. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
 
-Varje runda drar tre av 33 gåtor. Det ger 5 456 möjliga kombinationer. Spela elva rundor i samma rum för att få alla 33 innan någon återkommer. Gåtorna räknas när värden startar en runda, även om ni sedan avbryter. Ni får en annan bombmodell än i förra rundan. Sladdarna är alltid sist.
+| Nivå | Tid | Avdrag per fel | Sladdfinal |
+| --- | --- | --- | --- |
+| Blandat | 3:00 | 5 s | Följ lappen |
+| 1 · Gjutjärnet | 4:00 | 3 s | Följ lappen |
+| 2 · Fältväskan | 3:00 | 5 s | Följ lappen |
+| 3 · Tryckkärlet | 2:30 | 7 s | Ta ett steg med pilen |
+| 4 · Kronometern | 2:00 | 10 s | Jämför baksidan med skylten |
+| 5 · Dynamiten | 1:45 | 12 s | Jämför baksidan med skylten |
+
+Från fem spelare får ni 30 sekunder extra. Efter ett fel kan du försöka igen efter en sekund. Klockan fortsätter om någon tappar kontakten. När alla är klara öppnas nästa del av bomben.
+
+Varje runda drar tre av 45 gåtor. Fyra av fem rundor innehåller ett av de tolv minispelen under Kretsar, Styrning och Takt. På femton rundor i samma rum hinner ni med alla 45 innan någon återkommer. Gåtorna räknas när värden startar en runda, även om ni sedan avbryter. Sladdarna är alltid sist.
 
 ### Optik
 
@@ -70,15 +81,42 @@ Varje runda drar tre av 33 gåtor. Det ger 5 456 möjliga kombinationer. Spela e
 | Stubiner | Jämför fyra längder och tryck på bokstäverna i ordning. Kontrollera om den kortaste eller längsta ska komma först. |
 | UV-radio | Läs de lysande märkena på väggen från vänster. Kompisen har en siffra per märke. Ställ in kanalen på reglagen, ibland i omvänd ordning. |
 
-**Sladdar** är finalen. Fråga efter bokstaven till ditt märke. Slå upp bokstaven på kabelkortet på bordet på TV:n. Om kompisen säger C och lappen visar C → 2 väljer du sladd 2 och trycker på klippknappen. Titta på numret även om du känner igen färgen. Varje spelare har en egen sladd. På TV:n ser ni hur de klipps en efter en.
+### Kretsar, styrning och takt
+
+| Minispel | Så gör ni |
+| --- | --- |
+| Kedjereaktion | Återskapa lampmönstret. Ett tryck växlar lampan och dess grannar utom diagonalerna. |
+| Motrotation | Vrid visarna till rätt lägen. När en visare vrids medurs går de närmaste åt andra hållet. |
+| Skjutpussel | Skjut brickorna en i taget till den tomma platsen. Även hålet ska hamna rätt. |
+| Strömvägen | Be om målets bokstav. Vrid rören tills strömmen når fram. |
+| Labyrinten | Den som ser kartan följer vägen med fingret och guidar kompisen genom ett tomt rutnät. |
+| Traversen | Flytta översta lådan i taget. Använd det tredje spåret som mellanlager. Varje spår rymmer två lådor. |
+| Robotarmen | Programmera svängar och steg från A till B. Provkör och justera. |
+| Djupsökning | Vrid strålen till rätt nummer, välj ring och pinga formerna i ordning. Innerst är ring 1. |
+| Trimmaren | Matcha vågens varv, höjd och startriktning. Ibland ska vågen speglas. |
+| Slussen | Fördela åtta liter mellan tre glas. Varje hällning slutar när det första glaset är tomt eller det andra fullt. |
+| Minnesbandet | Hjälparen stegar fram fem lampor. Spela in följden i rätt ordning eller baklänges. |
+| Spärrhaken | Fånga tre lägen när visaren passerar dem. Med reducerad rörelse stegar du själv. |
+
+### Sladdfinalen
+
+Fråga efter bokstaven till ditt märke. Slå upp bokstaven på lappen på bordet på TV:n. Om kompisen säger C och lappen visar C → 2 börjar du på nummer 2.
+
+- **Blandat och nivå 1–2** ger numret direkt. Klipp sladd 2 i exemplet.
+- **Nivå 3** har en pil på bomben. Gå ett steg uppåt i nummer om den pekar höger, annars ett steg nedåt.
+- **Nivå 4–5** kräver två ledtrådar. Är serienumrets sista siffra på baksidan större än talet på väggen? Gå framåt. Annars går du bakåt. Gå lika många steg som talet på väggen visar.
+
+Efter sista numret kommer 1. Bakåt från 1 kommer sista numret. Välj sladden på mobilen och tryck på klippknappen. Alla har varsin sladd och på TV:n ser ni hur de klipps en efter en.
 
 ## Undersök Verkstaden
 
-Värden kan dra i sidled för att vrida hela bomben och uppåt eller nedåt för att luta den. Tryck på väggskylten, UV-märkena eller lappen på bordet för att förstora dem. Under kodlåset kan varje spelare också trycka på **Vänd bomben** en gång från mobilen. Det räcker att en person gör det för att alla ska se baksidan på TV:n.
+Värden kan dra i sidled för att vrida hela bomben och uppåt eller nedåt för att luta den. Tryck på väggskylten, UV-märkena eller lappen på bordet för att förstora dem. Under kodlåset kan varje spelare också trycka på **Vänd bomben** en gång från mobilen. Det räcker att en person gör det för att alla ska se baksidan på TV:n. På nivå 4 och 5 får alla vända den en gång till under sladdfinalen.
 
-På startsidan går det att bläddra mellan **Klassikern**, **Kassaskåpet**, **Reaktorn** och **Väckarklockan**. Formen, detaljerna och sladdarna varierar. I ett TV-rum väljer spelet modell. Webbläsare utan WebGL får en ritad vy med samma ledtrådar. 3D-vyn använder en lokal kopia av Three.js 0.160.1.
+På startsidan går det att bläddra mellan de fem nivåerna och sedan välja **Prova själv**. Webbläsare utan WebGL får en ritad vy med samma ledtrådar. 3D-vyn använder en lokal kopia av Three.js 0.160.1.
 
 Ljudet på TV:n följer klockan, låsen och klippen. Under de sista 15 sekunderna hörs dubbla tick. Använd högtalarknappen för att sätta på eller stänga av ljudet i den egna fliken.
+
+Vid vinst ryker det ibland till lite. Vid förlust hamnar hela laget bland molnen. Värden kan ta er tillbaka till samma lobby.
 
 ## Öva själv
 

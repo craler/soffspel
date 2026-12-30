@@ -2,7 +2,7 @@
 
 [Spela Soffspel](https://craler.github.io/soffspel/) i en webbläsare. Visa värdens flik på TV:n. Alla andra spelar på varsin mobil. Värdens webbläsare håller i spelet. Låt TV-fliken vara öppen och skärmen vaken under spelkvällen. Datorn där spelet utvecklas behöver inte vara på.
 
-[Ritstafetten](https://craler.github.io/soffspel/) har en tryckt pappersstil. I [TICK!](https://craler.github.io/soffspel/#tick-verkstad) letar ni efter ledtrådar i en verkstad och vrider på fyra olika 3D-bomber. Ni drar tre nya gåtor per runda. Efter elva rundor i samma rum har alla 33 varit med.
+[Ritstafetten](https://craler.github.io/soffspel/) har en tryckt pappersstil. I [TICK!](https://craler.github.io/soffspel/#tick-verkstad) väljer värden mellan fem nivåer med varsin 3D-bomb eller läget **Blandat**. Ni letar efter ledtrådar i verkstaden och får tre nya gåtor per runda. Efter femton rundor i samma rum har ni fått alla 45, inklusive tolv minispel.
 
 På egen hand kan du [välja en gåta att öva på](https://craler.github.io/soffspel/#tick-ovningar), [öppna kodlåset](https://craler.github.io/soffspel/#tick-kodlas), [klippa sladdar](https://craler.github.io/soffspel/#tick-sladdar) eller [se explosionen](https://craler.github.io/soffspel/#tick-explosion) utan att skapa ett rum.
 
@@ -17,7 +17,7 @@ På egen hand kan du [välja en gåta att öva på](https://craler.github.io/sof
 | Spel | Spelare | Så går det till |
 | --- | --- | --- |
 | [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Rita ett hemligt uppdrag. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
-| [TICK!](games/tick/README.md) | 2–8 | Hjälp varandra med bilderna på mobilerna. Lös tre gåtor och klipp varsin sladd. Ni har 3 minuter tillsammans, eller 3 minuter och 30 sekunder om ni är minst fem. |
+| [TICK!](games/tick/README.md) | 2–8 | Hjälp varandra med bilderna på mobilerna. Lös tre gåtor och klipp varsin sladd. Tiden varierar från 1:45 till 4:00 beroende på nivå. Från fem spelare får ni 30 sekunder extra. |
 
 Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen kan du ändra ljudet i den egna fliken.
 

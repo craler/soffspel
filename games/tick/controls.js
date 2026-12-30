@@ -227,14 +227,18 @@ const TickControls = (() => {
     setTimeout(()=>cut.remove(),660)
   }
   const colorNames=['Röd','Blå','Gul','Grön','Lila','Orange','Vit','Rosa']
-  function wires(box,t,answer) {
+  function wires(box,t,answer,inspect) {
     let selected=-1
     const colors=t.colors.map(c=>TickGame.palette.includes(c)?c:'#ccc')
     const names=colors.map(c=>colorNames[TickGame.palette.indexOf(c)])
     box.innerHTML = `<div class="tick-harness" style="--cells:${colors.length>4?Math.ceil(colors.length/2):colors.length}">
         ${colors.map((c,i)=>btn('wire'+i,`<i></i><b>${i+1}</b><i></i>`,'',
            `aria-label="Sladd ${i+1}, ${names[i]}" aria-pressed="false" style="--wire:${c}"`)).join('')}
-      </div>${btn('lock',snips+'<span>Välj sladd</span>','primary tick-snip','disabled')}`
+      </div><div class="tick-cut-row">
+        ${TickGame.canInspect(t)?btn('inspect',Art.icon('redo')+'Vänd bomben'):''}
+        ${btn('lock',snips+'<span>Välj sladd</span>','primary tick-snip','disabled')}
+      </div>`
+    on('inspect',inspect)
     function select(i) {
       selected=i
       for (const k of indices(colors.length)) button('wire'+k).setAttribute('aria-pressed',i===k)
@@ -248,6 +252,10 @@ const TickControls = (() => {
     })
     on('lock',()=>{ if (selected>=0) answer(selected) })
     return state=>{
+      if (state.inspected && button('inspect')) {
+        button('inspect').disabled=true
+        button('inspect').textContent='Se TV:n'
+      }
       for (const i of state.cut) {
         const b=button('wire'+i)
         if (!b || b.disabled) continue

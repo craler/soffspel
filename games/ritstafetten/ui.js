@@ -533,6 +533,7 @@ function lobby(data) {
     <section class="roster">
       <div class="split"><h2>Vilka är med?</h2>${subheading(n+' av 8')}</div>
       ${people(s,true)}
+      ${tickSelected?TickUI.levelMenu():''}
       <div class="start">
         <p>${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':tickSelected?'Tre av '+TickGame.challenges.length+' gåtor och en sladdfinal.':'Alla får ett hemligt uppdrag.'}</p>
         ${btn('start',forward(tickSelected?'Starta TICK!':'Börja rita!'),'primary',n<min?'disabled':'')}
@@ -540,14 +541,17 @@ function lobby(data) {
     </section>
   </div>`)
   const qr = qrcode(0,'M')
-  if (tickSelected) TickUI.theme()
+  if (tickSelected) {
+    TickUI.theme()
+    TickUI.bindLevels(n)
+  }
   qr.addData(link)
   qr.make()
   $('#qr').innerHTML = qr.createSvgTag(8,32)
   pickGame(() => lobby(data))
   on('wifi',() => { privateWifi = false; lobby(data) })
   on('private',() => { privateWifi = true; lobby(data) })
-  on('start',() => request('start',tickSelected?'tick':undefined))
+  on('start',() => request('start',tickSelected?TickUI.selection():undefined))
   s.names.forEach((name,j) => on('drop'+j,() =>
     dialog('Ta bort '+esc(name)+'?','<p>Platsen blir ledig och spelaren behöver ansluta igen.</p>','Ta bort',() => request('remove',j))))
 }

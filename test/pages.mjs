@@ -28,7 +28,8 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   const links=refs.map(([,path])=>path)
   for(const [,path,hash] of refs) assert.equal(hash,await revision(path),path)
   const needs=['shared/client.js','shared/sound.js','games/tick/optics.js',
-    'games/tick/mechanics.js','games/tick/signals.js','games/tick/game.js','games/tick/instruments.js',
+    'games/tick/mechanics.js','games/tick/signals.js','games/tick/circuits.js','games/tick/navigation.js',
+    'games/tick/flow.js','games/tick/game.js','games/tick/instruments.js',
     'games/tick/controls.js','games/tick/blast.js','games/tick/ui.js',
     'shared/host.js','shared/peer-room.js','games/ritstafetten/ui.js']
   assert.deepEqual(links.filter(path=>needs.includes(path)),needs)
@@ -40,7 +41,7 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   assert.deepEqual(await bytes('shared/foley.wav'),await readFile(new URL('../shared/foley.wav',import.meta.url)))
 
   // Kör den faktiska TV-koden i webbläsarens laddningsordning utan Node-moduler.
-  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||/^games\/tick\/(optics|mechanics|signals)\.js$/.test(path)||path==='shared/host.js').map(read))
+  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||/^games\/tick\/(optics|mechanics|signals|circuits|navigation|flow)\.js$/.test(path)||path==='shared/host.js').map(read))
   const room=runInNewContext(source.join('\n;\n')+'\n;new Room()',{crypto})
   const people=['P1','P2','P3'].map(name=>room.join(name))
   const host=(op,value)=>room.act({key:room.host,version:room.version,op,value})

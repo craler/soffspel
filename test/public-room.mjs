@@ -183,6 +183,25 @@ test('Återanslutning och närvaro kräver ingen omskrivning av speldata vid var
   }
 })
 
+test('Lagrade rum behåller vald nivå tills värden startar en ny omgång',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:10000000})
+  const {host,phone}=await setup(t,5)
+  assert.equal((await host('start',5,{game:'tick',level:'3'})).status,400)
+  const initial=await host('start',5,{game:'tick',level:3})
+  assert.equal(initial.state.tick.remainingMs,180000)
+  t.mock.timers.tick(41000)
+  const restored=await phone(4)
+  assert.equal(restored.state.tick.model,2)
+  assert.equal(restored.state.tick.level,3)
+  assert.equal(restored.state.tick.remainingMs,139000)
+  const lobby=await host('reset',initial.state.version)
+  const mixed=await host('start',lobby.state.version,'tick')
+  assert.ok(!('level' in mixed.state.tick))
+  assert.equal(mixed.state.tick.remainingMs,210000)
+  assert.equal((await host('start',5,{game:'tick',level:4})).status,400)
+  assert.equal((await phone(4)).state.version,mixed.state.version)
+})
+
 test('Ett dubbelt felsvar kostar bara tid en gång, alla samtidiga rätta svar räknas',async t=>{
   t.mock.timers.enable({apis:['Date'],now:10000000})
   // Den här kontrollen behöver ett giltigt felsvar. En oblandad lek börjar med Tidsbomber.
