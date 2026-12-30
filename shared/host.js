@@ -64,7 +64,7 @@ class Room {
       if(host&&op==='start'&&!g&&value==='tick'){
         this.g=TickGame.start(n,this.used,this.previousTick)
         // Kom bara ihåg vilka system som spelats. Inga ledtrådar eller svar.
-        this.previousTick={model:this.g.model,modules:this.g.modules.slice()}
+        this.previousTick={model:this.g.model,modules:this.g.modules.slice(),remaining:this.g.remaining.slice()}
       }
       else if(host&&op==='start'&&!g&&n>=3) this.g=game.start(n)
       else if(host&&op==='remove'&&!g&&Number.isInteger(value)&&this.players[value]) this.players.splice(value,1)

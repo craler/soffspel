@@ -299,6 +299,7 @@ const TickControls = (() => {
   function mount(t,answer,inspect) {
     const box = $('.tick-controls')
     const id=t.modules[t.stage]
+    if (TickGame.kits[id]) return TickGame.kits[id].mount(box,t,answer)
     if (!Object.hasOwn(controls,id)) return TickInstruments.mount(id,box,t,answer)
     return controls[id](box,t,answer,inspect)
   }

@@ -113,6 +113,12 @@ const TickBomb = (() => {
   // Kabelnumren går från vänster till höger. Spelreglerna skickar index från noll.
   const palette = ['#f64235', '#36a5ff', '#ffd33e', '#30d58b', '#cb81fc', '#ff8e31', '#f8f2de', '#ff64b7']
   const modules = {timers: '#ffac48', radar: '#69ec90', pairs: '#ca9cff',
+    mirror:'#a2e8ff',shadow:'#e6c6ff',prism:'#ff95c0',scope:'#8cffb0',
+    film:'#ffe89f',grid:'#ff887b',focus:'#75daff',
+    balance:'#ffd679',bolts:'#ffb27b',rings:'#97f7ed',coolant:'#79e6ff',
+    belts:'#eeb277',lockpick:'#fae094',springs:'#b0ecab',
+    pulse:'#ffb5a0',relay:'#ffd452',binary:'#8ef5be',antenna:'#b6c4ff',
+    patch:'#ffb470',stamp:'#ffdb95',echo:'#89deff',
     pressure: '#ffca76', gears: '#b3f5fd', fuses: '#ffa450', punch: '#ffe6ad', radio: '#d8aaff',
     route: '#a2f5c2', signal: '#4bcdf9', switches: '#ffd258', safe: '#fff3d4', wires: '#ff8145'}
   const layouts = [
@@ -302,6 +308,60 @@ const TickBomb = (() => {
     if (won) line(-33,0, -8,24, 34,-23)
     else if (fail) { line(-23,-23,23,23); line(-23,23,23,-23) }
     else switch (state.module) {
+      case 'mirror':
+        line(0,-39,0,39)
+        for(const s of [-1,1]) line(18*s,-21,37*s,-21,18*s,21)
+        break
+      case 'shadow':
+        circle(-22,0,16); line(-6,0,37,0,37,17); line(19,0,19,10); break
+      case 'prism':
+        line(0,-37,37,26,-37,26,0,-37); line(-40,0,-6,0,29,-17); break
+      case 'scope':
+        line(-39,21,-24,21,-24,-20,-6,-20,-6,21,10,21,10,-20,28,-20,28,21,39,21); break
+      case 'film':
+        ctx.strokeRect(-38,-26,76,52)
+        for(const x of [-25,24]) for(const y of [-12,12]) ctx.fillRect(x-4,y-4,8,8)
+        line(-7,-12,9,0,-7,12,-7,-12); break
+      case 'grid':
+        for (const p of [-14,14]) { line(-38,p,38,p); line(p,-38,p,38) }
+        break
+      case 'focus':
+        circle(-7,-9,26); line(12,10,34,32); line(-17,-9,3,-9); break
+      case 'balance':
+        line(0,-37,0,31); line(-12,31,12,31); line(-36,-21,36,-21)
+        for(const x of [-25,25]) line(x,-18,x-11,13,x+11,13,x,-18)
+        break
+      case 'bolts':
+        line(-18,-31,18,-31,36,0,18,31,-18,31,-36,0,-18,-31); circle(0,0,11); break
+      case 'rings':
+        circle(0,0,36);circle(0,0,17);line(0,-36,0,-19);line(17,0,36,0);break
+      case 'coolant':
+        line(0,-38,-25,2,-23,20,-11,32,11,32,23,20,25,2,0,-38);line(-10,11,-6,18);break
+      case 'belts':
+        circle(-21,14,16);circle(21,-14,16);line(-30,1,12,-27);line(-12,27,30,-1);break
+      case 'lockpick':
+        for (const [i,y] of [1,-20,10].entries()) line(i*24-24,-32,i*24-24,y,i*24-14,y)
+        line(-34,30,34,30);break
+      case 'springs':
+        line(0,-40,0,-32,23,-25,-23,-10,23,6,-23,22,0,31,0,38);break
+      case 'pulse':
+        line(-39,18,-32,18,-32,-18,-21,-18,-21,18,-3,18,-3,-18,32,-18,32,18,39,18);break
+      case 'relay':
+        circle(-28,12,8);circle(28,12,8);line(-20,6,16,-24);break
+      case 'binary':
+        ctx.font='900 48px monospace';ctx.textAlign='center';ctx.textBaseline='middle'
+        ctx.fillText('01',0,0);break
+      case 'antenna':
+        line(-21,33,0,-14,21,33);circle(0,-18,9)
+        for(const s of [-1,1]) line(25*s,-35,33*s,-17,28*s,-7)
+        break
+      case 'patch':
+        circle(-29,-20,8);circle(29,20,8);line(-29,-12,-29,6,29,-5,29,12);break
+      case 'stamp':
+        line(-29,30,-29,11,-9,6,-9,-28,9,-28,9,6,29,11,29,30,-29,30);break
+      case 'echo':
+        for(const x of [-31,-9,13]) line(x,-24,x+18,0,x,24)
+        break
       case 'timers': circle(0,0,37); line(0,-22,0,0,16,9); break
       case 'radar': circle(0,0,38); circle(0,0,16); line(0,0,29,-29); break
       case 'pressure':

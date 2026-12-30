@@ -7,8 +7,15 @@ const TickGame = (() => {
   const wireMarks=Object.freeze([...marks,'Stjärna','Måne','Krona','Nyckel'])
   const palette=Object.freeze(['#f64235','#36a5ff','#ffd33e','#30d58b','#cb81fc','#ff8e31','#f8f2de','#ff64b7'])
   const pairs=Object.freeze(['01','13','23','02','03','12'])
+  // Samma regelpaket körs hos TV-värden på webben och i Node på Macen.
+  // DOM-koden i respektive paket används först när en mobil bygger sin kontroll.
+  const factories=typeof module==='undefined' ? [TickOptics,TickMechanics,TickSignals] :
+    [require('./optics.js'),require('./mechanics.js'),require('./signals.js')]
+  const sets=factories.map(factory=>factory(shuffle))
+  const kits=Object.assign(Object.create(null),...sets)
+  const groups=sets.map(set=>Object.keys(set))
   const challenges=['timers','radar','pairs','signal','switches','safe','route',
-    'pressure','gears','punch','fuses','radio']
+    'pressure','gears','punch','fuses','radio',...Object.keys(kits)]
   const digits=indices(9).map(i=>i+1)
   const names=['blixten','dödskallen','lågan','timglaset']
   const timeQuestion=seconds=>'Vilken bomb visar 00:'+String(seconds).padStart(2,'0')+'?'
@@ -46,6 +53,7 @@ const TickGame = (() => {
   }
 
   function solve(module,question,clue,roomHints){
+    if(kits[module]) return kits[module].solve(question,clue,roomHints)
     if(!Array.isArray(clue)||typeof question!=='string'||!Array.isArray(questions[module])) return -1
     const index=questions[module].indexOf(question)
     if(module==='wires'){
@@ -158,6 +166,7 @@ const TickGame = (() => {
 
   // Dra utan återläggning. Även vid åtta spelare får alla olika bilder.
   function puzzles(module,n){
+    if(kits[module]) return kits[module].deal(n)
     const slots=indices(n)
     const prompts=shuffle(questions[module])
     const prompt=i=>prompts[i%prompts.length]
@@ -218,11 +227,15 @@ const TickGame = (() => {
 
   function bomb(n,previous){
     const available=indices(models.length).filter(id=>id!==previous?.model)
-    const deck=shuffle(challenges)
-    const modules=deck.slice(0,3)
-    if(modules.every(id=>previous?.modules?.includes(id))) modules[random(3)]=deck[3]
+    // Dra hela kortleken innan någon gåta återkommer. Vid omblandning
+    // sparar vi förra trion till senare så att gränsen inte märks.
+    let remaining=challenges.filter(id=>previous?.remaining?.includes(id))
+    if(remaining.length<3) remaining=challenges
+    const draw=remaining.filter(id=>!previous?.modules?.includes(id))
+    const modules=shuffle(draw.length>=3 ? draw : remaining).slice(0,3)
+    remaining=remaining.filter(id=>!modules.includes(id))
     modules.push('wires')
-    return {modules,model:available[random(available.length)],seed:random(65536),
+    return {modules,remaining,model:available[random(available.length)],seed:random(65536),
       colors:shuffle(palette).slice(0,n),cut:[],roomHints:hints(n)}
   }
 
@@ -237,7 +250,7 @@ const TickGame = (() => {
 
   // Enbart för lokal övning. I sladdövningen löser man fyra olika kort i följd.
   function exercise(module,model,now=Date.now()){
-    if(!Object.hasOwn(questions,module)) throw Error('Okänd övning')
+    if(!Object.hasOwn(questions,module)&&!kits[module]) throw Error('Okänd övning')
     const g=start(module==='wires'?4:2,now)
     if(Number.isInteger(model)&&models[model]) g.model=model
     g.modules=[module]
@@ -295,6 +308,12 @@ const TickGame = (() => {
   }
 
   function validChoice(module,choice,n){
+    if(kits[module]){
+      if(Array.isArray(choice)){
+        for(let i=0;i<choice.length;i++) if(!Number.isInteger(choice[i])) return false
+      }else if(!Number.isInteger(choice)) return false
+      return kits[module].valid(choice)
+    }
     if(module==='route') return validRoute(choice)
     const within=(value,limit)=>Number.isInteger(value)&&value>=0&&value<limit
     const sequences={signal:[3,4],switches:[4,2],safe:[3,10],gears:[3,2],fuses:[4,4],radio:[2,10]}
@@ -322,7 +341,7 @@ const TickGame = (() => {
     if(now<seat.retryAt) throw Error('Vänta lite innan du provar igen')
     if(module==='wires'&&g.cut.includes(choice)) throw Error('Sladden är redan klippt')
     const correct=solve(module,seat.question,g.seats[seat.source].clue,g.roomHints)
-    if(Array.isArray(correct)?!correct.every((x,j)=>choice[j]===x):choice!==correct){
+    if(Array.isArray(correct)?choice.length!==correct.length||!correct.every((x,j)=>choice[j]===x):choice!==correct){
       seat.attempt++
       seat.lastWrong=copy(choice)
       seat.retryAt=now+retryMs
@@ -354,6 +373,6 @@ const TickGame = (() => {
     return {...state,clue:clue.slice(),question,target,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
   }
 
-  return {start,exercise,answer,expire,view,solve,uvMarks,pairs,marks,wireMarks,palette,models}
+  return {start,exercise,answer,expire,view,solve,uvMarks,pairs,marks,wireMarks,palette,models,kits,groups,challenges}
 })()
 if(typeof module!=='undefined') module.exports=TickGame
