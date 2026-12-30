@@ -124,7 +124,7 @@ const PeerRoom = (() => {
     let {key,op}=data
     if(local){
       if(key!==room.host) return gone
-    }else if(!['join','poll','leave','send','tick'].includes(op)||key===room.host) return invalid
+    }else if(!['join','poll','leave','send','tick','inspect','react'].includes(op)||key===room.host) return invalid
     const before=room.version
     let state
     try{
@@ -259,6 +259,9 @@ const PeerRoom = (() => {
         throw error
       }
     }
+    // Kanalen kan ha stängts under await, innan något anrop hunnit registreras.
+    if(ended) return gone
+    if(!c?.open||link?.c!==c) throw Error('Kanalen stängdes')
     return new Promise((resolve,reject)=>{
       const id=++serial
       const timer=setTimeout(()=>{if(link?.c===c) disconnect()},timeout)

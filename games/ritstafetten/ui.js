@@ -7,9 +7,9 @@ const isFile = location.protocol === 'file:'
 const published = !!$('meta[name="public-rooms"]')
 const isHost = published || ['127.0.0.1','localhost'].includes(location.hostname)
 const draftKey = 'soffspel:ritstafetten:utkast:' + code
-let local, stamp, version
+let local, stamp, version, finishDrawing
 const hasTick = typeof TickUI !== 'undefined'
-let tickSelected = hasTick && /^#tick(?:-verkstad|-valv)?$/.test(location.hash)
+let tickSelected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas|-explosion)?$/.test(location.hash)
 let privateWifi = false
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn = (id,label,cls='',attrs='') =>
@@ -29,7 +29,11 @@ $('#help').onclick = () => tickSelected ? TickUI.help() : dialog('Så spelar ni'
     <li><b>Rita</b> ditt hemliga uppdrag utan bokstäver. Alla spelar samtidigt på varsin mobil.</li>
     <li><b>Gissa</b> vad någon annan har ritat. Nästa person ritar din gissning.</li>
     <li><b>Titta på TV:n</b> när alla är klara. Värden visar hur varje bildkedja förändrats.</li>
-  </ol><p>Delar ni en skärm? Skicka runt den utan att tjuvkika.</p>`)
+  </ol><p>${document.body.dataset.view==='draw'
+    ? 'Tryck på pricken för att byta tjocklek. Med Fyll kan du färglägga en sluten yta. Tryck på Fyll igen för att rita.'
+    : document.body.dataset.view==='gallery'
+      ? 'Tryck på ett kort för att förstora det. Spela upp visar ett kort i taget och pausar efter sista kedjan.'
+      : 'Delar ni en skärm? Skicka runt den utan att tjuvkika.'}</p>`)
 function fullscreenButton() {
   const full = $('#full')
   full.hidden = !document.fullscreenEnabled
@@ -48,6 +52,8 @@ $('#full').onclick = async () => {
 }
 
 function dialog(title, text, label, action) {
+  finishDrawing?.()
+  pausePlayback()
   modal.innerHTML = `<h2 id="modal-heading">${title}</h2>${text}
     <div class="row"><button id="cancel" class="${action?'':'primary'}" autofocus>${action?'Avbryt':'Jag förstår'}</button>
     ${action?'<button id="confirm" class="primary">'+label+'</button>':''}</div>`
@@ -57,6 +63,8 @@ function dialog(title, text, label, action) {
 }
 function page(name, html) {
   if (hasTick) TickUI.stop()
+  finishDrawing = null
+  if (name!=='gallery') pausePlayback()
   $('#joinCode').hidden = !published || !['home','tick-home'].includes(name)
   $('#games').hidden = true
   document.title = (name.startsWith('tick') ? 'TICK!' : name === 'home' ? 'Ritstafetten' : 'Spelrum') + ' · Soffspel'
@@ -79,6 +87,13 @@ function homeLink() {
 }
 window.addEventListener('hashchange', () => location.reload())
 
+function selectGame(tick) {
+  if (tickSelected===tick) return
+  tickSelected=tick
+  // Bara värdens flik byter speladress. Mobilen måste behålla rumskoden.
+  if (!code && !isFile) history.replaceState(null,'',location.pathname+(tick?'#tick':''))
+}
+
 function pickGame(refresh) {
   if (!hasTick) return
   const menu = $('#games')
@@ -88,9 +103,7 @@ function pickGame(refresh) {
   menu.querySelectorAll('button').forEach((el,i) => el.onclick = () => {
     if (tickSelected === !!i) return
     const keyboard = el.matches(':focus-visible')
-    tickSelected = !!i
-    if (['home','tick-home'].includes(document.body.dataset.view) && !isFile)
-      history.replaceState(null,'',location.pathname+(tickSelected?'#tick':''))
+    selectGame(!!i)
     refresh()
     if (keyboard) menu.children[i].focus()
   })
@@ -114,6 +127,7 @@ $('#joinCode').onclick = () => {
 function home() {
   const remote = !isHost && !isFile
   if (tickSelected) {
+    if (TickUI.openExercise(location.hash)) return
     TickUI.home(remote)
     if (remote) enterRoom()
     else on('host',hostRoom)
@@ -164,6 +178,7 @@ function join() {
 }
 
 function startLocal(n) {
+  overview = false
   exit('Avsluta',() => dialog('Avsluta spelet?','<p>Bilder och gissningar raderas.</p>','Avsluta',homeLink))
   local = {g:Relay.start(n),names:Array.from({length:n},(_,i) => n===1?'Du':'Spelare '+(i+1))}
   pass()
@@ -188,7 +203,7 @@ function work({draw,item}, step, turns, send) {
       error('Utkastet kan inte sparas. Håll fliken öppen.')
     }
   }
-  const heading = `<div class="task-head">${count(step,turns)}${draw?'<span>Rita utan bokstäver</span>':''}</div>`
+  const heading = `<div class="task-head">${count(step,turns)}${draw?'<span role="status">Rita utan bokstäver</span>':''}</div>`
   if (!draw) {
     page('guess', `<section class="task">${heading}
       <h2>Vad föreställer bilden?</h2>
@@ -210,7 +225,7 @@ function work({draw,item}, step, turns, send) {
     ['#231c45','Svart'], ['#ee345b','Röd'], ['#ffb328','Gul'],
     ['#0caa77','Grön'], ['#4266ef','Blå'], ['#a14ada','Lila']
   ]
-  const tool = (id,name,key=id) => btn(id,icon(key),'tool',`title="${name}" aria-label="${name}"`)
+  const tool = (id,name,short=name) => btn(id,icon(id)+'<small>'+short+'</small>','tool',`title="${name}" aria-label="${name}"`)
   page('draw', `<section class="task">${heading}
     <h2 class="${item.text.length>38?'long':''}">${esc(item.text)}</h2>
     <canvas class="sketch" width="720" height="480" aria-label="Rityta"></canvas>
@@ -220,7 +235,7 @@ function work({draw,item}, step, turns, send) {
           `<button data-pen="${i}" title="${name}" aria-label="${name}" aria-pressed="${i===0}" style="--ink:${color}">${icon('tick')}</button>`).join('')}
       </div>
       <div class="tools" role="group" aria-label="Ritverktyg">
-        ${tool('undo','Ångra')}${tool('redo','Gör om')}${btn('size','','tool')}${tool('erase','Sudd')}${tool('clear','Rensa bilden')}
+        ${tool('undo','Ångra')}${tool('redo','Gör om')}${btn('size','','tool')}${tool('fill','Fyll med färg','Fyll')}${tool('erase','Sudd')}${tool('clear','Rensa bilden','Rensa')}
       </div>
       ${btn('send',forward('Skicka bild'),'primary')}
     </div>
@@ -231,26 +246,36 @@ function work({draw,item}, step, turns, send) {
     if (!canvas.isConnected) return
     update()
     if (local) return
-    try { store(drawing.isEmpty() ? null : drawing.toPNG()) }
+    try { store({paper:drawing.draft(),color,size}) }
     catch (e) { error(e.message) }
   })
+  finishDrawing = drawing.finish
+  // Ett andra finger ska aldrig råka skicka ett pågående drag.
+  $('.toolbox').addEventListener('click',e => {
+    if (drawing.isDrawing()) e.stopPropagation()
+  },true)
   function update() {
     button('undo').disabled = !drawing.canUndo()
     button('redo').disabled = !drawing.canRedo()
-    button('clear').disabled = button('send').disabled = drawing.isEmpty()
+    button('erase').disabled = button('clear').disabled = button('send').disabled = drawing.isEmpty()
+    if (mode==='erase' && drawing.isEmpty()) select(color)
   }
-  function select(index, eraser=false) {
+  function select(index, tool='pen') {
     color = index
+    mode = tool
     drawing.setColor(colors[color][0])
-    drawing.setEraser(eraser)
-    pens.forEach((b,i) => b.setAttribute('aria-pressed',!eraser && color===i))
-    button('erase').setAttribute('aria-pressed',eraser)
-    canvas.classList.toggle('erasing',eraser)
+    if (mode==='erase') drawing.setEraser(true)
+    else drawing.setBucket(mode==='fill')
+    pens.forEach((b,i) => b.setAttribute('aria-pressed',mode!=='erase' && color===i))
+    for (const id of ['erase','fill']) button(id).setAttribute('aria-pressed',mode===id)
+    canvas.classList.toggle('erasing',mode==='erase')
+    $('.task-head span').textContent = mode==='fill' ? 'Tryck i en sluten yta' :
+      mode==='erase' ? 'Sudda med ett drag' : 'Rita utan bokstäver'
   }
   const pens = main.querySelectorAll('[data-pen]')
-  let color = 0, size = 0
-  pens.forEach((b,i) => b.onclick = () => select(i))
-  on('erase',() => select(color,button('erase').getAttribute('aria-pressed') !== 'true'))
+  let color, size, mode
+  pens.forEach((b,i) => b.onclick = () => select(i,mode==='fill' ? mode : 'pen'))
+  for (const id of ['erase','fill']) on(id,() => select(color,mode===id?'pen':id))
   const sizes = [[8,'Tunn'],[18,'Mellan'],[32,'Tjock']]
   function setSize(i) {
     size = i
@@ -260,71 +285,201 @@ function work({draw,item}, step, turns, send) {
     b.title = b.ariaLabel = 'Byt tjocklek · ' + name
     b.innerHTML = `<span style="width:${width/2+4}px"></span><small>${name}</small>`
   }
-  setSize(0)
-  select(0)
+  setSize(Number.isInteger(saved?.size) && sizes[saved.size] ? saved.size : 0)
+  select(Number.isInteger(saved?.color) && colors[saved.color] ? saved.color : 0)
   update()
-  on('size',() => setSize((size+1)%sizes.length))
+  on('size',() => {
+    if (mode==='fill') select(color)
+    setSize((size+1)%sizes.length)
+  })
   on('undo',drawing.undo)
   on('redo',drawing.redo)
   on('clear',() => dialog('Rensa bilden?','<p>Du kan få tillbaka bilden med Ångra.</p>','Rensa',drawing.clear))
   on('send',() => {
     try { send(drawing.toPNG()) } catch (e) { error(e.message) }
   })
-  if (saved) drawing.restore(saved).catch(e => { if (canvas.isConnected) error(e.message) })
+  if (saved) drawing.restore(saved.paper || saved).catch(e => { if (canvas.isConnected) error(e.message) })
 }
 
-let overview = false
+const reactions = ['Haha!','Snyggt!','Va?!']
+let reactionCounts, overview = false, playing = false, slideTimer
+
+function watch(s) {
+  if (!Number.isInteger(s.galleryIndex) || !Number.isInteger(s.galleryStep)) return page('watch', `<section class="sheet">
+    ${icon('tv')}<h2>Upp med blicken!</h2><p>Nu visas alla bildkedjor på TV:n.</p>
+  </section>`)
+  const sent = Number.isInteger(s.reaction)
+  const step = s.galleryStep ? 'Steg '+s.galleryStep : 'Uppdraget'
+  page('watch', `<section class="audience">
+    ${subheading('Kedja '+(s.galleryIndex+1)+' av '+s.names.length+' · '+step)}
+    <h2>Titta på TV:n!</h2>
+    <div class="stamps" role="group" aria-label="Reagera på det som visas">
+      ${reactions.map((label,i) => btn('react'+i, Art.reaction(i)+'<span>'+label+'</span>','',
+        `aria-pressed="${s.reaction===i}"${sent?' disabled':''}`)).join('')}
+    </div>
+    <p role="status">${sent ? icon('tick')+'Stämplat!' : 'Stämpla om du vill'}</p>
+  </section>`)
+  if (!sent) reactions.forEach((_,i) => on('react'+i,() => {
+    if (!main.inert && s.version===version) request('react',i)
+  }))
+}
+
+// Reaktioner ändrar inte steget. Uppdatera bara stämpeln som fick ett nytt antal.
+function showStamps(live=false) {
+  main.querySelectorAll('.tv-stamps>span').forEach((slot,i) => {
+    const n = Number(reactionCounts[i])
+    if (Number(slot.dataset.count)===n) return
+    slot.dataset.count = n
+    slot.innerHTML = n ? `<span role="img" class="${live?'fresh':''}" aria-label="${reactions[i]} ${n}">${Art.reaction(i)}<b>${n}</b></span>` : ''
+  })
+}
+function playButton(delay) {
+  const control = button('play')
+  if (!control) return
+  const label = playing ? 'Pausa' : 'Spela upp'
+  control.setAttribute('aria-pressed',playing)
+  control.setAttribute('aria-label',label)
+  control.title = label
+  control.style.setProperty('--delay',delay+'ms')
+  control.innerHTML = icon(playing?'pause':'play') + '<span>'+label+'</span>'
+}
+function pausePlayback() {
+  if (!playing) return
+  clearTimeout(slideTimer)
+  playing = false
+  playButton(0)
+}
 function gallery(s, names, figures) {
+  clearTimeout(slideTimer)
   const turns = Math.max(3,names.length), complete = s.stage === turns
   const all = overview && complete
   const columns = turns === 8 ? 3 : Math.ceil((turns+1)/2)
   const next = s.last ? (local?'Spela igen':'Till lobbyn') : complete?'Nästa kedja':'Visa nästa'
+  const pageId = s.index+'-'+s.stage
+  const turning = $('.gallery')?.dataset.page !== pageId
   function card(x,j) {
     const title = j ? avatar(figures[x.i]) + esc(names[x.i]) +
-      (x.skip?' stod över':x.image?' ritade':' gissade') : icon('cards')+'Uppdraget'
+      (x.skip?' stod över':x.image?' ritade':' gissade') : 'Uppdraget'
     const content = x.skip ? icon('wait') + 'Överhoppat' : x.image
-      ? '<img alt="Teckning av '+esc(names[x.i])+'" src="'+esc(x.image)+'">' : esc(x.text)
-    return btn('card'+j, `<span class="byline">${title}</span>
+      ? '<img alt="Teckning av '+esc(names[x.i])+'" src="'+esc(x.image)+'">'
+      : `<span class="caption" style="--letters:${x.text.length}">${esc(x.text)}</span>`
+    return btn('card'+j, `<span class="byline"><span class="folio">${j || icon('cards')}</span>
+      <span class="credit">${title}</span>${icon('zoom')}</span>
       <span class="contribution ${x.skip?'skipped':''}">${content}</span>`,
-      'gallery-card ' + (j===s.stage?'latest':'') + (j===0?' prompt':''))
+      'gallery-card' + (j===s.stage?' latest':'') + (j===0?' prompt':''), 'title="Förstora"')
   }
   const first = all ? 0 : Math.max(0,s.stage-1)
   const cards = s.items.slice(first).map((x,i) => card(x,first+i)).join('')
+  const steps = Array.from({length:turns},(_,j) => `<i class="${j<s.stage?'seen':''}"></i>`).join('')
   page('gallery', `<div class="reveal">
     <div class="split">
       <h2>Bildkedja ${s.index+1} av ${names.length}</h2>
+      <div class="chain-steps" aria-hidden="true">${steps}</div>
+      ${!local && reactionCounts ? '<div class="tv-stamps">'+reactions.map(()=>'<span></span>').join('')+'</div>' : ''}
       ${subheading(s.stage?'Steg '+s.stage+' av '+turns:'Start')}
     </div>
-    <div class="gallery ${all?'overview':s.stage?'pair':'single'}" style="--columns:${columns};--rows:${turns===8?3:2}">${cards}</div>
+    <div class="gallery ${all?'overview':s.stage?'pair':'single'}" data-page="${pageId}" style="--columns:${columns};--rows:${turns===8?3:2}">${cards}</div>
     <div class="controls">
       ${btn('prev',icon('back')+'<span>Bakåt</span>','','aria-label="Bakåt" '+(s.index||s.stage?'':'disabled'))}
+      ${btn('play','','',s.last && all?'disabled':'')}
       ${btn('all',icon('cards')+(all?'Visa paret':'Hela kedjan'),'quiet')}
       ${btn('next',forward(next),'primary',s.last?'data-end':'')}
     </div>
   </div>`)
-  for (let j=first; j<=s.stage; j++) on('card'+j,() => {
-    const card = button('card'+j)
-    dialog(card.querySelector('.byline').innerHTML,card.querySelector('.contribution').outerHTML)
-  })
+  showStamps()
+  if (turning) globalThis.SoffSound?.effect(s.stage?'card':'stamp')
+  for (let j=first; j<=s.stage; j++) on('card'+j,() => magnify(j,first,s.stage))
   on('all',() => {
+    pausePlayback()
     overview = !all
     if (complete) return gallery(s,names,figures)
     if (!local) return request('revealChain')
     local.g.page += turns-s.stage
     pass()
   })
-  for (const id of ['next','prev']) on(id,() => {
+  function move(id) {
     overview = false
-    const end = s.last && id==='next'
-    if (!local) return request(end?'reset':id)
-    if (end) return startLocal(names.length)
+    if (!local) return request(id)
     local.g.page += id==='next'?1:-1
     pass()
+  }
+  for (const id of ['next','prev']) on(id,() => {
+    pausePlayback()
+    // Endast ett aktivt tryck får avsluta rundan och radera bilderna.
+    if (s.last && id==='next') return local ? startLocal(names.length) : request('reset')
+    move(id)
   })
+  function schedule() {
+    if ((all && s.last) || document.hidden || modal.open) playing = false
+    const delay = all ? 6000 : 4000
+    playButton(delay)
+    if (!playing) return
+    const current = $('.gallery')
+    slideTimer = setTimeout(async () => {
+      if (main.inert || document.hidden || modal.open) return pausePlayback()
+      if (complete && !all) {
+        overview = true
+        return gallery(s,names,figures)
+      }
+      if (!s.last) await move('next')
+      // Vid uteblivet svar får värden själv välja när vi ska försöka igen.
+      if (current.isConnected) pausePlayback()
+    },delay)
+  }
+  on('play',() => {
+    if (playing) return pausePlayback()
+    playing = true
+    schedule()
+  })
+  schedule()
 }
+
+function magnify(index,first,last) {
+  const selected = button('card'+index)
+  dialog(selected.querySelector('.credit').innerHTML,selected.querySelector('.contribution').outerHTML)
+  const close = $('#cancel')
+  close.textContent = 'Stäng'
+  if (first===last) return
+  close.insertAdjacentHTML('beforebegin',
+    btn('zoom-prev',icon('back'),'','aria-label="Föregående kort"') +
+    btn('zoom-next',icon('arrow'),'','aria-label="Nästa kort"'))
+  const prev = modal.querySelector('[data-id=zoom-prev]'), next = modal.querySelector('[data-id=zoom-next]')
+  function display(j) {
+    if (j!==index) {
+      const card = button('card'+j)
+      $('#modal-heading').innerHTML = card.querySelector('.credit').innerHTML
+      modal.querySelector('.contribution').replaceWith(card.querySelector('.contribution').cloneNode(true))
+    }
+    prev.disabled = j===first
+    next.disabled = j===last
+    index = j
+  }
+  prev.onclick = () => display(index-1)
+  next.onclick = () => display(index+1)
+  display(index)
+}
+
+function pauseView() {
+  finishDrawing?.()
+  pausePlayback()
+}
+document.addEventListener('visibilitychange',() => { if (document.hidden) pauseView() })
+window.addEventListener('pagehide',pauseView)
 document.addEventListener('keydown', e => {
-  if (modal.open || e.repeat || e.altKey || e.ctrlKey || e.metaKey || document.body.dataset.view!=='gallery') return
-  const action = {ArrowLeft:'prev',ArrowRight:'next'}[e.key]
+  if (main.inert || e.repeat || e.altKey) return
+  if (modal.open) {
+    const id = {ArrowLeft:'zoom-prev',ArrowRight:'zoom-next'}[e.key]
+    if (id && !e.ctrlKey && !e.metaKey) modal.querySelector('[data-id="'+id+'"]')?.click()
+    return
+  }
+  if (e.ctrlKey || e.metaKey) {
+    if (document.body.dataset.view!=='draw' || !['z','y'].includes(e.key.toLowerCase())) return
+    e.preventDefault()
+    button(e.shiftKey || e.key.toLowerCase()==='y' ? 'redo' : 'undo').click()
+    return
+  }
+  if (document.body.dataset.view!=='gallery') return
+  const action = e.key===' ' && !e.target.closest('button') ? 'play' : {ArrowLeft:'prev',ArrowRight:'next'}[e.key]
   if (action) {
     e.preventDefault()
     // Piltangenter bläddrar men får aldrig radera en färdig omgång.
@@ -379,7 +534,7 @@ function lobby(data) {
       <div class="split"><h2>Vilka är med?</h2>${subheading(n+' av 8')}</div>
       ${people(s,true)}
       <div class="start">
-        <p>${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':tickSelected?'Tre lås på två minuter.':'Alla får ett hemligt uppdrag.'}</p>
+        <p>${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':tickSelected?'Tre gåtor och en sladdfinal.':'Alla får ett hemligt uppdrag.'}</p>
         ${btn('start',forward(tickSelected?'Starta TICK!':'Börja rita!'),'primary',n<min?'disabled':'')}
       </div>
     </section>
@@ -420,35 +575,38 @@ function render(data) {
   const host = s.i < 0
   // Rita aldrig om ett påbörjat uppdrag för att någon annan svarar eller
   // pausar sin mobil. Ett byte av steg ska däremot alltid byta uppdrag.
-  const next = s.show && !host ? 'watch' : JSON.stringify([
-    s.version, !!s.task, ...(s.task || s.show ? [] : [s.ready,s.online])
+  if (s.show && host) reactionCounts = s.reactions
+  const next = JSON.stringify([
+    s.version, !!s.task, s.reaction, ...(s.task || s.show ? [] : [s.ready,s.online])
   ])
-  if (next === stamp && !s.tick) return
+  if (next === stamp && !s.tick) {
+    if (s.show && host && reactionCounts) showStamps(true)
+    return
+  }
   stamp = next
-  if (modal.open && version !== s.version && $('#confirm')) modal.close()
+  // En öppen hjälptext eller ett valt kommando kan tillhöra förra spelet.
+  if (modal.open && version !== s.version) modal.close()
   version = s.version
   const draft = RoomClient.read(draftKey)
   if (draft && (!s.task || draft.version!==version)) RoomClient.save(draftKey,null)
   document.body.dataset.device = host?'tv':'phone'
   $('#roomcode').textContent = 'Rum ' + formatted(data.code)
   if (s.tick) {
-    tickSelected = true
+    selectGame(true)
     return TickUI.render(s)
   }
   if (!s.ready && !s.show) {
-    if (!host) tickSelected = false
+    if (!host) selectGame(false)
     if (host) exit('Stäng rummet',() => dialog('Stäng rummet?','<p>Alla spelare kopplas från.</p>','Stäng rummet',() => request('close')))
     else exit('Lämna',() => dialog('Lämna rummet?','<p>Din plats blir ledig.</p>','Lämna',() => request('leave')))
     return lobby(data)
   }
-  tickSelected = false
+  selectGame(false)
   exit(host?'Till lobbyn':'',() => dialog('Till lobbyn?',
     '<p>Bilder och gissningar raderas. Alla behåller sina platser.</p>','Till lobbyn',() => request('reset')))
   if (s.show) {
     if (host) return gallery(s.show,s.names,s.avatars)
-    return page('watch', `<section class="sheet">
-      ${icon('tv')}<h2>Upp med blicken!</h2><p>Nu visas alla bildkedjor på TV:n.</p>
-    </section>`)
+    return watch(s)
   }
   if (s.task) return work(s.task,s.step,s.turns,v => request('send',v))
   waiting(s)

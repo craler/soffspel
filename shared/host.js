@@ -61,13 +61,27 @@ class Room {
         this.usedIds.clear()
         return {closed:true}
       }
-      if(host&&op==='start'&&!g&&value==='tick') this.g=TickGame.start(n,this.used)
+      if(host&&op==='start'&&!g&&value==='tick'){
+        this.g=TickGame.start(n,this.used,this.previousTick)
+        // Kom bara ihåg vilka system som spelats. Inga ledtrådar eller svar.
+        this.previousTick={model:this.g.model,modules:this.g.modules.slice()}
+      }
       else if(host&&op==='start'&&!g&&n>=3) this.g=game.start(n)
       else if(host&&op==='remove'&&!g&&Number.isInteger(value)&&this.players[value]) this.players.splice(value,1)
       else if(host&&op==='reset'){
         this.g=null
         this.lobbyVersion=this.version+1
       } else if(g?.game==='tick'){
+        // Spelarna kan be att få se serienumret utan att lämna soffan.
+        // Varje mobil kan vända en gång. Värden behåller fri rotation.
+        if(!host&&op==='inspect'&&g.status==='playing'&&g.modules?.[g.stage]==='safe'){
+          if(TickGame.expire(g,this.used)) this.version++
+          else {
+            g.inspections??=[]
+            if(!g.inspections.includes(i)) g.inspections.push(i)
+          }
+          return this.view(i)
+        }
         if(host||op!=='tick') throw Error('Ogiltigt val')
         if(!TickGame.answer(g,i,value,this.used)) return this.view(i)
       } else if(g&&g.step<g.turns){
@@ -78,6 +92,12 @@ class Room {
           const missing=this.players.map((_,j)=>j).filter(j=>!g.ready.includes(j))
           for(const j of missing) game.send(g,j,null,true)
         } else throw Error('Ogiltigt val')
+      } else if(!host&&g&&op==='react'){
+        if(!Number.isInteger(value)||value<0||value>2) throw Error('Välj en stämpel')
+        // Ett omsänt tryck är ofarligt. En stämpel påverkar aldrig bildspelets version.
+        g.reactions??=Array(n).fill(null)
+        if(g.reactions[i]===null) g.reactions[i]=value
+        return this.view(i)
       } else if(host&&g&&op==='revealChain'){
         const remaining=g.turns-game.reveal(g).stage
         if(!remaining) throw Error('Ogiltigt val')
@@ -85,6 +105,7 @@ class Room {
       } else if(host&&g&&op==='next'&&!game.reveal(g).last) g.page++
       else if(host&&g&&op==='prev'&&g.page) g.page--
       else throw Error('Ogiltigt val')
+      if(g?.reactions) delete g.reactions
       this.version++
     }
     return this.view(i)
@@ -95,8 +116,23 @@ class Room {
     const state={version:this.version,i,names:this.players.map(p=>p.name),
       avatars:this.players.map(p=>p.avatar),online:this.players.map(p=>now-p.seen<onlineMs)}
     if(!g) return state
-    if(g.game==='tick') return {...state,tick:TickGame.view(g,i,now)}
-    if(g.step===g.turns) return {...state,show:i<0?game.reveal(g):true}
+    if(g.game==='tick'){
+      const tick=TickGame.view(g,i,now)
+      if(g.inspections&&tick.status==='playing'&&tick.modules[tick.stage]==='safe'){
+        if(i<0) tick.inspections=g.inspections.length
+        else if(g.inspections.includes(i)) tick.inspected=true
+      }
+      return {...state,tick}
+    }
+    if(g.step===g.turns){
+      const show=game.reveal(g)
+      if(i<0){
+        const reactions=[0,0,0]
+        for(const value of g.reactions||[]) if(value!==null) reactions[value]++
+        return {...state,show,reactions}
+      }
+      return {...state,show:true,galleryIndex:show.index,galleryStep:show.stage,reaction:g.reactions?.[i]??null}
+    }
     return {...state,step:g.step,turns:g.turns,ready:g.ready.slice(),
       task:i>=0&&!g.ready.includes(i)?game.task(g,i):null}
   }

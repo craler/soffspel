@@ -14,124 +14,134 @@ const TickUI = (() => {
       </g>
     </svg>
   </span>`
-  const looks = {verkstad:'Verkstaden',valv:'Valvet'}
-  const lookKey = 'soffspel:tick:miljo'
-  const initial = location.hash.split('-')[1] || RoomClient.read(lookKey)
-  let look = Object.hasOwn(looks,initial) ? initial : 'verkstad'
-  function chooseLook() {
-    return '<div class="tick-looks" role="group" aria-label="Välj miljö på TV:n">'+
-      Object.entries(looks).map(([id,label])=>
-        `<button type="button" data-look-id="${id}" aria-pressed="${look===id}">${label}</button>`).join('')+'</div>'
-  }
-  function theme() {
-    document.body.dataset.look = look
-    $('meta[name="theme-color"]').content = '#151619'
-  }
-  function applyLook() {
-    theme()
-    if (bomb) bomb.destroy()
-    bomb = TickBomb.mount($('.tick-bomb'),look)
-    if (snapshot) { previous = null; step() }
-    else bomb.update(120,'playing',0)
-    bindLooks()
-  }
-  function bindLooks() {
-    document.querySelectorAll('[data-look-id]').forEach(b=>{
-      b.setAttribute('aria-pressed',look===b.dataset.lookId)
-      b.onclick = () => {
-        look = b.dataset.lookId
-        RoomClient.save(lookKey,look)
-        if (document.body.dataset.view==='tick-home' && !isFile)
-          history.replaceState(null,'',location.pathname+'#tick-'+look)
-        if (modal.open) modal.close()
-        applyLook()
-      }
-    })
-  }
   const icon = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="14" r="7.5"/><path d="m8 10-2 2m7-5 2-3 3 2-2 3m1-4 3-2m0 4 2 1m-6-6V1"/></svg>'
-  const stages = ['Tidsbomber','Bombradar','Dubbelgångare']
-  const time = s => [Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
-  function help() {
-    dialog('Så spelar ni TICK!',`<ol class="guide">
-    <li><b>Läs din fråga högt</b> för den som står vid frågan. Bara den personen har rätt bild. Du väljer svaret på din mobil.</li>
-    <li><b>Hjälp en kompis</b> med din egen bild. Leta efter en tid, en riktning eller två likadana märken. Din bild ligger kvar när du har svarat.</li>
-    <li><b>Öppna alla tre lås</b> på två minuter. Alla behövs på varje lås. Ett fel kostar laget fem sekunder.</li>
-  </ol>${bomb?chooseLook():''}`)
-    if (bomb) bindLooks()
+  const modules = {
+    timers:['Tidsbomber','Läs upp frågan. Kompisen jämför tiderna.','Tryck på rätt bokstav.'],
+    radar:['Bombradar','Hitta märket på radarn. Vrid pilen.','Vrid pilen med knapparna och lås.'],
+    pairs:['Dubbelgångare','Hitta paret. Markera båda platserna.','Markera båda platserna, även diagonalt.'],
+    signal:['Signaler','Tre märken i följd. Lyssna på ordningen.','Tryck på märkena i den ordning du frågat efter.'],
+    switches:['Brytare','Fråga efter upp eller ner. Vippa rätt brytare.','Fäll upp de nummer du får som svar.'],
+    safe:['Kodlås','Märket, väggen, sista siffran på baksidan.','Hämta en siffra från kompisen, en från väggen och den sista på bombens baksida.'],
+    route:['Spåret','Beskriv vägen. Följ fem punkter.','Dra med fingret eller tryck på en punkt i taget.'],
+    gears:['Kugghjul','Varje kugghjul vänder riktningen.','Börja vid A. Två hjul som möts går åt motsatt håll. Räkna också de små mellanhjulen.'],
+    pressure:['Manometern','Jämför trycket på två mätare.','Fråga efter de två värdena. Dra visaren till ditt svar eller använd minus och plus.'],
+    punch:['Hålkort','Bara ett hål går genom båda korten.','Be om hålen i kompisens kort. Stansa det enda hålet som också finns i ditt nedre kort.'],
+    fuses:['Stubiner','Jämför längderna. Ordna stubinerna.','Fråga efter längderna. Tryck på alla fyra bokstäver i efterfrågad ordning.'],
+    radio:['UV-radio','Läs märkena på väggen. Ställ in kanalen.','Läs de två lysande märkena på väggen från vänster. Fråga efter siffrorna och dra reglagen. Vänd ordningen om frågan säger baklänges.'],
+    wires:['Sladdar','Hitta bokstaven på lappen. Klipp din sladd.','Fråga efter bokstaven. Läs numret på lappen på TV:n. Välj sladden och klipp.']
   }
-  let bomb, interval, audio, previous, deadline, retryAt, snapshot, panelKey
+  const time = s => [Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
+  const effect = name=>SoffSound.effect(name)
+  const current = t=>t.modules[t.stage]
+  const angleIcon = '<svg aria-hidden="true" viewBox="0 0 32 24" class="icon" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8C12 3 30 5 30 12S13 21 5 16M5 3V9L11 10"/></svg>'
+  let bomb, interval, previous, deadline, retryAt, snapshot, panelKey, refreshControls
+  let previousDemo
 
+  function theme() {
+    document.body.dataset.look = 'verkstad'
+    $('meta[name="theme-color"]').content='#151619'
+  }
+
+  function help() {
+    const id = snapshot?.status==='playing' && current(snapshot)
+    dialog('Så spelar ni TICK!',`${id?`<p><b>${modules[id][0]}</b> · ${modules[id][2]}</p>`:''}
+    <ol class="guide">
+      <li><b>Fråga</b> den som står vid din fråga. Kompisen har bilden du behöver. Du väljer svaret.</li>
+      <li><b>Hjälp</b> en annan spelare med din bild. Den finns kvar när du svarat rätt.</li>
+      <li><b>Undersök Verkstaden.</b> Vrid bomben och kika på väggen. På bordet ligger lappen till sladdarna.</li>
+      <li><b>Alla behövs.</b> Lös tre gåtor och klipp varsin sladd. Ett fel kostar fem sekunder.</li>
+    </ol>${document.body.dataset.view==='tick-demo'?'<p>I övningen visar Lo sin bild direkt på din skärm.</p>':''}`)
+  }
   function stop() {
     clearInterval(interval)
+    TickBlast.stop()
     bomb?.destroy()
-    bomb = previous = snapshot = panelKey = null
+    bomb = previous = snapshot = panelKey = refreshControls = null
     delete document.body.dataset.look
-    if (audio) audio.close().catch(()=>{})
-    audio = null
-    delete main.dataset.status
-    delete main.dataset.stage
+    for (const field of ['status','stage','module','lens']) delete main.dataset[field]
     main.classList.remove('urgent')
+    if (modal.open && modal.querySelector('.tick-prop')) modal.close()
   }
-  function soundButton() {
-    return btn('sound',Art.icon('wait')+'Tickljud av','tick-audio','aria-pressed="false"')
-  }
+
   function mount() {
-    applyLook()
-    on('sound',async () => {
-      const b = button('sound')
-      if (audio) {
-        audio.close().catch(()=>{})
-        audio = null
-      } else {
-        try {
-          audio = new AudioContext()
-          await audio.resume()
-        } catch { audio = null; error('Ljud kunde inte starta.') }
-      }
-      b.setAttribute('aria-pressed',!!audio)
-      b.innerHTML = Art.icon('wait') + (audio?'Tickljud på':'Tickljud av')
+    theme()
+    const container = $('.tick-bomb')
+    bomb = TickBomb.mount(container,'verkstad')
+    const b = button('rotate')
+    if (b) {
+      on('rotate',()=>bomb.turn(bomb.side?0:1))
+      container.addEventListener('tickturn',e=>{
+        b.innerHTML = angleIcon+(e.detail?'Visa framsidan':'Vänd bomben')
+        const plate = $('.tick-rear')
+        if (plate) plate.hidden = !e.detail
+        const timer=$('.tick-tools [role=timer]')
+        if (timer) timer.hidden=!e.detail
+        effect('dial')
+      })
+    }
+  }
+  function display(t,seconds) {
+    const id = current(t)
+    bomb.update(seconds,t.status,t.status==='won'?1:t.stage/t.modules.length,{
+      count:t.colors.length,cut:t.cut,active:id==='wires',module:id,
+      model:t.model,seed:t.seed,colors:t.colors,serial:t.roomHints.serial
     })
   }
-  // Ett kort mekaniskt klick vid varje helt sekundbyte. Inget ljud utan ett aktivt val.
-  function clickSound(fast) {
-    if (!audio || document.hidden) return
-    const t = audio.currentTime, osc = audio.createOscillator(), gain = audio.createGain()
-    osc.frequency.setValueAtTime(fast?1750:1200,t)
-    osc.frequency.exponentialRampToValueAtTime(190,t+.036)
-    gain.gain.setValueAtTime(.09,t)
-    gain.gain.exponentialRampToValueAtTime(.0001,t+.045)
-    osc.connect(gain).connect(audio.destination)
-    osc.start(t)
-    osc.stop(t+.05)
+  function scene() {
+    return `<div class="tick-object"><div class="tick-bomb"></div>
+      <div class="tick-tools">
+        <span role="timer" hidden></span><span class="tick-rear" hidden></span>
+        ${btn('rotate',angleIcon+'Vänd bomben','tick-rotate')}
+      </div></div>`
   }
+
   function landing(remote) {
     page('tick-home',`<section class="tick-intro">
       <div class="tick-pitch">
-        <div class="tick-cap">2–8 spelare · 2 min</div>
+        <div class="tick-cap">Verkstaden · 2–8 spelare</div>
         <h1>${logo}</h1>
-        <p>En bomb. Tre lås. Du har frågan. En kompis har bilden.</p>
+        <p>Du har frågan. En kompis har bilden. Hinner ni klippa alla sladdar?</p>
         ${remote?'<form id="enter"><label for="digits">Rumskod från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet</button></form>':btn('host',Art.icon('tv')+'Skapa TV-rum','primary big')}
         ${btn('practice',Art.icon('group')+'Prova själv','tick-demo-link')}
-        ${chooseLook()}
       </div>
-      <div class="tick-bomb"></div>
+      <div class="tick-showcase"><div class="tick-bomb"></div>
+        <div class="tick-variants">
+          ${btn('modelPrev','‹','','aria-label="Föregående bomb"')}
+          <span aria-live="polite"></span>
+          ${btn('modelNext','›','','aria-label="Nästa bomb"')}
+        </div>
+        <small>Dra för att vrida · Slumpas i spelet</small>
+      </div>
     </section>`)
-    on('practice',practice)
     mount()
-    bomb.update(120,'playing',0)
+    let index = 0
+    const draw = dir=>{
+      index = (index+dir+TickGame.models.length)%TickGame.models.length
+      if (dir) effect('lever')
+      const preview = TickGame.start(4)
+      preview.model = index
+      $('.tick-variants span').textContent = TickGame.models[index]
+      bomb.turn(0)
+      display(TickGame.view(preview,-1),180)
+    }
+    on('modelPrev',()=>draw(-1))
+    on('modelNext',()=>draw(1))
+    on('practice',()=>practice(index))
+    draw(0)
   }
 
   function progress(t) {
-    return stages.map((label,j) => {
+    return t.modules.map((id,j)=>{
       const done = t.stage>j || t.status==='won'
-      return `<li class="${done?'opened':t.stage===j?'current':''}"><b>${done?Art.icon('tick'):j+1}</b>${label}</li>`
+      return `<li class="${done?'opened':t.stage===j?'current':''}"><b>${done?Art.icon('tick'):j+1}</b>${modules[id][0]}</li>`
     }).join('')
   }
   function results(t) {
     const won = t.status==='won'
+    const drill = t.modules.length===1 && current(t)!=='wires'
     return `<div class="tick-result" role="status">
-      <div class="tick-cap">${won?'3 av 3 lås öppna':t.stage+' av 3 lås öppna'}</div>
-      <h2>${won?'Desarmerad!':'Tiden är ute!'}</h2>
+      <div class="tick-cap">${drill?modules[current(t)][0]:t.cut.length+' av '+t.colors.length+' klippta'}</div>
+      <h2>${won?(drill?'Låset öppet!':'Desarmerad!'):'Tiden är ute!'}</h2>
       <p>${won?time(Math.ceil(t.remainingMs/1000))+' kvar · ':''}${t.mistakes} fel</p>
     </div>`
   }
@@ -145,133 +155,192 @@ const TickUI = (() => {
           <span class="tick-sr">${ready?'Klar':away?'Pausad':'Spelar'}</span></li>`
       }).join('')}</ul>`
   }
+
+  function showPenalty(seconds) {
+    const object=$('.tick-object')
+    if (!object) return
+    object.querySelector('.tick-penalty')?.remove()
+    const flash=document.createElement('span')
+    flash.className='tick-penalty'
+    flash.setAttribute('role','status')
+    flash.textContent='−'+seconds+' s'
+    object.append(flash)
+    setTimeout(()=>flash.remove(),1550)
+  }
+
+  // Verkstadens gemensamma ledtrådar finns bara på värdskärmen och i övningen.
+  function note(t) {
+    return `<span class="tick-slip"><b>Kabelkort</b><span class="tick-pins">
+      ${t.roomHints.cables.map((c,i)=>`<span><strong>${TickPanels.letters[i]}</strong> → <b>${c+1}</b></span>`).join('')}
+      </span></span>`
+  }
+  function uv(t) {
+    return '<span class="tick-uv-marks">'+TickGame.uvMarks(t.roomHints).map(index=>{
+      const mark=TickGame.marks[index]
+      return '<span>'+TickMini.symbol(mark)+'<b>'+mark+'</b></span>'
+    }).join('')+'</span>'
+  }
+  function props(t) {
+    return `<button type="button" class="tick-plate" data-id="plate" aria-label="Förstora väggskylten">
+        <small>VERKSTAD</small><b>${t.roomHints.wall}</b></button>
+      ${btn('uv',uv(t),'tick-uv','aria-label="Förstora UV-märkena"')}
+      ${btn('note',note(t),'tick-note','aria-label="Förstora kabelkortet"')}`
+  }
+  function bindProps(t) {
+    on('note',()=>{
+      effect('card')
+      dialog('Lappen på bordet',`<div class="tick-prop">${note(t)}</div><p>Fråga efter bokstaven. Klipp sladden med motsvarande nummer.</p>`)
+    })
+    on('plate',()=>dialog('Skylten på väggen',`<div class="tick-prop"><strong>${t.roomHints.wall}</strong></div><p>Väggens siffra hör till kodlåset.</p>`))
+    on('uv',()=>dialog('UV-märken på väggen',`<div class="tick-prop">${uv(t)}</div><p>Läs från vänster. Kompisen har siffrorna.</p>`))
+    $('.tick-rear').textContent = 'Nr '+t.roomHints.serial
+  }
   function television(s) {
     const t = s.tick, playing = t.status==='playing'
     if (!bomb) {
       page('tick-tv',`<section class="tick-stage">
-        <div class="tick-left">${logo}<ol class="tick-steps"></ol>${soundButton()}</div>
-        <div class="tick-bomb"></div>
-        <div class="tick-right"></div>
+        <div class="tick-left">
+          ${props(t)}
+          <ol class="tick-steps"></ol>
+        </div>
+        ${scene()}
+        <div class="tick-log">
+          <div class="tick-log-title">${logo}<b>${TickGame.models[t.model]}</b></div>
+          <div class="tick-right"></div>
+        </div>
         <div class="tick-bottom"></div>
       </section>`)
       mount()
+      bindProps(t)
     }
     const key = JSON.stringify([t.stage,t.status,t.ready,t.mistakes,s.online])
     if (key===panelKey) return
     panelKey = key
+    error('')
     $('.tick-steps').innerHTML = progress(t)
     $('.tick-right').innerHTML = playing ? team(s) : results(t)+btn('backLobby','Till lobbyn','primary')
     on('backLobby',()=>request('reset'))
-    $('.tick-bottom').innerHTML = playing ? `<b>${['Läs upp frågan. Kompisen har tiderna.','Fråga var på radarn bomben finns.','Hitta paret. Markera båda platserna.'][t.stage]}</b>
+    $('.tick-bottom').innerHTML = playing ? `<b>${modules[current(t)][1]}</b>
        <span>${t.mistakes?'−'+5*t.mistakes+' s för fel svar':'Fel svar kostar 5 sekunder'}</span>` : ''
     exit(playing?'Till lobbyn':'',()=>dialog('Avbryt rundan?',
       '<p>Klockan stannar och alla behåller sina platser.</p>','Till lobbyn',()=>request('reset')))
   }
 
-  function controls(t, answer) {
-    const box = $('.tick-controls')
-    const {letters,directions,positions,gauge} = TickPanels
-    if (t.stage===0) {
-      box.innerHTML = `<div class="tick-choices">${letters.map((letter,i)=>btn('symbol'+i,
-        letter,t.lastWrong===i?'wrong':'',`aria-label="Bomb ${letter}"`)).join('')}</div>`
-      for (let i=0;i<4;i++) on('symbol'+i,()=>answer(i))
-    } else if (t.stage===1) {
-      let direction = t.lastWrong ?? 0
-      box.innerHTML = `<div class="tick-dial">
-        ${btn('ccw',Art.icon('undo'),'','aria-label="Vrid moturs"')}
-        <div id="compass" aria-live="polite"></div>
-        ${btn('cw',Art.icon('redo'),'','aria-label="Vrid medurs"')}
-      </div>${btn('lock','Lås riktning','primary')}`
-      const turn = step => {
-        direction = (direction+step+4)%4
-        $('#compass').innerHTML = gauge(direction)+directions[direction]
-      }
-      turn(0)
-      on('ccw',()=>turn(-1))
-      on('cw',()=>turn(1))
-      on('lock',()=>answer(direction))
-    } else {
-      box.innerHTML = `<div class="tick-lamps">${positions.map((label,i)=>btn('lamp'+i,
-        '<i></i>','',`aria-label="${label}" aria-pressed="false"`)).join('')}</div>
-        ${btn('lock','Välj två platser','primary','disabled')}`
-      const lit = new Set()
-      let choice
-      for (let i=0;i<4;i++) on('lamp'+i,()=>{
-        if (lit.has(i)) lit.delete(i)
-        else {
-          if (lit.size>=2) lit.delete(lit.values().next().value)
-          lit.add(i)
-        }
-        for (let j=0;j<4;j++) button('lamp'+j).setAttribute('aria-pressed',lit.has(j))
-        choice = TickGame.pairs.indexOf(Array.from(lit).sort().join(''))
-        button('lock').disabled = choice===-1
-        button('lock').textContent = choice===-1?'Välj två platser':'Lås paret'
-      })
-      on('lock',()=>answer(choice))
+  function panel(s,send,hint) {
+    const t=s.tick,done=t.ready.includes(s.i)
+    if (!t.modules) {
+      $('.tick-panel').innerHTML='<p>Ladda om TV-fliken och mobilerna för att få samma version av TICK!</p>'
+      return
     }
-  }
-
-  function panel(s, send, hint) {
-    const t = s.tick, done = t.ready.includes(s.i)
-    // Behåll vriden kompass och valda lampor när bara tid eller andra spelares svar ändras.
-    const key = [t.status,t.stage,t.attempt,done,t.question,t.clue].join('/')
-    if (key===panelKey) return
-    panelKey = key
-    const area = $('.tick-panel')
+    const id=current(t)
+    // Behåll hjul, spår och valda sladdar när de andra spelarna gör något.
+    // En vilande mobil kan ha missat lobbyn och vakna i en helt ny runda.
+    const key=[s.version,t.status,t.stage,t.attempt,done,t.question,t.clue,s.i].join('/')
+    if (key===panelKey) { refreshControls?.(t); return }
+    panelKey=key
+    error('')
+    refreshControls=null
+    const area=$('.tick-panel')
     if (t.status!=='playing') {
-      area.innerHTML = results(t)+(hint?btn('retry','Prova igen','primary'):'<p>Värden tar er till lobbyn.</p>')
-      on('retry',practice)
+      area.innerHTML=results(t)+(hint?btn('retry','Prova ny bomb','primary'):'<p>Värden tar er till lobbyn.</p>')
+      on('retry',()=>practice())
       return
     }
-    const name = i => Art.avatar(s.avatars[i])+'<strong>'+esc(s.names[i])+'</strong>'
-    if (!Array.isArray(t.clue)) {
-      area.innerHTML = '<p>TV:n kör en äldre version av TICK! Ladda om TV-fliken och starta om rundan.</p>'
-      return
+    const name=i=>hint?Art.avatar(1)+'<strong>Lo</strong>':Art.avatar(s.avatars[i])+'<strong>'+esc(s.names[i])+'</strong>'
+    if (id==='wires' && snapshot && t.cut.length>snapshot.cut.length && (done || hint)) {
+      TickControls.showCut(t.cut[hint?t.cut.length-1:t.ready.indexOf(s.i)])
     }
-    const picture = hint ? hint.clue : t.clue
-    area.innerHTML = `<div class="tick-top"><b>${t.stage+1}/3 · ${stages[t.stage]}</b><span role="timer">${time(Math.ceil(t.remainingMs/1000))}</span></div>
-      <div class="tick-clue">
+    const picture=hint?hint.clue:t.clue
+    const long=!['radar','pairs','route','punch'].includes(id)
+    const instruction={
+      safe:'Märke · Vägg · Sista siffran på baksidan',
+      wires:hint?'Se kabelkortet i Verkstaden':'Se kabelkortet på TV:n',
+      switches:'Fäll upp numren du får som svar',
+      gears:'Räkna alla hjul. Varje möte vänder hållet.',
+      pressure:'Dra visaren eller tryck på − och +',
+      fuses:'Tryck på bokstäverna i rätt ordning',
+      radio:hint?'Se märkena i Verkstaden':'Se märkena på TV-väggen',
+      punch:'Välj hålet som också finns hos kompisen',
+      route:'Dra eller tryck på fem punkter'
+    }[id]
+    const count=t.modules.length===1?(id==='wires'?t.cut.length+1:''):t.stage+1
+    area.innerHTML=`<div class="tick-top"><b>${count?count+'/4 · ':''}${modules[id][0]}</b><span role="timer">${time(Math.ceil(t.remainingMs/1000))}</span></div>
+      <div class="tick-clue ${long?'wide':''}">
         <div class="tick-who">${hint?'Bild från':'Hjälp'} ${name(t.target)}</div>
-        ${TickPanels.picture(t.stage,picture)}
+        ${TickPanels.picture(id,picture)}
       </div>
       <div class="tick-own">
-        ${done?`<div class="tick-check" role="status">${Art.icon('tick')}Rätt!</div><p>Hjälp ${esc(s.names[t.target])} med bilden ovan.</p>`:
+        ${done?`<div class="tick-check" role="status">${Art.icon('tick')}${id==='wires'?'Klippt!':'Rätt!'}</div><p>Hjälp ${esc(s.names[t.target])} med bilden ovan.</p>`:
           `${hint?'':`<div class="tick-who">Fråga ${name(t.source)}</div>`}
-          <p class="tick-question">${esc(t.question)}</p>
+          <p class="tick-question">${id==='punch'?'Vilket hål har båda korten?':esc(t.question)}</p>
+          ${instruction?`<div class="tick-hint">${instruction}</div>`:''}
           <div class="tick-controls"></div>
           ${t.lastWrong===null?'':'<div role="status" class="tick-feedback miss">Fel · −5 s. Försök igen!</div>'}`}
       </div>`
-    if (!done) controls(t,choice=>{
-      if (performance.now()>=retryAt && performance.now()<deadline) send({choice,attempt:t.attempt})
-    })
+    if (!done) {
+      refreshControls=TickControls.mount(t,choice=>{
+        if (performance.now()>=retryAt && performance.now()<deadline) send({choice,attempt:t.attempt})
+      },()=>{
+        if (hint) {
+          main.dataset.lens='room'
+          bomb.turn(1)
+        } else request('inspect')
+      })
+      refreshControls?.(t)
+    }
   }
+
   function step() {
-    const t = snapshot
+    const t=snapshot
     if (!t) return
-    const seconds = Math.max(0,Math.ceil((t.status==='playing'?deadline-performance.now():t.remainingMs)/1000))
-    const box = $('.tick-controls')
-    if (box) box.inert = performance.now()<retryAt || !seconds
+    const seconds=Math.max(0,Math.ceil((t.status==='playing'?deadline-performance.now():t.remainingMs)/1000))
+    const box=$('.tick-controls')
+    if (box) box.inert=performance.now()<retryAt || !seconds
     if (previous===seconds) return
-    if (previous && seconds>0 && seconds<previous && t.status==='playing') clickSound(seconds<=15)
-    previous = seconds
-    const timer = $('.tick-top [role=timer]')
-    if (timer) timer.textContent = time(seconds)
+    if (!seconds && previous && t.status==='playing' && document.body.dataset.view!=='tick-demo')
+      request('poll')
+    if (bomb && previous && seconds>0 && seconds<previous && t.status==='playing')
+      effect(seconds<=15?'urgent':'tick')
+    previous=seconds
+    for (const timer of main.querySelectorAll('[role=timer]')) timer.textContent=time(seconds)
     main.classList.toggle('urgent',seconds<=15 && t.status==='playing')
-    bomb?.update(seconds,t.status,t.status==='won'?1:t.stage/3)
+    if (bomb) display(t,seconds)
   }
-  function sync(t) {
-    const now = performance.now()
-    const changed = t.status!==snapshot?.status || t.stage!==snapshot?.stage
-    deadline = now+t.remainingMs
-    retryAt = now+(t.retryMs||0)
-    snapshot = t
-    if (changed) previous = null
-    main.dataset.status = t.status
-    main.dataset.stage = t.stage
+
+  function sync(t,i) {
+    if (!t.modules) return
+    const now=performance.now(), old=snapshot
+    const changed=t.status!==old?.status || t.stage!==old?.stage
+    const snipped=t.cut.length>(old?.cut.length||0)
+    deadline=now+t.remainingMs
+    retryAt=now+(t.retryMs||0)
+    snapshot=t
+    if (changed || snipped) previous=null
+    main.dataset.status=t.status
+    main.dataset.stage=t.stage
+    main.dataset.module=current(t)
+    if (changed && old) {
+      bomb?.turn(0)
+      main.dataset.lens=t.status==='lost'?'room':'panel'
+      if (t.status==='lost' && button('toPanel')) button('toPanel').textContent='Se resultatet'
+      if (modal.open && modal.querySelector('.tick-prop')) modal.close()
+    }
+    if (bomb && t.inspections && t.inspections!==old?.inspections) bomb.turn(1)
+    if (old) {
+      if (snipped) effect('snip')
+      if (t.status!=='playing' && changed) effect(t.status)
+      else if (t.mistakes>old.mistakes && (i<0 || t.attempt>old.attempt)) {
+        effect('error')
+        showPenalty(5*(t.mistakes-old.mistakes))
+      }
+      else if (changed) effect('unlock')
+      else if (!snipped && t.ready.includes(i) && !old.ready.includes(i)) effect('ready')
+    }
     step()
+    if (changed && old && t.status==='lost' && bomb) TickBlast.play($('.tick-bomb'))
   }
   function render(s) {
-    const started = !snapshot
+    const started=!snapshot
     if (s.i<0) television(s)
     else {
       if (started) {
@@ -279,33 +348,118 @@ const TickUI = (() => {
         theme()
         exit('')
       }
-      $('#roomcode').textContent = s.names[s.i]
-      panel(s, value=>request('tick',value))
+      $('#roomcode').textContent=s.names[s.i]
+      panel(s,value=>request('tick',value))
     }
-    if (started) interval = setInterval(step,100)
-    sync(s.tick)
+    if (started && s.tick.modules) interval=setInterval(step,100)
+    sync(s.tick,s.i)
   }
 
-  function practice() {
-    page('tick-demo',`<section class="tick-practice">
-      <div class="tick-coach">${logo}<div class="tick-bomb"></div>${soundButton()}</div>
-      <div><div class="tick-cap">Övning · Lo spelar med dig</div><section class="tick-panel"></section></div>
+  let quickOpened=false
+  function openExercise(hash) {
+    if (!quickOpened && hash==='#tick-explosion') {
+      quickOpened=true
+      previewBlast()
+      return true
+    }
+    const id=hash==='#tick-sladdar'?'wires':hash==='#tick-kodlas'?'safe':null
+    if (quickOpened || !id) return false
+    quickOpened=true
+    practice(undefined,id)
+    return true
+  }
+
+  function exitPractice() {
+    exit('Till start',()=>{
+      if (!isFile) history.replaceState(null,'',location.pathname+'#tick-verkstad')
+      exit('')
+      home()
+    })
+  }
+
+  // En egen femsekunders provvisning går aldrig via spelrummet.
+  function previewBlast() {
+    const g=TickGame.exercise('wires')
+    const view=()=>TickGame.view(g,-1)
+    page('tick-demo',`<section class="tick-preview">
+      ${scene()}
+      <div class="tick-countdown"></div>
     </section>`)
-    exit('Till start',()=>{ exit(''); home() })
+    exitPractice()
     mount()
-    const g = TickGame.start(2)
+    $('.tick-rear').textContent='Nr '+g.roomHints.serial
+    display(view(),5)
+    const controls=$('.tick-countdown')
+    controls.innerHTML=btn('detonate','Starta nedräkning · 5 s','primary')
+    on('detonate',()=>{
+      controls.innerHTML='<span role="status">Nedräkning …</span>'
+      g.deadline=Date.now()+5000
+      sync(view(),-1)
+      interval=setInterval(()=>{
+        if (!TickGame.expire(g)) return step()
+        clearInterval(interval)
+        sync(view(),-1)
+        controls.innerHTML=btn('again','Prova en ny bomb','primary')
+        on('again',previewBlast)
+      },50)
+    })
+  }
+
+  function practice(selectedModel,exercise) {
+    const g=exercise?TickGame.exercise(exercise,selectedModel):TickGame.start(2,Date.now(),previousDemo)
+    if (selectedModel!==undefined) g.model=selectedModel
+    if (!exercise) previousDemo={model:g.model,modules:g.modules}
+    const tv=TickGame.view(g,-1)
+    page('tick-demo',`<section class="tick-practice">
+      <div class="tick-coach">
+        <div class="tick-objects">${props(tv)}</div>
+        ${scene()}
+        ${btn('toPanel','Till kontrollen','tick-lens')}
+      </div>
+      <div class="tick-player">
+        <div class="tick-demo-head">${btn('training','Öva moment ▾','tick-training')}
+        ${btn('toRoom',icon+'Se Verkstaden','tick-lens')}</div>
+        <section class="tick-panel"></section>
+      </div>
+    </section>`)
+    main.dataset.lens='panel'
+    on('toRoom',()=>{main.dataset.lens='room'})
+    on('toPanel',()=>{main.dataset.lens='panel'})
+    on('training',()=>{
+      dialog('Välj en övning',`<div class="tick-drills">${Object.entries(modules).map(([id,[label]])=>
+        btn('drill-'+id,label)).join('')}${btn('blast','Se explosionen')}${btn('full-round','Spela en hel runda','primary')}</div>`)
+      const start=id=>{modal.close();practice(g.model,id)}
+      for (const id of Object.keys(modules)) {
+        modal.querySelector('[data-id="drill-'+id+'"]').onclick=()=>start(id)
+      }
+      modal.querySelector('[data-id="full-round"]').onclick=()=>start()
+      modal.querySelector('[data-id="blast"]').onclick=()=>{modal.close();previewBlast()}
+      $('#cancel').textContent='Fortsätt spela'
+    })
+    exitPractice()
+    mount()
+    bindProps(tv)
     function refresh() {
-      const t = TickGame.view(g,0), partner = TickGame.view(g,1)
-      if (t.status==='playing' && !t.ready.includes(1))
-        TickGame.answer(g,1,{choice:TickGame.solve(t.stage,partner.question,t.clue),attempt:0})
-      panel({tick:t,names:['Du','Lo'],avatars:[0,1],i:0},value=>{
-        TickGame.answer(g,0,value)
+      const i=exercise==='wires'?g.ready.length:0
+      const t=TickGame.view(g,i), partner=TickGame.view(g,t.source)
+      // Lo väljer sin sladd sist så att spelaren alltid får göra sitt eget val.
+      if (exercise!=='wires' && t.status==='playing' && !t.ready.includes(1) && (current(t)!=='wires'||t.ready.includes(0))) {
+        const choice=TickGame.solve(current(t),partner.question,t.clue,tv.roomHints)
+        TickGame.answer(g,1,{choice,attempt:0})
+        if (g.status!=='playing') return refresh()
+      }
+      panel({tick:t,i},value=>{
+        TickGame.answer(g,i,value)
         refresh()
       },partner)
-      sync(t)
+      sync({...t,roomHints:tv.roomHints},i)
+      if (exercise && t.status!=='playing') {
+        button('retry').textContent='Öva igen'
+        on('retry',()=>practice(g.model,exercise))
+      }
     }
     refresh()
-    interval = setInterval(()=>{ if (TickGame.expire(g)) refresh(); else step() },100)
+    interval=setInterval(()=>{if (TickGame.expire(g)) refresh(); else step()},100)
   }
-  return {home:landing,render,help,icon,stop,theme}
+  return {home:landing,render,help,icon,stop,theme,openExercise}
 })()

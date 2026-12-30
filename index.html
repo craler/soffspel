@@ -9,23 +9,29 @@
   <meta name="theme-color" content="#fff0d5">
   <title>Soffspel</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=9e0e89cbc6">
-  <link rel="stylesheet" href="games/tick/style.css?v=496f52d24d">
-  <link rel="stylesheet" href="games/tick/rooms.css?v=e8ab36b1ee">
+  <link rel="stylesheet" href="style.css?v=702872c221">
+  <link rel="stylesheet" href="games/tick/style.css?v=5238e90537">
+  <link rel="stylesheet" href="games/tick/rooms.css?v=58320b5763">
+  <link rel="stylesheet" href="games/tick/controls.css?v=9b1d732dde">
+  <link rel="stylesheet" href="games/tick/instruments.css?v=cb0f7f54c9">
   <script defer src="shared/qrcode.js?v=79ec86f828"></script>
   <script defer src="shared/client.js?v=16fbbcab63"></script>
-  <script defer src="games/ritstafetten/game.js?v=7ec9073fd4"></script>
-  <script defer src="games/ritstafetten/drawing.js?v=b1f912b0de"></script>
-  <script defer src="games/ritstafetten/art.js?v=e86b47cece"></script>
-  <script defer src="games/tick/game.js?v=ebfbc8b503"></script>
-  <script defer src="games/tick/mini.js?v=27229f25c4"></script>
-  <script defer src="games/tick/panels.js?v=1df22db952"></script>
-  <script defer src="games/tick/bomb.js?v=bd85e2f2f7"></script>
-  <script defer src="games/tick/ui.js?v=108bfa83e9"></script>
-  <script defer src="shared/host.js?v=0134431cf1"></script>
+  <script defer src="shared/sound.js?v=1a21db7f60"></script>
+  <script defer src="games/ritstafetten/game.js?v=1329a46265"></script>
+  <script defer src="games/ritstafetten/drawing.js?v=47919b295f"></script>
+  <script defer src="games/ritstafetten/art.js?v=5eb07c2c77"></script>
+  <script defer src="games/tick/game.js?v=4a4fe1071e"></script>
+  <script defer src="games/tick/mini.js?v=c68b29fe1b"></script>
+  <script defer src="games/tick/panels.js?v=1075f698e7"></script>
+  <script defer src="games/tick/instruments.js?v=db58084a85"></script>
+  <script defer src="games/tick/controls.js?v=3af978b4b7"></script>
+  <script defer src="games/tick/bomb.js?v=3e21f42fba"></script>
+  <script defer src="games/tick/blast.js?v=01b803566b"></script>
+  <script defer src="games/tick/ui.js?v=7cf5566671"></script>
+  <script defer src="shared/host.js?v=31eac8fdff"></script>
   <script defer src="shared/vendor/peerjs.min.js?v=7604d8c31b"></script>
-  <script defer src="shared/peer-room.js?v=ba3f6de525"></script>
-  <script defer src="games/ritstafetten/ui.js?v=a6b141130e"></script>
+  <script defer src="shared/peer-room.js?v=ca7fcd0ea4"></script>
+  <script defer src="games/ritstafetten/ui.js?v=a24baa5be9"></script>
 </head>
 <body>
   <header>
@@ -35,6 +41,7 @@
     <nav aria-label="Spelmeny">
       <button id="joinCode" class="quiet" hidden>Ange kod</button>
       <button id="help" class="quiet" aria-label="Så spelar ni"></button>
+      <button id="sound" class="quiet" aria-label="Speljud" hidden></button>
       <button id="full" class="quiet" hidden></button>
       <button id="exit" class="quiet" hidden></button>
     </nav>

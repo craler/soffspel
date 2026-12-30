@@ -1,13 +1,10 @@
-/* Bara TICK! använder de här miljöerna. Telefonen är instrumentpanel. */
+/* TICK! utspelar sig i Verkstaden. Telefonen är instrumentpanel. */
 body[data-look]{
   --scene:url('verkstad.png');
   --accent:#ffb558;
   --glow:#ffd398;
   --shade:#130e0a;
   color:#fff3dc;
-}
-body[data-look=valv]{
-  --scene:url('valv.png');--glow:#ffe1b9;--accent:#ffa460;--shade:#0d171a;
 }
 body[data-look]:not([data-view=tick-phone]){
   background-color:var(--shade);
@@ -25,16 +22,10 @@ body[data-look] #games [aria-pressed=true]{color:var(--ink);background:var(--acc
 body[data-look] .quiet:hover{background:#ffffff1a}
 body[data-look] :is(input,dialog){color:var(--ink)}
 body[data-look] dialog{background:#eee9df;box-shadow:0 12px 60px #0008}
-body[data-look] .tick-demo-link:not(.primary),body[data-look] main .tick-audio:not(.primary){
+body[data-look] .tick-demo-link:not(.primary){
   background:#151613bb;box-shadow:none;border:1.5px solid #fff3dc99;color:#fff4df;
 }
 body[data-look] .tick-pitch h1{width:93%;max-width:22rem;margin:.06em 0;line-height:0}
-.tick-looks{display:flex;align-items:center;width:min(100%,22rem);justify-content:center;gap:.45em}
-.tick-looks button{flex:1;padding:.55em .45em;min-height:44px;font-size:clamp(14px,1.22vw,20px)}
-.tick-looks button[aria-pressed=true]::before{content:'✓'}
-.tick-looks button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-body[data-look] .tick-looks button:not(.primary){border:1px solid #f1e4d399;background:#161514bf;box-shadow:none}
-body[data-look] .tick-looks button[aria-pressed=true]:not(.primary){color:var(--shade);background:#fff3dc}
 body[data-look] .tick-pitch .big{background:var(--accent)}
 body[data-look] .tick-right:has(.tick-team){
   padding:1.2em .9em;
@@ -44,9 +35,8 @@ body[data-look] .tick-right:has(.tick-team){
 body[data-look] .tick-bottom{text-shadow:0 2px 6px black;margin-top:.5em}
 body[data-look] .tick-bottom span{color:var(--glow)}
 body[data-look] .tick-intro .tick-bomb{max-width:70svh}
-body[data-look] .tick-stage .tick-bomb{width:min(97%,71svh)}
 body[data-look] :is(.tick-pitch p,.tick-left,.tick-cap,.tick-result){text-shadow:0 2px 7px #000a}
-body[data-look] .tick-team li{font-size:clamp(16px,1.3vw,30px)}
+body[data-look] .tick-team li{font-size:clamp(16px,1.3vw,52px)}
 body[data-look] .tick-pitch{gap:clamp(10px,2.4vh,24px)}
 body[data-look] .tick-clue{background:linear-gradient(125deg,#174445f2,#13282af5)}
 body[data-look] .tick-own{background:linear-gradient(150deg,#2c3032fa,#1b1f21fa);box-shadow:0 4px 20px #0003}
@@ -79,10 +69,13 @@ body[data-look] .net-picker [aria-pressed=true]{background:var(--accent);color:#
     background-image:linear-gradient(to bottom,#090805bb,transparent 28%,var(--shade) 56%),var(--scene);
     background-size:100% 100%,auto 52svh;background-repeat:no-repeat;background-position:top center;
   }
+  body[data-view=tick-demo]:has([data-lens=room]){
+    background-size:100% 100%,auto 86svh;
+    background-image:linear-gradient(to bottom,#090805ab,transparent 42%,var(--shade) 86%),var(--scene)
+  }
   body[data-look] .tick-pitch{gap:.75em}
   body[data-look] .tick-pitch h1{width:min(65%,29svh)}
   body[data-look] .tick-intro .tick-bomb{width:min(32svh,73vw)}
-  .tick-looks button{font-size:14px}
 }
 @media(max-height:700px) and (max-width:800px){
   body[data-view=tick-home] .tick-intro{gap:4px}
@@ -90,3 +83,286 @@ body[data-look] .net-picker [aria-pressed=true]{background:var(--accent);color:#
   body[data-view=tick-home] .tick-pitch{gap:8px}
   body[data-view=tick-home] .tick-pitch h1{width:26svh}
 }
+
+/* Gemensam ljudknapp. Den följer med mellan spelen i samma rum. */
+body:not(:is([data-view=lobby],[data-view=gallery],[data-view=tick-home],[data-view=tick-phone],[data-view=tick-demo],[data-view=tick-tv],[data-view=waiting][data-device=tv])) #sound{display:none}
+#sound[aria-pressed=false]{opacity:.8}
+@media (max-width:590px) {
+  body:is([data-view=lobby],[data-view=gallery],[data-view=tick-home],[data-view=tick-demo],[data-view=tick-tv],[data-view=waiting][data-device=tv]) header .brand{font-size:0}
+  body:is([data-view=lobby],[data-view=gallery],[data-view=tick-home],[data-view=tick-demo],[data-view=tick-tv],[data-view=waiting][data-device=tv]) header .sofa{width:37px}
+}
+
+/* Vridbar bomb på arbetsbänken. */
+.tick-showcase,.tick-object{display:grid;justify-items:center;min-width:0;width:100%;position:relative}
+.tick-showcase small{color:#f5dec2;text-shadow:0 2px 6px black;margin-top:.4em;font-size:.81em}
+.tick-variants,.tick-tools,.tick-demo-head,.tick-log-title{display:flex;align-items:center;justify-content:center;gap:.55em}
+.tick-variants span{font-size:1.04em;font-weight:850;min-width:9em;text-align:center;text-shadow:0 2px 5px #000}
+body[data-look] main :is(.tick-variants button,.tick-rotate,.tick-lens):not(.primary){
+  background:#16130fd9;border:1px solid #ffe6bc78;color:var(--light);
+  box-shadow:inset 0 1px 0 #fff2,0 3px 4px #0004;min-height:44px
+}
+body[data-look] main .tick-variants button:not(.primary){width:44px;padding:0;font:700 29px/1 system-ui}
+body[data-look] main .tick-rotate:not(.primary){font-size:.88em;padding:.6em 1em}
+.tick-tools{position:relative;z-index:1}
+.tick-rear{color:#191612;background:linear-gradient(130deg,#d9bc8d,#f5e1b4,#bd9258);border:2px solid #634e37;border-radius:4px;padding:.3em .55em;font:900 1.05em ui-monospace,monospace}
+body[data-look] .tick-showcase .tick-bomb{width:min(100%,67svh)}
+body[data-look] .tick-stage{grid-template-columns:24% 52% 24%;width:min(100%,162vh);align-items:center}
+body[data-look] .tick-stage .tick-bomb{width:min(100%,69svh)}
+.tick-stage .tick-left{height:min(75vh,50vw);display:grid;justify-items:start;grid-template-rows:27% 1fr 32%;align-items:center}
+.tick-stage .tick-steps{grid-row:2;margin:0;font-size:clamp(16px,min(1.48vw,2.7vh),60px);gap:.6em}
+.tick-stage .tick-steps li{line-height:1.16;text-shadow:0 2px 5px #000,0 0 9px #000}
+.tick-stage .tick-steps b{flex:none;background:#171516ab;text-shadow:none}
+.tick-stage .tick-steps .current b{background:var(--flame)}
+.tick-stage .tick-log{display:grid;gap:1.2em;align-content:center;min-width:0}
+.tick-stage .tick-log-title{flex-direction:column;align-items:start}
+.tick-stage .tick-logo{font-size:min(4vw,7.3vh)}
+.tick-log-title>b{color:var(--glow);font-size:min(1.85vw,3.2vh);letter-spacing:-.02em;text-shadow:0 2px 5px black}
+body[data-look] .tick-stage .tick-right{margin:0}
+body[data-look] .tick-stage .tick-right:has(.tick-team){padding:1em .75em}
+.tick-team li{min-width:0}
+.tick-team .avatar,.tick-team .icon{flex-shrink:0}
+.tick-team b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.tick-team li.ok{color:var(--mint)}
+.tick-stage .tick-result h2{font-size:min(3vw,5.1vh)}
+.tick-stage .tick-bottom{min-height:2.25em}
+.tick-bottom b{font-size:min(1.9vw,3.2vh)}
+.tick-bottom:has(b){color:#fff1d7}
+.tick-bottom span{font-size:.96em}
+main.urgent .tick-bottom,main.urgent .tick-rotate{color:#ffc19e}
+
+/* Ledtrådar inne i rummet. Stansad nummerplåt på väggen och vikt papper på bordet. */
+body[data-look] main .tick-plate:not(.primary){
+  display:grid;place-items:center;line-height:1;gap:.15em;
+  position:relative;justify-self:center;transform:rotate(-1.5deg);
+  padding:.42em 1.25em;letter-spacing:.11em;border-radius:.32em;
+  background:linear-gradient(150deg,#313e37,#112323 64%,#1d352e);
+  border:3px solid #7e7055;
+  box-shadow:0 5px 8px #0009,inset 0 0 0 2px #30291f,inset 0 0 0 4px #cab690;
+  color:#f8eaca;text-shadow:0 2px 3px #000a
+}
+.tick-plate small{font-size:.68em;margin-top:.23em}
+.tick-plate b{font:900 2.45em/1 ui-monospace,monospace}
+.tick-plate::before,.tick-plate::after{
+  position:absolute;content:'';height:.4em;width:.4em;border-radius:50%;background:linear-gradient(145deg,#fff1bc,#776346 46%,#443425 50%,#b0946d 76%);top:48%;box-shadow:0 1px 2px #000
+}
+.tick-plate::before{left:.55em}.tick-plate::after{right:.55em}
+body[data-look] main .tick-note:not(.primary){
+  transform:rotate(-5deg);grid-row:3;justify-self:center;max-width:100%;
+  border:0;background:transparent;border-radius:0;padding:0;box-shadow:none;
+  filter:drop-shadow(3px 6px 5px #0e0606a1)
+}
+.tick-slip{
+  display:grid;justify-items:center;gap:.5em;position:relative;min-width:10em;
+  color:#25251f;font:750 1em/1.1 ui-monospace,monospace;text-align:center;
+  padding:1.25em 1.45em 1em;
+  background:linear-gradient(117deg,#f8dfa9,#ffebc5 46%,#dbc28e 48%,#eddaa9 51%,#e0c189);
+  clip-path:polygon(0 1%,99% 0,100% 86%,91% 100%,0 99%);
+}
+.tick-slip:before{content:'';position:absolute;inset:0;background:var(--grain);pointer-events:none}
+.tick-slip:after{content:'';position:absolute;right:0;bottom:0;background:linear-gradient(125deg,#b79d63,#ffebbd);width:10%;height:15%;clip-path:polygon(0 0,100% 0,0 100%)}
+.tick-slip>b{color:#7d2f19;text-transform:uppercase;letter-spacing:.1em;border-bottom:1px solid;font-size:.83em;padding-bottom:.12em}
+.tick-pins{display:grid;grid-template-columns:repeat(2,1fr);gap:.18em 1.05em}
+.tick-pins>span{display:flex;align-items:center;justify-content:space-between;gap:.25em;color:#615037}
+.tick-pins strong,.tick-pins b{color:#211f19;font-weight:900}
+.tick-pins b{color:#91301b}
+.tick-note::before{
+  content:'';position:absolute;top:-.55em;left:34%;z-index:2;
+  width:34%;height:1.25em;transform:rotate(5deg);background:#d0aa61b8;
+  box-shadow:0 2px 2px #58361842
+}
+.tick-stage .tick-note{font-size:clamp(14px,min(1.4vw,2.5svh),32px)}
+body[data-look] main[data-module=wires] .tick-note:not(.primary),
+body[data-look] main[data-module=safe] .tick-plate:not(.primary){filter:drop-shadow(0 0 .65em #ffcd6599) drop-shadow(2px 4px 5px #0007)}
+.tick-prop{display:grid;place-items:center;color:#151511;font-size:clamp(22px,3.4vw,40px);margin:.55em 0}
+.tick-prop>strong{font:900 2.5em/1 ui-monospace,monospace}
+@media(min-width:1920px){
+  body[data-view=tick-tv] .tick-stage{font-size:min(1.42vw,2.54vh)}
+  body[data-view=tick-tv] header{font-size:min(1.35vw,2.45vh)}
+  body[data-view=tick-tv] dialog:has(.tick-prop){font-size:min(1.3vw,2.32vh)}
+  body[data-view=tick-tv] .tick-prop{font-size:min(2.4vw,4.35vh)}
+}
+@media(max-height:700px){
+  dialog:has(.tick-prop){gap:.5em;padding:1em}
+  dialog:has(.tick-prop) .row{margin-top:.12em}
+  .tick-prop{font-size:clamp(18px,4.55svh,32px);margin:.12em 0}
+}
+@media(orientation:landscape) and (max-height:440px){
+  dialog[open]:has(.tick-prop){display:grid;grid-template-columns:1fr 1fr;width:min(92vw,40em);font-size:14px}
+  dialog:has(.tick-prop) h2{font-size:1.4em}
+  .tick-prop{grid-area:1/1/4/2}
+}
+
+/* På en liten skärm växlar man mellan Lo:s bild och en egen vy över rummet. */
+.tick-practice{grid-template-columns:55% 43%;gap:2%;width:min(100%,148vh)}
+.tick-coach{width:100%;align-items:center;display:grid;grid-template-columns:33% 67%}
+.tick-objects{display:grid;align-content:center;justify-items:center;gap:3.2em;font-size:clamp(13px,1.14vw,22px)}
+.tick-objects .tick-note{font-size:.92em}
+.tick-coach .tick-bomb{width:100%}
+.tick-demo-head{font-size:.9em}
+.tick-player{min-width:0}
+.tick-lens{display:none}
+@media(min-width:801px) and (max-width:1060px) {
+  .tick-stage .tick-left,.tick-stage .tick-log{font-size:15px}
+  .tick-stage .tick-log{gap:.65em}
+  .tick-stage .tick-log-title{gap:.3em}
+  .tick-stage .tick-team{margin-top:.62em;gap:.24em}
+  .tick-stage .tick-left{min-height:min(410px,74svh)}
+  .tick-stage .tick-steps{font-size:15px}
+  .tick-stage .tick-log-title b{font-size:20px}
+  body[data-look] .tick-stage .tick-right:has(.tick-team){margin-left:-1em;margin-right:-1em}
+  .tick-objects{font-size:12px}
+  .tick-object .tick-rear{font-size:.85em}
+}
+@media(max-width:800px){
+  .tick-showcase{order:-1}
+  body[data-look] .tick-showcase .tick-bomb{width:min(29svh,78vw)}
+  .tick-variants{font-size:.9em}
+  .tick-showcase small{font-size:.72em}
+  .tick-intro .tick-pitch{gap:.65em}
+  .tick-pitch p{max-width:34ch}
+  body[data-look] .tick-stage{display:flex;gap:.8em;width:100%}
+  .tick-stage .tick-object{order:-1}
+  .tick-stage .tick-left{display:flex;justify-content:space-evenly;align-items:center;height:auto;width:100%;font-size:13px}
+  .tick-stage .tick-note{font-size:13px}
+  .tick-stage .tick-steps,.tick-log-title{display:none}
+  .tick-stage .tick-log,.tick-stage .tick-result{width:100%}
+  .tick-stage .tick-bottom b,.tick-stage .tick-result h2{font-size:1.15em}
+}
+@media(max-width:800px),(orientation:landscape) and (max-height:500px){
+  .tick-practice{display:flex;flex-direction:column;gap:1em}
+  .tick-practice,.tick-player{width:100%}
+  .tick-practice .tick-lens{display:inline-flex;font-size:.85em;padding:.55em .65em}
+  [data-lens=room] .tick-player,[data-lens=panel] .tick-coach{display:none}
+  [data-lens=room] .tick-practice .tick-coach{display:grid;grid-template-columns:1fr;gap:1.35em}
+  .tick-practice .tick-objects{display:flex;align-items:center;gap:2em}
+  .tick-practice .tick-object{order:-1}
+  .tick-coach .tick-bomb{width:min(86vw,42svh)}
+  .tick-demo-head .tick-cap{font-size:.8em}
+  .tick-demo-head{justify-content:space-between;width:min(100%,26rem);margin:auto}
+  .tick-lens .icon{flex:none}
+  .tick-practice .tick-panel{margin-top:.4em}
+}
+@media(max-width:800px) and (max-height:680px){
+  body[data-look] .tick-showcase .tick-bomb{width:22svh}
+  .tick-showcase small{display:none}
+  body[data-look] .tick-pitch p{font-size:.9em}
+  body[data-look] .tick-pitch .big{padding:.52em 1em}
+  body[data-look] .tick-variants button{height:44px}
+  body[data-look] .tick-practice .tick-own{gap:.4em}
+  .tick-practice .tick-objects{font-size:12px}
+  .tick-practice .tick-coach{gap:1em}
+  .tick-demo-head .tick-cap{font-size:.74em}
+}
+.tick-tools [role=timer]{
+  color:#ffb47c;background:#110d09e0;font:900 1.15em/1.1 ui-monospace,monospace;
+  border:1px solid #fff3;border-radius:.28em;padding:.35em
+}
+.urgent .tick-tools [role=timer]{color:#ff7745}
+@media(min-width:801px){
+  body[data-view=tick-tv] main .tick-plate:not(.primary){justify-self:end;margin-right:2.5%}
+  .tick-stage .tick-note{font-size:clamp(14px,min(1.54vw,2.7svh),60px)}
+}
+@media(max-width:420px){
+  .tick-tools{gap:.36em;font-size:.81em}
+  .tick-demo-head .tick-lens{font-size:.92em;white-space:nowrap}
+}
+.tick-drills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65em;font-size:clamp(14px,1.3vw,20px)}
+.tick-drills button{padding:.52em .25em;overflow-wrap:anywhere}
+.tick-drills .primary{grid-column:1/-1}
+body[data-look] .tick-demo-head .tick-training:not(.primary){font-size:.92em;white-space:nowrap;box-shadow:none;background:#1a1713d9;border:1px solid #fff4;padding:.55em .75em}
+@media (max-width:355px){.tick-demo-head{font-size:.81em}}
+.tick-bomb[data-oblique] + .tick-tools [role=timer][hidden]{display:inline-block!important}
+@media(orientation:landscape) and (max-height:500px){
+  body[data-look]:not([data-view=tick-phone]){
+    background-size:cover;background-position:center;
+    background-image:linear-gradient(90deg,#0909099e,#09090922),var(--scene)
+  }
+  body[data-view=tick-demo] header .brand{display:none}
+  body[data-view=tick-demo] header{justify-content:end}
+  body[data-view=tick-demo] .tick-demo-head{
+    position:absolute;top:5px;left:var(--edge);gap:.5em;justify-content:start;
+    width:auto;font-size:13px
+  }
+  body[data-view=tick-demo] .tick-drums span{font-size:.76em}
+  body[data-view=tick-demo] .tick-player .tick-panel{margin-top:0}
+  body[data-view=tick-demo] .tick-player .tick-clue .tick-who{flex-direction:row;align-items:center}
+  body[data-view=tick-demo] .tick-player .tick-top{font-size:.84em}
+  body[data-view=tick-demo] [data-lens=room] .tick-coach{
+    grid-template-columns:56% 44%;grid-template-rows:1fr auto;gap:.45em;width:100%
+  }
+  .tick-coach .tick-object{grid-column:1;grid-row:1/3;align-self:center}
+  .tick-coach .tick-objects{display:grid;grid-column:2;grid-row:1;gap:.85em}
+  .tick-objects .tick-plate{font-size:.83em}
+  .tick-coach .tick-bomb{width:min(46vw,61svh)}
+  .tick-coach .tick-tools{font-size:.76em}
+  .tick-coach .tick-lens{grid-column:2}
+  body[data-view=tick-home] .tick-intro{display:grid;grid-template-columns:55% 45%}
+  body[data-view=tick-home] .tick-pitch{gap:.22em}
+  body[data-view=tick-home] .tick-pitch p{font-size:.81em}
+  body[data-view=tick-home] .tick-pitch .tick-cap{font-size:.76em}
+  body[data-view=tick-home] .tick-pitch h1{width:min(28vw,43svh)}
+  body[data-view=tick-home] .tick-showcase{order:initial}
+  body[data-view=tick-home] .tick-showcase .tick-bomb{width:min(36vw,51svh);max-width:100%}
+  body[data-view=tick-home] .tick-variants{font-size:.82em;gap:.3em}
+  body[data-view=tick-home] .tick-pitch button{min-height:44px;font-size:.95em;padding:.35em}
+  body[data-view=tick-home] .tick-intro .tick-demo-link{margin-top:5px}
+}
+.tick-penalty{
+  position:absolute;z-index:2;pointer-events:none;top:3%;right:5%;
+  color:#fff6e2;background:#a32712;border:2px solid #ffbd7f;
+  border-radius:.25em;padding:.18em .38em;box-shadow:0 6px 12px #1005018c;
+  font:900 clamp(22px,min(2.6vw,4.6vh),96px)/1.2 ui-monospace,monospace
+}
+@media(prefers-reduced-motion:no-preference){
+  .tick-penalty{animation:tick-penalty 1.5s both}
+  @keyframes tick-penalty{0%{transform:translateY(.5em) scale(.8)}15%,75%{transform:none;opacity:1}100%{transform:translateY(-.35em);opacity:0}}
+}
+
+/* Under UV-radion blir verkstadsskylten en lysande kod för hela laget. */
+body[data-look] main .tick-uv:not(.primary){display:none}
+body[data-look] main[data-module=radio] .tick-plate:not(.primary){display:none}
+body[data-look] main[data-module=radio] .tick-uv:not(.primary){
+  display:block;position:relative;justify-self:center;transform:rotate(-2deg);
+  padding:0;border:1px solid #b1a1e080;border-radius:.28em;
+  background:#291f4f;box-shadow:0 -4px 35px #985aff66,0 6px 6px #0008
+}
+.tick-uv-marks{
+  display:flex;justify-content:center;gap:.62em;color:#e6d5ff;
+  background:linear-gradient(#7653d9,#25124d 17%,#170d27);
+  border-top:4px solid #dec8ff;border-radius:.23em;padding:.6em .55em .48em
+}
+.tick-uv-marks>span{display:grid;gap:.15em;justify-items:center;min-width:3.85em}
+.tick-uv-marks b{font-size:.76em;text-shadow:0 0 9px #9a5df9}
+.tick-uv-marks svg{width:2.22em;filter:drop-shadow(0 0 .36em #ae7fff)}
+.tick-uv-marks svg g{fill:currentColor}
+@media(max-width:420px){.tick-objects .tick-uv{font-size:.87em}}
+@media(max-height:500px) and (orientation:landscape){.tick-objects .tick-uv{font-size:.84em}}
+.tick-drills button{min-height:44px}
+@media(max-height:660px){
+  dialog:has(.tick-drills){gap:.67em;padding:.85em}
+  .tick-drills{gap:.44em}
+  dialog:has(.tick-drills) .row{margin-top:0}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .tick-drills{grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px}
+  dialog[open]:has(.tick-drills){padding:.55em;gap:.36em;font-size:15px}
+  dialog:has(.tick-drills) h2{font-size:1.24em}
+}
+main[data-status=lost] .tick-tools{visibility:hidden}
+.tick-preview{display:grid;place-items:center;gap:.45em}
+.tick-preview .tick-bomb{width:min(68svh,85vw)}
+.tick-countdown{display:grid;place-items:center;min-height:3.5em}
+.tick-countdown span{font-size:1.16em;text-shadow:0 2px 6px #000}
+@media (max-height:590px){
+  .tick-preview .tick-bomb{width:min(62svh,85vw)}
+  .tick-preview{gap:0}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .tick-preview{grid-template-columns:52% 48%}
+  .tick-preview .tick-bomb{width:min(55svh,46vw)}
+  .tick-countdown button{font-size:.92em;padding:.6em}
+}
+body.tick-blasting{overflow:clip}
+.tick-blasting .tick-object{z-index:3;pointer-events:none}
+.tick-blasting .tick-bomb{transform-origin:50% 48%}
+.tick-blasting .tick-countdown{visibility:hidden}

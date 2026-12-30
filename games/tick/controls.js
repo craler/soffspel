@@ -1,0 +1,306 @@
+// Varje modul får bara den aktuella mobilens egen uppgift och en svarsfunktion.
+// En avläsning av tiden ska aldrig flytta ett hjul eller rensa ett påbörjat svar.
+const TickControls = (() => {
+  const effect = name=>SoffSound.effect(name)
+  const {letters,directions,positions,gauge} = TickPanels
+  const indices = n=>Array.from({length:n},(_,i)=>i)
+  const repeat = (n,render)=>indices(n).map(render).join('')
+  const confirm = (label,disabled=false)=>btn('lock',label,'primary',disabled?'disabled':'')
+  function lock(enabled,label) {
+    const b = button('lock')
+    b.disabled = !enabled
+    b.textContent = label
+  }
+  function timers(box,t,answer) {
+    box.innerHTML = '<div class="tick-choices">'+repeat(4,i=>btn('symbol'+i,
+      letters[i],t.lastWrong===i?'wrong':'',`aria-label="Bomb ${letters[i]}"`))+'</div>'
+    for (const i of indices(4)) on('symbol'+i,()=>answer(i))
+  }
+  function radar(box,t,answer) {
+    let direction = t.lastWrong ?? 0
+    box.innerHTML = `<div class="tick-dial">
+      ${btn('ccw',Art.icon('undo'),'','aria-label="Vrid moturs"')}
+      <div id="compass" aria-live="polite"></div>
+      ${btn('cw',Art.icon('redo'),'','aria-label="Vrid medurs"')}
+    </div>${confirm('Lås riktning')}`
+    const turn = step=>{
+      direction = (direction+step+4)%4
+      $('#compass').innerHTML = gauge(direction)+directions[direction]
+      if (step) effect('dial')
+    }
+    turn(0)
+    on('ccw',()=>turn(-1))
+    on('cw',()=>turn(1))
+    on('lock',()=>answer(direction))
+  }
+  function pairs(box,t,answer) {
+    box.innerHTML = `<div class="tick-lamps">${positions.map((label,i)=>btn('lamp'+i,
+      '<i></i>','',`aria-label="${label}" aria-pressed="false"`)).join('')}</div>
+      ${confirm('Välj två platser',true)}`
+    const lit = new Set()
+    let choice
+    for (const i of indices(4)) on('lamp'+i,()=>{
+      if (lit.has(i)) lit.delete(i)
+      else {
+        if (lit.size>=2) lit.delete(lit.values().next().value)
+        lit.add(i)
+      }
+      effect('tap')
+      for (const j of indices(4)) button('lamp'+j).setAttribute('aria-pressed',lit.has(j))
+      choice = TickGame.pairs.indexOf(Array.from(lit).sort().join(''))
+      lock(choice!==-1,choice===-1?'Välj två platser':'Lås paret')
+    })
+    on('lock',()=>answer(choice))
+  }
+
+  function signal(box,t,answer) {
+    const picked = []
+    box.innerHTML = `<div class="tick-sequence">
+        <div class="tick-slots" aria-live="polite"></div>
+        ${btn('undoSignal',Art.icon('undo'),'','aria-label="Ångra märke"')}
+      </div>
+      <div class="tick-pad">${TickGame.marks.map((mark,i)=>
+        btn('mark'+i,TickMini.symbol(mark)+'<span>'+mark+'</span>')).join('')}</div>
+      ${confirm('Tryck på tre märken',true)}`
+    const paint = ()=>{
+      $('.tick-slots').innerHTML = repeat(3,i=>{
+        const mark = TickGame.marks[picked[i]]
+        return `<span>${mark?TickMini.symbol(mark)+'<span class="tick-sr">'+mark+'</span>':i+1}</span>`
+      })
+      for (const i of indices(4)) button('mark'+i).disabled = picked.length===3
+      button('undoSignal').disabled = !picked.length
+      lock(picked.length===3,picked.length===3?'Skicka signal':'Tryck på tre märken')
+    }
+    for (const i of indices(4)) on('mark'+i,()=>{
+      if (picked.length<3) picked.push(i)
+      effect('tap')
+      paint()
+    })
+    on('undoSignal',()=>{ picked.pop(); paint() })
+    on('lock',()=>answer(picked.slice()))
+    paint()
+  }
+
+  function switches(box,t,answer) {
+    const bits = t.lastWrong?.slice() || [0,0,0,0]
+    box.innerHTML = '<div class="tick-switches">'+repeat(4,i=>btn('switch'+i,
+      `<b>${i+1}</b><i></i><small></small>`,'','role="switch" aria-label="Brytare '+(i+1)+'"'))+
+      '</div>'+confirm('Lås brytarna')
+    function paint(i) {
+      const b = button('switch'+i)
+      b.setAttribute('aria-checked',!!bits[i])
+      b.querySelector('small').textContent = bits[i]?'Upp':'Ner'
+    }
+    for (const i of indices(4)) {
+      paint(i)
+      on('switch'+i,()=>{ bits[i]=1-bits[i]; effect('lever'); paint(i) })
+    }
+    on('lock',()=>answer(bits.slice()))
+  }
+
+  function safe(box,t,answer,inspect) {
+    const digits = t.lastWrong?.slice() || [0,0,0]
+    const labels = ['Märke','Vägg','Sista bak']
+    box.innerHTML = `<div class="tick-drums">${labels.map((label,i)=>`<div>
+      <span>${label}</span>
+      ${btn('plus'+i,'⌃','','aria-label="Öka '+label+'"')}
+      <div class="tick-wheel" tabindex="0" role="spinbutton" aria-label="${label}" aria-valuemin="0" aria-valuemax="9"></div>
+      ${btn('minus'+i,'⌄','','aria-label="Minska '+label+'"')}
+    </div>`).join('')}</div>
+    <div class="tick-lock-row">${btn('inspect',Art.icon('redo')+'Vänd bomben')}${confirm('Öppna')}</div>`
+    box.querySelectorAll('.tick-wheel').forEach((el,i)=>{
+      function change(delta) {
+        digits[i] = (digits[i]+delta+10)%10
+        el.textContent = digits[i]
+        el.setAttribute('aria-valuenow',digits[i])
+        if (delta) effect('dial')
+      }
+      change(0)
+      on('plus'+i,()=>change(1))
+      on('minus'+i,()=>change(-1))
+      el.onkeydown = e=>{
+        if (!['ArrowUp','ArrowDown'].includes(e.key)) return
+        e.preventDefault()
+        change(e.key==='ArrowUp'?1:-1)
+      }
+      let y
+      el.onpointerdown = e=>{
+        if (!e.isPrimary || e.button!==0) return
+        el.setPointerCapture(e.pointerId)
+        y=e.clientY
+      }
+      el.onpointermove = e=>{
+        if (!el.hasPointerCapture(e.pointerId)) return
+        const steps = Math.trunc((y-e.clientY)/21)
+        if (steps) {
+          y-=steps*21
+          change(steps%10)
+        }
+      }
+    })
+    on('inspect',inspect)
+    on('lock',()=>answer(digits.slice()))
+    return state=>{
+      if (!state.inspected) return
+      button('inspect').disabled=true
+      button('inspect').textContent='Se TV:n'
+    }
+  }
+
+  function route(box,t,answer) {
+    const points=[]
+    box.innerHTML = `<div class="tick-trace">
+      <div class="tick-board"><div class="tick-lines" aria-hidden="true"></div>
+        ${repeat(9,i=>btn('node'+i,'','','aria-label="Punkt '+(i+1)+'"'))}
+      </div>
+      ${btn('undoRoute',Art.icon('undo'),'','aria-label="Ångra punkt"')}
+    </div>${confirm('Följ fem punkter',true)}`
+    const board = $('.tick-board')
+    function paint(){
+      $('.tick-lines').innerHTML=TickPanels.path(points)
+      for (const i of indices(9)) {
+        const b=button('node'+i),order=points.indexOf(i)
+        b.setAttribute('aria-pressed',order!==-1)
+        b.textContent=order===-1?'':String(order+1)
+      }
+      button('undoRoute').disabled=!points.length
+      lock(points.length===5,points.length===5?'Lås spåret':points.length+' av 5 punkter')
+    }
+    function visit(i) {
+      const last=points.at(-1)
+      if (i===last || i===undefined) return
+      if (points.length>1 && points.at(-2)===i) points.pop()
+      else {
+        if (points.length===5 || points.includes(i)) return
+        if (last!==undefined && Math.abs(last%3-i%3)+Math.abs(Math.floor(last/3)-Math.floor(i/3))!==1) return
+        points.push(i)
+      }
+      effect('tap')
+      paint()
+    }
+    for (const i of indices(9)) on('node'+i,e=>{if (!e.detail) visit(i)})
+    function hit(e) {
+      const r=board.getBoundingClientRect()
+      const x=3*(e.clientX-r.left)/r.width,y=3*(e.clientY-r.top)/r.height
+      if (x<0||y<0||x>=3||y>=3) return
+      visit(Math.floor(y)*3+Math.floor(x))
+    }
+    board.onpointerdown=e=>{
+      if (!e.isPrimary || e.button!==0) return
+      board.setPointerCapture(e.pointerId)
+      hit(e)
+    }
+    board.onpointermove=e=>{if (board.hasPointerCapture(e.pointerId)) hit(e)}
+    on('undoRoute',()=>{ points.pop();paint() })
+    on('lock',()=>answer(points.slice()))
+    paint()
+  }
+
+  const snips = `<svg aria-hidden="true" viewBox="0 0 60 56" fill="none" stroke-linecap="round" stroke="#191d20" stroke-width="4" stroke-linejoin="round">
+    <g>
+      <path d="M7 6Q22 6 29 22L42 45 39 48 22 28Z" fill="#b9c9cd"/>
+      <path d="M37 34 48 50" stroke="#712619" stroke-width="11"/>
+      <path d="M37 34 48 50" stroke="#fc6235" stroke-width="6"/>
+    </g>
+    <g>
+      <path d="M53 6Q36 6 30 22L17 45 20 48 39 28Z" fill="#dde0da"/>
+      <path d="M23 34 12 50" stroke="#712619" stroke-width="11"/>
+      <path d="M23 34 12 50" stroke="#fc6235" stroke-width="6"/>
+    </g>
+    <circle cx="30" cy="25" r="6" fill="#ffe7a0"/>
+  </svg>`
+  // Beskedet från värden anländer när panelen ska bytas ut. Spela klippet
+  // där spelaren valde sladden utan att fördröja nästa uppdrag.
+  function showCut(index) {
+    const wire=button('wire'+index)
+    if (!wire || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const rect=wire.getBoundingClientRect()
+    if (!rect.width) return
+    const cut=document.createElement('div')
+    cut.className='tick-cut'
+    cut.setAttribute('aria-hidden','true')
+    cut.style.left=rect.left+rect.width/2+'px'
+    cut.style.top=rect.top+rect.height/2+'px'
+    cut.style.setProperty('--wire',wire.style.getPropertyValue('--wire'))
+    cut.innerHTML='<i></i><i></i>'+snips
+    main.append(cut)
+    setTimeout(()=>cut.remove(),660)
+  }
+  const colorNames=['Röd','Blå','Gul','Grön','Lila','Orange','Vit','Rosa']
+  function wires(box,t,answer) {
+    let selected=-1
+    const colors=t.colors.map(c=>TickGame.palette.includes(c)?c:'#ccc')
+    const names=colors.map(c=>colorNames[TickGame.palette.indexOf(c)])
+    box.innerHTML = `<div class="tick-harness" style="--cells:${colors.length>4?Math.ceil(colors.length/2):colors.length}">
+        ${colors.map((c,i)=>btn('wire'+i,`<i></i><b>${i+1}</b><i></i>`,'',
+           `aria-label="Sladd ${i+1}, ${names[i]}" aria-pressed="false" style="--wire:${c}"`)).join('')}
+      </div>${btn('lock',snips+'<span>Välj sladd</span>','primary tick-snip','disabled')}`
+    function select(i) {
+      selected=i
+      for (const k of indices(colors.length)) button('wire'+k).setAttribute('aria-pressed',i===k)
+      const lock=button('lock')
+      lock.disabled=i<0
+      lock.querySelector('span').textContent=i<0?'Välj sladd':`Klipp ${names[i].toLowerCase()} · ${i+1}`
+    }
+    for (const i of indices(colors.length)) on('wire'+i,()=>{
+      select(i)
+      effect('tap')
+    })
+    on('lock',()=>{ if (selected>=0) answer(selected) })
+    return state=>{
+      for (const i of state.cut) {
+        const b=button('wire'+i)
+        if (!b || b.disabled) continue
+        b.disabled=true
+        b.setAttribute('aria-label','Sladd '+(i+1)+' klippt')
+        b.classList.add('severed')
+        if (selected===i) select(-1)
+      }
+    }
+  }
+
+  function punch(box,t,answer) {
+    const holes=t.question.match(/[1-9]/g).map(d=>Number(d)-1)
+    box.innerHTML='<div class="tick-card">'+repeat(9,i=>holes.includes(i)?
+      btn('hole'+i,i+1,'','aria-label="Hål '+(i+1)+'" aria-pressed="false"'):'<i></i>')+
+      '</div>'+confirm('Välj ett hål',true)
+    let selected
+    for (const i of holes) on('hole'+i,()=>{
+      selected=i
+      for (const j of holes) button('hole'+j).setAttribute('aria-pressed',j===i)
+      effect('tap')
+      lock(true,'Stansa hål '+(i+1))
+    })
+    on('lock',()=>answer(selected))
+  }
+
+  function radio(box,t,answer) {
+    const digits=t.lastWrong?.slice()||[0,0]
+    box.innerHTML=`<div class="tick-radio">
+      <div class="tick-receiver"><span>UV</span><output aria-live="polite"></output><span>CH</span></div>
+      ${digits.map((v,i)=>`<label>${i+1}
+        <input type="range" min="0" max="9" value="${v}" step="1" aria-label="Siffra ${i+1}">
+        <b>${v}</b></label>`).join('')}
+      </div>${confirm('Ställ in kanalen')}`
+    const screen=box.querySelector('output')
+    screen.textContent=digits.join('')
+    box.querySelectorAll('input').forEach((el,i)=>{
+      el.oninput=()=>{
+        digits[i]=Number(el.value)
+        el.nextElementSibling.textContent=el.value
+        screen.textContent=digits.join('')
+        effect('dial')
+      }
+    })
+    on('lock',()=>answer(digits.slice()))
+  }
+
+  const controls = {timers,radar,pairs,signal,switches,safe,route,wires,punch,radio}
+  function mount(t,answer,inspect) {
+    const box = $('.tick-controls')
+    const id=t.modules[t.stage]
+    if (!Object.hasOwn(controls,id)) return TickInstruments.mount(id,box,t,answer)
+    return controls[id](box,t,answer,inspect)
+  }
+  return {mount,showCut}
+})()
