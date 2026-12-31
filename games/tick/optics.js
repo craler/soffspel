@@ -10,26 +10,35 @@ const TickOptics = shuffle => {
   // Dra utan återläggning och varva frågorna, även vid konstant slump.
   // På filmremsan stansas en ruta ut innan kortet lämnar värden.
   function instrument(id,spec) {
-    const {title,lead,help,hint,deck,questions,read,valid,draw,mount}=spec
-    const reveal=spec.reveal || (card=>card)
-    function deal(n) {
-      const prompts=shuffle(range(questions.length))
+    const {title,lead,help,hint,deck,valid,draw,mount}=spec
+    // Frågan identifierar regeln också efter omladdning eller byte av nivå.
+    const rules=[spec,...spec.advanced]
+    const ruleFor=question=>rules.find(r=>r.questions.includes(question))
+    const reveal=(rule,card,q)=>rule.reveal ? rule.reveal(card,q) : card
+    function deal(n,grade=0) {
+      const rule=rules[grade]||spec
+      const prompts=shuffle(range(rule.questions.length))
       return shuffle(deck).slice(0,n).map((card,i)=>{
         const q=prompts[i%prompts.length]
-        return {question:questions[q],clue:reveal(card,q).slice()}
+        return {question:rule.questions[q],clue:reveal(rule,card,q).slice()}
       })
     }
     function solve(question,clue) {
-      const q=questions.indexOf(question)
-      if (q<0 || !Array.isArray(clue)) return -1
-      const card=deck.find(c=>c.length===clue.length && reveal(c,q).every((v,i)=>clue[i]===v))
-      return card ? read(card,q) : -1
+      const rule=ruleFor(question)
+      if (!rule || !Array.isArray(clue)) return -1
+      const q=rule.questions.indexOf(question)
+      const card=deck.find(c=>c.length===clue.length && reveal(rule,c,q).every((v,i)=>clue[i]===v))
+      return card ? rule.read(card,q) : -1
+    }
+    function guide(question) {
+      const rule=ruleFor(question)
+      if(rule&&rule!==spec) return {lead,help:rule.help,hint:rule.hint}
     }
     function picture(clue) {
       const values=clue.map(Number)
       return `<div class="tick-picture ${id} optic-card" data-clue="${values.join(',')}">${draw(values)}</div>`
     }
-    return {title,lead,help,hint,deal,solve,valid,picture,mount}
+    return {title,lead,help,hint,deal,solve,valid,picture,mount,guide}
   }
 
   // Samma bekräftelse för alla instrument. Ett felsvar ligger kvar för rättning.
@@ -66,6 +75,17 @@ const TickOptics = shuffle => {
       (row[0]!==row[4] || row[1]!==row[3])),
     questions:['Spegla de tända lamporna.','Spegla de släckta lamporna.'],
     read:(row,q)=>row.slice().reverse().map(v=>q ? 1-v : v),
+    advanced:[{
+      questions:['Spegla de tända. Flytta sedan ett steg åt höger.','Spegla de tända. Flytta sedan ett steg åt vänster.'],
+      hint:'Efter 5 kommer 1. Före 1 kommer 5.',
+      help:'Läs de tända lamporna från höger till vänster. Flytta sedan hela spegelbilden ett steg åt det håll som frågan anger.',
+      read:(row,q)=>range(5).map(i=>row[(4-i+(q?-1:1)+5)%5])
+    },{
+      questions:['Vilka lampor ändras vid spegling?','Vilka lampor är oförändrade vid spegling?'],
+      hint:'Jämför 1 med 5, 2 med 4 och 3 med sig själv.',
+      help:'Jämför varje lampa med den på samma avstånd från andra kanten. Markera alla platser som uppfyller villkoret, även om lampan är släckt.',
+      read:(row,q)=>row.map((v,i)=>Number(q?v===row[4-i]:v!==row[4-i]))
+    }],
     valid:bitRow(5),
     draw:row=>row.map((v,i)=>`<div role="img" aria-label="Lampa ${i+1} ${v?'tänd':'släckt'}"
       data-lit="${v}">${bulb(i)}</div>`).join(''),
@@ -94,12 +114,25 @@ const TickOptics = shuffle => {
   }
   const shadow=instrument('shadow',{
     title:'Nycklarna',
-    lead:'Hitta nyckeln som passar skuggan.',
+    lead:'Läs av de två höga tänderna i varje skugga.',
     help:'Läs upp numren under de två höga tänderna på rätt skugga och hitta samma tänder på en nyckel.',
     hint:'Jämför de två höga tänderna',
     deck:pairs(range(4)),
     questions:['Vilken nyckel ger skugga A?','Vilken nyckel ger skugga B?'],
     read:(card,q)=>card[q],
+    advanced:[{
+      questions:['Fyll luckorna i skugga A.','Fyll luckorna i skugga B.'],
+      hint:'Välj tänderna som saknas i skuggan.',
+      help:'Be om de två tändernas nummer. Välj nyckeln som har tänder på de två andra platserna.',
+      read:(card,q)=>3-card[q]
+    },{
+      questions:['Fyll luckorna i skuggan med högst tal.','Fyll luckorna i skuggan med lägst tal.'],
+      hint:'Tänder på plats 1 och 4 ger talet 14.',
+      help:'Läs varje skuggas två höga tänder från vänster som ett tvåsiffrigt tal. Välj rätt skugga och ta nyckeln med tänder på de båda tomma platserna.',
+      // Tandparen är sorterade som 12, 14, 23, 34. De yttersta fyller
+      // varandras luckor och samma sak gäller de två i mitten.
+      read:(card,q)=>3-(q?Math.min(...card):Math.max(...card))
+    }],
     valid:number(0,3),
     draw:card=>card.map((v,i)=>`<div role="img" aria-label="Skugga ${'AB'[i]}. ${toothLabel(v)}">
       <b>${'AB'[i]}</b>${keyShape(v,true)}</div>`).join(''),
@@ -145,6 +178,20 @@ const TickOptics = shuffle => {
     deck:pairs([3,5,6,7]),
     questions:['Vilka lampor ger ljus A?','Vilka lampor ger ljus B?'],
     read:(card,q)=>bits(3,card[q]),
+    advanced:[{
+      questions:['Vilka former finns i båda ljusen?','Vilka former finns i bara ett av ljusen?'],
+      hint:'Jämför formerna i A och B.',
+      help:'Gå igenom cirkel, triangel och plus. Tänd bara de lampor vars former syns i så många ljusbilder som frågan anger.',
+      read:([a,b],q)=>bits(3,q?a^b:a&b)
+    },{
+      questions:['Byt varje gemensam form mot nästa.','Byt varje form som bara syns i ett ljus mot nästa.'],
+      hint:'Cirkel → triangel → plus → cirkel.',
+      help:'Gemensamma former finns i både A och B. För varje form som stämmer med frågan ska du tända nästa lampa i ordningen cirkel, triangel, plus. Efter plus kommer cirkel.',
+      read:([a,b],q)=>{
+        const [circle,triangle,plus]=bits(3,q?a^b:a&b)
+        return [plus,circle,triangle]
+      }
+    }],
     valid:bitRow(3),
     draw:card=>card.map(beam).join(''),
     mount:pad('prism',range(3),i=>lamps[i]+' lampa, '+shapes[i],i=>spot(1<<i)+'<small>'+lamps[i]+'</small>','Blanda ljuset',true)
@@ -176,12 +223,27 @@ const TickOptics = shuffle => {
   const levels=range(5,1)
   const scope=instrument('scope',{
     title:'Oscilloskop',
-    lead:'Läs av höjden på rätt vågtopp.',
+    lead:'Läs av höjderna på skalan till vänster.',
     help:'Följ linjen från den markerade toppen åt vänster till höjdskalan.',
     hint:'Läs av skalan till vänster',
     deck:pairs(levels).flatMap(ab=>levels.filter(n=>!ab.includes(n)).map(n=>[...ab,n])),
     questions:['Hur hög är topp A?','Hur hög är topp B?','Hur hög är topp C?'],
     read:(card,q)=>card[q],
+    advanced:[{
+      questions:['Hur mycket skiljer A och B?','Hur mycket skiljer B och C?','Hur mycket skiljer C och A?'],
+      hint:'Högre topp minus lägre topp.',
+      help:'Be om höjderna på de två topparna. Dra den lägre höjden från den högre och välj skillnaden.',
+      read:(row,q)=>Math.abs(row[q]-row[(q+1)%3])
+    },{
+      questions:['Hur mycket skiljer de två högsta topparna?','Hur mycket skiljer de två lägsta topparna?',
+        'Hur mycket skiljer högsta och lägsta toppen?'],
+      hint:'Jämför höjderna på alla tre.',
+      help:'Sortera topparna efter höjd. Ta de två som frågan gäller och dra den lägre höjden från den högre.',
+      read:(row,q)=>{
+        const [low,mid,high]=row.slice().sort((a,b)=>a-b)
+        return [high-mid,mid-low,high-low][q]
+      }
+    }],
     valid:number(1,5),
     draw:trace,
     mount:pad('scope',levels,n=>'Höjd '+n,n=>`<i style="--level:${n}"></i>${n}`,'Lås höjden')
@@ -196,6 +258,7 @@ const TickOptics = shuffle => {
       <path transform="rotate(${45*d} 22 22)" fill="currentColor"
         d="M22 3 39 20 34 25 26 17V34H18V17L10 25 5 20ZM18 36H26V40H18Z"/></svg>`
   }
+  const filmTurns=['90° medurs','90° moturs','ett halvt varv']
   const film=instrument('film',{
     title:'Filmremsan',
     lead:'En pil vrids lika långt i varje ruta.',
@@ -205,6 +268,18 @@ const TickOptics = shuffle => {
     questions:['Vilken pil saknas i ruta 2?','Vilken pil saknas i ruta 3?','Vilken pil saknas i ruta 4?'],
     reveal:(card,q)=>card.map((v,i)=>i===q+1 ? 8 : v),
     read:(card,q)=>card[q+1],
+    advanced:[{
+      questions:['Hur pekar pilen i ruta 6?','Hur pekar pilen i ruta 7?'],
+      hint:'Fortsätt vrida efter ruta 4.',
+      help:'Jämför två pilar i följd. Fortsätt rörelsen med exakt samma vridning från ruta 4 tills du når den efterfrågade rutan.',
+      read:(row,q)=>(row[3]+(2+q)*(row[3]-row[2])+24)%8
+    },{
+      questions:filmTurns.flatMap(turn=>range(3,2).map(i=>'Vrid pilen i ruta '+i+' '+turn+'.')),
+      hint:'Hitta först pilen som passar i luckan.',
+      help:'Pilen vrids lika långt mellan varje ruta. Hitta den saknade riktningen och vrid den sedan enligt frågan. Ett kvarts varv är två steg bland de åtta pilarna.',
+      reveal:(row,q)=>row.map((v,i)=>i===q%3+1 ? 8 : v),
+      read:(row,q)=>(row[q%3+1]+[2,-2,4][Math.floor(q/3)]+8)%8
+    }],
     valid:number(0,7),
     draw:card=>card.map((d,i)=>`<div role="img" aria-label="Ruta ${i+1}. ${directions[d]}">
       <b>${i+1}</b>${d===8 ? '<span>?</span>' : arrow(d)}</div>`).join(''),
@@ -234,12 +309,23 @@ const TickOptics = shuffle => {
   }
   const grid=instrument('grid',{
     title:'Laserkorset',
-    lead:'Hitta rutan där strålarna möts.',
+    lead:'Följ strålarna genom rutnätet.',
     help:'Följ linjen från den efterfrågade formen ner till raden som pilen pekar ut.',
     hint:'Välj numret där strålarna möts',
     deck:pairs(range(4)).flatMap(cols=>[0,1].map(row=>[...cols,row])),
     questions:['Var möts cirkeln och pilen?','Var möts triangeln och pilen?'],
     read:(card,q)=>4*card[2]+card[q]+1,
+    advanced:[{
+      questions:['Följ cirkeln till raden utan pil.','Följ triangeln till raden utan pil.'],
+      hint:'Byt rad men behåll kolumnen.',
+      help:'Hitta rutan där formen möter pilens rad. Välj numret rakt ovanför eller under det krysset.',
+      read:(row,q)=>4*(1-row[2])+row[q]+1
+    },{
+      questions:['Var hamnar cirkelns kryss efter ett halvt varv?','Var hamnar triangelns kryss efter ett halvt varv?'],
+      hint:'Byt rad och räkna från motsatt kant.',
+      help:'Hitta krysset där formen möter pilens rad. Flytta det till andra raden, lika långt från den motsatta kanten. Läs av rutans nummer.',
+      read:(row,q)=>8-(4*row[2]+row[q])
+    }],
     valid:number(1,8),
     draw:lasers,
     mount:pad('grid',range(8,1),n=>'Ruta '+n,n=>n,'Lås krysset')
@@ -284,6 +370,23 @@ const TickOptics = shuffle => {
     deck:[[4,2,6,1,3,5],[2,1,4,5,3,6],[1,3,5,2,6,4],[6,4,3,1,5,2]].flatMap(row=>range(6).map(start=>[start,...row])),
     questions:['Ett steg medurs från linsen?','Ett steg moturs från linsen?','Två steg medurs från linsen?','Två steg moturs från linsen?'],
     read:(card,q)=>card[1+(card[0]+offsets[q]+6)%6],
+    advanced:[{
+      questions:['Gå medurs lika många steg som talet i linsen.','Gå moturs lika många steg som talet i linsen.'],
+      hint:'Räkna ett steg per ny siffra.',
+      help:'Läs siffran i linsen. Flytta så många platser i angiven riktning, med start i linsen. Sex steg är ett helt varv.',
+      read:([start,...row],q)=>row[(start+(q?-1:1)*row[start]+6)%6]
+    },{
+      questions:['Gå medurs till nästa jämna tal. Gå ett steg till.','Gå moturs till nästa jämna tal. Gå ett steg till.',
+        'Gå medurs till nästa udda tal. Gå ett steg till.','Gå moturs till nästa udda tal. Gå ett steg till.'],
+      hint:'Börja på platsen efter linsen.',
+      help:'Räkna från linsen i rätt riktning. Stanna vid det första talet som passar villkoret och gå sedan en plats till åt samma håll.',
+      read:([start,...row],q)=>{
+        const step=q%2?-1:1
+        const next=k=>(start+step*k+6)%6
+        const stop=range(6,1).find(k=>row[next(k)]%2===Math.floor(q/2))
+        return row[next(stop+1)]
+      }
+    }],
     valid:number(1,6),
     draw:lens,
     mount:pad('focus',range(6,1),n=>'Siffra '+n,n=>`<b>${n}</b>`,'Lås linsen')

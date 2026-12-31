@@ -16,23 +16,30 @@ const TickNavigation = shuffle => {
   const words = ['upp','höger','ner','vänster']
   const steer = (id,d)=>key(id,arrows[d],words[d])
 
-  function kit(id,{deck,questions,result,draw,guide,...spec}) {
-    const known=new Set(deck.map(c=>c.join()))
+  function kit(id,{deck,questions,result,draw,guide,extra=[],newQuestions=[],prefer,...spec}) {
+    const known=new Set([...deck,...extra].map(c=>c.join()))
+    const allQuestions=[...questions,...newQuestions]
     return {
       ...spec,
-      deal(n) {
+      deal(n,grade=0) {
         // Två olika lastbilder med motsatta frågor kan annars få samma mållast.
-        const asks=shuffle(questions), cards=shuffle(deck), used=new Set()
+        const asks=shuffle(grade&&newQuestions.length?newQuestions:questions)
+        const cards=shuffle(grade===2?[...deck,...extra]:deck.slice()), used=new Set()
         return range(Math.min(n,cards.length)).map(i=>{
-          const question=asks[i%asks.length], q=questions.indexOf(question)
-          const index=cards.findIndex(c=>!used.has(result(c,q).join()))
-          const [card]=cards.splice(Math.max(0,index),1)
+          const question=asks[i%asks.length], q=allQuestions.indexOf(question)
+          const playable=c=>{
+            const value=result(c,q)
+            return value!==-1&&!used.has(value.join())
+          }
+          const best=grade?cards.findIndex(c=>playable(c)&&prefer(c,q,grade)):-1
+          const index=best<0?cards.findIndex(playable):best
+          const [card]=cards.splice(index,1)
           used.add(result(card,q).join())
           return {clue:card.slice(),question}
         })
       },
       solve(question,clue) {
-        const q=questions.indexOf(question)
+        const q=allQuestions.indexOf(question)
         if (q<0 || !list(clue,deck[0].length,23) || !known.has(clue.join())) return -1
         return result(clue,q)
       },
@@ -228,6 +235,10 @@ const TickNavigation = shuffle => {
     help:'Följ vägen på kartan med fingret och säg varje steg till föraren, som bara ser ett tomt rutnät.',
     hint:'Väggarna syns bara på kartan',
     questions:mazeQuestions,deck:plans,
+    prefer:(card,_,grade)=>{
+      const path=mazeRoutes[plans.indexOf(card)]
+      return path.length===8 && (grade===1||turns(moves(path))>=5)
+    },
     result:(card,q)=>{
       const path=mazeRoutes[plans.findIndex(p=>p.join()===card.join())]
       return moves(q ? path.slice().reverse() : path)
@@ -240,10 +251,16 @@ const TickNavigation = shuffle => {
   // Tre spår med två platser vardera. Nedre lådan står först i varje par.
   const initial=[1,2,3,4,0,0]
   const reflect=a=>[...a.slice(4),...a.slice(2,4),...a.slice(0,2)]
-  // Alla mål kräver mellan tre och fem förflyttningar, även spegelvända.
-  const cargo=['403021','003124','003241','003142','413020','403120','410023'].flatMap(s=>{
-    const row=s.split('').map(Number)
-    return [row,reflect(row)]
+  // Minsta antal lyft till varje mål och dess spegelbild.
+  const lifts=new Map()
+  const cargo=[
+    ['403021',3,5],['003124',3,5],['003241',3,5],['003142',3,5],
+    ['413020',4,4],['403120',4,4],['410023',5,5]
+  ].flatMap(([s,direct,mirror])=>{
+    const row=s.split('').map(Number),flipped=reflect(row)
+    lifts.set(row.join(),direct)
+    lifts.set(flipped.join(),mirror)
+    return [row,flipped]
   })
   const letter=n=>'–ABCD'[n]
   const bayName=(row,i)=>row[2*i+1]?letter(row[2*i+1])+' på '+letter(row[2*i]):row[2*i]?letter(row[2*i]):'Tomt'
@@ -323,6 +340,7 @@ const TickNavigation = shuffle => {
     help:'Flytta översta lådan i taget och använd det tredje spåret som mellanlager, högst två lådor ryms på varje spår.',
     hint:'Flytta kranen. Högst två i höjd.',
     questions:['Bygg som på bilden.','Bygg bilden spegelvänt.'],deck:cargo,
+    prefer:(row,q,grade)=>lifts.get((q?reflect(row):row).join())>=3+grade,
     result:(row,q)=>q?reflect(row):row.slice(),
     valid:a=>list(a,6,4) && a.slice().sort().join()==='0,0,1,2,3,4' && [0,2,4].every(i=>a[i] || !a[i+1]),
     ...inspect((row,i)=>`Spår ${i+1} ▸<b>${bayName(row,i)}</b>`,warehouse),mount:lift
@@ -469,7 +487,13 @@ const TickNavigation = shuffle => {
     ask:practice=>practice?'Följ vägen från A till B.':'Hur går din väg från A till B?',
     hint:'Vrid pilen. Tryck Gå för att ta ett steg.',
     questions:robotQuestions,deck:routes(4).filter(p=>turns(moves(p))===2),
-    result:compile,valid:programValid,
+    // Fortfarande fyra steg. På de nya korten svänger armen efter varje steg.
+    extra:routes(4).filter(p=>turns(moves(p))===3),
+    prefer:(path,q,grade)=>grade===1?moves(path)[0]!==q:turns(moves(path))===3,
+    result:(path,q)=>{
+      const program=compile(path,q)
+      return programValid(program)?program:-1
+    },valid:programValid,
     ...inspect(routeLabels,pattern,4),mount:programArm
   })
 
@@ -477,6 +501,8 @@ const TickNavigation = shuffle => {
   const bearings=cell=>Math.floor(cell/3)
   const distance=cell=>cell%3
   const echoNames=['Triangel','Kvadrat','Kors']
+  const pingOrders=[[0,1,2],[2,1,0],[1,0,2],[1,2,0],[0,2,1],[2,0,1]]
+  const pingQuestions=pingOrders.map(order=>order.map((i,k)=>k?echoNames[i].toLowerCase():echoNames[i]).join(', ')+'.')
   const echoes=['M0-9 9 7H-9Z','M-7-7H7V7H-7Z','M-3-9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z']
   const band=cell=>17+distance(cell)*16
   function coordinate(sector,r) {
@@ -513,7 +539,7 @@ const TickNavigation = shuffle => {
         r="11" fill="none" stroke="#fff" stroke-width="3"/>`,'152 152')
   }
   function search(box,t,answer) {
-    const order=t.question.startsWith('Kors')?[2,1,0]:[0,1,2]
+    const order=pingOrders[pingQuestions.indexOf(t.question)]
     const ui=station(box,'sonar',key('sonarLeft',arrows[3],'Vrid ett nummer bakåt')+
       key('sonarRight',arrows[1],'Vrid ett nummer framåt')+key('sonarRing','Byt ring')+key('sonarPing','Pinga'),answer)
     const hits=t.lastWrong?.slice()||[]
@@ -577,9 +603,12 @@ const TickNavigation = shuffle => {
     title:'Djupsökning',lead:'Vrid ekolodet. Pinga tre ekon.',
     help:'Fråga efter nummer och ring för den markerade formen. Nummer 1 är rakt upp, ring 1 närmast mitten. Tryck på rätt plats på radarn eller använd pilarna och Byt ring. Pinga en form i taget från vänster till höger.',
     hint:'Tryck på radarn. Pinga rätt nummer och ring.',
-    questions:['Triangel, kvadrat, kors.','Kors, kvadrat, triangel.'],
+    questions:pingQuestions.slice(0,2),newQuestions:pingQuestions.slice(2),
     deck:range(8).flatMap(a=>[[0,2,5],[0,6,3],[0,3,1]].map((set,k)=>set.map((d,i)=>((a+d)%8)*3+(i+k+a)%3))),
-    result:(card,q)=>q?card.slice().reverse():card.slice(),
+    // Två ekon på samma bäring. Låt innersta och yttersta ringen hålla isär dem.
+    extra:range(8).flatMap(a=>pingOrders.map(order=>order.map(i=>[a*3,((a+3)%8)*3+1,a*3+2][i]))),
+    prefer:(card,_,grade)=>grade===1||!unique(card.map(bearings)),
+    result:(card,q)=>pingOrders[q].map(i=>card[i]),
     valid:a=>list(a,3,23) && unique(a),
     draw:finder,
     guide(area,card){

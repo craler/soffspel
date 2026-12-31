@@ -11,15 +11,34 @@ const TickFlow = shuffle => {
   const lock=label=>'<button type="button" data-id="lock" class="primary">'+label+'</button>'
   function game(id,spec){
     const {title,lead,help,hint,questions,deck,draw,mount,activate,valid,result}=spec
-    return {title,lead,help,hint,mount,activate,valid,tip:spec.tip,ask:spec.ask,
-      deal(n){
-        const prompts=shuffle(questions)
-        return shuffle(deck).slice(0,n).map((clue,i)=>({clue:clue.slice(),question:prompts[i%prompts.length]}))
+    const basic=questions.map((question,i)=>[question,row=>result?result(row,i):row.slice()])
+    const all=[...basic,...(spec.variants||[]).flat()]
+    return {title,lead,help,hint,mount,activate,valid,tip:spec.tip,ask:spec.ask,guide:spec.guide,
+      deal(n,grade=0){
+        const prompts=shuffle(spec.variants?.[grade-1]||basic)
+        const cards=shuffle(deck.slice())
+        if(!grade)return cards.slice(0,n).map((clue,i)=>({clue:clue.slice(),question:prompts[i%prompts.length][0]}))
+        // Välj ett kort där regeln verkligen ändrar svaret och reglagen räcker till.
+        // Slussen har i stället svårare mål bland de nio tillåtna.
+        const used=new Set()
+        return ids(Math.min(n,cards.length)).map(i=>{
+          let [question,read]=prompts[i%prompts.length]
+          const index=cards.findIndex(c=>{
+            if(spec.prefer)return spec.prefer(c,grade)
+            const value=read(c)
+            return valid(value)&&!same(c,value)&&!used.has(value.join())&&(!spec.accept||spec.accept(value))
+          })
+          if(index<0)[question,read]=basic[0]
+          const [card]=cards.splice(Math.max(0,index),1)
+          used.add(read(card).join())
+          return {clue:card.slice(),question}
+        })
       },
       solve(question,clue){
-        const i=questions.indexOf(question)
-        if(i<0||!(spec.saved||deck).some(row=>same(row,clue)))return -1
-        return result?result(clue,i):clue.slice()
+        const rule=all.find(([ask])=>ask===question)
+        if(!rule||!(spec.saved||deck).some(row=>same(row,clue)))return -1
+        const value=rule[1](clue)
+        return valid(value)?value:-1
       },
       picture(clue){
         const row=clue.map(Number)
@@ -43,11 +62,25 @@ const TickFlow = shuffle => {
       '<path class="flow-sweep" d="M2 0V78" stroke="#c7ffe6" stroke-width="1.5"/></svg>'
   }
   const waves=ids(4).flatMap(i=>ids(3).flatMap(j=>[[i+2,j+1,0],[i+2,j+1,1]]))
+  const adjust=[
+    ['Öka med ett varv',1,0],['Minska med ett varv',-1,0],
+    ['Höj en ruta',0,1],['Sänk en ruta',0,-1]
+  ]
   const tune=game('tune',{
     title:'Trimmaren',lead:'Matcha hela vågen, även hur den börjar.',
     help:'Räkna hela varv och rutor från mittlinjen till toppen. Börjar kurvan uppåt eller nedåt? Ställ in alla tre.',
     hint:'Tryck för varv, höjd och startriktning.',
     questions:['Kan du återskapa vågen?','Hur ser vågen ut spegelvänd i höjd?'],
+    variants:[false,true].map(flip=>adjust.map(([task,cycles,height])=>[
+      task+(flip?' och vänd startriktningen.':'.'),
+      ([a,b,c])=>[a+cycles,b+height,flip?1-c:c]
+    ])),
+    accept:row=>!same(row,[2,1,0]),
+    guide:q=>adjust.some(([task])=>q?.startsWith(task))?{
+      lead:'Utgå från bilden och justera vågen.',
+      help:'Räkna varven och höjden i rutor från mittlinjen till toppen. Pilen visar hur vågen börjar. Ändra bara det frågan ber om.',
+      hint:'Utgå från vågen på kortet.'
+    }:undefined,
     deck:waves,valid:row=>waves.some(a=>same(a,row)),
     result:([a,b,c],i)=>[a,b,i?1-c:c],
     draw:wave,
@@ -106,6 +139,7 @@ const TickFlow = shuffle => {
     hint:'Det rinner tills en tank är tom eller full.',
     ask:practice=>practice?'Matcha mängderna på kortet.':'Hur många liter ska A, B och C ha?',
     questions:['Hur ska vi fördela åtta liter?'],deck:tanks,saved,
+    prefer:(card,grade)=>routes.get(card.join()).length>grade,
     valid:row=>multiple(3,8)(row)&&row.every((v,i)=>v<=capacities[i])&&row[0]+row[1]+row[2]===8,
     draw:row=>row.map((v,i)=>`<span><small>${letters[i]}</small>${vessel(v,i)}<em>${v} liter</em></span>`).join(''),
     mount(box,t,answer){
@@ -214,6 +248,12 @@ const TickFlow = shuffle => {
     help:'Den som hjälper trycker fram en lampa i taget och säger bokstaven. Den som svarar lagrar fem tryck i den ordning frågan anger. Ni kan alltid börja om från första lampan.',
     hint:'Be om fem blinkningar. Får spelas igen.',
     questions:['Spela in signalen baklänges.','Spela in signalen i rätt ordning.'],
+    variants:[
+      [['Flytta första blinkningen sist.',row=>[...row.slice(1),row[0]]],
+       ['Flytta sista blinkningen först.',row=>[row[4],...row.slice(0,4)]]],
+      [['Spela blinkning 1, 3, 5, 2, 4.',row=>[0,2,4,1,3].map(i=>row[i])],
+       ['Spela blinkning 2, 4, 1, 3, 5.',row=>[1,3,0,2,4].map(i=>row[i])]]
+    ],
     deck:sequences(5),valid:multiple(5,3),result:(row,i)=>i?row.slice():row.slice().reverse(),
     draw:()=>'<div class="flow-lamps">'+bulbs()+'</div>'+button('nextFlash','Visa ljus')+'<span role="status" class="tick-sr"></span>',
     activate:replay,
@@ -225,11 +265,22 @@ const TickFlow = shuffle => {
 
   // Fånga tre hack i rätt ordning. Beräkna markör och knapptryck med samma klocka.
   const catchRows=ids(5).flatMap(i=>ids(5).flatMap(j=>ids(5).filter(k=>k!==j&&j!==i).map(k=>[i,j,k])))
+  function extremes(row,highFirst){
+    const [a,b,c]=row.slice().sort((x,y)=>x-y)
+    return highFirst?[c,a,b]:[a,c,b]
+  }
   const ratchet=game('ratchet',{
     title:'Spärrhaken',lead:'Fånga rätt tre lägen när visaren rör sig.',
     help:'Kompisen har tre lägen. Tryck på Fånga när visaren står på rätt siffra, en i taget. Missade du? Ångra. Vid reducerad rörelse kan du stega fram manuellt.',
     hint:'Fånga tre siffror i frågans ordning.',
     questions:['Fånga från vänster till höger.','Fånga från höger till vänster.'],
+    accept:row=>new Set(row).size===3,
+    variants:[
+      [['Fånga mitten, vänster, höger.',([a,b,c])=>[b,a,c]],
+       ['Fånga mitten, höger, vänster.',([a,b,c])=>[b,c,a]]],
+      [['Fånga lägst, högst, sedan det som är kvar.',row=>extremes(row,false)],
+       ['Fånga högst, lägst, sedan det som är kvar.',row=>extremes(row,true)]]
+    ],
     deck:catchRows,valid:multiple(3,4),result:(row,i)=>i?row.slice().reverse():row.slice(),
     draw:row=>row.map(i=>'<b>'+String(i+1)+'</b>').join(''),
     mount(box,t,answer){

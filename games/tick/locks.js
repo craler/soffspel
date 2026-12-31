@@ -135,9 +135,36 @@ const TickLocks=(()=>{
 
   const ids=plans.map((_,i)=>i).slice(1)
   const get=id=>plans[ids.includes(id)?id:0]
+  // Alla 16 låstyper får vara kvar även på högsta nivån. Efter den
+  // vanliga avläsningen justeras ett eller två av de tre hjulen.
+  const shifts=[[],[],[]]
+  for(const sign of [-1,1])for(let i=0;i<3;i++){
+    const one=[0,0,0]
+    one[i]=sign
+    shifts[1].push(one)
+    for(let j=0;j<3;j++)if(j!==i){
+      const two=one.slice()
+      two[j]=-2*sign
+      shifts[2].push(two)
+    }
+  }
+  const label=n=>n<0?'−'+(-n):n>0?'+'+n:'0'
+  const corrections=new Map(shifts.flat().map(row=>[row.map(label).join(' '),row]))
+  function adjust(cards,grade,shuffle){
+    const choices=shuffle(shifts[grade])
+    return cards.map(({clue,question},i)=>({
+      clue,question:question+' · Vrid '+choices[i%choices.length].map(label).join(' ')
+    }))
+  }
+  function split(question){
+    const [base,turns]=question.split(' · Vrid ')
+    return {base,turns:corrections.get(turns)}
+  }
+
   // Formuleringen som skickades ut finns kvar för redan startade rum.
   // Rubrikerna förklarar var varje hjul hämtar sin siffra, utan att läsa av rummet.
-  function guide(id,question){
+  function guide(id,full){
+    const {base:question,turns}=split(full)
     const plan=get(id), labels=plan.labels.slice(), sources=plan.sources
     let prompt=question
     if(plan.type==='range'){
@@ -161,7 +188,7 @@ const TickLocks=(()=>{
       const rank=['Lägst','Näst lägst','Näst högst','Högst'][plan.prompts.indexOf(question)]
       if(rank)labels[0]=rank
     }
-    return {prompt,labels,sources}
+    return turns?{prompt,labels,sources,turns:turns.map(label)}:{prompt,labels,sources}
   }
   const history=previous=>Array.isArray(previous)?[...new Set(previous.filter(id=>ids.includes(id)))]:[]
   function next(previous,shuffle){
@@ -217,13 +244,17 @@ const TickLocks=(()=>{
     if(!/^\d$/.test(room?.wall)||!/^\d{3}$/.test(room?.serial)||
        !Array.isArray(card)||card.length!==4||!card.every(d=>Number.isInteger(d)&&d>=0&&d<=9))return -1
     const pattern=get(room.lock)
-    const same=([q])=>q===question
+    if(typeof question!=='string')return -1
+    const {base,turns}=split(question)
+    if(base!==question&&(!turns||question!==base+' · Vrid '+turns.map(label).join(' ')))return -1
+    const same=([q])=>q===base
     const task=pattern.tasks.find(same)||prior[room.lock]?.find?.(same)
     if(!task)return -1
     const v=values(room)
     const code=pattern.read(task[1](card,v),v,card)
-    return code.every(n=>Number.isInteger(n)&&n>=0&&n<=9)?code:-1
+    if(!code.every(n=>Number.isInteger(n)&&n>=0&&n<=9))return -1
+    return turns?code.map((n,i)=>(n+turns[i]+10)%10):code
   }
-  return {ids,get,guide,next,keep,values,uvMarks,solve}
+  return {ids,get,guide,adjust,next,keep,values,uvMarks,solve}
 })()
 if(typeof module!=='undefined')module.exports=TickLocks

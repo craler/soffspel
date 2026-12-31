@@ -47,6 +47,12 @@ const TickUI = (() => {
   const penalty=t=>TickGame.levels[t?.level-1]?.penalty??5
   const levelNames=['Blandat',...TickGame.levels.map((_,i)=>'Nivå '+(i+1))]
   const finals=['Följ kabelkortet','Följ kabelkortet','Följ kabelkortet','Gå ett steg med pilen','Jämför baksidan med skylten','Jämför baksidan med skylten']
+  const gradeNames=['Vanlig','Klurig','Svår']
+  const profile=i=>{
+    const counts=[0,0,0]
+    for(const grade of TickGame.grades(i))counts[grade]++
+    return counts.flatMap((n,j)=>n?[n+' '+(n===1?gradeNames[j].toLowerCase():['vanliga','kluriga','svåra'][j])]:[]).join(' + ')
+  }
   const levelAt=i=>TickGame.levels[i-1]??TickGame.levels[1]
   const duration=(i,n)=>levelAt(i).seconds+(n>4?30:0)+(withEvents()?TickEvents.extraSeconds:0)+extra
   const selection=()=>({game:'tick',mode,level:selectedLevel||undefined,extra})
@@ -86,7 +92,7 @@ const TickUI = (() => {
         option.setAttribute('aria-pressed',j===i)
         option.querySelector('small').textContent=time(duration(j,n))
       })
-      $('.tick-level-info span').innerHTML=`<b>−${levelAt(i).penalty} s per fel</b> · ${finals[i]}`
+      $('.tick-level-info span').innerHTML=`<b>−${levelAt(i).penalty} s per fel</b> <em>${profile(i)}</em><small>Sladdar · ${finals[i]}</small>`
     }
     function change(){
       effect('lever')
@@ -120,7 +126,13 @@ const TickUI = (() => {
     }
     if(TickLive.help()) return
     const id = snapshot?.status==='playing' && current(snapshot)
-    const helpText=id==='safe'?TickLocks.get(snapshot.lock).help:id==='wires'?cableHelp(snapshot):modules[id]?.[2]
+    const helpText=id==='safe'?TickLocks.get(snapshot.lock).help+(snapshot.grade?' Ställ först in koden. Vrid sedan markerade hjul så många steg som står i orange. Från 9 ger +1 siffran 0.':''):
+      id==='wires'?cableHelp(snapshot):TickGame.guide(id,snapshot?.question)?.help||
+        (snapshot?.grade&&!snapshot.question?'Läs upp hela regeln på frågemobilen. Beskriv bilden en del i taget.':modules[id]?.[2])
+    if(document.body.dataset.view==='tick-demo'&&snapshot?.modules?.length===1&&id){
+      dialog(modules[id][0],`<p>${helpText}</p>`)
+      return
+    }
     const pass=snapshot?.modules.length===1?'':`<li><b>Hoppa över.</b> En gång per runda kan ni byta ${TickEvents.skipCost} sekunder mot att gå vidare från en av de tre gåtorna. ${document.body.dataset.view==='tick-demo'?'Bekräfta på skärmen.':'Två spelare måste godkänna.'}</li>`
     if(snapshot?.duos||(!snapshot&&mode==='duo')){
       dialog('Så spelar ni TICK!',`${id?`<p><b>${modules[id][0]}</b> · ${helpText}</p>`:''}
@@ -130,7 +142,8 @@ const TickUI = (() => {
           <li><b>Nytt par för varje lås.</b> TV:n visar vilka två som spelar. På din mobil ser du när det blir din tur.</li>
           ${pass}
           <li><b>Extra uppdrag.</b> Ibland ringer telefonen eller så hör ni en radiosignal. Då får ni 90 sekunder extra.</li>
-          <li><b>Högre nivå</b> ger kortare tid och större avdrag per fel. Från nivå 3 blir sladdfinalen svårare. Alla nivåer har samma ${TickGame.challenges.length} gåtor.</li>
+          <li><b>Högre nivå</b> ger kortare tid och större avdrag per fel. Från nivå 3 får ni svårare varianter av gåtorna och fler steg i sladdfinalen. Alla ${TickGame.challenges.length} gåtor kan dyka upp på varje nivå.</li>
+          <li><b>Nivå 3</b> har två kluriga gåtor. På nivå 4 är två kluriga och en svår. På nivå 5 är en klurig och två svåra.</li>
           <li><b>Blandat</b> byter bombmodell och har samma svårighetsgrad som nivå 2.</li>
           <li><b>Ett enda klipp.</b> Sista paret hittar rätt sladd med hjälp av kabelkortet på TV:n.</li>
         </ol>`)
@@ -490,7 +503,15 @@ const TickUI = (() => {
     const direction=t.roomHints.shift>0?'→':'←'
     const rule=t.level===3?'Från lappens nummer · Följ pilen ett steg '+direction:
       'Baksidans sista siffra högre än skylten? Gå framåt. Annars bakåt.'
-    $('.tick-bottom').innerHTML = playing ? `<b>${current(t)==='safe'?TickLocks.get(t.lock).hint:complex?rule:t.live&&current(t)==='wires'?'Hitta din sladd. Lås valet och invänta signal.':modules[current(t)][1]}</b>
+    const lead=t.lead||({
+      pairs:'Jämför de fyra platserna. Följ regeln på mobilen.',
+      gears:'Läs startvillkoret. Varje möte vänder riktningen.',
+      switches:'Läs alla fyra pilarna i nummerordning.',
+      punch:'Håll knappkortet stilla. Flytta bara bilden.',
+      signal:'Vilka tre märken blinkar? Följ regeln på mobilen.'
+    })[current(t)]
+    const tip=t.grade&&lead?lead:modules[current(t)]?.[1]
+    $('.tick-bottom').innerHTML = playing ? `<b>${current(t)==='safe'?TickLocks.get(t.lock).hint:complex?rule:t.live&&current(t)==='wires'?'Hitta din sladd. Lås valet och invänta signal.':tip}</b>
        <span>${complex?(t.level>=4?'Gå skyltens antal steg':'Efter '+t.colors.length+' kommer 1'):
         t.mistakes?'−'+(t.live?.damage??penalty(t)*t.mistakes)+' s för fel svar':'Fel svar kostar '+penalty(t)+' sekunder'}</span>` : ''
     exit(playing?'Till lobbyn':'',()=>dialog('Avbryt rundan?',
@@ -552,8 +573,10 @@ const TickUI = (() => {
       sonar:'Be om nummer och ring. Tryck på din radar.',
       rover:'Vrid pilen. Tryck Gå för varje steg du hör.'
     })[id]
-    const instruction=pairedHint||TickGame.kits[id]?.hint || {
-      safe:TickLocks.get(t.lock).hint,
+    const guide=myQuestion&&(id==='safe'?TickLocks.guide(t.lock,t.question):TickGame.guide(id,t.question))
+    const question=guide?.prompt||(id==='punch'?'Vilket hål har båda korten?':TickGame.kits[id]?.ask?.(!!hint)||t.question)
+    const instruction=guide?.hint||pairedHint||TickGame.kits[id]?.hint || {
+      safe:TickLocks.get(t.lock).hint+(guide?.turns?' Justera orange hjul sist.':''),
       wires:t.level>=4?(hint?'Gå skyltens antal steg från lappen. Högre slutsiffra på baksidan? Framåt, annars bakåt.':'Från lappen · Gå skyltens antal steg'):t.level===3?'Från lappen · Ett steg med pilen':
           hint?'Se kabelkortet på bordet':'Se kabelkortet på TV:n',
       switches:'Fäll upp numren du får som svar',
@@ -566,7 +589,7 @@ const TickUI = (() => {
     }[id]
     const count=t.modules.length===1?(id==='wires'?t.cut.length+1:''):t.stage+1
     area.dataset.turn=!pair?'all':hint?'demo':myQuestion?'ask':myPicture?'show':'watch'
-    const top=`<div class="tick-top"><b>${count?count+'/4 · ':''}${modules[id][0]}</b><span role="timer">${time(Math.ceil(t.remainingMs/1000))}</span></div>`
+    const top=`<div class="tick-top"><b>${count?count+'/4 · ':''}${modules[id][0]}${t.grade?'<small>'+gradeNames[t.grade]+'</small>':''}</b><span role="timer">${time(Math.ceil(t.remainingMs/1000))}</span></div>`
     if(!myPicture&&!myQuestion){
       area.innerHTML=top+turns(s,true)
       return
@@ -578,7 +601,7 @@ const TickUI = (() => {
     const own=myQuestion?`<div class="tick-own">
         ${done?`<div class="tick-check" role="status">${Art.icon('tick')}${id==='wires'?(t.live?'Sladd vald!':'Klippt!'):'Rätt!'}</div><p>${hint?'Invänta nästa moment.':'Hjälp '+esc(s.names[t.target])+' med bilden ovan.'}</p>`:
           `${hint?'':`<div class="tick-who">Fråga ${name(t.source)}</div>`}
-          <p class="tick-question">${id==='punch'?'Vilket hål har båda korten?':esc(id==='safe'?TickLocks.guide(t.lock,t.question).prompt:TickGame.kits[id]?.ask?.(!!hint)||t.question)}</p>
+          <p class="tick-question">${esc(question)}</p>
           ${instruction?`<div class="tick-hint">${instruction}${id==='wires'&&t.live?' · Klipp senare':''}</div>`:''}
           <div class="tick-controls"></div>
           ${t.lastWrong===null?'':'<div role="status" class="tick-feedback miss">Fel · −'+penalty(t)+' s. Försök igen!</div>'}`}
@@ -789,19 +812,16 @@ const TickUI = (() => {
     })
   }
 
-  const categories=[
-    ['Optik',TickGame.groups[0]],
-    ['Mekanik',TickGame.groups[1]],
-    ['El',TickGame.groups[2]],
-    ['Koder',['safe','signal','punch','pairs','route','radio']],
-    ['Mätare',['pressure','gears','fuses','switches','timers','radar']],
-    ['Kretsar',TickGame.groups[3]],['Styrning',TickGame.groups[4]],['Takt',TickGame.groups[5]]
-  ]
+  const categories=TickGame.categories
   let lastCategory=5
+  // Öva den vanligaste svårigheten på nivån. Alla frågetyper har
+  // fortfarande samma tre minuter i en enskild övning.
+  const practiceGrade=model=>TickGame.grades(model===undefined?undefined:model+1)[1]
   function drills(model,active) {
     const here=categories.findIndex(([,ids])=>ids.includes(active))
     if (here!==-1) lastCategory=here
-    dialog('Välj en övning',`<div class="tick-drill-tabs" role="group" aria-label="Typ av gåta">
+    const title=['Välj en övning','Öva kluriga gåtor','Öva svåra gåtor'][practiceGrade(model)]
+    dialog(title,`<div class="tick-drill-tabs" role="group" aria-label="Typ av gåta">
         ${categories.map(([name],i)=>btn('group'+i,name)).join('')}
       </div>
       <div class="tick-drills"></div>
@@ -830,8 +850,9 @@ const TickUI = (() => {
 
   function practice(selectedModel,exercise,prop) {
     const level=selectedModel===undefined?undefined:selectedModel+1
+    const grade=practiceGrade(selectedModel)
     const g=exercise?
-      TickGame.exercise(exercise,selectedModel,Date.now(),exercise==='broadcast'?previousRadio:practiceLocks,prop):
+      TickGame.exercise(exercise,selectedModel,Date.now(),exercise==='broadcast'?previousRadio:practiceLocks,prop,grade):
       TickGame.start(level>=3||mode==='duo'?4:2,Date.now(),previousDemo,level,mode,extra,true)
     if(exercise==='broadcast')previousRadio=TickGame.history(g,previousRadio)
     if(exercise==='safe'){
@@ -902,7 +923,7 @@ const TickUI = (() => {
       }
       if (exercise && t.status!=='playing') {
         button('retry').textContent='Öva igen'
-        on('retry',()=>practice(g.model,exercise))
+        on('retry',()=>practice(selectedModel,exercise))
       }
     }
     refresh()
