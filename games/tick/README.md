@@ -2,26 +2,26 @@
 
 [Öppna TICK!](https://craler.github.io/soffspel/#tick) på TV:n och välj **Skapa TV-rum**. Skanna QR-koden med varsin mobil. Ni kan vara 2–8 spelare. [Så fungerar spelrummet](../../README.md).
 
-## Par i tur
+## Två åt gången
 
-Två personer spelar åt gången i alla val som syns i lobbyn. TV:n visar vem som frågar, vem som har bilden och vilka som står på tur. Den som frågar är ensam om att styra låset. Ni byter par efter varje svar som öppnar ett lås. Det sista paret hittar och klipper en sladd. Alla 2–8 får minst en roll på de fyra stegen. Med två spelare turas ni om att fråga.
+Två personer spelar åt gången. TV:n visar vem som frågar, vem som har bilden och vilka som står på tur. Den som frågar är ensam om att styra låset. Ni byter par efter varje svar som öppnar ett lås. Det sista paret hittar och klipper en sladd. Alla 2–8 får minst en roll på de fyra stegen. Med två spelare turas ni om att fråga.
 
 I **Prova själv** visas båda rollerna på samma skärm.
 
 ## Tre gåtor och en final
 
-Värden väljer upplägg och nivå i lobbyn och kan lägga till **+60 s**. **Par i tur** är förvalt. Med **Par + UV-lampa** eller **Par + radio** får ni ett extra uppdrag och 90 sekunder till. Även då spelar två personer i taget.
+Värden väljer nivå i lobbyn och kan lägga till **+60 s**. Alla nivåer använder samma 45 gåtor. Ju högre nivå, desto kortare tid och större avdrag per fel. Från nivå 3 kräver sladdfinalen fler steg.
 
-Alla nivåer går att välja direkt. I **Blandat** byter ni bombmodell varje runda. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
+I **Blandat** får ni en ny bombmodell varje runda och samma svårighetsgrad som på nivå 2. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
 
-| Nivå | Par + UV-lampa eller radio | Par i tur | Avdrag per fel | Sladdfinal |
-| --- | --- | --- | --- | --- |
-| Blandat | 4:30 | 3:00 | 5 s | Följ lappen |
-| 1 · Paketet | 5:30 | 4:00 | 3 s | Följ lappen |
-| 2 · Fältväskan | 4:30 | 3:00 | 5 s | Följ lappen |
-| 3 · Flygbomben | 4:00 | 2:30 | 7 s | Ta ett steg med pilen |
-| 4 · Portföljen | 3:30 | 2:00 | 10 s | Jämför baksidan med skylten |
-| 5 · Dynamiten | 3:15 | 1:45 | 12 s | Jämför baksidan med skylten |
+| Nivå | Starttid | Avdrag per fel | Sladdfinal |
+| --- | --- | --- | --- |
+| Blandat | 3:00 | 5 s | Följ kabelkortet |
+| 1 · Paketet | 4:00 | 3 s | Följ kabelkortet |
+| 2 · Fältväskan | 3:00 | 5 s | Följ kabelkortet |
+| 3 · Flygbomben | 2:30 | 7 s | Gå ett steg med pilen |
+| 4 · Portföljen | 2:00 | 10 s | Jämför baksidan med skylten |
+| 5 · Dynamiten | 1:45 | 12 s | Jämför baksidan med skylten |
 
 Varje nivå har två utföranden. Första gången får ni ett slumpmässigt valt utförande. Nästa gång ni möter samma modell i rummet får ni det andra. Det gäller även i **Blandat**. Exempelvis kan dynamiten ha ett stoppur som följer nedräkningen. Sladdarnas färger och böjar varierar också. [Se bildreferenserna och hur modellerna togs fram](REFERENSER.md).
 
@@ -31,9 +31,13 @@ Varje runda drar tre av 45 gåtor. Fyra av fem rundor innehåller ett av de tolv
 
 ## Extra uppdrag
 
+Spelet lottar ordningen på tre rundor åt gången i samma rum. En får strömavbrott med UV-lampa, en får radiosignal och en har bara de tre gåtorna och sladdfinalen. Ni får aldrig samma variant två gånger i följd. Varje start räknas, även om ni byter nivå eller avbryter rundan.
+
+När ett extrauppdrag börjar får ni **90 sekunder extra** på klockan. Två personer löser uppdraget tillsammans. TV:n visar vem som gör vad. Extrauppdraget kommer växelvis efter första och andra gåtan. Om ni är lika många spelare får alla två turer fördelade över de båda typerna av uppdrag innan rollerna lottas om.
+
 ### Strömavbrottet
 
-Efter första eller andra gåtan slocknar rummet och en lucka på bomben öppnas. Ni behöver tre sifferpar. Är ni samma gäng får alla både samtalet och ficklampan en gång var innan rollerna lottas om.
+Efter första eller andra gåtan slocknar rummet och en lucka på bomben öppnas. Ni behöver tre sifferpar.
 
 1. **Samtalet** går till en mobil. Tryck på **Svara med ljud** eller **Läs tyst**. Säg de tre märkena högt i ordning. Du kan lyssna igen. Om uppspelningen misslyckas visas märkena som text.
 2. **UV-lampan** styrs från en annan mobil. Följ den lila ljuskäglan på TV:n. Dra över kartan eller tryck på en plats. Läs upp de två siffrorna vid respektive märke på TV:n. Ett av de tre märkena finns alltid i luckan under klockan.
@@ -43,7 +47,7 @@ Spelet använder åtta förinspelade svenska meddelanden från ElevenLabs. Bara 
 
 ### Radiosignal
 
-[Välj Par + radio](https://craler.github.io/soffspel/#tick-radiorum) i lobbyn för att få en sändning i stället för strömavbrottet. Två personer spelar mellan första och andra eller andra och tredje gåtan. TV:n visar vem som har respektive uppgift. När koden stämmer får nästa par sin gåta.
+Efter första eller andra gåtan fångar radion upp ett meddelande i bruset. När koden stämmer får nästa par sin gåta.
 
 1. **Kodlåset** har en lapp med ett sökband i MHz. Läs upp båda gränserna för den som har radion.
 2. **Radion** har en skala och en ratt. Tryck på **Slå på radion** eller **Spela tyst**. Dra på skalan till rätt område. Vrid ratten eller finjustera med − och + tills alla staplar lyser. Släpp och vänta tills signalen låser sig.

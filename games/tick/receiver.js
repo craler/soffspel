@@ -197,7 +197,7 @@ const TickReceiver=(()=>{
     const a=s.tick.live
     const stack=[a.tuner,a.writer].some(i=>s.names[i].length>5)
     return `<div class="live-order radio-order ${stack?'stack ':''}${a.tuned?'tuned':''}">
-      <b>${a.tuned?'Signal låst':'Radiosignal'}</b>
+      <b>${a.tuned?'Signal låst':s.tick.bonusSeconds?'Radio +'+s.tick.bonusSeconds+' s':'Radiosignal'}</b>
       <div class="radio-wave" aria-label="Signalstyrka ${a.level} av 10">${repeat(10,i=>`<i class="${i<a.level?'lit':''}"></i>`)}</div>
       <span><i>${esc(s.names[a.tuner])}</i>${a.tuned?'Läs upp koden':'Ställ in radion'}</span>
       <strong><i>${esc(s.names[a.writer])}</i>${a.tuned?'Slå in koden':'Läs upp sökbandet'}</strong>

@@ -4,11 +4,13 @@
 
 [Ritstafetten](https://craler.github.io/soffspel/) har en tryckt pappersstil. I [TICK!](https://craler.github.io/soffspel/#tick) väljer värden mellan fem nivåer med varsin 3D-bomb eller läget **Blandat**. Ni letar efter ledtrådar i bevisrummet och får tre nya gåtor per runda. Efter femton rundor i samma rum har ni fått alla 45, inklusive tolv minispel.
 
-[Par i tur](https://craler.github.io/soffspel/#tick) är förvalt. Två personer spelar åt gången. En har frågan och den andra har bilden. Övriga ser vilka som spelar och när de själva kommer in. Det sista paret klipper en sladd.
+I TICK! spelar två personer åt gången. En har frågan och den andra har bilden. Övriga ser vilka som spelar och när de själva kommer in. Det sista paret klipper en sladd.
 
-I **Par + UV-lampa** tar en spelare emot ett telefonsamtal och slår koden medan den andra söker med lampan i rummet. [Öva strömavbrottet](https://craler.github.io/soffspel/#tick-stromavbrott).
+TICK! blandar tre rundor åt gången i samma rum. En får strömavbrott, en får radiosignal och en går direkt från gåtorna till sladdfinalen. Ni får 90 sekunder extra när strömmen går eller radion startar.
 
-I [Par + radio](https://craler.github.io/soffspel/#tick-radiorum) tar två spelare emot ett meddelande mellan gåtorna. En läser upp sökbandet och tar emot koden. Den andra vrider in stationen och lyssnar på fyra siffror i bruset. [Öva radion själv](https://craler.github.io/soffspel/#tick-radio) med ljud eller text.
+Vid **strömavbrott** tar en spelare emot ett telefonsamtal och slår koden medan den andra söker med lampan i rummet. [Öva strömavbrottet](https://craler.github.io/soffspel/#tick-stromavbrott).
+
+Vid **radiosignal** tar två spelare emot ett meddelande mellan gåtorna. En läser upp sökbandet och tar emot koden. Den andra vrider in stationen och lyssnar på fyra siffror i bruset. [Öva radion själv](https://craler.github.io/soffspel/#tick-radio) med ljud eller text.
 
 I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på alla tio utföranden och öppna låsen i din egen takt. Du kan också [välja en gåta att öva på](https://craler.github.io/soffspel/#tick-ovningar), öva på [kodlåsets 16 varianter](https://craler.github.io/soffspel/#tick-kodlas), [klippa sladdar](https://craler.github.io/soffspel/#tick-sladdar) eller [se explosionen](https://craler.github.io/soffspel/#tick-explosion) utan att skapa ett rum.
 
@@ -27,7 +29,7 @@ I [Klurklubben](https://craler.github.io/soffspel/#klurklubben) kan 1–8 person
 | Spel | Spelare | Så går det till |
 | --- | --- | --- |
 | [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Välj blandat, korta ord eller bildrebus. Spela fritt eller med 30, 60 eller 90 sekunder per steg. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
-| [TICK!](games/tick/README.md) | 2–8 | Ni spelar i par, löser tre gåtor och klipper en sladd. **Par i tur** tar 1:45–4:00 beroende på nivå. Med UV-lampa eller radio får ni 90 sekunder extra. Från fem spelare får ni 30 sekunder extra. Värden kan lägga till ytterligare 60 sekunder. |
+| [TICK!](games/tick/README.md) | 2–8 | Ni spelar i par, löser tre gåtor och klipper en sladd. Starttiden är 1:45–4:00 beroende på nivå. Med UV-lampa eller radio får ni 90 sekunder extra. Från fem spelare får ni 30 sekunder extra. Värden kan lägga till ytterligare 60 sekunder. |
 | [Klurklubben](games/klurklubben/README.md) | 1–8 | Lös frågor och pussel på varsin mobil. Se lösningen och poängen på TV:n. |
 
 Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs ett pappersbyte och två korta toner på värdskärmen när det är dags att rita. Gissningen har en egen signal. Med ljud på mobilen hörs även pennan. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem.

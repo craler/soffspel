@@ -997,6 +997,8 @@ test('Varje moment kan övas lokalt utan att ett TV-rum eller andra spelare beh�
 function skipRoom(mode,n=3){
   const game=setup(n)
   const {act,room,keys}=game
+  // Isolera hoppet från extrauppdragets tidsbonus, som provas i par.mjs.
+  if(mode==='duo')room.previousTick={mix:{remaining:['none']}}
   act('start',room.host,{game:'tick',mode,level:2})
   const skip=(i,action,bid,stage=0,version)=>act('tick',keys[i],{event:'skip',stage,action,bid},version)
   return {...game,skip}
@@ -1123,7 +1125,7 @@ test('Final och enstaka övningar kan inte hoppas över. En hel solorunda har et
     assert.equal(TickGame.view(drill,0,0).skip,undefined)
     assert.throws(()=>TickGame.answer(drill,0,buy,0))
   }
-  const g=TickGame.start(2,0,null,undefined,'duo',0,true)
+  const g=TickGame.start(2,0,{mix:{remaining:['none']}},undefined,'duo',0,true)
   const before=g.deadline
   assert.deepEqual(TickGame.view(g,0,0).skip,{solo:true,bid:0})
   assert.equal(TickGame.answer(g,g.duos[0].ask,buy,0),true)
