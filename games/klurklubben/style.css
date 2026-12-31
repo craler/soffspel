@@ -44,6 +44,9 @@ body[data-klur] dialog{border:0;border-radius:var(--card-radius);box-shadow:0 24
 body[data-klur] dialog::backdrop{background:#0d0826bd;backdrop-filter:blur(4px)}
 body[data-klur] :is(dialog,.klur-nav) button,body[data-klur] [data-id=klurNext]{border:1.5px solid #bcafe9;border-radius:1.8em}
 body[data-klur] :is(dialog,.klur-nav,.klur-input) .primary{border-color:transparent;background:var(--red)}
+/* Håll träffytan stilla när Visa facit byts mot Nästa fråga under pekaren. */
+body[data-klur] .klur-round button:enabled:is(:hover,:active){transform:none}
+body[data-klur] .klur-round button:enabled:active{filter:brightness(.91)}
 body[data-klur] .invite::before{display:none}
 body[data-klur] .lobby .invite{
   background:#fffeff;color:var(--ink);border:0;border-radius:var(--card-radius);
