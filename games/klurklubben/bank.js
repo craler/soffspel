@@ -2847,8 +2847,8 @@ const Workshop = (() => {
     const direction=(a,b)=>a-b===1?'←':b-a===1?'→':b<a?'↑':'↓';
     return {
       q:`Ta alla stjärnor och landa på planeten med exakt ${steps} steg.`,
-      guide:'Tryck på en ruta i taget. Gå rakt, aldrig snett eller över samma ruta två gånger.',
-      hint:'Räkna också bakåt från planeten. Vilken stjärna behöver du ta sist?',
+      guide:'Tryck på nästa ruta. Gå aldrig snett eller på samma ruta två gånger.',
+      hint:'Räkna bakåt från planeten. Vilken stjärna tar du sist?',
       why:`Gå från raketen så här  ${unpack(example).slice(1).map((b,i)=>direction(digits.indexOf(example[i]),b)).join(' ')}. Då slipper du både stenarna och att korsa ditt eget spår.`,
       initial:start,example,valid,right,
       walkthrough(){
@@ -2895,7 +2895,7 @@ const Workshop = (() => {
         return i>=0 && i<w*h && s.length<=steps && !walls.includes(c) && !s.endsWith(end) &&
           adjacent(digits.indexOf(s.at(-1)),i,w) ? s+c : s;
       },
-      describe:s=>`${s.length-1} av ${steps} steg · ${[...stars].filter(k=>s.includes(k)).length} av ${stars.length} stjärnor`,
+      describe:s=>`${s.length-1} av ${steps} steg · ${[...stars].filter(k=>s.includes(k)).length} av ${stars.length} ${stars.length===1?'stjärna':'stjärnor'}`,
       render(s,play,solved) {
         return grid('space',w,h,i=>{
           const key=digits[i],j=s.indexOf(key),used=j!==-1;
@@ -3003,8 +3003,8 @@ const Workshop = (() => {
     const names=unpack(example).map(i=>xy(i,w));
     return {
       q:`Tänd alla lampor med ${example.length===1?'ett enda tryck':example.length+' tryck'}.`,
-      guide:'Tryck på en lampa. Den och grannarna rakt ovanför, under och på sidorna växlar mellan tänt och släckt.',
-      hint:`Börja med ${names[0]}. Lampor som påverkas två gånger återgår till hur de var från början.`,
+      guide:'Varje tryck växlar lampan och dess grannar i ett plusmönster.',
+      hint:`Börja med ${names[0]}. Två växlingar tar ut varandra.`,
       why:`Tryck på ${names.join(' → ')}. Varje mörk lampa växlar ett udda antal gånger. De redan tända växlar ett jämnt antal gånger eller inte alls.`,
       initial:'',example,valid,right:s=>valid(s)&&dark(s)===0,
       walkthrough(){
