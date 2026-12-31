@@ -1,12 +1,21 @@
 /* Händelser. Samma färger och metallfinish som övriga instrument. */
-.tick-levels :is(.tick-pairs,.tick-modes)[role=group]{grid-template-columns:1fr 1.28fr 1.08fr}
-body[data-look] .lobby .tick-pairs button{min-width:0;padding-inline:.35em;min-height:44px}
-@media(max-width:900px),(max-height:500px){
-  body[data-look] .lobby .tick-pairs button{font-size:.87em;line-height:1.12}
+.tick-levels .tick-modes[role=group]{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-look] .lobby .tick-difficulty button{
+  display:flex;flex-direction:column;justify-content:center;gap:.32em;min-width:0;
+  padding:.58em .14em;white-space:nowrap
+}
+.tick-difficulty button small{color:#ffcca2;font:700 1em/1 var(--numbers);letter-spacing:.025em}
+.tick-difficulty button[aria-pressed=true] small{color:inherit}
+@media(min-width:901px) and (max-width:1110px){
+  body[data-look] .lobby .tick-difficulty button{font-size:.84em}
 }
 body[data-look] .tick-level-info button{min-width:5.4em;font-size:1em}
-.tick-level-info b{font:700 1.12em var(--numbers);color:var(--glow)}
-body[data-look] :is(.tick-pairs,.tick-modes) button[aria-pressed=true]{background:#98d2bb;border-color:#c3ecd9;color:#122821}
+.tick-level-info b{font:700 1.12em var(--numbers);color:var(--glow);white-space:nowrap}
+@media(min-width:650px) and (max-height:500px){
+  body[data-look] .lobby .tick-difficulty[role=group]{grid-template-columns:1.26fr repeat(5,1fr);gap:4px}
+  body[data-look] .lobby .tick-difficulty button{font-size:.82em}
+}
+body[data-look] .tick-modes button[aria-pressed=true]{background:#98d2bb;border-color:#c3ecd9;color:#122821}
 body[data-look] .tick-modes button{min-height:44px}
 .tick-panel:has(.live-game){gap:clamp(8px,1.35svh,16px)}
 .live-game,.live-role,.live-receiver,.live-holder,.live-tabs,.live-auction,

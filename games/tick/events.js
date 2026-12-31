@@ -97,6 +97,9 @@ const TickEvents = (() => {
       if(g.extraTask.after!==g.stage)return
       g.live=g.extraTask
       delete g.extraTask
+      // I blandade rundor gäller lobbyns starttid tills extrauppdraget
+      // börjar. Äldre sparade rundor fick tiden redan vid start.
+      if(g.mix)g.deadline+=extraSeconds*1000
     }
     const event=g.live.radio?'broadcast':'blackout'
     reset(g,g.live.after===g.stage?event:'puzzle')

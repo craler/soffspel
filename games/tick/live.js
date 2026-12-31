@@ -339,7 +339,7 @@ const TickLive = (() => {
       const tag=a.tiles[TickEvents.drawer]
       const text=drawer?'I luckan · '+tag.mark+' '+tag.pair:
         a.help?'Nödljus på':solved===6?'Lys på alla tre märkena':'Sök på väggen, bordet och i luckan'
-      content=`<div class="live-search-title"><b>Strömavbrott</b>
+      content=`<div class="live-search-title"><b>Strömavbrott${t.bonusSeconds?' +'+t.bonusSeconds+' s':''}</b>
         <span>${a.picked?'Samtal besvarat':'Svara · '+label(s,a.caller)} &nbsp; / &nbsp; UV-lampa · ${label(s,a.lamp)}</span></div>
         <div class="live-search-count"><b>${solved} av 6 rätt</b>
         <span>${esc(text)}</span><strong role="timer">${clock(t.remainingMs)}</strong></div>`
@@ -367,7 +367,7 @@ const TickLive = (() => {
     }
     if(s.i===-1||a.solo)roomMount(a,view)
     if(s.i===-1||a.phase==='puzzle')return
-    const part=a.solo||a.phase!=='signal'?'':' · '+(a.wave+1)+'/2'
+    const part=t.bonusSeconds?' +'+t.bonusSeconds+' s':a.solo||a.phase!=='signal'?'':' · '+(a.wave+1)+'/2'
     $('.tick-panel').innerHTML=`<div class="tick-top"><b>${title[a.phase]}${part}</b>
       <span role="timer">${clock(t.remainingMs)}</span></div>
       <div class="live-game"></div>`

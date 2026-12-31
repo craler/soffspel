@@ -605,7 +605,7 @@ function lobby(data) {
   const title=tick?'TICK!':klur?'Klurklubben':'Ritstafetten'
   overview = false
   const {seconds,pack}=relayOptions
-  const details=tick?TickUI.summary():klur?KlurUI.summary():Relay.packs[pack]+' · '+(seconds?seconds+' s per steg':'Fri tid')
+  const details=tick?TickUI.summary(s.names.length):klur?KlurUI.summary():Relay.packs[pack]+' · '+(seconds?seconds+' s per steg':'Fri tid')
   if (phone) {
     page('joined', `<div class="in-room">
       ${poster(true)}

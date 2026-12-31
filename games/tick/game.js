@@ -285,15 +285,30 @@ const TickGame = (() => {
     const kept={model:g.model,modules:g.modules.slice(),remaining:g.remaining.slice(),variants}
     const seen=locks.keep(previous?.locks,g.roomHints.lock)
     if(seen)kept.locks=seen
+    const mix=g.mix||previous?.mix
+    if(mix)kept.mix={last:mix.last,remaining:mix.remaining.slice()}
     if(g.live||g.extraTask) kept.events=events.history(g)
     else if(previous?.events) kept.events=previous.events
     return kept
   }
 
-  const pairModes=['duo','duoRadio','duoUV']
+  // Ett kort per start, även om rundan sedan avbryts. Blanda om alla
+  // tre kort tillsammans och undvik samma utfall på båda sidor om skarven.
+  function drawExtra(previous){
+    let remaining=previous?.remaining?.slice()||[]
+    if(!remaining.length){
+      remaining=shuffle(['none','uv','radio'])
+      if(remaining[0]===previous?.last)remaining.push(remaining.shift())
+    }
+    const last=remaining.shift()
+    return {last,remaining}
+  }
+
   function settings(value){
-    const {level,mode,extra=0}=value
-    if(mode!==undefined&&!['live','air',...pairModes].includes(mode)) throw Error('Okänt spelläge')
+    const {level,extra=0}=value
+    // En återöppnad lobby från den tidigare versionen får också blandningen.
+    const mode=['duoRadio','duoUV'].includes(value.mode)?'duo':value.mode
+    if(mode!==undefined&&!['live','air','duo'].includes(mode)) throw Error('Okänt spelläge')
     if(value!=='tick'&&level===undefined&&!mode&&value.extra===undefined) throw Error('Välj nivå 1–5')
     rules(level)
     if(extra!==0&&extra!==60) throw Error('Välj 0 eller 60 extra sekunder')
@@ -302,15 +317,18 @@ const TickGame = (() => {
   function start(n,now=Date.now(),previous,level,mode,extra=0,practice=false){
     if(!Number.isInteger(n)||n<2||n>8) throw Error('TICK! behöver 2–8 spelare')
     if(extra!==0&&extra!==60) throw Error('Välj 0 eller 60 extra sekunder')
-    const air=mode==='air'||mode==='airSolo'||mode==='duoRadio'
-    const live=air||mode==='live'||mode==='solo'||mode==='duoUV'
+    const air=mode==='air'||mode==='airSolo'
+    const live=air||mode==='live'||mode==='solo'
     const durationMs=(rules(level).seconds+extra+(n>4?30:0)+(live?events.extraSeconds:0))*1000
     const g={game:'tick',...bomb(n,previous,level),order:shuffle(indices(n)),status:'playing',
       stage:0,deadline:now+durationMs,mistakes:0}
     if(level!==undefined) g.level=level
     if(practice)g.practice=true
-    if(pairModes.includes(mode))g.duos=pairTurns(g.order)
-    if(live)events.init(g,previous?.events,shuffle,practice||mode==='solo'||mode==='airSolo',air)
+    if(mode==='duo'){
+      g.duos=pairTurns(g.order)
+      g.mix=drawExtra(previous?.mix)
+      if(g.mix.last!=='none')events.init(g,previous?.events,shuffle,practice,g.mix.last==='radio')
+    }else if(live)events.init(g,previous?.events,shuffle,practice||mode==='solo'||mode==='airSolo',air)
     deal(g)
     return g
   }
@@ -527,6 +545,7 @@ const TickGame = (() => {
     if(skip)state.skip=skip
     if(g.live){
       const pair=state.extraTask
+      if(g.mix)state.bonusSeconds=events.extraSeconds
       if(pair&&i>=0&&i!==pair.ask&&i!==pair.show){
         state.live={phase:g.live.phase,waiting:true}
       }else state.live=events.view(g,i,now)
@@ -551,6 +570,6 @@ const TickGame = (() => {
     return {...state,clue:clue.slice(),question,target,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
   }
 
-  return {start,settings,pairModes,history,exercise,answer,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,challenges}
+  return {start,settings,history,exercise,answer,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,challenges}
 })()
 if(typeof module!=='undefined') module.exports=TickGame
