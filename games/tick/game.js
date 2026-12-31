@@ -285,29 +285,32 @@ const TickGame = (() => {
     const kept={model:g.model,modules:g.modules.slice(),remaining:g.remaining.slice(),variants}
     const seen=locks.keep(previous?.locks,g.roomHints.lock)
     if(seen)kept.locks=seen
-    if(g.live||previous?.events) kept.events=g.live?events.history(g):previous.events
+    if(g.live||g.extraTask) kept.events=events.history(g)
+    else if(previous?.events) kept.events=previous.events
     return kept
   }
 
+  const pairModes=['duo','duoRadio','duoUV']
   function settings(value){
     const {level,mode,extra=0}=value
-    if(mode!==undefined&&!['live','duo','air'].includes(mode)) throw Error('Okänt spelläge')
+    if(mode!==undefined&&!['live','air',...pairModes].includes(mode)) throw Error('Okänt spelläge')
     if(value!=='tick'&&level===undefined&&!mode&&value.extra===undefined) throw Error('Välj nivå 1–5')
     rules(level)
     if(extra!==0&&extra!==60) throw Error('Välj 0 eller 60 extra sekunder')
     return {game:'tick',level,mode,extra}
   }
-  function start(n,now=Date.now(),previous,level,mode,extra=0){
+  function start(n,now=Date.now(),previous,level,mode,extra=0,practice=false){
     if(!Number.isInteger(n)||n<2||n>8) throw Error('TICK! behöver 2–8 spelare')
     if(extra!==0&&extra!==60) throw Error('Välj 0 eller 60 extra sekunder')
-    const air=mode==='air'||mode==='airSolo'
-    const live=air||mode==='live'||mode==='solo'
+    const air=mode==='air'||mode==='airSolo'||mode==='duoRadio'
+    const live=air||mode==='live'||mode==='solo'||mode==='duoUV'
     const durationMs=(rules(level).seconds+extra+(n>4?30:0)+(live?events.extraSeconds:0))*1000
     const g={game:'tick',...bomb(n,previous,level),order:shuffle(indices(n)),status:'playing',
       stage:0,deadline:now+durationMs,mistakes:0}
     if(level!==undefined) g.level=level
-    if(mode==='duo') g.duos=pairTurns(g.order)
-    if(live) events.init(g,previous?.events,shuffle,mode==='solo'||mode==='airSolo',air)
+    if(practice)g.practice=true
+    if(pairModes.includes(mode))g.duos=pairTurns(g.order)
+    if(live)events.init(g,previous?.events,shuffle,practice||mode==='solo'||mode==='airSolo',air)
     deal(g)
     return g
   }
@@ -345,7 +348,7 @@ const TickGame = (() => {
     return g.status==='playing'&&(!g.live||g.live.phase==='puzzle')&&(id==='safe'||(g.level>=4&&id==='wires'))
   }
 
-  // Ett separat provläge. Åtta platser räcker för att alla ska få minst
+  // Åtta platser räcker för att alla ska få minst
   // en tur. Sprid både frågan och bilden även för små sällskap.
   function pairTurns(order){
     const schedule={
@@ -368,6 +371,7 @@ const TickGame = (() => {
     g.ready=[]
     g.seats=[]
     delete g.inspections
+    delete g.proposal
     order.forEach((i,k)=>{
       g.seats[i]={
         target:order[(k+distance)%n],source:order[(k+n-distance)%n],
@@ -405,7 +409,7 @@ const TickGame = (() => {
       g.remainingMs=0
       return true
     }
-    if(g.live&&events.upkeep(g,now)) return advance(g,now)
+    if(events.upkeep(g,now)) return advance(g,now)
     if(typeof g.seats[0].clue==='number'){
       deal(g)
       return true
@@ -446,7 +450,7 @@ const TickGame = (() => {
     }else{
       g.stage++
       deal(g)
-      if(g.live) events.enter(g)
+      if(g.live||g.extraTask) events.enter(g)
     }
     return true
   }
@@ -470,7 +474,13 @@ const TickGame = (() => {
     if(expire(g,now)) return true
     const seat=g.seats[i]
     if(g.status!=='playing'||!Number.isInteger(i)||!seat) throw Error('Ogiltigt val')
-    if(g.duos&&g.duos[g.stage].ask!==i) throw Error('Det är inte din tur')
+    if(value?.event==='skip'){
+      return events.trade(g,i,value,now)==='advance'?advance(g,now):false
+    }
+    if(g.duos){
+      const pair=g.live?events.extraPair(g):g.duos[g.stage]
+      if(pair.ask!==i&&!(g.live&&pair.show===i))throw Error('Det är inte din tur')
+    }
     if(g.live&&value?.event){
       switch(events.act(g,i,value,now)){
         case 'won': return win(g,now)
@@ -507,20 +517,33 @@ const TickGame = (() => {
     const state={status,stage,remainingMs:g.remainingMs??(g.deadline-now),ready:g.ready.slice(),mistakes,
       model,seed,modules:g.modules.slice(),colors:g.colors.slice(),cut:g.cut.slice()}
     if(g.level!==undefined) state.level=g.level
-    if(g.duos) state.duos=g.duos.map(pair=>({...pair}))
-    if(g.live) state.live=events.view(g,i,now)
+    if(g.duos){
+      state.duos=g.duos.map(pair=>({...pair}))
+      const pair=events.extraPair(g)
+      if(pair)state.extraTask=pair
+    }
+    if(g.skipped!==undefined)state.skipped=g.skipped
+    const skip=events.skipView(g,i,now)
+    if(skip)state.skip=skip
+    if(g.live){
+      const pair=state.extraTask
+      if(pair&&i>=0&&i!==pair.ask&&i!==pair.show){
+        state.live={phase:g.live.phase,waiting:true}
+      }else state.live=events.view(g,i,now)
+    }
     if(g.modules[stage]==='safe'&&g.roomHints.lock&&status==='playing'&&(!g.live||g.live.phase==='puzzle'))
       state.lock=g.roomHints.lock
     if(i===-1) state.roomHints={...g.roomHints,cables:g.roomHints.cables.slice()}
     if(status!=='playing'||!Number.isInteger(i)||!g.seats[i]) return state
     const {clue,question,target,source,attempt,lastWrong,retryAt}=g.seats[i]
+    if(state.live?.waiting)return state
+    if(g.live&&g.live.phase!=='puzzle')return {...state,attempt,retryMs:Math.max(0,retryAt-now)}
     if(g.duos){
       const {ask,show}=g.duos[stage]
       if(i===ask) return {...state,question,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
       if(i===show) return {...state,clue:clue.slice(),target}
       return state
     }
-    if(g.live&&g.live.phase!=='puzzle') return {...state,attempt,retryMs:Math.max(0,retryAt-now)}
     if(state.live?.partner){
       const id=g.modules[g.stage],card=state.live.partner
       state.live.tip=kits[id]?.tip?.(card)??events.tip(id,solve(id,question,card,g.roomHints),card,g.roomHints)
@@ -528,6 +551,6 @@ const TickGame = (() => {
     return {...state,clue:clue.slice(),question,target,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
   }
 
-  return {start,settings,history,exercise,answer,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,challenges}
+  return {start,settings,pairModes,history,exercise,answer,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,challenges}
 })()
 if(typeof module!=='undefined') module.exports=TickGame

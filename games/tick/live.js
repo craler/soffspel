@@ -180,18 +180,54 @@ const TickLive = (() => {
       </div>`)
     TickGame.kits[id]?.activate?.(modal.querySelector('.tick-picture'))
   }
+  const skipPrice=TickEvents.skipCost
+  function skipButton(s,send){
+    const t=s.tick,skip=t.skip
+    const box=$('.live-auction')
+    const sendSkip=action=>send({event:'skip',stage:t.stage,bid:skip.bid,action})
+    const amount='−'+skipPrice+' s'
+    if(skip.proposal){
+      const own=skip.proposal.by===s.i
+      const text=own?'Du vill hoppa över':label(s,skip.proposal.by)+' vill hoppa över'
+      box.innerHTML=`<div class="live-skip-vote" role="status"><b>
+        <span>${text} · ${own?'Väntar':'Svara inom'}</span>
+        <span>${own?'Ditt förslag':'Hoppa över?'} ·</span>
+        <span class="live-bid-time"></span></b></div>
+        <div class="live-offer-actions">${btn('declineSkip',own?'Ångra':'Nej')}
+        ${own?'':btn('acceptSkip','Godkänn · '+amount,'primary')}</div>`
+      on('declineSkip',()=>sendSkip('decline'))
+      on('acceptSkip',()=>sendSkip('buy'))
+      return
+    }
+    const both=!!t.live
+    box.classList.toggle('two-offers',both)
+    box.insertAdjacentHTML('beforeend',btn('skip','Hoppa över · '+amount,'live-pass',
+      t.remainingMs<=skipPrice*1000?'disabled title="För lite tid kvar"':''))
+    on('skip',()=>dialog('Hoppa över gåtan?',
+      `<div class="live-help"><p>${skip.solo?'Du går':'Hela laget går'} vidare direkt och klockan tappar ${skipPrice} sekunder. Det går bara en gång per runda.</p>
+       ${skip.solo?'':'<p>'+(t.duos?'Din medspelare':'En lagkamrat')+' behöver godkänna på sin mobil.</p>'}</div>`,
+      skip.solo?'Hoppa över · '+amount:'Föreslå för laget',()=>sendSkip(skip.solo?'buy':'propose')))
+  }
   function auction(s,send){
     const t=s.tick,a=t.live
     const box=$('.live-auction')
-    box.hidden=a.phase==='broadcast'&&a.tuned
+    box.hidden=a?.phase==='broadcast'&&a.tuned
     if(box.hidden)return
-    const id=[a.bid,a.help,!!a.proposal,t.remainingMs<=15000].join('/')
+    const id=[a?.bid,a?.help,!!a?.proposal,t.remainingMs<=15000,t.skip?.bid,!!t.skip?.proposal,t.remainingMs<=skipPrice*1000].join('/')
     if(box.dataset.key===id)return
+    if(box.dataset.key&&modal.open&&modal.querySelector('.live-help')&&$('#confirm'))modal.close()
     box.dataset.key=id
+    box.classList.remove('two-offers')
+    if(t.skip?.proposal||!a){
+      box.innerHTML=''
+      skipButton(s,send)
+      return
+    }
     if(a.help){
-      box.innerHTML=a.phase==='puzzle'?btn('showTip','Visa min ledtråd','live-bought'):
+      box.innerHTML=a.phase==='puzzle'?btn('showTip',t.skip?'Visa ledtråd':'Visa min ledtråd','live-bought'):
         '<b>'+(a.phase==='broadcast'?'Frekvensen visas på radion':a.phase==='blackout'?'Nödljus på':'Större fält · 3 s')+'</b>'
       on('showTip',()=>showTip(t))
+      if(t.skip)skipButton(s,send)
       return
     }
     const bid=a.bid
@@ -210,11 +246,12 @@ const TickLive = (() => {
       on('decline',()=>send({event:'decline',bid}))
       on('accept',()=>send({event:'buy',bid}))
     }else{
-      const text=a.phase==='broadcast'?'Visa frekvens':a.phase==='blackout'?'Tänd nödljus':a.phase==='signal'?'Förläng signalen':'Köp en ledtråd'
+      const text=a.phase==='broadcast'?'Visa frekvens':a.phase==='blackout'?'Tänd nödljus':a.phase==='signal'?'Förläng signalen':t.skip?'Ledtråd':'Köp en ledtråd'
       box.innerHTML=btn('propose',text+' · −15 s','live-sell')
       on('propose',()=>dialog('Byt 15 sekunder mot hjälp?',`<div class="live-help"><p>${describe(a)}</p>
         ${a.solo?'':'<p>En lagkamrat behöver godkänna köpet på sin mobil.</p>'}</div>`,
         a.solo?'Köp · −15 s':'Föreslå för laget',()=>send({event:a.solo?'buy':'propose',bid})))
+      if(t.skip)skipButton(s,send)
     }
   }
 
@@ -276,13 +313,20 @@ const TickLive = (() => {
   }
   function room(s){
     const t=s.tick,a=t.live
+    const offer=t.skip?.proposal
+    const skipVote=offer?`<span class="live-vote">${label(s,offer.by)} vill hoppa över · −${skipPrice} s · Svara på mobilen</span>`:''
+    if(!a){
+      const notice=$('.live-prompt')
+      if(notice.innerHTML!==skipVote)notice.innerHTML=skipVote
+      return
+    }
     if(a.phase==='blackout') TickBlackout.shine($('.live-search .live-torch'),a,current.aim)
     if(a.phase==='broadcast')TickReceiver.indicate(a.level)
     if(a.solo)return
     const notice=$('.live-prompt')
     const f=a.fault
     const drawer=a.beam&&(a.help||TickEvents.spot(...a.beam)===TickEvents.drawer)
-    const key=[a.phase,a.help,a.wave,a.steady,a.picked,a.tuned,a.level,a.proposal?.by,f?.step,t.ready,drawer].join('/')
+    const key=[a.phase,a.help,a.wave,a.steady,a.picked,a.tuned,a.level,a.proposal?.by,offer?.by,f?.step,t.ready,drawer].join('/')
     if(notice.dataset.key===key) return
     notice.dataset.key=key
     let content=''
@@ -311,11 +355,16 @@ const TickLive = (() => {
       </div>`
     }
     if(a.proposal) content+=`<span class="live-vote">${label(s,a.proposal.by)} vill köpa hjälp · −15 s · Svara på mobilen</span>`
+    content+=skipVote
     if(notice.innerHTML!==content)notice.innerHTML=content
   }
 
   function mount(view){
     const {state:s,send}=view,t=s.tick,a=t.live
+    if(!a){
+      if(s.i===-1)$('.tick-stage').insertAdjacentHTML('beforeend','<div class="live-prompt" role="status"></div>')
+      return
+    }
     if(s.i===-1||a.solo)roomMount(a,view)
     if(s.i===-1||a.phase==='puzzle')return
     const part=a.solo||a.phase!=='signal'?'':' · '+(a.wave+1)+'/2'
@@ -330,16 +379,21 @@ const TickLive = (() => {
     if(!current||document.hidden)return
     const {state:s,stamp}=current,t=s.tick,a=t.live
     const now=performance.now(),elapsed=now-stamp
-    if(a.fault){
+    if(a?.fault){
       const left=Math.max(0,Math.ceil((a.fault.leftMs-elapsed)/1000))+' s'
       for(const node of main.querySelectorAll('.live-auto,.live-fault>b>span'))node.textContent=left
     }
-    const offer=a.proposal&&main.querySelector('.live-bid-time')
+    const bid=t.skip?.proposal||a?.proposal
+    const offer=bid&&main.querySelector('.live-bid-time')
     if(offer){
-      const seconds=Math.max(0,Math.ceil((a.proposal.leftMs-elapsed)/1000))+' s'
+      const seconds=Math.max(0,Math.ceil((bid.leftMs-elapsed)/1000))+' s'
       if(offer.textContent!==seconds)offer.textContent=seconds
     }
-    if(!a.solo&&t.remainingMs>elapsed){
+    if(t.skip&&t.remainingMs-elapsed<=skipPrice*1000){
+      const skip=button('skip')||button('acceptSkip')
+      if(skip)skip.disabled=true
+    }
+    if(a&&!a.solo&&t.remainingMs>elapsed){
       const delay=a.phase==='signal'?(a.cutters.includes(s.i)?145:260):
         a.phase==='blackout'?(s.i===-1?90:380):a.phase==='broadcast'&&!a.tuned?(s.i===-1?190:390):a.fault?220:0
       if(delay&&now-current.lastPoll>=delay){
@@ -350,22 +404,24 @@ const TickLive = (() => {
   }
   function update(s,send){
     const t=s.tick,a=t.live
-    if(!a||t.status!=='playing')return stop()
-    const id=[s.version,a.phase,t.seed,t.stage,a.wave,s.i].join('/')
+    if((!a&&!t.skip)||a?.waiting||t.status!=='playing')return stop()
+    const id=[s.version,a?.phase,t.seed,t.stage,a?.wave,s.i].join('/')
     const changed=id!==current?.id
     const dark=lighting(t)
     if(changed){
       stop()
       current={id,abort:new AbortController(),send,lastPoll:performance.now()}
     }
-    main.dataset.event=a.phase
-    main.dataset.lighting=dark
+    if(a){
+      main.dataset.event=a.phase
+      main.dataset.lighting=dark
+    }
     Object.assign(current,{state:s,stamp:performance.now()})
     if(changed)mount(current)
-    if(s.i===-1||a.solo)room(s)
+    if(s.i===-1||a?.solo)room(s)
     if(s.i!==-1){
       current.refresh?.(s)
-      fault(s,send)
+      if(a)fault(s,send)
       if(!$('.live-auction'))$('.tick-panel').insertAdjacentHTML('beforeend','<div class="live-auction"></div>')
       auction(s,send)
     }

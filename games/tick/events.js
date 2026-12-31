@@ -1,7 +1,7 @@
 // Händelser i TICK! Värden äger klockan, rollerna och det som öppnar nästa lås.
 // En telefon får bara sin del av uppdraget genom view().
 const TickEvents = (() => {
-  const extraSeconds=90, cost=15, balanceMs=1400
+  const extraSeconds=90, cost=15, skipCost=60, balanceMs=1400
   const signs=['Blixt','Timglas','Stjärna','Måne','Krona','Nyckel']
   // Ordningen följer de åtta svenska inspelningarna i telefon/.
   const calls=[[3,0,5],[4,2,1],[5,1,0],[2,3,4],[1,4,3],[0,5,2],[4,0,1],[2,5,3]]
@@ -39,8 +39,11 @@ const TickEvents = (() => {
       if(first>0) turns.push(...turns.splice(0,first))
     }
     const [caller,lamp]=solo?[0,0]:turns.shift()
-    g.live={phase:'puzzle',after:previous?.after===1?2:1,solo,turns,damage:0,spent:0,bid:0}
-    const a=g.live
+    const a={phase:'puzzle',after:previous?.after===1?2:1,solo,turns,damage:0,spent:0,bid:0}
+    // I Par i tur lånar vi bara händelsens två roller mellan gåtorna.
+    // Övriga steg har fortfarande en fråga, en bild och ett enda klipp.
+    if(g.duos)g.extraTask=a
+    else g.live=a
     if(air){
       a.radio=broadcast(previous?.station,shuffle,caller,lamp)
       a.calls=previous?.calls?.slice()||[]
@@ -50,7 +53,7 @@ const TickEvents = (() => {
     if(previous?.station)a.station=previous.station
     const deck=previous?.calls?.length?previous.calls:range(calls.length)
     const call=shuffle(deck.filter(i=>i!==previous?.lastCall))[0]
-    const recipients=solo||n===2?[caller]:g.order.filter(i=>i!==caller&&i!==lamp)
+    const recipients=solo||n===2||g.duos?[caller]:g.order.filter(i=>i!==caller&&i!==lamp)
     const slots=range(6).map(k=>recipients[Math.floor(k*recipients.length/6)])
     const wall=shuffle(range(signs.length))
     // Ett av de tre efterfrågade sifferparen ligger alltid under klockans lucka.
@@ -62,8 +65,15 @@ const TickEvents = (() => {
     a.blackout={caller,lamp,slots,tiles,order,call,lit:[],beam:[50,44],seq:0,picked:false}
     a.calls=deck.filter(i=>i!==call)
   }
+  function extraPair(g){
+    const a=g.live||g.extraTask
+    if(!g.duos||!a)return
+    const {radio:r,blackout:b,after}=a
+    return r?{after,kind:'radio',ask:r.tuner,show:r.writer}:
+      {after,kind:'uv',ask:b.caller,show:b.lamp}
+  }
   function history(g){
-    const a=g.live,r=a.radio
+    const a=g.live||g.extraTask,r=a.radio
     const kept={lastCall:a.blackout?.call??a.lastCall,calls:a.calls.slice(),after:a.after,
       caller:r?r.tuner:a.blackout.caller,lamp:r?r.writer:a.blackout.lamp,size:g.order.length,turns:a.turns.slice()}
     if(r||a.station)kept.station=r?{band:r.band,first:Number(r.code[0])}:a.station
@@ -77,8 +87,17 @@ const TickEvents = (() => {
     delete a.fault
     g.ready=[]
     for(const seat of g.seats) Object.assign(seat,{attempt:0,lastWrong:null,retryAt:0})
+    if(g.duos&&phase==='puzzle'){
+      g.extraTask=a
+      delete g.live
+    }
   }
   function enter(g){
+    if(g.extraTask){
+      if(g.extraTask.after!==g.stage)return
+      g.live=g.extraTask
+      delete g.extraTask
+    }
     const event=g.live.radio?'broadcast':'blackout'
     reset(g,g.live.after===g.stage?event:'puzzle')
   }
@@ -92,8 +111,13 @@ const TickEvents = (() => {
     a.fault={operator:a.solo?0:g.seats[i].source,sequence:shuffle([1,2,3]),until:now+12000,step:0,serial:0}
   }
   function upkeep(g,now){
-    const a=g.live
-    if(a.proposal?.until<=now) delete a.proposal
+    const a=g.live||g
+    // En miss kan korta svarstiden medan den andra mobilen visar förslaget.
+    if(a.proposal){
+      const price=a.proposal.skip?skipCost:cost
+      a.proposal.until=Math.min(a.proposal.until,g.deadline-price*1000)
+      if(a.proposal.until<=now)delete a.proposal
+    }
     if(a.fault?.until<=now){
       delete a.fault
       return g.ready.length===g.order.length
@@ -111,30 +135,58 @@ const TickEvents = (() => {
     }
   }
 
-  // En medspelare måste bekräfta priset. Ett förslag är knutet till ett
-  // löpnummer, så två samtidiga godkännanden kan aldrig kosta dubbelt.
+  // Ett hopp gäller hela laget. I parläge får bara det aktiva paret besluta.
+  // Varken en fristående övning, en händelse eller finalen kan hoppas över.
+  function canSkip(g,i){
+    if(g.status!=='playing'||g.skipped!==undefined||g.drill||g.stage>=g.modules.length-1||
+      g.modules[g.stage]==='wires'||g.live&&g.live.phase!=='puzzle'||g.ready.length===g.order.length)return false
+    const pair=g.duos?.[g.stage]
+    return !pair||i===-1||pair.ask===i||pair.show===i
+  }
+  function skipView(g,i,now){
+    if(!canSkip(g,i))return
+    const a=g.live||g
+    const info={bid:a.bid??0}
+    if(g.practice||a.solo)info.solo=true
+    if(a.proposal?.skip)info.proposal={by:a.proposal.by,leftMs:a.proposal.until-now}
+    return info
+  }
+  // Ett förslag åt gången, även när båda köpen är möjliga. Pris och
+  // behörighet avgörs på nytt hos värden vid själva godkännandet.
   function trade(g,i,v,now){
-    const a=g.live
-    requireMove(!a.help&&v.bid===a.bid&&!(a.phase==='broadcast'&&a.radio.tuned))
-    if(v.event==='decline'){
-      requireMove(a.proposal)
+    const a=g.live||g
+    const skip=v.event==='skip',action=skip?v.action:v.event
+    const price=skip?skipCost:cost
+    const solo=skip?g.practice||a.solo:a.solo
+    requireMove(v.bid===(a.bid??0))
+    if(skip)requireMove(v.stage===g.stage&&canSkip(g,i))
+    else requireMove(g.live&&!a.help&&!(a.phase==='broadcast'&&a.radio.tuned))
+    const offer=a.proposal
+    if(offer)requireMove(!!offer.skip===skip&&offer.until>now)
+    if(action==='decline'){
+      requireMove(offer)
       delete a.proposal
       a.bid++
       return
     }
-    requireMove(g.deadline-now>cost*1000)
-    if(v.event==='propose'){
-      requireMove(!a.proposal)
+    requireMove(g.deadline-now>price*1000)
+    if(action==='propose'){
+      requireMove(!offer)
       a.proposal={by:i,until:now+15000}
-      a.bid++
+      if(skip)a.proposal.skip=true
+      a.bid=v.bid+1
       return
     }
-    requireMove(v.event==='buy'&&(a.solo||(a.proposal&&a.proposal.by!==i)))
+    requireMove(action==='buy'&&(solo||(offer&&offer.by!==i)))
     delete a.proposal
-    a.bid++
+    a.bid=v.bid+1
+    g.deadline-=price*1000
+    if(skip){
+      g.skipped=g.stage
+      return 'advance'
+    }
     a.help=true
     a.spent+=cost
-    g.deadline-=cost*1000
     if(a.phase==='blackout') return checkCode(g)
   }
 
@@ -330,7 +382,7 @@ const TickEvents = (() => {
     if(a.radio) info.air=true
     if(g.drill) info.drill=g.drill
     if(g.status!=='playing') return info
-    if(a.proposal) info.proposal={by:a.proposal.by,leftMs:a.proposal.until-now}
+    if(a.proposal&&!a.proposal.skip) info.proposal={by:a.proposal.by,leftMs:a.proposal.until-now}
     if(a.fault){
       const f=a.fault
       info.fault={operator:f.operator,step:f.step,leftMs:f.until-now}
@@ -372,6 +424,6 @@ const TickEvents = (() => {
     }
     return info
   }
-  return {init,history,enter,reset,wave,act,upkeep,trip,view,tip,onStation,strength,meter,windowMs,dial,period,points,drawer,spot,extraSeconds,cost,balanceMs}
+  return {init,extraPair,history,enter,reset,wave,act,upkeep,trip,view,tip,trade,skipView,skipCost,onStation,strength,meter,windowMs,dial,period,points,drawer,spot,extraSeconds,cost,balanceMs}
 })()
 if(typeof module!=='undefined') module.exports=TickEvents
