@@ -32,6 +32,7 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
     'games/tick/flow.js','games/tick/events.js','games/tick/game.js','games/tick/instruments.js',
     'games/tick/controls.js','games/tick/blast.js','games/tick/balance.js',
     'games/tick/blackout.js','games/tick/live.js','games/tick/ui.js',
+    'games/klurklubben/bank.js','games/klurklubben/game.js','games/klurklubben/ui.js',
     'shared/host.js','shared/peer-room.js','games/ritstafetten/ui.js']
   assert.deepEqual(links.filter(path=>needs.includes(path)),needs)
   const bomb=await read('games/tick/bomb.js')
@@ -56,7 +57,7 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   }
 
   // Kör den faktiska TV-koden i webbläsarens laddningsordning utan Node-moduler.
-  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||/^games\/tick\/(optics|mechanics|signals|circuits|navigation|flow|events)\.js$/.test(path)||path==='shared/host.js').map(read))
+  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||path.endsWith('/bank.js')||/^games\/tick\/(optics|mechanics|signals|circuits|navigation|flow|events)\.js$/.test(path)||path==='shared/host.js').map(read))
   const room=runInNewContext(source.join('\n;\n')+'\n;new Room()',{crypto})
   const people=['P1','P2','P3'].map(name=>room.join(name))
   const host=(op,value)=>room.act({key:room.host,version:room.version,op,value})
@@ -72,6 +73,10 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   const lively=host('start',{game:'tick',mode:'live'})
   assert.equal(lively.tick.live.phase,'puzzle')
   assert.ok(lively.tick.remainingMs>260000)
+  host('reset')
+  const quiz=host('start',{game:'klur',pack:'text',count:5,seconds:40,level:2})
+  assert.equal(quiz.klur.choices.length,4)
+  assert.equal(room.act({op:'poll',key:people[0]}).klur.id,quiz.klur.id)
   host('reset')
   assert.equal(host('start').turns,3)
   assert.equal(host('close').closed,true)

@@ -127,6 +127,7 @@ globalThis.SoffSound = (() => {
     const speed=.955+Math.random()*.09
     switch (name) {
       case 'clock': return clock(value)
+      case 'tock': play('tock',0,1,1,'clock'); tone(660,500,.07,.07,0,'sine','clock'); break
       case 'tap': play('pick',0,1.58,.65); tone(564,412,.07,.066); break
       case 'snip': play('snip',0,speed); tone(390,124,.085,.075); break
       case 'draw': play('draw',0,speed,1,'draw'); break

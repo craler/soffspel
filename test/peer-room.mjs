@@ -249,3 +249,24 @@ test('Bara mottagaren får samtalet i en webbomgång. Mobiler kan återansluta o
   assert.ok((await send(lamp,version,{event:'aim',seq:18,x:18,y:78})).error)
   assert.equal((await host()).tick,undefined)
 })
+
+test('Samma TV och mobil kan klura och byta spel utan ny kod',async t=>{
+  const {tab}=network(t)
+  const tv=tab()
+  const {key,code}=await tv.send({op:'create'})
+  const phone=tab(code)
+  const joined=await phone.send({op:'join',code,name:'Test'})
+  const value={game:'klur',level:3,pack:'text',count:5,seconds:40}
+  const quiz=await tv.send({op:'start',code,key,version:joined.state.version,value})
+  const version=quiz.state.version
+  const req={key:joined.key,code,version}
+  const received=await phone.send({...req,op:'klur',value:{edit:0,pick:2}})
+  assert.equal(received.state.klur.pick,2)
+  assert.equal(received.state.klur.answer,undefined)
+  assert.ok((await phone.send({...req,op:'reveal'})).error)
+  const reveal=await tv.send({op:'reveal',key,code,version})
+  assert.equal(reveal.state.klur.phase,'reveal')
+  const returned=await tv.send({op:'reset',key,code,version:reveal.state.version})
+  assert.deepEqual([...returned.state.avatars],[...joined.state.avatars])
+  assert.ok((await phone.send({...req,op:'klur',value:{edit:1,pick:1}})).error)
+})

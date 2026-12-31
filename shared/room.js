@@ -1,5 +1,6 @@
 const game=require('../games/ritstafetten/game.js')
 const TickGame=require('../games/tick/game.js')
+const KlurGame=require('../games/klurklubben/game.js')
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('')
 const onlineMs=15000
 class Room {
@@ -68,6 +69,9 @@ class Room {
         this.g=TickGame.start(n,this.used,this.previousTick,value.level,value.mode)
         this.previousTick=TickGame.history(this.g,this.previousTick)
       }
+      else if(host&&op==='start'&&!g&&value?.game==='klur') {
+        this.g=KlurGame.start(n,this.used,value,this.previousKlur)
+      }
       else if(host&&op==='start'&&!g&&value===undefined&&n>=3){
         this.g=game.start(n,this.relayDeck)
         this.relayDeck=this.g.deck
@@ -76,6 +80,8 @@ class Room {
       else if(host&&op==='reset'){
         this.g=null
         this.lobbyVersion=this.version+1
+      } else if(g?.game==='klur'){
+        if(!KlurGame.expire(g,this.used) && !KlurGame.act(g,i,op,value,this.used)) return this.view(i)
       } else if(g?.game==='tick'){
         // Spelarna kan be att få se serienumret utan att lämna soffan.
         // Varje mobil kan vända en gång per relevant gåta. Värden behåller fri rotation.
@@ -110,6 +116,10 @@ class Room {
       } else if(host&&g&&op==='next'&&!game.reveal(g).last) g.page++
       else if(host&&g&&op==='prev'&&g.page) g.page--
       else throw Error('Ogiltigt val')
+      if(this.g?.game==='klur' && this.g.phase==='question'){
+        const id=this.g.deck[this.g.index].id
+        this.previousKlur=[...(this.previousKlur||[]).filter(old=>old!==id),id]
+      }
       if(g?.reactions) delete g.reactions
       this.version++
     }
@@ -118,9 +128,11 @@ class Room {
   view(i){
     const g=this.g,now=this.now()
     if(g?.game==='tick'&&TickGame.expire(g,now)) this.version++
+    if(g?.game==='klur'&&KlurGame.expire(g,now)) this.version++
     const state={version:this.version,i,names:this.players.map(p=>p.name),
       avatars:this.players.map(p=>p.avatar),online:this.players.map(p=>now-p.seen<onlineMs)}
     if(!g) return state
+    if(g.game==='klur') return {...state,klur:KlurGame.view(g,i,now)}
     if(g.game==='tick'){
       const tick=TickGame.view(g,i,now)
       if(g.inspections&&TickGame.canInspect(tick)){
