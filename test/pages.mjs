@@ -27,10 +27,11 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:css|js))\?v=([a-f0-9]+)"/g)]
   const links=refs.map(([,path])=>path)
   for(const [,path,hash] of refs) assert.equal(hash,await revision(path),path)
-  const needs=['shared/client.js','shared/sound.js','games/tick/optics.js',
+  const needs=['games/tick/live.css','shared/client.js','shared/sound.js','games/tick/optics.js',
     'games/tick/mechanics.js','games/tick/signals.js','games/tick/circuits.js','games/tick/navigation.js',
-    'games/tick/flow.js','games/tick/game.js','games/tick/instruments.js',
-    'games/tick/controls.js','games/tick/blast.js','games/tick/ui.js',
+    'games/tick/flow.js','games/tick/events.js','games/tick/game.js','games/tick/instruments.js',
+    'games/tick/controls.js','games/tick/blast.js','games/tick/balance.js',
+    'games/tick/blackout.js','games/tick/live.js','games/tick/ui.js',
     'shared/host.js','shared/peer-room.js','games/ritstafetten/ui.js']
   assert.deepEqual(links.filter(path=>needs.includes(path)),needs)
   const bomb=await read('games/tick/bomb.js')
@@ -45,8 +46,17 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   assert.ok(sound.includes('./shared/foley.wav?v='+await revision('shared/foley.wav')))
   assert.deepEqual(await bytes('shared/foley.wav'),await readFile(new URL('../shared/foley.wav',import.meta.url)))
 
+  const blackout=await read('games/tick/blackout.js')
+  const phone=contents.filter(path=>path.startsWith('games/tick/telefon/'))
+  assert.equal(phone.length,8)
+  for(const path of phone){
+    assert.ok(blackout.includes(path+'?v='+await revision(path)))
+    assert.ok(!html.includes(path),'Ingen förladdning av privata repliker')
+    assert.deepEqual(await bytes(path),await readFile(new URL('../'+path,import.meta.url)))
+  }
+
   // Kör den faktiska TV-koden i webbläsarens laddningsordning utan Node-moduler.
-  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||/^games\/tick\/(optics|mechanics|signals|circuits|navigation|flow)\.js$/.test(path)||path==='shared/host.js').map(read))
+  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||/^games\/tick\/(optics|mechanics|signals|circuits|navigation|flow|events)\.js$/.test(path)||path==='shared/host.js').map(read))
   const room=runInNewContext(source.join('\n;\n')+'\n;new Room()',{crypto})
   const people=['P1','P2','P3'].map(name=>room.join(name))
   const host=(op,value)=>room.act({key:room.host,version:room.version,op,value})
@@ -58,6 +68,10 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
     assert.ok(tick.question && tick.clue)
     assert.equal(tick.roomHints,undefined)
   }
+  host('reset')
+  const lively=host('start',{game:'tick',mode:'live'})
+  assert.equal(lively.tick.live.phase,'puzzle')
+  assert.ok(lively.tick.remainingMs>260000)
   host('reset')
   assert.equal(host('start').turns,3)
   assert.equal(host('close').closed,true)

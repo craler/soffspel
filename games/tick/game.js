@@ -1,4 +1,5 @@
 const TickGame = (() => {
+  const events=typeof module==='undefined'?TickEvents:require('./events.js')
   const retryMs=1000
   const mixed={seconds:180,penalty:5}
   const levels=Object.freeze([
@@ -282,25 +283,42 @@ const TickGame = (() => {
       colors:shuffle(palette).slice(0,n),cut:[],roomHints:hints(n,level)}
   }
 
-  // Värden behåller bara kortleken och senaste utförande per modell.
+  // Värden behåller kortlekarna, turordningen och senaste utförande per modell.
   // Varken spelarnas privata bilder eller svar följer med till nästa runda.
   function history(g,previous){
     const variants={...previous?.variants,[g.model]:g.seed & 1}
-    return {model:g.model,modules:g.modules.slice(),remaining:g.remaining.slice(),variants}
+    const kept={model:g.model,modules:g.modules.slice(),remaining:g.remaining.slice(),variants}
+    if(g.live||previous?.events) kept.events=g.live?events.history(g):previous.events
+    return kept
   }
 
-  function start(n,now=Date.now(),previous,level){
+  function start(n,now=Date.now(),previous,level,mode){
     if(!Number.isInteger(n)||n<2||n>8) throw Error('TICK! behöver 2–8 spelare')
-    const durationMs=(rules(level).seconds+(n>4?30:0))*1000
+    const live=mode==='live'||mode==='solo'
+    const durationMs=(rules(level).seconds+(n>4?30:0)+(live?events.extraSeconds:0))*1000
     const g={game:'tick',...bomb(n,previous,level),order:shuffle(indices(n)),status:'playing',
       stage:0,deadline:now+durationMs,mistakes:0}
     if(level!==undefined) g.level=level
+    if(live) events.init(g,previous?.events,shuffle,mode==='solo')
     deal(g)
     return g
   }
 
   // Enbart för lokal övning. I sladdövningen löser man fyra olika kort i följd.
   function exercise(module,model,now=Date.now()){
+    if(module==='blackout'||module==='finale'){
+      const g=start(2,now,undefined,undefined,'solo')
+      if(Number.isInteger(model)&&models[model]) g.model=model
+      g.drill=module
+      g.modules=[module==='blackout'?'safe':'wires']
+      deal(g)
+      if(module==='blackout') events.reset(g,'blackout')
+      else {
+        g.seats.forEach((seat,i)=>{seat.wire=i})
+        events.wave(g,0,now)
+      }
+      return g
+    }
     if(!Object.hasOwn(questions,module)&&!kits[module]) throw Error('Okänd övning')
     const g=start(module==='wires'?4:2,now)
     if(Number.isInteger(model)&&models[model]) g.model=model
@@ -311,7 +329,7 @@ const TickGame = (() => {
 
   function canInspect(g){
     const id=g.modules?.[g.stage]
-    return g.status==='playing'&&(id==='safe'||(g.level>=4&&id==='wires'))
+    return g.status==='playing'&&(!g.live||g.live.phase==='puzzle')&&(id==='safe'||(g.level>=4&&id==='wires'))
   }
 
   function deal(g){
@@ -357,6 +375,7 @@ const TickGame = (() => {
       g.remainingMs=0
       return true
     }
+    if(g.live&&events.upkeep(g,now)) return advance(g,now)
     if(typeof g.seats[0].clue==='number'){
       deal(g)
       return true
@@ -385,12 +404,53 @@ const TickGame = (() => {
 
   const copy=value=>Array.isArray(value)?value.slice():value
 
+  function win(g,now){
+    g.status='won'
+    g.remainingMs=g.deadline-now
+    return true
+  }
+  function advance(g,now){
+    if(g.stage===g.modules.length-1){
+      if(!g.live) return win(g,now)
+      events.wave(g,0,now)
+    }else{
+      g.stage++
+      deal(g)
+      if(g.live) events.enter(g)
+    }
+    return true
+  }
+  function miss(g,i,value,seconds,now){
+    const seat=g.seats[i]
+    seat.attempt++
+    seat.lastWrong=copy(value)
+    seat.retryAt=now+retryMs
+    g.mistakes++
+    g.deadline-=seconds*1000
+    if(g.live){
+      g.live.damage+=seconds
+      events.trip(g,i,now,shuffle)
+    }
+    return expire(g,now)
+  }
+
   // Bara ett nytt lås eller slutresultat byter version för hela rummet.
   // Varje mobil har dessutom en egen räknare så en miss bara kostar en gång.
   function answer(g,i,value,now=Date.now()){
     if(expire(g,now)) return true
     const seat=g.seats[i]
     if(g.status!=='playing'||!Number.isInteger(i)||!seat) throw Error('Ogiltigt val')
+    if(g.live&&value?.event){
+      switch(events.act(g,i,value,now)){
+        case 'won': return win(g,now)
+        case 'advance': return advance(g,now)
+        case 'changed': return true
+        case 'miss': return miss(g,i,value.digits,rules(g.level).penalty,now)
+        case 'late': return miss(g,i,'cut',2,now)
+        default: return false
+      }
+    }
+    if(g.live&&g.live.phase!=='puzzle') throw Error('Ogiltigt val')
     const {choice,attempt}=value??{}
     const module=g.modules[g.stage]
     if(!validChoice(module,choice,g.seats.length)) throw Error('Ogiltigt val')
@@ -399,24 +459,15 @@ const TickGame = (() => {
     if(module==='wires'&&g.cut.includes(choice)) throw Error('Sladden är redan klippt')
     const correct=solve(module,seat.question,g.seats[seat.source].clue,g.roomHints)
     if(Array.isArray(correct)?choice.length!==correct.length||!correct.every((x,j)=>choice[j]===x):choice!==correct){
-      seat.attempt++
-      seat.lastWrong=copy(choice)
-      seat.retryAt=now+retryMs
-      g.mistakes++
-      g.deadline-=rules(g.level).penalty*1000
-      return expire(g,now)
+      return miss(g,i,choice,rules(g.level).penalty,now)
     }
     g.ready.push(i)
-    if(module==='wires') g.cut.push(choice)
-    if(g.ready.length<g.seats.length) return false
-    if(g.stage===g.modules.length-1){
-      g.status='won'
-      g.remainingMs=g.deadline-now
-    }else{
-      g.stage++
-      deal(g)
+    if(module==='wires'){
+      if(g.live) seat.wire=choice
+      else g.cut.push(choice)
     }
-    return true
+    if(g.ready.length<g.seats.length||g.live?.fault) return false
+    return advance(g,now)
   }
 
   function view(g,i,now=Date.now()){
@@ -425,9 +476,15 @@ const TickGame = (() => {
     const state={status,stage,remainingMs:g.remainingMs??(g.deadline-now),ready:g.ready.slice(),mistakes,
       model,seed,modules:g.modules.slice(),colors:g.colors.slice(),cut:g.cut.slice()}
     if(g.level!==undefined) state.level=g.level
+    if(g.live) state.live=events.view(g,i,now)
     if(i===-1) state.roomHints={...g.roomHints,cables:g.roomHints.cables.slice()}
     if(status!=='playing'||!Number.isInteger(i)||!g.seats[i]) return state
     const {clue,question,target,source,attempt,lastWrong,retryAt}=g.seats[i]
+    if(g.live&&g.live.phase!=='puzzle') return {...state,attempt,retryMs:Math.max(0,retryAt-now)}
+    if(state.live?.partner){
+      const id=g.modules[g.stage],card=state.live.partner
+      state.live.tip=kits[id]?.tip?.(card)??events.tip(id,solve(id,question,card,g.roomHints),card,g.roomHints)
+    }
     return {...state,clue:clue.slice(),question,target,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
   }
 

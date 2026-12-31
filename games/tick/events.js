@@ -1,0 +1,311 @@
+// Händelser i TICK! Värden äger klockan, rollerna och det som öppnar nästa lås.
+// En telefon får bara sin del av uppdraget genom view().
+const TickEvents = (() => {
+  const extraSeconds=90, cost=15, balanceMs=1400
+  const signs=['Blixt','Timglas','Stjärna','Måne','Krona','Nyckel']
+  // Ordningen följer de åtta svenska inspelningarna i telefon/.
+  const calls=[[3,0,5],[4,2,1],[5,1,0],[2,3,4],[1,4,3],[0,5,2],[4,0,1],[2,5,3]]
+  const points=[[18,33],[44,23],[72,21],[18,78],[50,65],[83,72]]
+  const drawer=4
+  const range=n=>Array.from({length:n},(_,i)=>i)
+  const valid=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
+  function requireMove(ok){
+    if(!ok) throw Error('Det draget gäller inte längre')
+  }
+  function init(g,previous,shuffle,solo=false){
+    const deck=previous?.calls?.length?previous.calls:range(calls.length)
+    const call=shuffle(deck.filter(i=>i!==previous?.lastCall))[0]
+    // Samtliga får samtalet och lampan en gång var i varje varv. Vid nytt
+    // varv blandas paren på nytt, oberoende av vem som klipper först.
+    const n=g.order.length
+    let turns=previous?.size===n?previous.turns.slice():[]
+    if(!turns.length){
+      const seats=shuffle(g.order)
+      turns=seats.map((i,k)=>[i,seats[(k+1)%n]])
+      const first=turns.findIndex(([i,j])=>i!==previous?.caller&&j!==previous?.lamp)
+      if(first>0) turns.push(...turns.splice(0,first))
+    }
+    const [caller,lamp]=solo?[0,0]:turns.shift()
+    const recipients=solo||n===2?[caller]:g.order.filter(i=>i!==caller&&i!==lamp)
+    const slots=range(6).map(k=>recipients[Math.floor(k*recipients.length/6)])
+    const wall=shuffle(range(signs.length))
+    // Ett av de tre efterfrågade sifferparen ligger alltid under klockans lucka.
+    const hidden=wall.indexOf(shuffle(calls[call])[0])
+    ;[wall[drawer],wall[hidden]]=[wall[hidden],wall[drawer]]
+    const pairs=shuffle(range(90)).slice(0,6).map(n=>String(10+n))
+    const tiles=wall.map((s,k)=>({mark:signs[s],pair:pairs[k]}))
+    const order=calls[call].map(s=>wall.indexOf(s))
+    const blackout={caller,lamp,slots,tiles,order,call,lit:[],beam:[50,44],seq:0,picked:false}
+    g.live={phase:'puzzle',after:previous?.after===1?2:1,solo,blackout,
+      calls:deck.filter(i=>i!==call),turns,damage:0,spent:0,bid:0}
+  }
+  function history(g){
+    const a=g.live
+    return {lastCall:a.blackout.call,calls:a.calls.slice(),after:a.after,
+      caller:a.blackout.caller,lamp:a.blackout.lamp,size:g.order.length,turns:a.turns.slice()}
+  }
+  function reset(g,phase){
+    const a=g.live
+    a.phase=phase
+    delete a.proposal
+    delete a.help
+    delete a.fault
+    g.ready=[]
+    for(const seat of g.seats) Object.assign(seat,{attempt:0,lastWrong:null,retryAt:0})
+  }
+  function enter(g){
+    reset(g,g.live.after===g.stage?'blackout':'puzzle')
+  }
+
+  // Ett fel kan slå ut belysningen. Den som hade bilden kan starta om
+  // den direkt med TV:ns tre siffror. Reservkraften tar över efter 12 s.
+  function trip(g,i,now,shuffle){
+    const a=g.live
+    if(a.phase!=='puzzle'||a.fault||a.tripped===g.stage) return
+    a.tripped=g.stage
+    a.fault={operator:a.solo?0:g.seats[i].source,sequence:shuffle([1,2,3]),until:now+12000,step:0,serial:0}
+  }
+  function upkeep(g,now){
+    const a=g.live
+    if(a.proposal?.until<=now) delete a.proposal
+    if(a.fault?.until<=now){
+      delete a.fault
+      return g.ready.length===g.order.length
+    }
+    return false
+  }
+  function restore(g,i,value){
+    const f=g.live.fault
+    requireMove(f&&i===f.operator&&value.serial===f.serial&&valid(value.key-1,2)&&Number.isInteger(value.key))
+    f.serial++
+    f.step=value.key===f.sequence[f.step]?f.step+1:0
+    if(f.step===f.sequence.length){
+      delete g.live.fault
+      if(g.ready.length===g.order.length) return 'advance'
+    }
+  }
+
+  // En medspelare måste bekräfta priset. Ett förslag är knutet till ett
+  // löpnummer, så två samtidiga godkännanden kan aldrig kosta dubbelt.
+  function trade(g,i,v,now){
+    const a=g.live
+    requireMove(!a.help&&v.bid===a.bid)
+    if(v.event==='decline'){
+      requireMove(a.proposal)
+      delete a.proposal
+      a.bid++
+      return
+    }
+    requireMove(g.deadline-now>cost*1000)
+    if(v.event==='propose'){
+      requireMove(!a.proposal)
+      a.proposal={by:i,until:now+15000}
+      a.bid++
+      return
+    }
+    requireMove(v.event==='buy'&&(a.solo||(a.proposal&&a.proposal.by!==i)))
+    delete a.proposal
+    a.bid++
+    a.help=true
+    a.spent+=cost
+    g.deadline-=cost*1000
+    if(a.phase==='blackout') return checkCode(g)
+  }
+
+  function positions(b,i){
+    return range(6).filter(k=>b.slots[k]===i)
+  }
+  function spot(x,y){
+    return points.findIndex(([u,v])=>((u-x)/15)**2+((v-y)/20)**2<=1)
+  }
+  function search(g,i,v,now){
+    const a=g.live,b=a.blackout
+    if(v.event==='pickup'){
+      requireMove(i===b.caller)
+      b.picked=true
+    }else if(v.event==='aim'){
+      requireMove(i===b.lamp&&Number.isSafeInteger(v.seq)&&v.seq>b.seq&&valid(v.x,100)&&valid(v.y,100))
+      b.seq=v.seq
+      b.beam=[v.x,v.y]
+      const k=spot(v.x,v.y)
+      if(k!==-1&&!b.lit.includes(k)) b.lit.push(k)
+    }else{
+      const indexes=positions(b,i)
+      requireMove(v.event==='code'&&indexes.length&&!g.ready.includes(i)&&v.attempt===g.seats[i].attempt&&now>=g.seats[i].retryAt)
+      requireMove(typeof v.digits==='string'&&v.digits.length===indexes.length&&/^\d+$/.test(v.digits))
+      const code=b.order.map(k=>b.tiles[k].pair).join('')
+      if(v.digits!==indexes.map(k=>code[k]).join('')) return 'miss'
+      g.ready.push(i)
+    }
+    return checkCode(g)
+  }
+  function checkCode(g){
+    const a=g.live,b=a.blackout
+    if(b.picked&&b.slots.every(p=>g.ready.includes(p))&&(a.help||b.order.every(k=>b.lit.includes(k)))){
+      if(g.drill==='blackout') return 'won'
+      reset(g,'puzzle')
+      return 'changed'
+    }
+  }
+
+  // Två lag byter plats. I ett litet lag tar samma person först balansen
+  // och sedan signalen. Större lag håller balansen medan läsaren ger tecken.
+  function wave(g,number,now){
+    const a=g.live,split=Math.ceil(g.order.length/2)
+    const first=g.order.slice(0,split),second=g.order.slice(split)
+    const crew=a.solo?[0]:(number===0?second:first)
+    const cutters=a.solo?[0]:(number===0?first:second)
+    if(!number) reset(g,'signal')
+    else g.ready=[]
+    a.signal={number,cutters,reader:crew[0],holders:crew.length>1?crew.slice(1):crew,
+      stable:{},started:now,anchor:null,cueUntil:0}
+  }
+  const period=4400
+  function windowMs(help){
+    return help?[650,3650]:[1250,3050]
+  }
+  function dial(elapsed,help){
+    const [from,to]=windowMs(help)
+    const pos=(elapsed%period+period)%period
+    return {pos,from,to,open:pos>=from&&pos<to}
+  }
+  const locked=(s,now)=>s.holders.filter(i=>s.stable[i]>now)
+  function signal(g,i,v,now){
+    const a=g.live,s=a.signal
+    if(v.event==='steady'){
+      requireMove(s.holders.includes(i)&&now>=s.started+balanceMs)
+      const wasReady=locked(s,now).length===s.holders.length
+      // Vid dubbla roller låses kulan mekaniskt så att mätaren kan läsas av.
+      s.stable[i]=s.reader===i?g.deadline:now+6000
+      if(!wasReady&&locked(s,now).length===s.holders.length){
+        s.anchor=now
+        s.cueUntil=0
+      }
+      return
+    }
+    requireMove(s.anchor!==null&&locked(s,now).length===s.holders.length)
+    const {pos,from,to}=dial(now-s.anchor,a.help)
+    if(v.event==='cue'){
+      requireMove(s.reader===i&&pos>=from-120&&pos<to+150)
+      s.cueUntil=now+Math.max(0,Math.min(1300,to-pos))
+      return
+    }
+    const seat=g.seats[i]
+    requireMove(v.event==='cut'&&s.cutters.includes(i)&&!g.ready.includes(i)&&seat.attempt===v.attempt&&now>=seat.retryAt)
+    // Kort tolerans för att knapptrycket ska hinna till TV:n över wifi.
+    if(pos<from-120||pos>to+280) return 'late'
+    g.cut.push(seat.wire)
+    g.ready.push(i)
+    if(a.solo){
+      for(const other of g.seats) if(!g.cut.includes(other.wire)) g.cut.push(other.wire)
+      return 'won'
+    }
+    if(g.ready.length===s.cutters.length){
+      if(s.number) return 'won'
+      wave(g,1,now)
+      return 'changed'
+    }
+  }
+
+  function act(g,i,v,now){
+    const a=g.live
+    if(['propose','buy','decline'].includes(v.event)) return trade(g,i,v,now)
+    if(v.event==='restore') return restore(g,i,v)
+    if(a.phase==='blackout') return search(g,i,v,now)
+    if(a.phase==='signal') return signal(g,i,v,now)
+    throw Error('Ogiltigt val')
+  }
+
+  // Ett första steg per instrument. På mobilen syns också partnerns
+  // relevanta kort under köpt hjälp, aldrig hela lagets kort eller facit.
+  function tip(id,x,clue,room){
+    const labels='ABCDEFGH',directions=['upp','höger','ner','vänster']
+    const first=x[0]
+    const odds=n=>'Du söker ett '+(n%2?'udda':'jämnt')+' tal.'
+    switch(id){
+      case 'timers':return x<2?'Jämför A och B.':'Jämför C och D.'
+      case 'radar':return x%2?'Märket ligger till vänster eller höger.':'Märket ligger ovanför eller under mitten.'
+      case 'pairs':return [0,3,4].includes(x)?'En av platserna är uppe till vänster.':'Lämna platsen uppe till vänster tom.'
+      case 'signal':return 'Börja med '+['blixten','dödskallen','lågan','timglaset'][first]+'.'
+      case 'switches':return 'Exakt '+x.filter(Boolean).length+' brytare ska stå upp.'
+      case 'safe':return 'Första siffran är '+first+'. Läs sedan skylten och baksidan.'
+      case 'route':return 'Börja på '+(first+1)+' och dra till '+(x[1]+1)+'.'
+      case 'gears':return 'Hjul B går '+(first?'medurs':'moturs')+'.'
+      case 'pressure':case 'scope':case 'focus':case 'binary':case 'grid':case 'belts':return odds(x)
+      case 'punch':return 'Leta på '+['översta','mellersta','nedersta'][Math.floor(x/3)]+' raden.'
+      case 'fuses':return 'Första stubinen är '+labels[first]+'.'
+      case 'radio':return 'Ställ första reglaget på '+first+'.'
+      case 'mirror':case 'prism':return 'Tänd '+x.filter(Boolean).length+' lampor. Den första ska vara '+(first?'tänd':'släckt')+'.'
+      case 'shadow':return 'En hög tand ska sitta på plats '+[1,1,2,3][x]+'.'
+      case 'film':return x%2?'Pilen pekar snett.':'Pilen pekar rakt åt ett av de fyra grundhållen.'
+      case 'balance':return 'Lodet med siffran 4 ska '+(x>=4?'vara med.':'ligga kvar.')
+      case 'bolts':return x<2?'Välj spår eller kryss.':'Välj sexkant eller triangel.'
+      case 'rings':return 'Den yttre pilen ska peka '+directions[first]+'.'
+      case 'coolant':return 'Öppna bland annat rör '+labels[first]+'.'
+      case 'lockpick':return 'Första tanden ska vara '+first+'.'
+      case 'springs':return 'Fjäder A har kraften '+clue[0]*clue[1]+'. Jämför med B och C.'
+      case 'pulse':return 'Första pulsen är '+(first?'lång':'kort')+'.'
+      case 'relay':return 'Slå på '+x.filter(Boolean).length+' av de tre reläerna.'
+      case 'antenna':return x%2?'Jämför öster och väster.':'Jämför norr och söder.'
+      case 'patch':return 'Första ledningen går till uttag '+(first+1)+'.'
+      case 'stamp':return x<2?'Titta på A och B.':'Titta på C och D.'
+      case 'echo':return 'Mellan ekona går det '+(clue[1]-clue[0])+' s.'
+      case 'maze':return 'Gå först '+directions[first]+', sedan '+directions[x[1]]+'.'
+      case 'crane':{
+        const col=x.findIndex(v=>v>0)
+        return 'Längst ner på spår '+(1+Math.floor(col/2))+' ska låda '+labels[x[col]-1]+' stå.'
+      }
+      case 'rover':return 'Börja med att '+['svänga vänster','gå framåt','svänga höger'][first]+'.'
+      case 'sonar':return 'Första ekot finns vid nummer '+(1+Math.floor(first/3))+', ring '+(1+first%3)+'.'
+      case 'tune':return 'Ställ in '+first+' hela varv.'
+      case 'tape':return 'Spela först in '+labels[first]+' och sedan '+labels[x[1]]+'.'
+      case 'ratchet':return 'Börja med att fånga '+(first+1)+'.'
+      case 'wires':{
+        const n=room.cables.length,shift=room.shift||0
+        const base=(x-shift+n)%n
+        const step=shift?' Flytta '+Math.abs(shift)+' steg '+(shift>0?'framåt.':'bakåt.'):' Läs numret på kabelkortet.'
+        return 'Börja på bokstav '+labels[room.cables.indexOf(base)]+'.'+step
+      }
+    }
+  }
+
+  function view(g,i,now){
+    const a=g.live,host=i===-1
+    const info={phase:a.phase,damage:a.damage,spent:a.spent,help:!!a.help,bid:a.bid}
+    if(a.solo) info.solo=true
+    if(g.drill) info.drill=g.drill
+    if(g.status!=='playing') return info
+    if(a.proposal) info.proposal={by:a.proposal.by,leftMs:a.proposal.until-now}
+    if(a.fault){
+      const f=a.fault
+      info.fault={operator:f.operator,step:f.step,leftMs:f.until-now}
+      if(host||a.solo) info.fault.sequence=f.sequence.slice()
+      if(f.operator===i) info.fault.serial=f.serial
+    }
+    if(a.phase==='blackout'){
+      const b=a.blackout
+      Object.assign(info,{caller:b.caller,lamp:b.lamp,picked:b.picked,slots:b.slots.slice()})
+      if(i===b.caller){
+        info.call=b.call
+        info.order=calls[b.call].map(k=>signs[k])
+      }
+      if(host||i===b.lamp) Object.assign(info,{beam:b.beam.slice(),lit:b.lit.slice(),seq:b.seq})
+      if(host||a.solo) info.tiles=b.tiles.map(t=>({...t}))
+      if(!host) info.positions=positions(b,i)
+    }else if(a.phase==='signal'){
+      const s=a.signal,steady=locked(s,now)
+      Object.assign(info,{wave:s.number,reader:s.reader,holders:s.holders.slice(),cutters:s.cutters.slice(),steady})
+      if(s.holders.includes(i)) info.holdMs=Math.max(0,(s.stable[i]||0)-now)
+      if(s.cutters.includes(i)) info.wire=g.seats[i].wire
+      if(s.anchor!==null&&steady.length===s.holders.length){
+        if(i===s.reader) info.dialMs=now-s.anchor
+        if(s.cutters.includes(i)) info.cueMs=Math.max(0,s.cueUntil-now)
+      }
+    }else if(a.help&&!host&&g.seats[i]){
+      info.partner=g.seats[g.seats[i].source].clue.slice()
+    }
+    return info
+  }
+  return {init,history,enter,reset,wave,act,upkeep,trip,view,tip,windowMs,dial,period,points,drawer,spot,extraSeconds,cost,balanceMs}
+})()
+if(typeof module!=='undefined') module.exports=TickEvents

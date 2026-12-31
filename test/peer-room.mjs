@@ -203,3 +203,49 @@ test('Försenad avläsning, samtidig teckning och en ny mobilflik behåller samm
   assert.equal(back.state.names.length,3)
   assert.ok((await phones[0].send({...first,op:'send',value:image})).error)
 })
+
+test('Bara mottagaren får samtalet i en webbomgång. Mobiler kan återansluta och dela kostnaden en gång',async t=>{
+  const {tab}=network(t),tv=tab()
+  const {code,key}=await tv.send({op:'create'})
+  const screens=Array.from({length:4},()=>tab(code))
+  const players=await Promise.all(screens.map((p,i)=>p.send({op:'join',code,name:'Prov '+i})))
+  const host=async(op='poll',version,value)=>(await tv.send({op,code,key,version,value})).state
+  const send=(i,version,value)=>screens[i].send({op:value?'tick':'poll',version,value,code,key:players[i].key})
+  const read=async i=>(await send(i)).state.tick
+  const round=await host('start',4,{game:'tick',mode:'live'})
+  const hands=await Promise.all(screens.map((_,i)=>read(i)))
+  for(const [i,tick] of hands.entries()){
+    const choice=TickGame.solve(tick.modules[0],tick.question,hands[tick.source].clue,round.tick.roomHints)
+    assert.ok((await send(i,round.version,{choice,attempt:0})).state)
+  }
+  const {version,tick}=await host()
+  const {caller,lamp,tiles}=tick.live
+  assert.equal(tick.live.phase,'blackout')
+  assert.equal(tiles.length,6)
+  assert.equal(tick.live.order,undefined)
+  const {order,call}=(await read(caller)).live
+  for(const i of screens.keys()){
+    const view=await read(i)
+    assert.equal(view.live.tiles,undefined)
+    assert.equal(view.roomHints,undefined)
+    assert.equal(view.live.call,i===caller?call:undefined)
+    assert.equal(view.live.order?.length,i===caller?3:undefined)
+  }
+  await send(caller,version,{event:'pickup'})
+  await send(lamp,version,{event:'aim',seq:17,x:50,y:65})
+  screens[caller]=tab(code)
+  screens[lamp]=tab(code)
+  const phone=await read(caller)
+  assert.deepEqual([...phone.live.order],[...order])
+  assert.equal(phone.live.picked,true)
+  assert.deepEqual([...(await read(lamp)).live.beam],[50,65])
+  await send(caller,version,{event:'propose',bid:0})
+  const replies=await Promise.all(screens.map((_,i)=>i).filter(i=>i!==caller).map(i=>
+    send(i,version,{event:'buy',bid:1})))
+  assert.equal(replies.filter(x=>x.state).length,1)
+  assert.equal((await host()).tick.live.spent,15)
+  const lobby=await host('reset',version)
+  assert.ok((await host('start',lobby.version)).turns)
+  assert.ok((await send(lamp,version,{event:'aim',seq:18,x:18,y:78})).error)
+  assert.equal((await host()).tick,undefined)
+})

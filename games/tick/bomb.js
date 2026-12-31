@@ -168,7 +168,14 @@ const TickBomb = (() => {
       layout.x+=.044*Math.sin(seed)
       layout.roll+=.043*Math.cos(seed*2.7)
     }
-    return {model, seed, layout, alternate, serial, count, colors, active, cut, module, arrow, key: [model, seed, count, serial, ...colors].join('/')}
+    const light=data.lighting||'normal'
+    const beam=data.beam||[50,50]
+    const tag=data.compartment
+    const code=tag?tag.mark+'/'+tag.pair:''
+    const reveal=!!code&&data.lit!==false
+    const optics=[code,reveal,light,...beam].join('/')
+    return {model, seed, layout, alternate, serial, count, colors, active, cut, module, arrow,
+      tag,code,reveal,light,beam,optics,key: [model, seed, count, serial, ...colors].join('/')}
   }
 
   // Ett eget kabelknippe per omgång. Kablarna böjer ut från
@@ -292,6 +299,21 @@ const TickBomb = (() => {
     }
     if (won) line(-33,0, -8,24, 34,-23)
     else if (fail) { line(-23,-23,23,23); line(-23,23,23,-23) }
+    else if (state.code) {
+      // UV-läget döljer nästa instrument tills reservströmmen är tillbaka.
+      ctx.strokeStyle=ctx.shadowColor='#9ceffa'
+      ctx.lineWidth=7
+      line(-38,24,17,-31,31,-16,-24,39,-38,24)
+      line(-7,-8,8,7)
+      for(let j=0;j<3;j++) line(25+12*j,-25+12*j,31+14*j,-46+14*j)
+    }
+    else if (state.light==='reserve'&&!state.arrow) {
+      ctx.strokeStyle=ctx.shadowColor='#ff915e'
+      ctx.lineWidth=8
+      line(-42,37,0,-41,42,37,-42,37)
+      line(0,-10,0,9)
+      line(0,23,0,24)
+    }
     else if (state.arrow) {
       ctx.scale(state.arrow,1)
       ctx.strokeStyle = ctx.shadowColor = '#ffc24e'
@@ -757,6 +779,26 @@ const TickBomb = (() => {
         ctx.fillRect(x-r-2,y-r-2,2*r+4,2*r+4)
         socket(ctx,x,y,r,state,i)
       })
+      const down=clamp((frame.extension-.25)/.75,0,1)
+      if(down>0&&state.tag){
+        if(!state.paper){
+          state.paper=canvas(600,224)
+          drawerLabel(state.paper,state.tag)
+        }
+        face(offset,clock,front,slope,()=>{
+          ctx.rotate(-roll)
+          ctx.scale(size,size)
+          ctx.fillStyle=dark
+          ctx.fillRect(-.636,.332,1.27,.079+down*.51)
+          ctx.drawImage(state.paper,-.597,.412,1.194,.445*down)
+          if(!state.reveal){
+            ctx.fillStyle='#0a1112c9'
+            ctx.fillRect(-.597,.412,1.194,.445*down)
+          }
+          ctx.fillStyle=metal
+          ctx.fillRect(-.611,.34,1.222,.05)
+        })
+      }
     }
     ctx.restore()
     if(status==='lost')burst2D(ctx,age)
@@ -980,6 +1022,86 @@ const TickBomb = (() => {
     return frame => wires.forEach(update => update(frame))
   }
 
+  // Ett litet plåtfack i klockans nederkant. Spärren fälls ut innan
+  // den stansade remsan glider ner framför sladdarna, även på reservduken.
+  function drawerLabel(card,tag){
+    const c=card.getContext('2d')
+    const stock=c.createLinearGradient(0,0,600,224)
+    stock.addColorStop(0,'#d7c6a2')
+    stock.addColorStop(.54,'#efe5c6')
+    stock.addColorStop(1,'#c7bf9c')
+    c.fillStyle=stock
+    c.fillRect(0,0,600,224)
+    c.save()
+    c.strokeStyle='#4a4b41'
+    c.lineWidth=4
+    c.strokeRect(12,11,576,202)
+    c.fillStyle='#594e3c'
+    for(let i=0;i<1050;i++){
+      c.globalAlpha=.03+.11*(i%3)
+      c.fillRect((157*i)%599,(113*i)%223,1+(i%7)*.8,1)
+    }
+    c.globalAlpha=1
+    c.textAlign='center'
+    c.fillStyle='#7b2c20'
+    c.font='900 41px monospace'
+    c.fillText('UV',154,82)
+    c.fillStyle='#161c19'
+    c.font='900 62px Arial'
+    c.fillText(tag.mark.toUpperCase(),154,150,232)
+    c.fillRect(287,35,3,155)
+    c.font='900 198px monospace'
+    c.fillText(tag.pair,438,180,254)
+    c.restore()
+  }
+
+  function buildDrawer(kit,panel){
+    const {T,mesh,group,steel,black,nickel,plate,texture}=kit
+    const slide=group(panel,0,-.343,.009)
+    const hinge=group(slide,0,-.008,.158)
+    plate(slide,1.29,.061,.016,.155,.006,-.007,black)
+    // Den nedvikta läppen går ut över kanten på slitsen.
+    const flap=group(hinge,0,-.043,.003)
+    plate(flap,1.232,.076,.008,.038,.004,0,steel)
+    mesh(flap,new T.BoxGeometry(.291,.036,.012),nickel,0,0,.043)
+    for(const dir of [-1,1]){
+      // Två korta gejdrar överbryggar djupet mellan facket och klockan.
+      mesh(slide,new T.BoxGeometry(.091,.081,.217),black,dir*.449,-.049,.135)
+      mesh(slide,new T.BoxGeometry(.054,.103,.124),steel,dir*.449,-.059,.208)
+      const pin=group(hinge,dir*.527,0,.011)
+      pin.rotation.z=Math.PI/2
+      kit.cylinder(pin,.03,.127,0,nickel,16)
+    }
+    const card=canvas(600,224),map=texture(card)
+    const inner=group(slide,0,0,.104)
+    const rim=group(inner)
+    plate(rim,1.242,.496,.019,.048,.009,-.062,black)
+    const ink=new T.MeshBasicMaterial({map})
+    mesh(rim,new T.PlaneGeometry(1.194,.445),ink,0,0,-.002)
+    for(const dir of [-1,1]){
+      mesh(rim,new T.BoxGeometry(.037,.493,.045),nickel,dir*.613,.001,-.017)
+      mesh(rim,new T.BoxGeometry(.129,.043,.039),steel,dir*.502,-.23,-.01)
+    }
+    let previous
+    return ({state,extension})=>{
+      const down=clamp((extension-.25)/.75,0,1)
+      const lift=clamp(extension/.35,0,1)
+      slide.visible=extension>0
+      if(!slide.visible)return
+      hinge.rotation.x=-lift*1.61
+      inner.visible=down>0
+      inner.position.z=.104+.18*down
+      inner.position.y=-.062-.25*down
+      rim.scale.y=Math.max(.001,down)
+      if(state.code&&previous!==state.code){
+        drawerLabel(card,state.tag)
+        map.needsUpdate=true
+        previous=state.code
+      }
+      ink.color.set(state.reveal?0xfffdf1:0x413b30)
+    }
+  }
+
   function buildPanel(kit, state, screen, serial) {
     const {T,node,plate,mesh,group,cylinder,black,nickel,steel,texture,repeat} = kit
     const {front,clock,back,x,size,slope,roll} = state.layout
@@ -987,6 +1109,7 @@ const TickBomb = (() => {
     panel.rotation.set(slope,0,roll)
     panel.scale.setScalar(size)
     kit.clock = panel
+    const drawer=buildDrawer(kit,panel)
     // Matt klockhus på en tunn lackad skiva. Skyddsglaset fångar fönster-
     // reflexen utan att dämpa själva siffrorna när tiden håller på att gå ut.
     const {model}=state
@@ -1037,8 +1160,10 @@ const TickBomb = (() => {
     plate(rear,1.218,.61,.009,.062,.006,-.078,black)
     mesh(rear,new T.PlaneGeometry(1.21,.605),new T.MeshBasicMaterial({map:texture(serial)}))
     let last
-    return ({state})=>{
-      const key=state.status+state.module+state.progress+'/'+state.arrow
+    return frame=>{
+      const {state}=frame
+      drawer(frame)
+      const key=state.status+state.module+state.progress+'/'+state.arrow+state.code+state.light
       if(key===last)return
       last=key
       instrument(icon.getContext('2d'),state)
@@ -1065,8 +1190,9 @@ const TickBomb = (() => {
       return beam
     }
     const windowLight = light(0xffdfba, cold ? 1.8 : 3.62, -3.6, 4.7, 2.7)
-    light(cold ? 0xb2d9ec : 0xfff1de, .853, 1, 1.5, 3)
-    light(cold ? 0x85cbff : 0xc0e1f1, cold ? 4.1 : 3.46, 4, 2, -3)
+    const fill=light(cold ? 0xb2d9ec : 0xfff1de, .853, 1, 1.5, 3)
+    const rim=light(cold ? 0x85cbff : 0xc0e1f1, cold ? 4.1 : 3.46, 4, 2, -3)
+    const torch=light(0xe4f6ff,0,0,0,4)
     light(cold ? 0x93afbb : 0xf7a664, .47, -3, -6, -1)
     // Riktiga skuggor under beslag, luckor och sladdar. Spara skuggkartan
     // så länge ingenting har vridits, låsts upp eller klippts.
@@ -1257,12 +1383,23 @@ const TickBomb = (() => {
         table.rotation.x = pitch
         node.rotation.y = heading(angle, layout)
         const movingWire = !frame.reduced && state.cutAt.some(t=>frame.now-t<.58)
-        const shadowKey = [angle,stage,state.cut,movingWire,loss].join('/')
+        const shadowKey = [angle,stage,frame.extension,state.cut,movingWire,loss].join('/')
         if (movingWire || shadowKey !== device.shadowKey) {
           renderer.shadowMap.needsUpdate = true
           device.shadowKey = shadowKey
         }
-        warning.intensity = state.seconds <= 15 ? .078 : .024
+        const dark=state.light==='dark',reserve=state.light==='reserve'
+        const alert=reserve||state.light==='danger'||state.light==='alert'
+        const [x,y]=state.beam
+        const reach=Math.exp(-(((x-50)/21)**2+((y-53)/35)**2))
+        torch.intensity=dark?4.3*reach:state.light==='flood'?1.5:0
+        torch.position.set((x-50)*.138,(50-y)*.12,3.8)
+        windowLight.intensity=(cold?1.8:3.62)*(dark?.19:reserve?.36:1)
+        fill.intensity=dark?.12:alert?1.31:.853
+        fill.color.set(alert?0xff5530:cold?0xb2d9ec:0xfff1de)
+        rim.intensity=dark?1.57:cold?4.1:3.46
+        rim.color.set(alert?0xff6743:cold?0x85cbff:0xc0e1f1)
+        warning.intensity = reserve?.137:state.seconds <= 15 ? .078 : .024
         warning.color.set(state.status === 'won' ? 0x00ff95 : 0xff351f)
         if (displayKey !== state.displayKey) {
           displayKey = state.displayKey
@@ -1801,6 +1938,10 @@ const TickBomb = (() => {
       return u===1 ? state.stage : mix(state.from, state.stage, u*u*(3-2*u))
     }
 
+    function drawerProgress(now){
+      const u=clamp((now-state.trayAt)/.76,0,1)
+      return u===1?state.tray:mix(state.trayFrom,state.tray,u*u*(3-2*u))
+    }
     function redraw(changed = false) {
       cancelAnimationFrame(frame)
       if (stopped || !state || !visible) return
@@ -1809,12 +1950,14 @@ const TickBomb = (() => {
       if (reduced && state.status === 'lost') state.settled = true
       const age = reduced || state.settled ? Infinity : now - state.statusAt
       const stage = reduced ? state.stage : mechanism(now)
-      const opening = stage !== state.stage
+      const extension=reduced?state.tray:drawerProgress(now)
+      const opening = stage !== state.stage||extension!==state.tray
       const puff = state.puff && age<1.56
       const animate = !reduced && (opening || puff || (state.status === 'lost' && age < blastDuration) ||
         state.cutAt.some(t => now - t < .58))
       if (changed || !animate || now - last >= 1 / 32) {
         container.toggleAttribute('data-opening', opening)
+        container.toggleAttribute('data-drawer', extension>0)
         container.toggleAttribute('data-puff', puff)
         spin.step(Math.min(.05, now - last), state.status === 'lost' && age >= rupture)
         // Visa den externa klockan innan modellen hamnar i profil.
@@ -1828,7 +1971,7 @@ const TickBomb = (() => {
         }
         const dt = reduced || !playing ? 0 : clamp(now - state.tickAt, 0, 1)
         const time = reduced ? 0 : playing ? now : state.statusAt
-        const data = {state, stage, puff, playing, reduced, angle: spin.angle, age, time, dt, now,
+        const data = {state, stage, extension, puff, playing, reduced, angle: spin.angle, age, time, dt, now,
           seconds: state.seconds, progress: state.progress, status: state.status}
         if (model) model.draw(data)
         else illustration(flat, screen, data, cold)
@@ -1843,7 +1986,7 @@ const TickBomb = (() => {
       const config = configuration(data)
       const same = state?.key === config.key
       if (same && state.seconds === seconds && state.status === status && state.progress === progress &&
-          state.cut === config.cut && state.module === config.module && state.active === config.active && state.arrow === config.arrow) return
+          state.cut === config.cut && state.module === config.module && state.active === config.active && state.arrow === config.arrow && state.optics===config.optics) return
       const now = performance.now() / 1000
       const tickAt = state?.seconds === seconds ? state.tickAt : now
       const statusAt = same && state.status === status ? state.statusAt : now
@@ -1862,6 +2005,10 @@ const TickBomb = (() => {
         if (!same || !(config.cut & bit)) return -Infinity
         return state.cut & bit ? state.cutAt[i] : now
       })
+      const tray=Number(!!config.code&&status==='playing')
+      const keep=same&&state.tray===tray
+      const trayFrom=keep?state.trayFrom:same?drawerProgress(now):tray
+      const trayAt=keep?state.trayAt:same?now:-Infinity
       const plate = state?.serial === config.serial ? state.plate : serialPlate(config.serial)
       const text = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60)
       // Den grå fältväskan har en äldre LCD och flygbomben en
@@ -1873,7 +2020,8 @@ const TickBomb = (() => {
       if (state?.displayKey !== displayKey) display(screen, text, color, lcd)
       if (!same || state.progress !== progress || state.module !== config.module) spin.level()
       spin.lock(status === 'lost')
-      state = {...config, seconds, status, progress, stage, openAt, from, puff, tickAt, statusAt, cutAt, plate, displayKey, text}
+      const paper=same&&config.code===state.code?state.paper:null
+      state = {...config, paper, seconds, status, progress, stage, tray, trayFrom, trayAt, openAt, from, puff, tickAt, statusAt, cutAt, plate, displayKey, text}
       redraw(true)
     }
 

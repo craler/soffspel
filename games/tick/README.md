@@ -13,22 +13,54 @@ Alla får en egen bild och löser en egen fråga samtidigt. En formulering kan �
 
 ## Tre gåtor och en final
 
-Värden väljer nivå i lobbyn. Alla nivåer går att välja direkt. I **Blandat** byter ni bombmodell varje runda. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
+Värden väljer spelläge och nivå i lobbyn. **Med händelser** är förvalt och ger er 90 extra sekunder. Välj **Klassiskt** för att gå direkt mellan de tre gåtorna och sedan klippa när ni hittat rätt sladd. Alla nivåer går att välja direkt. I **Blandat** byter ni bombmodell varje runda. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
 
-| Nivå | Tid | Avdrag per fel | Sladdfinal |
-| --- | --- | --- | --- |
-| Blandat | 3:00 | 5 s | Följ lappen |
-| 1 · Paketet | 4:00 | 3 s | Följ lappen |
-| 2 · Fältväskan | 3:00 | 5 s | Följ lappen |
-| 3 · Flygbomben | 2:30 | 7 s | Ta ett steg med pilen |
-| 4 · Portföljen | 2:00 | 10 s | Jämför baksidan med skylten |
-| 5 · Dynamiten | 1:45 | 12 s | Jämför baksidan med skylten |
+| Nivå | Med händelser | Klassiskt | Avdrag per fel | Sladdfinal |
+| --- | --- | --- | --- | --- |
+| Blandat | 4:30 | 3:00 | 5 s | Följ lappen |
+| 1 · Paketet | 5:30 | 4:00 | 3 s | Följ lappen |
+| 2 · Fältväskan | 4:30 | 3:00 | 5 s | Följ lappen |
+| 3 · Flygbomben | 4:00 | 2:30 | 7 s | Ta ett steg med pilen |
+| 4 · Portföljen | 3:30 | 2:00 | 10 s | Jämför baksidan med skylten |
+| 5 · Dynamiten | 3:15 | 1:45 | 12 s | Jämför baksidan med skylten |
 
 Varje nivå har två utföranden. Första gången får ni ett slumpmässigt valt utförande. Nästa gång ni möter samma modell i rummet får ni det andra. Det gäller även i **Blandat**. Exempelvis kan dynamiten ha ett stoppur som följer nedräkningen. Sladdarnas färger och böjar varierar också. [Se bildreferenserna och hur modellerna togs fram](REFERENSER.md).
 
 Från fem spelare får ni 30 sekunder extra. Efter ett fel kan du försöka igen efter en sekund. Klockan fortsätter om någon tappar kontakten. När alla är klara öppnas nästa del av bomben.
 
 Varje runda drar tre av 45 gåtor. Fyra av fem rundor innehåller ett av de tolv minispelen under Kretsar, Styrning och Takt. På femton rundor i samma rum hinner ni med alla 45 innan någon återkommer. Gåtorna räknas när värden startar en runda, även om ni sedan avbryter. Sladdarna är alltid sist.
+
+## Med händelser
+
+### Strömavbrottet
+
+Efter första eller andra gåtan slocknar rummet och en lucka på bomben öppnas. Ni behöver tre sifferpar. Är ni samma gäng får alla både samtalet och ficklampan en gång var innan rollerna lottas om.
+
+1. **Samtalet** går till en mobil. Tryck på **Svara med ljud** eller **Läs tyst**. Säg de tre märkena högt i ordning. Du kan lyssna igen. Om uppspelningen misslyckas visas märkena som text.
+2. **Ficklampan** styrs från en annan mobil. Dra över kartan eller tryck på en plats. Läs upp de två siffrorna vid respektive märke på TV:n. Ett av de tre märkena finns alltid i luckan under klockan.
+3. **Kodlåset** fördelas på de andra mobilerna. Fyll i dina markerade siffror i samtalets ordning. Om ni är två växlar den som svarade mellan samtalet och kodlåset.
+
+Spelet använder åtta förinspelade svenska meddelanden från ElevenLabs. Bara den mobil som väljer att lyssna hämtar repliken. Uppspelningen avbryts om du byter flik eller lämnar momentet. Det behövs inget konto hos en rösttjänst.
+
+### På min signal
+
+Hitta sladden som hör till ditt märke och lås ditt val. Nu delar TV:n in er i två grupper som byter roller efter första omgången. Alla får klippa en gång.
+
+- **Skakiga händer** går ut på att hålla kulan mitt i ringen i 1,4 sekunder. Dra, tryck på pilarna eller välj **Styr genom att luta mobilen** om knappen finns. Håll mobilen stilla när du aktiverar lutning. Luta sedan försiktigt. Dra för att byta tillbaka. Vinklarna lämnar aldrig mobilen.
+- **Signal** ges när alla kulor är stabila och mätaren visar **NU!**. Ropa eller tryck **Ge tecken** så syns signalen hos dem som ska klippa. Sköter du både kulan och signalen låser sig kulan automatiskt.
+- **Klipp** när du får signalen. Tryck direkt på tången eller använd knappen med sladdens färg och nummer. En miss kostar två sekunder på alla nivåer. Vänta in nästa varv om du tvekar. Redan klippta sladdar förblir klippta.
+
+### Hjälp och reservkraft
+
+En spelare kan föreslå att ni köper hjälp. En annan behöver godkänna inom 15 sekunder. Laget betalar 15 sekunder en gång för det pågående momentet. Ni kan ångra ett förslag eller säga nej utan avdrag.
+
+- Vid en gåta får var och en se bilden till sin fråga och en ledtråd till första steget.
+- Under strömavbrottet tänds nödljuset så att alla sifferpar syns på TV:n.
+- Under finalen ökar tiden att klippa från 1,8 till 3 sekunder per varv.
+
+Det första felet vid ett vanligt lås kan slå ut belysningen. TV:n visar en följd av tre siffror. Den som fått brytarna på sin mobil trycker i den ordningen. **Visa min gåta** växlar tillbaka utan att tappa det man redan ställt in. Alla andra kan fortsätta med sina uppgifter. Efter 12 sekunder tar reservkraften över automatiskt.
+
+## Gåtor
 
 ### Optik
 
@@ -108,7 +140,7 @@ Fråga efter bokstaven till ditt märke. Slå upp bokstaven på lappen på borde
 - **Nivå 3** har en pil på bomben. Gå ett steg uppåt i nummer om den pekar höger, annars ett steg nedåt.
 - **Nivå 4–5** kräver två ledtrådar. Är serienumrets sista siffra på baksidan större än talet på väggen? Gå framåt. Annars går du bakåt. Gå lika många steg som talet på väggen visar.
 
-Efter sista numret kommer 1. Bakåt från 1 kommer sista numret. Välj sladden på mobilen och tryck på klippknappen. Alla har varsin sladd och på TV:n ser ni hur de klipps en efter en.
+Efter sista numret kommer 1. Bakåt från 1 kommer sista numret. Välj sladden på mobilen. I **Klassiskt** klipper du direkt. I **Med händelser** låser du ditt val och väntar på finalen. Alla har varsin sladd och på TV:n ser ni hur de klipps en efter en.
 
 ## Undersök bevisrummet
 
@@ -126,6 +158,8 @@ Vid vinst ryker det ibland till lite. Vid förlust hamnar hela laget bland molne
 
 Välj **Prova själv** för en hel runda eller [**Öva moment**](https://craler.github.io/soffspel/#tick-ovningar) för en enskild gåta. Lo visar bilden och sköter den andra kontrollen. På en liten skärm växlar du mellan **Se bordet** och **Till kontrollen**.
 
+- [Prova strömavbrottet](https://craler.github.io/soffspel/#tick-stromavbrott) och växla själv mellan samtal, ficklampa och kodlås.
+- [Öva på finalen](https://craler.github.io/soffspel/#tick-final) genom att balansera kulan och själv klippa när mätaren ger signal.
 - [Öva på kodlåset](https://craler.github.io/soffspel/#tick-kodlas) och hitta alla tre siffrorna.
 - [Öva på sladdarna](https://craler.github.io/soffspel/#tick-sladdar) och klipp själv fyra sladdar med fyra olika bildkort.
 - [Se explosionen](https://craler.github.io/soffspel/#tick-explosion) efter fem sekunders nedräkning. Med reducerad rörelse visas slutbilden direkt när tiden tar slut.

@@ -4,6 +4,8 @@
 
 [Ritstafetten](https://craler.github.io/soffspel/) har en tryckt pappersstil. I [TICK!](https://craler.github.io/soffspel/#tick) väljer värden mellan fem nivåer med varsin 3D-bomb eller läget **Blandat**. Ni letar efter ledtrådar i bevisrummet och får tre nya gåtor per runda. Efter femton rundor i samma rum har ni fått alla 45, inklusive tolv minispel.
 
+I förvalda **Med händelser** delas ett telefonsamtal, en ficklampa och ett kodlås upp mellan er när ljuset slocknar. I finalen byter ni roller så att alla får klippa. Prova [strömavbrottet](https://craler.github.io/soffspel/#tick-stromavbrott) och [På min signal](https://craler.github.io/soffspel/#tick-final) direkt i webbläsaren.
+
 I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på alla tio utföranden och öppna låsen i din egen takt. Du kan också [välja en gåta att öva på](https://craler.github.io/soffspel/#tick-ovningar), [öppna kodlåset](https://craler.github.io/soffspel/#tick-kodlas), [klippa sladdar](https://craler.github.io/soffspel/#tick-sladdar) eller [se explosionen](https://craler.github.io/soffspel/#tick-explosion) utan att skapa ett rum.
 
 ## Spelkväll med TV och mobiler
@@ -17,9 +19,11 @@ I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på 
 | Spel | Spelare | Så går det till |
 | --- | --- | --- |
 | [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Rita ett hemligt uppdrag. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
-| [TICK!](games/tick/README.md) | 2–8 | Hjälp varandra med bilderna på mobilerna. Lös tre gåtor och klipp varsin sladd. Tiden varierar från 1:45 till 4:00 beroende på nivå. Från fem spelare får ni 30 sekunder extra. |
+| [TICK!](games/tick/README.md) | 2–8 | Hjälp varandra med bilderna på mobilerna. Lös tre gåtor och klipp varsin sladd. **Med händelser** tar 3:15–5:30 och **Klassiskt** tar 1:45–4:00 beroende på nivå. Från fem spelare får ni 30 sekunder extra. |
 
 Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs pennan när du ritar med ljud på och stämplarna när de landar på TV:n. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem.
+
+Den som får samtalet kan välja **Läs tyst** eller **Svara med ljud**. Ljudknappen för samtalet spelar upp den privata ledtråden även på en i övrigt tyst mobil. Inspelningarna är åtta svenska repliker skapade med ElevenLabs. Den valda repliken hämtas från spelsidan först när mottagaren väljer att lyssna. Spelet ringer inga riktiga samtal och behöver varken telefonnummer eller mikrofon.
 
 ### Om någon tappar kontakten
 
@@ -32,7 +36,7 @@ Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i ru
 
 Webbplatsen är publik. Alla med rumskoden kan ansluta i lobbyn. Dela koden enbart med spelarna. Använd smeknamn och rita inga känsliga uppgifter. Spelarna får egna uppdrag. Värden visar svaren i Ritstafettens galleri.
 
-GitHub Pages levererar spelets filer. När ni skapar eller ansluter till ett rum hjälper en extern signaleringstjänst, [PeerServer Cloud](https://peerjs.com/server/getting-started), webbläsarna att hitta varandra. Speluppgifter och teckningar går över WebRTC mellan mobilerna och värdfliken. Varje mobil får endast sin egen uppgift. Värden avgör vilken omgång och vilka svar som gäller.
+GitHub Pages levererar spelets filer. När ni skapar eller ansluter till ett rum hjälper en extern signaleringstjänst, [PeerServer Cloud](https://peerjs.com/server/getting-started), webbläsarna att hitta varandra. Speluppgifter och teckningar går över WebRTC mellan mobilerna och värdfliken. Varje mobil får sin egen uppgift. Om ni köper hjälp med en gåta visas även bilden som hör till den egna frågan. Vid balansmomentet stannar mobilens lutningsdata på enheten. Värden får ett besked när kulan hålls i mitten. Värden avgör vilken omgång och vilka svar som gäller.
 
 - Prova samma vanliga wifi om det är svårt att ansluta. Gästnät och en del företagsnät kan stoppa direktanslutning. Internet behövs för att öppna sajten och hitta rummet.
 - För återanslutning sparas en krypterad lokal kopia i värdens IndexedDB. Nyckeln ligger i samma fliks session. Vid **Till lobbyn** rensas svaren. Vid **Stäng rummet** tas rummet bort. Om värdfliken stängs utan att avsluta rummet rensas den gamla kopian nästa gång värdsidan öppnas efter en timmes inaktivitet.

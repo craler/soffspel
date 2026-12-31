@@ -37,10 +37,13 @@ const RoomClient = (() => {
 
     async function request(op, value) {
       const poll = op === 'poll'
+      // Återkommande lägesuppdateringar får inte avbryta ett pågående drag
+      // genom att göra spelytan inert. Ett vanligt val får alltid gå före.
+      const moving = op==='tick' && (value?.event==='aim'||value?.event==='steady')
       if (submitting || (poll && (!session || polling))) return
       const ticket = ++serial
       const current = session?.state
-      if (poll) polling = true
+      if (poll||moving) polling = true
       else {
         submitting = true
         busy(true)
@@ -77,6 +80,7 @@ const RoomClient = (() => {
           return
         }
         if (result.error) {
+          if (moving) return
           if (op === 'join') { joining = null; save(attempt, null) }
           error(result.error)
           return
@@ -95,7 +99,7 @@ const RoomClient = (() => {
       } finally {
         if (ticket === serial) {
           polling = submitting = false
-          busy(false)
+          if (!moving) busy(false)
         }
       }
     }

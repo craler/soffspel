@@ -133,3 +133,26 @@ test('Omladdning i samma flik hämtar hela uppdraget en gång', async t => {
   await poll
   assert.deepEqual(events.state.task,task)
 })
+
+test('Lampdrag och balans låser inte knapparna och en gammal rörelse ersätter aldrig ett nyare svar',async t=>{
+  const {request,pending,events}=setup(t)
+  const join=request('join','Test')
+  pending[0].resolve(reply({i:0,version:4,tick:{}}))
+  await join
+  const drag=request('tick',{event:'aim',seq:1,x:4,y:5})
+  assert.equal(events.busy,false)
+  await request('poll')
+  assert.equal(pending.length,2)
+  const answer=request('tick',{event:'code',digits:'14',attempt:0})
+  assert.equal(events.busy,true)
+  pending[2].resolve(reply({i:0,version:5,tick:{}}))
+  await answer
+  pending[1].resolve(reply({i:0,version:4,tick:{}}))
+  await drag
+  assert.equal(events.state.version,5)
+  const balance=request('tick',{event:'steady'})
+  assert.equal(events.busy,false)
+  pending[3].resolve({error:'För sent'})
+  await balance
+  assert.equal(events.error,'')
+})

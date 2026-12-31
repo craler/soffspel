@@ -9,7 +9,7 @@ const isHost = published || ['127.0.0.1','localhost'].includes(location.hostname
 const draftKey = 'soffspel:ritstafetten:utkast:' + code
 let local, stamp, version, finishDrawing
 const hasTick = typeof TickUI !== 'undefined'
-let tickSelected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas|-explosion|-ovningar|-modeller)?$/.test(location.hash)
+let tickSelected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas|-explosion|-ovningar|-modeller|-stromavbrott|-samtal|-balans|-final)?$/.test(location.hash)
 let privateWifi = false
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn = (id,label,cls='',attrs='') =>
@@ -548,7 +548,7 @@ function lobby(data) {
       ${people(s,true)}
       ${tickSelected?TickUI.levelMenu():''}
       <div class="start">
-        <p>${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':tickSelected?'Tre av '+TickGame.challenges.length+' gåtor och en sladdfinal.':'Alla får ett hemligt uppdrag.'}</p>
+        <p class="${n>=min&&tickSelected&&!s.online.includes(false)?'tick-lobby-intro':''}">${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':tickSelected?'Tre av '+TickGame.challenges.length+' gåtor och en sladdfinal.':'Alla får varsitt hemligt ord.'}</p>
         ${btn('start',forward(tickSelected?'Starta TICK!':'Börja rita!'),'primary',n<min?'disabled':'')}
       </div>
     </section>

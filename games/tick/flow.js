@@ -11,7 +11,7 @@ const TickFlow = shuffle => {
   const lock=label=>'<button type="button" data-id="lock" class="primary">'+label+'</button>'
   function game(id,spec){
     const {title,lead,help,hint,questions,deck,draw,mount,activate,valid,result}=spec
-    return {title,lead,help,hint,mount,activate,valid,
+    return {title,lead,help,hint,mount,activate,valid,tip:spec.tip,
       deal(n){
         const prompts=shuffle(questions)
         return shuffle(deck).slice(0,n).map((clue,i)=>({clue:clue.slice(),question:prompts[i%prompts.length]}))
@@ -82,12 +82,15 @@ const TickFlow = shuffle => {
     next[i]-=amount;next[j]+=amount
     return next
   }
+  const firstPours=new Map()
   function volumes(){
     const queue=[{row:[8,0,0],moves:0}],seen=new Set(['8,0,0'])
     for(const {row,moves} of queue){
       for(const i of ids(3))for(const j of ids(3)){
         const next=pour(row,i,j),key=next.join()
         if(seen.has(key))continue
+        const step='ABC'[i]+' → '+'ABC'[j]
+        firstPours.set(key,[...(firstPours.get(row.join())||[]),step].slice(0,2))
         queue.push({row:next,moves:moves+1});seen.add(key)
       }
     }
@@ -96,6 +99,7 @@ const TickFlow = shuffle => {
   const tanks=volumes()
   const vessel=(v,i)=>'<span class="flow-glass" style="--step:'+100/capacities[i]+'%;--volume:'+v/capacities[i]+'"><i></i><b>'+v+'</b></span>'
   const sluice=game('sluice',{
+    tip:clue=>'Börja med åtta liter i A. Häll '+firstPours.get(clue.join()).join(', sedan ')+'.',
     title:'Slussen',lead:'Häll mellan glasen tills ni fått rätt mängder.',
     help:'Glasen rymmer 8, 5 och 3 liter. Tryck först på ett glas med vätska och sedan på ett annat. Du häller tills det första är tomt eller det andra fullt. Kompisen har målet.',
     hint:'Välj från och till. Häll tills tomt eller fullt.',

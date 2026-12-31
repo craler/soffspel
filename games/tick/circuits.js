@@ -21,6 +21,7 @@ const TickCircuits = shuffle=>{
 
   // Bredden först ger det kortaste avståndet till varje mål, även om flera
   // olika följder av knapptryckningar kommer fram till samma bild.
+  const opening=new WeakMap()
   function targets(initial,buttons,move,min,max){
     const seen=new Set([initial.join('')]),deck=[]
     let layer=[initial]
@@ -30,6 +31,7 @@ const TickCircuits = shuffle=>{
         const result=move(row,button)
         if(!result||seen.has(result.join(''))) continue
         seen.add(result.join(''))
+        opening.set(result,[...(opening.get(row)||[]),button].slice(0,2))
         next.push(result)
       }
       if(depth>=min) deck.push(...next)
@@ -83,6 +85,16 @@ const TickCircuits = shuffle=>{
   function puzzle(id,info,deck,question,valid,draw,mount){
     return {
       ...info,valid,mount,activate,
+      tip(clue){
+        const card=deck.find(row=>same(clue,row))
+        if(id==='trace'){
+          const route=routes.find(item=>item.clue===card).choice
+          return 'Börja under '+labels[card[0]]+'. Första böjen ska gå åt '+(route[card[0]]===0?'höger':'vänster')+'.'
+        }
+        const keys=opening.get(card)
+        const display=k=>id==='rotor'?labels[k]:id==='cascade'?k+1:k
+        return 'Från startläget, tryck först på '+display(keys[0])+' och sedan på '+display(keys[1])+'.'
+      },
       deal(n){
         return shuffle(deck).slice(0,n).map(card=>({clue:card.slice(),question:question(card)}))
       },

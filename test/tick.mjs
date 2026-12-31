@@ -60,7 +60,7 @@ function setup(n=3){
 }
 
 test('Samma klassiska skript och spelregler i webbläsaren som på servern',async()=>{
-  const source=(await Promise.all(['optics','mechanics','signals','circuits','navigation','flow','game'].map(file=>
+  const source=(await Promise.all(['optics','mechanics','signals','circuits','navigation','flow','events','game'].map(file=>
     readFile(new URL('../games/tick/'+file+'.js',import.meta.url),'utf8')))).join('\n;\n')
   const local=runInNewContext(source+'\nTickGame')
   assert.deepEqual(Object.keys(local),Object.keys(TickGame))
