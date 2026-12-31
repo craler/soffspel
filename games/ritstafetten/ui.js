@@ -9,7 +9,7 @@ const isHost = published || ['127.0.0.1','localhost'].includes(location.hostname
 const draftKey = 'soffspel:ritstafetten:utkast:' + code
 let local, stamp, version, finishDrawing, autoSubmit, relayClock
 const hasTick = typeof TickUI !== 'undefined'
-let selected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas|-explosion|-ovningar|-modeller|-stromavbrott|-samtal|-balans|-final|-par)?$/.test(location.hash) ? 'tick' :
+let selected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas(?:-[a-z]+)?|-explosion|-ovningar|-modeller|-stromavbrott|-samtal|-balans|-final|-par)?$/.test(location.hash) ? 'tick' :
   typeof KlurUI!=='undefined' && /^#klur(klubben)?$/.test(location.hash) ? 'klur' : 'relay'
 let privateWifi = false
 let relayOptions=Relay.settings()

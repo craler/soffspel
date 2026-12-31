@@ -312,7 +312,7 @@ const TickGame = (() => {
   }
 
   // Enbart för lokal övning. I sladdövningen löser man fyra olika kort i följd.
-  function exercise(module,model,now=Date.now(),previous){
+  function exercise(module,model,now=Date.now(),previous,prop){
     if(module==='blackout'||module==='finale'){
       const g=start(2,now,undefined,undefined,'solo')
       if(Number.isInteger(model)&&models[model]) g.model=model
@@ -330,8 +330,10 @@ const TickGame = (() => {
     const g=start(module==='wires'?4:2,now)
     if(Number.isInteger(model)&&models[model]) g.model=model
     g.modules=[module]
-    if(module==='safe')g.roomHints.lock=locks.next(previous,shuffle)
-    else delete g.roomHints.lock
+    if(module==='safe'){
+      const requested=prop&&locks.ids.find(i=>locks.get(i).prop===prop)
+      g.roomHints.lock=requested||locks.next(previous,shuffle)
+    }else delete g.roomHints.lock
     deal(g)
     return g
   }

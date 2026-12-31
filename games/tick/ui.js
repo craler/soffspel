@@ -392,34 +392,11 @@ const TickUI = (() => {
       return '<span>'+TickMini.symbol(mark)+'<b>'+mark+'</b></span>'
     }).join('')+'</span>'
   }
-  const signs={holes:'Hålplåten',date:'Datumstämpeln',dials:'Mätarna'}
+  const signs=TickProps.names
   function instrument(t){
     const type=TickLocks.get(t.roomHints.lock).prop
     if(!signs[type])return ''
-    const v=TickLocks.values(t.roomHints)
-    let face
-    if(type==='date'){
-      const two=n=>String(n).padStart(2,'0')
-      face=`<span class="lock-date"><span>DAG<b>${two(v.day)}</b></span><span>MÅNAD<b>${two(v.month)}</b></span></span>`
-    }else if(type==='holes'){
-      const row=(n,tag)=>Array.from({length:n},()=>'<'+tag+'></'+tag+'>').join('')
-      face=`<span class="lock-brass"><span>${row(v.holes,'i')}</span><span>${row(v.lines,'b')}</span></span>`
-    }else{
-      // Varje siffra hamnar precis framför motsvarande skalstreck.
-      const gauge=(value,side)=>`<svg viewBox="0 0 120 98" role="img" aria-label="${side} mätare, visar ${value}">
-        <path d="M4 91V57A56 53 0 0 1 116 57V91Z" fill="#dbd0af" stroke="#958d7e" stroke-width="4"/>
-        <g transform="translate(60 76)" fill="#2b261f">
-          <path d="M-37 -21 A42 42 0 0 1 37 -21" fill="none" stroke="#715e48" stroke-width="2"/>
-          ${[0,1,2,3,4].map(k=>{
-            const angle=(k-2)*29
-            return `<g transform="rotate(${angle})"><path d="M-2 -42H2V-36H-2Z"/>
-              <text transform="translate(0 -56) rotate(${-angle})" y="7" text-anchor="middle" font-family="monospace" font-size="21" font-weight="900">${k}</text></g>`
-          }).join('')}
-          <path transform="rotate(${(value-2)*29})" d="M-4 9L-2 -39L0 -47L2 -39L4 9Z" fill="#b12814" stroke="#722819"/>
-          <circle r="7"/><circle r="3" fill="#a39781"/>
-        </g></svg>`
-      face=`<span class="lock-meters">${gauge(v.left,'Vänster')}${gauge(v.right,'Höger')}</span>`
-    }
+    const face=TickProps.render(type,TickLocks.values(t.roomHints))
     return btn('instrument',face,'tick-instrument','aria-label="Förstora '+signs[type].toLowerCase()+'"')
   }
   function props(t) {
@@ -705,11 +682,13 @@ const TickUI = (() => {
       previewBlast()
       return true
     }
-    const id={'#tick-sladdar':'wires','#tick-kodlas':'safe','#tick-stromavbrott':'blackout',
+    const prop={'#tick-kodlas-ur':'clock','#tick-kodlas-spar':'tracks',
+      '#tick-kodlas-skiva':'disc','#tick-kodlas-lampor':'lamps'}[hash]
+    const id=prop?'safe':{'#tick-sladdar':'wires','#tick-kodlas':'safe','#tick-stromavbrott':'blackout',
       '#tick-samtal':'blackout','#tick-balans':'finale','#tick-final':'finale'}[hash]
     if (quickOpened || !id) return false
     quickOpened=true
-    practice(undefined,id)
+    practice(undefined,id,prop)
     return true
   }
 
@@ -789,9 +768,9 @@ const TickUI = (() => {
     $('#cancel').textContent=document.body.dataset.view==='tick-demo'?'Fortsätt spela':'Till start'
   }
 
-  function practice(selectedModel,exercise) {
+  function practice(selectedModel,exercise,prop) {
     const level=selectedModel===undefined?undefined:selectedModel+1
-    const g=exercise?TickGame.exercise(exercise,selectedModel,Date.now(),practiceLocks):TickGame.start(level>=3||mode==='duo'?4:2,Date.now(),previousDemo,level,mode==='live'?'solo':mode,extra)
+    const g=exercise?TickGame.exercise(exercise,selectedModel,Date.now(),practiceLocks,prop):TickGame.start(level>=3||mode==='duo'?4:2,Date.now(),previousDemo,level,mode==='live'?'solo':mode,extra)
     if(exercise==='safe'){
       practiceLocks=TickLocks.keep(practiceLocks,g.roomHints.lock)
       RoomClient.save(lockKey,practiceLocks)
