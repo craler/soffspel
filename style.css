@@ -77,11 +77,12 @@ header:has(#games:not([hidden])){
 .brand{grid-area:brand;justify-self:start}
 nav{grid-area:nav;justify-self:end}
 #games,.net-picker{display:flex;align-items:center;justify-content:center;gap:.25em}
-#games{grid-area:games;justify-self:center}
+#games{grid-area:games;justify-self:center;font-size:1.24em}
 #games button,.net-picker button{
   box-shadow:none;font-size:.95em;min-height:44px;padding:.56em .86em;
   background:transparent;border:2px solid transparent;white-space:nowrap;
 }
+#games button{min-height:48px;padding-inline:.68em}
 #games button[aria-pressed=true]{background:var(--ink);color:var(--wash);transform:rotate(-1.5deg)}
 #games button[aria-pressed=false]:hover,.net-picker button:hover{border-color:currentColor}
 .net-picker{margin-bottom:.55em}
@@ -444,6 +445,13 @@ body[data-view=lobby] nav .quiet{padding-inline:.5em}
   .lobby{gap:3%;grid-template-columns:38% 1fr}
   .invite{font-size:.92em}
 }
+@media(min-width:801px){
+  header:has(#games:not([hidden])) nav{white-space:nowrap}
+}
+@media(min-width:801px) and (max-width:960px){
+  header:has(#games:not([hidden])){padding-inline:2%}
+  header:has(#games:not([hidden])) .brand{font-size:1.2em}
+}
 @media(max-width:800px){
   :root{--edge:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right));--head:64px}
   header{font-size:15px;gap:.65em;padding-top:calc(7px + env(safe-area-inset-top));padding-bottom:7px}
@@ -596,7 +604,7 @@ body[data-view=lobby] nav .quiet{padding-inline:.5em}
 }
 @media(orientation:landscape) and (max-height:520px){
   header:has(#games:not([hidden])){grid-template-columns:1fr auto 1fr;grid-template-areas:"brand games nav" "status status status";row-gap:0}
-  #games button{font-size:13px;padding-inline:.35em}
+  #games button{font-size:clamp(15px,2.25vw,18px);padding-inline:.35em;min-height:44px}
   header:has(#games:not([hidden])) .brand{font-size:1.2em}
   header:has(#games:not([hidden])) #full{display:none}
   #joinCode{font-size:13px}

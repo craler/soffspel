@@ -113,7 +113,7 @@ body[data-look] .room-welcome h2{font-weight:750}
     display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand nav" "games games" "status status";padding-inline:3vw
   }
   header #games{width:100%;gap:3px}
-  header #games button{font-size:clamp(13px,3.8vw,16px);min-width:0;padding:.3em .48em;gap:.27em;min-height:40px}
+  header #games button{font-size:clamp(15px,4.7vw,20px);min-width:0;padding:.3em .48em;gap:.27em;min-height:46px}
   body[data-view=lobby] #help span{display:none}
   body[data-view=lobby] #exit{margin-left:0}
   body[data-view=lobby] nav{gap:0}
@@ -239,9 +239,9 @@ body[data-klur][data-view=join] .sheet .primary{border-radius:1.65em;border:0}
   }
   body[data-view=lobby] .brand span,body[data-view=lobby] #help span,body[data-view=lobby] .brand>strong,
   body[data-view=lobby] header #games button .icon,body[data-view=lobby] #expand{display:none}
-  body[data-view=lobby] .brand{font-size:0}
+  body[data-view=lobby] header:has(#games:not([hidden])) .brand{font-size:0}
   body[data-view=lobby] .sofa{width:32px}
-  body[data-view=lobby] #games button{font-size:14px;padding:.3em .49em}
+  body[data-view=lobby] #games button{font-size:clamp(15px,2.6vw,18px);padding:.3em .45em;min-height:44px}
   body[data-view=lobby] main{padding-block:6px;align-self:start}
   .lobby{grid-template-columns:35fr 62fr;row-gap:6px}
   .lobby .invite h2,.lobby .invite p{display:none}
