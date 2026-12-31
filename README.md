@@ -6,6 +6,10 @@
 
 I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på alla tio utföranden och öppna låsen i din egen takt. Du kan också [välja en gåta att öva på](https://craler.github.io/soffspel/#tick-ovningar), [öppna kodlåset](https://craler.github.io/soffspel/#tick-kodlas), [klippa sladdar](https://craler.github.io/soffspel/#tick-sladdar) eller [se explosionen](https://craler.github.io/soffspel/#tick-explosion) utan att skapa ett rum.
 
+## Lokalt prov av Klurklubben
+
+På den här grenen finns också [Klurklubben](games/klurklubben/README.md). Välj **Klurklubben** i menyn eller lägg till `#klurklubben` i den lokala adressen. Den publika länken överst gäller spelen som redan har publicerats.
+
 ## Spelkväll med TV och mobiler
 
 1. Välj ett spel och **Skapa TV-rum**. Värden kan också spela genom att själv ansluta med en mobil.
@@ -18,6 +22,7 @@ I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på 
 | --- | --- | --- |
 | [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Rita ett hemligt uppdrag. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
 | [TICK!](games/tick/README.md) | 2–8 | Hjälp varandra med bilderna på mobilerna. Lös tre gåtor och klipp varsin sladd. Tiden varierar från 1:45 till 4:00 beroende på nivå. Från fem spelare får ni 30 sekunder extra. |
+| [Klurklubben](games/klurklubben/README.md) | 1–8 | Lös frågor och pussel på varsin mobil. Se lösningen och poängen på TV:n. |
 
 Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs pennan när du ritar med ljud på och stämplarna när de landar på TV:n. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem.
 

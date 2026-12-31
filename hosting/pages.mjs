@@ -27,7 +27,7 @@ for(const [file,ref,dep] of [
 }
 // Samma Room används av Node och den statiska TV-sidan.
 const source=await read('shared/room.js')
-const room=source.replace(/^const (game|TickGame)=require\(.*\)\n/gm,'').replace('module.exports=Room','return Room')
+const room=source.replace(/^const (game|TickGame|KlurGame)=require\(.*\)\n/gm,'').replace('module.exports=Room','return Room')
 if(room.includes('require(')||room.includes('module.exports')||!room.includes('return Room')) throw Error('Kontrollera Room-exporten')
 await writeFile(resolve(target,'shared/host.js'),`const Room=((game)=>{\n${room}\n})(Relay)\n`)
 const extra=['shared/host.js','shared/vendor/peerjs.min.js','shared/peer-room.js'].map(path=>`<script defer src="${path}"></script>`).join('\n  ')

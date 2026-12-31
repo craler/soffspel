@@ -1,6 +1,8 @@
 export const files=[
   'index.html','style.css','shared/qrcode.js','shared/QR-LICENSE.txt','shared/client.js',
   'shared/sound.js','shared/foley.wav','games/tick/bodies.js',
+  'games/klurklubben/bank.js','games/klurklubben/game.js','games/klurklubben/ui.js',
+  'games/klurklubben/puzzles.css','games/klurklubben/style.css',
   'games/ritstafetten/game.js','games/ritstafetten/art.js','games/ritstafetten/stafett.png',
   'games/ritstafetten/drawing.js','games/ritstafetten/ui.js',
   'games/tick/game.js','games/tick/bomb.js','games/tick/mini.js','games/tick/panels.js','games/tick/ui.js',
