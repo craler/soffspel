@@ -16,20 +16,29 @@ const TickSignals = shuffle => {
     for (let t=step;t+step*3<=15;t++) moments.push([t,t+step,t+step*2])
   }
 
-  function instrument(id,info,deck,questions,result,valid,draw,mount) {
+  // Frågetexten pekar ut hela regeln, även efter återanslutning och i
+  // sparade rum som inte har något fält för gåtans svårighetsgrad.
+  function instrument(id,info,deck,questions,result,valid,draw,mount,...variants) {
+    const rules=[{questions,result},...variants]
+    const ruleFor=question=>rules.find(rule=>rule.questions.includes(question))
     return {
       ...info,valid,mount,
-      deal(n) {
-        const prompts = shuffle(questions)
-        return shuffle(deck).slice(0,n).map((card,i)=>({
+      deal(n,grade=0) {
+        const rule=rules[grade]||rules[0]
+        const prompts=shuffle(rule.questions)
+        return shuffle(rule.deck||deck).slice(0,n).map((card,i)=>({
           clue:card.slice(),question:prompts[i%prompts.length]
         }))
       },
+      guide(question) {
+        const rule=ruleFor(question)
+        if(rule&&rule!==rules[0])return {hint:rule.hint,lead:rule.lead,help:rule.help}
+      },
       solve(question,clue) {
-        const index = questions.indexOf(question)
-        if (index<0 || !Array.isArray(clue) || clue.length!==deck[0].length ||
-            !deck.some(card=>card.every((value,i)=>value===clue[i]))) return -1
-        return result(clue,index)
+        const rule=ruleFor(question)
+        if (!rule||!Array.isArray(clue)||clue.length!==deck[0].length||
+            !(rule.deck||deck).some(card=>card.every((value,i)=>value===clue[i]))) return -1
+        return rule.result(clue,rule.questions.indexOf(question))
       },
       picture(clue) {
         return '<div class="tick-picture '+id+'">'+draw(clue.map(Number))+'</div>'
@@ -37,68 +46,183 @@ const TickSignals = shuffle => {
     }
   }
 
+  function interleave(patterns,invert) {
+    return {
+      lead:invert?'Byt längd och ordna om pulserna':'Ordna om de fyra pulserna',
+      hint:'Numrera pulserna 1–4 från vänster.',
+      help:'Läs upp de fyra pulserna från vänster. Siffrorna anger i vilken ordning de ska sändas.'+
+        (invert?' Gör sedan varje kort puls lång och varje lång puls kort.':''),
+      questions:patterns.map(pattern=>(invert?'Byt kort och lång. ':'')+'Sänd i ordningen '+pattern.join(', ')+'.'),
+      result:(row,i)=>patterns[i].map(n=>invert?1-row[n-1]:row[n-1])
+    }
+  }
   const pulse = instrument('pulse',{
     title:'Telegrafen',lead:'Läs upp längden på de fyra pulserna',
     help:'Läs pulserna från det håll som frågan anger och ställ varje tangent på kort eller lång.',
     hint:'Tryck för att växla längd'
   },bits(4).filter(row=>row[0]!==row[3]||row[1]!==row[2]),
     ['Hur går pulserna från vänster?','Hur går pulserna från höger?'],
-    (row,i)=>i?row.slice().reverse():row.slice(),list(4,2),pulsePicture,pulseKeys)
+    (row,i)=>i?row.slice().reverse():row.slice(),list(4,2),pulsePicture,pulseKeys,
+    interleave([[2,3,4,1],[4,1,2,3],[3,4,1,2]],false),
+    interleave([[2,4,1,3],[3,1,4,2],[1,3,2,4],[4,2,3,1]],true))
 
   // Två lampor per relä. Låt ett relä ha båda tända, ett båda släckta och ett bara en tänd.
-  const relays = bits(6).filter(row=>new Set(ids(3).map(i=>row[2*i]+row[2*i+1])).size===3)
+  const counts=row=>ids(3).map(i=>row[2*i]+row[2*i+1])
+  const relays = bits(6).filter(row=>new Set(counts(row)).size===3)
   const relay = instrument('relay',{
     title:'Reläer',lead:'Jämför lamporna i varje par',
     help:'Läs av båda lamporna i varje par och slå på de reläer som uppfyller villkoret.',
     hint:'Tryck på alla som stämmer'
   },relays,['Vilka har båda lamporna tända?','Vilka har minst en tänd lampa?','Vilka har exakt en tänd lampa?'],
-    (row,i)=>ids(3).map(j=>{
-      const sum=row[j*2]+row[j*2+1]
-      return Number([sum===2,sum>=1,sum===1][i])
-    }),list(3,2),relayPicture,relayKeys)
+    (row,i)=>counts(row).map(sum=>Number([sum===2,sum>=1,sum===1][i])),
+    list(3,2),relayPicture,relayKeys,{
+      lead:'Räkna tända lampor i två par ihop',
+      hint:'Markera båda paren.',
+      help:'Räkna de tända lamporna i A, B och C var för sig. Välj två par som ihop ger det antal frågan ber om.',
+      questions:['Vilka två par har ihop en tänd lampa?','Vilka två par har ihop två tända lampor?','Vilka två par har ihop tre tända lampor?'],
+      result:(row,i)=>counts(row).map((sum,j,all)=>Number(all.some((v,k)=>k!==j&&v+sum===i+1)))
+    },{
+      lead:'Jämför varje par med nästa i ringen',
+      hint:'Jämför A med B, B med C och C med A.',
+      help:'Jämför antalet tända lampor i varje par med antalet i nästa par. Efter C kommer A. Markera alla som stämmer.',
+      questions:['Vilka par har fler tända än nästa par?','Vilka par har färre tända än nästa par?'],
+      result:(row,i)=>counts(row).map((sum,j,all)=>Number(i?sum<all[(j+1)%3]:sum>all[(j+1)%3]))
+    })
 
+  const lampValues=[1,2,4,8]
+  const total=(row,off)=>row.reduce((sum,on,i)=>sum+(off?1-on:on)*lampValues[i],0)
+  function changeLamps(groups,off) {
+    return {
+      lead:'Byt läge på de utpekade lamporna',
+      hint:'Tänd blir släckt och tvärtom.',
+      help:'Be om läget på varje lampa. Byt läge i tanken på de tal som frågan anger. Addera sedan talen under de '+(off?'släckta':'tända')+' lamporna.',
+      questions:groups.map(group=>'Byt läge på '+group.join(' och ')+'. Summera de '+(off?'släckta':'tända')+'.'),
+      result:(row,i)=>{
+        const flipped=row.map((on,j)=>groups[i].includes(lampValues[j])?1-on:on)
+        return total(flipped,off)
+      }
+    }
+  }
   const binary = instrument('binary',{
     title:'Lampbanken',lead:'Summera värdena under rätt lampor',
     help:'Varje lampa har ett tal under sig som räknas med om lampan har rätt läge.',
     hint:'Addera talen under lamporna'
   },bits(4).filter(mixed),['Vad blir summan av de tända?','Vad blir summan av de släckta?'],
-    (row,i)=>row.reduce((total,x,j)=>total+(x!==i?2**j:0),0),within(16),binaryPicture,numberKeys)
+    total,within(16),binaryPicture,numberKeys,
+    changeLamps(lampValues.map(v=>[v]),false),
+    changeLamps(lampValues.flatMap((a,i)=>lampValues.slice(i+1).map(b=>[a,b])),true))
 
+  const bearings=['starkaste','svagaste','näst starkaste','näst svagaste']
+  const strength=[3,0,2,1]
   const antenna = instrument('antenna',{
     title:'Pejlen',lead:'Jämför staplarna i de fyra väderstrecken',
     help:'Fler ljusa staplar betyder starkare signal, så jämför staplarna i alla fyra väderstreck.',
     hint:'Fler staplar ger starkare signal'
   },permutations,['Var är signalen starkast?','Var är signalen svagast?','Var är signalen näst starkast?'],
-    (row,i)=>row.indexOf([3,0,2][i]),within(4),antennaPicture,antennaKeys)
+    (row,i)=>row.indexOf(strength[i]),within(4),antennaPicture,antennaKeys,{
+      lead:'Vrid ett kvarts varv från rätt signal',
+      hint:'Medurs går från norr till öster.',
+      help:'Hitta riktningen med rätt signalstyrka. Flytta sedan ett steg medurs eller moturs på kompassen.',
+      questions:bearings.flatMap(word=>['medurs','moturs'].map(dir=>'Ett steg '+dir+' från '+word+' signalen.')),
+      result:(row,i)=>(row.indexOf(strength[Math.floor(i/2)])+(i%2?3:1))%4
+    },{
+      lead:'Jämför signalerna på var sida om målet',
+      hint:'Grannarna är ett steg åt varje håll.',
+      help:'Hitta riktningen med angivet antal ljusa staplar. Jämför bara dess två grannar. Norr har till exempel öster och väster som grannar.',
+      questions:['1 stapel','2 staplar','3 staplar','4 staplar'].flatMap(n=>
+        ['starkast','svagast'].map(word=>'Hitta '+n+'. Vilken granne är '+word+'?')),
+      result:(row,i)=>{
+        const from=row.indexOf(Math.floor(i/2))
+        const left=(from+3)%4,right=(from+1)%4
+        const chooseLeft=i%2?row[left]<row[right]:row[left]>row[right]
+        return chooseLeft?left:right
+      }
+    })
 
   // Minst tre linjer byter plats, annars blir båda svaren ibland raka spår.
   const paths=permutations.filter(row=>row.filter((v,i)=>v===i).length<2)
+  const plugNames=patchPairs.map(([a,b])=>letters[a]+' och '+letters[b])
   const patch = instrument('patch',{
     title:'Växeln',lead:'Följ två linjer från bokstav till nummer',
     help:'Följ linjerna för de två bokstäverna genom korsningarna och välj uttagen i frågans ordning.',
     hint:'Följ varje linje till sitt nummer'
-  },paths,patchPairs.map(([a,b])=>'Vart går '+letters[a]+' och '+letters[b]+'?'),
-    (row,i)=>patchPairs[i].map(j=>row[j]),choice=>list(2,4)(choice)&&choice[0]!==choice[1],patchPicture,patchKeys)
+  },paths,plugNames.map(pair=>'Vart går '+pair+'?'),
+    (row,i)=>patchPairs[i].map(j=>row[j]),choice=>list(2,4)(choice)&&choice[0]!==choice[1],patchPicture,patchKeys,{
+      lead:'Följ båda linjerna och byt uttag',
+      hint:'Efter 4 kommer 1. Före 1 kommer 4.',
+      help:'Hitta uttaget som varje linje går till. Flytta sedan båda svaren ett steg åt det håll frågan anger. Räkna uttagen i en ring.',
+      questions:plugNames.flatMap(pair=>['höger','vänster'].map(dir=>'Flytta '+pair+' ett uttag åt '+dir+'.')),
+      result:(row,i)=>patchPairs[Math.floor(i/2)].map(j=>(row[j]+(i%2?3:1))%4)
+    },{
+      lead:'Följ varje linje genom växeln två gånger',
+      hint:'Tillbaka upp via 1→A, 2→B, 3→C, 4→D.',
+      help:'Följ varje ledning till ett uttag. Gå upp till bokstaven rakt ovanför det uttaget och följ den nya ledningen. Svara med slutnumret för varje startbokstav.',
+      questions:plugNames.map(pair=>'Vart går '+pair+' efter två varv genom växeln?'),
+      result:(row,i)=>patchPairs[i].map(j=>row[row[j]])
+    })
 
   // Två oberoende avvikelser. Kortets övriga stämplar hjälper gruppen att se mönstret.
   const seals = patchPairs.flatMap(([edge,motif])=>ids(4).map(base=>
     ids(4).map(i=>(base+(i===motif?1:0))%4+4*((base+(i===edge?1:0))%2))))
+  function oddStamp(row,motif) {
+    const shapes=row.map(v=>motif?v%4:Math.floor(v/4))
+    return shapes.findIndex(v=>shapes.indexOf(v)===shapes.lastIndexOf(v))
+  }
+  const twins=row=>ids(4).filter(i=>row.indexOf(row[i])!==row.lastIndexOf(row[i]))
   const stamp = instrument('stamp',{
     title:'Stämplarna',lead:'Jämför ramarna och motiven var för sig',
     help:'Tre ramar är likadana och tre motiv är likadana, men en ram och ett motiv avviker.',
     hint:'Titta på en detalj i taget'
   },seals,['Vilken har en annan ram?','Vilken har ett annat motiv?'],
-    (row,i)=>{
-      const shapes=row.map(v=>i?v%4:Math.floor(v/4))
-      return shapes.findIndex(v=>shapes.indexOf(v)===shapes.lastIndexOf(v))
-    },within(4),stampPicture,stampKeys)
+    oddStamp,within(4),stampPicture,stampKeys,{
+      lead:'Hitta två helt lika stämplar',
+      hint:'Både ram och motiv ska stämma.',
+      help:'Två stämplar har både samma ram och samma motiv. Välj den vänstra eller högra av de två.',
+      questions:['Vilken av de två identiska står till vänster?','Vilken av de två identiska står till höger?'],
+      result:(row,i)=>twins(row)[i]
+    },{
+      lead:'Hitta tvillingarna och den udda detaljen',
+      hint:'Tvillingar är helt lika. Efter D kommer A.',
+      help:'Hitta de två identiska stämplarna. Börja vid den udda ramen eller det udda motivet. Gå åt höger och välj den första tvillingen du når. Fortsätt från A efter D.',
+      questions:['Välj första tvillingen efter den udda ramen.','Välj första tvillingen efter det udda motivet.'],
+      result:(row,i)=>{
+        const pair=twins(row)
+        const from=oddStamp(row,i)
+        return pair.find(j=>j>from)??pair[0]
+      }
+    })
 
+  // Både tiden före och tiden efter bilden måste gå att ställa in på 0–15 s.
+  const varying=[]
+  for(const first of [2,3,4])for(const change of [-1,1]){
+    const before=first-change,second=first+change,after=second+change
+    if(after<1)continue
+    for(let t=before;t+first+second+after<=15;t++)varying.push([t,t+first,t+first+second])
+  }
   const echo = instrument('echo',{
     title:'Ekolodet',lead:'Hitta tiden mellan ekona och följ takten',
     help:'Ekona kommer med jämna mellanrum, så använd tidsskillnaden för att ta ett steg framåt eller bakåt.',
     hint:'Ekona kommer i jämn takt'
   },moments,['Vid vilken sekund kommer nästa eko?','Vid vilken sekund kom ekot före de tre?'],
-    ([a,b,c],i)=>i?a-(b-a):c+(b-a),within(16),echoPicture,numberKeys)
+    ([a,b,c],i)=>i?a-(b-a):c+(b-a),within(16),echoPicture,
+    (box,t,answer)=>numberKeys(box,t,answer,true),{
+      lead:'Följ ekots takt två steg',
+      hint:'Räkna två lika långa steg.',
+      help:'Räkna ut pausen mellan ekona. Gå två sådana steg framåt från sista tiden eller bakåt från första tiden.',
+      questions:['Två ekon efter det sista. Vilken sekund?','Två ekon före det första. Vilken sekund?'],
+      deck:moments.filter(([a,b,c])=>a>=2*(b-a)&&c+2*(b-a)<=15),
+      result:([a,b,c],i)=>i?a-2*(b-a):c+2*(b-a)
+    },{
+      lead:'Jämför tiden mellan ekona',
+      hint:'Varje paus är 1 s längre eller kortare.',
+      help:'Jämför de två pauserna. Är de till exempel 2 och 3 sekunder är nästa paus 4 sekunder och den före bilden 1 sekund.',
+      questions:['Pausen ändras med 1 s. När hörs nästa eko?','Pausen ändras med 1 s. När kom ekot före?'],
+      deck:varying,
+      result:([a,b,c],i)=>{
+        const change=(c-b)-(b-a)
+        return i?a-((b-a)-change):c+((c-b)+change)
+      }
+    })
 
   // Bildkorten är självbärande. Samma information finns i text för skärmläsare.
   const svg = (w,h,label,art)=>`<svg role="img" aria-label="${label}" viewBox="0 0 ${w} ${h}">${art}</svg>`
@@ -312,9 +436,8 @@ const TickSignals = shuffle => {
   function relayKeys(box,t,answer) {
     toggle(box,t,answer,3,'relay',(v,i)=>`<i>${v?'✓':'–'}</i> ${letters[i]}`,'Lås reläerna')
   }
-  function numberKeys(box,t,answer) {
+  function numberKeys(box,t,answer,second=false) {
     let value=t.lastWrong??7
-    const second=t.question.includes('sekund')
     const steps=[-4,-1,1,4]
     const {keys}=keyboard(box,'count',key('back4','−4','Minska med fyra')+key('back1','−','Minska med ett')+
       '<output aria-live="polite"></output>'+key('next1','+','Öka med ett')+key('next4','+4','Öka med fyra'),
@@ -348,7 +471,7 @@ const TickSignals = shuffle => {
     chooseOne(box,t,answer,'stamp',i=>'<span>'+letters[i]+'</span>','Välj stämpel')
   }
   function patchKeys(box,t,answer) {
-    const requested=t.question.match(/[ABCD]/g)
+    const requested=t.question.match(/\b[ABCD]\b/g)
     const selected=t.lastWrong?.slice()||[null,null]
     const rows=requested.map((from,i)=>`<b>${from}</b>`+
       repeat(4,j=>key('port'+i+j,j+1,from+' till '+(j+1)))).join('')

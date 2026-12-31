@@ -10,24 +10,28 @@ I **Prova själv** visas båda rollerna på samma skärm.
 
 ## Tre gåtor och en final
 
-Värden väljer nivå i lobbyn och kan lägga till **+60 s**. Alla nivåer använder samma 45 gåtor. Ju högre nivå, desto kortare tid och större avdrag per fel. Från nivå 3 kräver sladdfinalen fler steg.
+Värden väljer nivå i lobbyn och kan lägga till **+60 s**. Alla nivåer innehåller 45 gåtor. Ju högre nivå, desto kortare tid och större avdrag per fel. Från nivå 3 får själva gåtorna svårare varianter och sladdfinalen kräver fler steg.
 
 I **Blandat** får ni en ny bombmodell varje runda och samma svårighetsgrad som på nivå 2. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
 
-| Nivå | Starttid | Avdrag per fel | Sladdfinal |
-| --- | --- | --- | --- |
-| Blandat | 3:00 | 5 s | Följ kabelkortet |
-| 1 · Paketet | 4:00 | 3 s | Följ kabelkortet |
-| 2 · Fältväskan | 3:00 | 5 s | Följ kabelkortet |
-| 3 · Flygbomben | 2:30 | 7 s | Gå ett steg med pilen |
-| 4 · Portföljen | 2:00 | 10 s | Jämför baksidan med skylten |
-| 5 · Dynamiten | 1:45 | 12 s | Jämför baksidan med skylten |
+| Nivå | Gåtor i slumpad ordning | Starttid | Avdrag per fel | Sladdfinal |
+| --- | --- | --- | --- | --- |
+| Blandat | 3 vanliga | 3:00 | 5 s | Följ kabelkortet |
+| 1 · Paketet | 3 vanliga | 4:00 | 3 s | Följ kabelkortet |
+| 2 · Fältväskan | 3 vanliga | 3:00 | 5 s | Följ kabelkortet |
+| 3 · Flygbomben | 1 vanlig, 2 kluriga | 2:30 | 7 s | Gå ett steg med pilen |
+| 4 · Portföljen | 2 kluriga, 1 svår | 2:00 | 10 s | Jämför baksidan med skylten |
+| 5 · Dynamiten | 1 klurig, 2 svåra | 1:45 | 12 s | Jämför baksidan med skylten |
+
+På mobilen står **Klurig** eller **Svår** bredvid gåtans namn när ni får en sådan variant. Läs hela frågan. I **Spåret** kan ni behöva spegla kartan, eller vrida den ett kvarts varv och börja vid B. I **Kodlås** läser ni först av koden som vanligt. Vrid sedan ett eller två hjul enligt de orange talen. Ett hjul med +1 går från 9 till 0. I **Slussen** kräver ett svårt mål tre eller fyra hällningar.
+
+Vill du testa en särskild gåta själv? Bläddra till nivå 1 eller 2 för att öva vanliga gåtor, 3 eller 4 för kluriga varianter eller 5 för svåra. Välj sedan **Öva moment**. Enskilda övningar ger tre minuter.
 
 Varje nivå har två utföranden. Första gången får ni ett slumpmässigt valt utförande. Nästa gång ni möter samma modell i rummet får ni det andra. Det gäller även i **Blandat**. Exempelvis kan dynamiten ha ett stoppur som följer nedräkningen. Sladdarnas färger och böjar varierar också. [Se bildreferenserna och hur modellerna togs fram](REFERENSER.md).
 
 Från fem spelare får ni 30 sekunder extra. Efter ett fel kan du försöka igen efter en sekund. Klockan fortsätter om någon tappar kontakten. När paret har löst gåtan öppnas nästa del av bomben.
 
-Varje runda drar tre av 45 gåtor. Fyra av fem rundor innehåller ett av de tolv minispelen under Kretsar, Styrning och Takt. På femton rundor i samma rum hinner ni med alla 45 innan någon återkommer. Gåtorna räknas när värden startar en runda, även om ni sedan avbryter. Sladdarna är alltid sist.
+En ny kortlek ger tre olika kategorier i varje runda. Blandningen följer rummet även om ni byter nivå. Fyra av fem rundor innehåller ett av de tolv minispelen under Kretsar, Styrning och Takt. På femton rundor i samma rum hinner ni med alla 45 innan någon återkommer. Gåtorna räknas när värden startar en runda, även om ni sedan avbryter. Sladdarna är alltid sist.
 
 ## Extra uppdrag
 
@@ -72,6 +76,8 @@ Det aktiva paret kan byta 15 sekunder mot hjälp under strömavbrottet eller rad
 Upplägget där alla besvarar egna frågor samtidigt är vilande. För att få tillbaka de tidigare valen **Klassiskt**, **Med händelser** och **Radiosignal** kan en utvecklare sätta `showGroupModes` i [ui.js](ui.js) till `true`. **På min signal** går fortfarande att [öva separat](https://craler.github.io/soffspel/#tick-final).
 
 ## Gåtor
+
+Här beskrivs grundreglerna. På högre nivåer visar mobilen vad som ändras för just er gåta.
 
 ### Optik
 

@@ -8,7 +8,7 @@ export const files=[
   'games/tick/events.js','games/tick/locks.js','games/tick/balance.js','games/tick/uv.js','games/tick/blackout.js','games/tick/live.js','games/tick/live.css',
   'games/tick/receiver.js','games/tick/receiver.css','games/tick/radio.wav',
   ...Array.from({length:8},(_,i)=>'games/tick/telefon/linje-'+(i+1)+'.wav'),
-  'games/tick/game.js','games/tick/bomb.js','games/tick/mini.js','games/tick/panels.js','games/tick/lock-props.js','games/tick/ui.js',
+  'games/tick/variants.js','games/tick/game.js','games/tick/bomb.js','games/tick/mini.js','games/tick/panels.js','games/tick/lock-props.js','games/tick/ui.js',
   'games/tick/controls.js','games/tick/controls.css',
   'games/tick/instruments.js','games/tick/instruments.css','games/tick/blast.js',
   'games/tick/optics.js','games/tick/optics.css','games/tick/mechanics.js',

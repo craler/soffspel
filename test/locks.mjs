@@ -170,7 +170,11 @@ test('Varje lås kan lösas via rätt mobil efter återanslutning i alla tre lä
       const p=phones[i],helper=phones[p.source]
       assert.notEqual(i,p.source)
       assert.equal(helper.target,i)
-      assert.ok(Locks.get(id).prompts.includes(p.question))
+      const [base,turns]=p.question.split(' · Vrid ')
+      assert.ok(Locks.get(id).prompts.includes(base))
+      const wheel=Locks.guide(id,p.question)
+      assert.equal(wheel.turns.filter(x=>x!=='0').length,p.grade)
+      assert.equal(wheel.turns.join(' '),turns)
       const choice=Game.solve('safe',p.question,helper.clue,tv.roomHints)
       const action={choice,attempt:p.attempt}
       Game.answer(again,i,action,3)

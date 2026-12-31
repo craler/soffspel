@@ -31,7 +31,7 @@ const TickCircuits = shuffle=>{
         const result=move(row,button)
         if(!result||seen.has(result.join(''))) continue
         seen.add(result.join(''))
-        opening.set(result,[...(opening.get(row)||[]),button].slice(0,2))
+        opening.set(result,{depth,keys:[...(opening.get(row)?.keys||[]),button].slice(0,2)})
         next.push(result)
       }
       if(depth>=min) deck.push(...next)
@@ -82,25 +82,37 @@ const TickCircuits = shuffle=>{
     return {path,end:-1,backwards}
   }
 
-  function puzzle(id,info,deck,question,valid,draw,mount){
+  // Blanda först och prioritera sedan mål med fler nödvändiga drag.
+  // På små kortlekar kan även åtta spelare få olika bilder.
+  function puzzle(id,{priority,flips=[],...info},deck,question,valid,draw,mount){
+    function target(clue,q){
+      const card=deck.find(row=>same(clue,row))
+      if(!card||q===undefined||q===question(card))return card
+      const flip=flips.find(f=>f.ask===q)
+      if(flip)return deck.find(row=>same(flip.turn(card),row))
+    }
     return {
       ...info,valid,mount,activate,
-      tip(clue){
-        const card=deck.find(row=>same(clue,row))
+      tip(clue,q){
+        const card=target(clue,q)
         if(id==='trace'){
           const route=routes.find(item=>item.clue===card).choice
           return 'Börja under '+labels[card[0]]+'. Första böjen ska gå åt '+(route[card[0]]===0?'höger':'vänster')+'.'
         }
-        const keys=opening.get(card)
+        const {keys}=opening.get(card)
         const display=k=>id==='rotor'?labels[k]:id==='cascade'?k+1:k
         return 'Från startläget, tryck först på '+display(keys[0])+' och sedan på '+display(keys[1])+'.'
       },
-      deal(n){
-        return shuffle(deck).slice(0,n).map(card=>({clue:card.slice(),question:question(card)}))
+      deal(n,grade=0){
+        const flip=grade===2&&flips.length?shuffle(flips)[0]:null
+        const cards=shuffle(deck)
+        if(grade)cards.sort((a,b)=>priority(b,grade,flip)-priority(a,grade,flip))
+        return cards.slice(0,n).map(card=>({clue:card.slice(),question:flip?.ask||question(card)}))
       },
       solve(q,clue){
-        const card=deck.find(row=>same(clue,row))
-        if(!card||q!==question(card)) return -1
+        if(typeof q!=='string')return -1
+        const card=target(clue,q)
+        if(!card) return -1
         return id==='trace'?routes.find(r=>r.clue===card).choice.slice():card.slice()
       },
       picture(clue){
@@ -116,19 +128,34 @@ const TickCircuits = shuffle=>{
     }
   }
 
+  // Vändningar av brädet bevarar grannskapet och därmed lösbarheten.
+  const swapRows=row=>[...row.slice(3),...row.slice(0,3)]
+  const flips=[
+    {ask:'Byt plats på de två raderna.',turn:swapRows},
+    {ask:'Byt plats på vänster och höger kolumn.',turn:row=>swapRows(row).reverse()},
+    {ask:'Vrid lampbilden ett halvt varv.',turn:row=>row.slice().reverse()}
+  ]
   const cascade=puzzle('cascade',{
+    flips,priority:(card,_,flip)=>!same(card,flip?flip.turn(card):swapRows(card)),
+    guide:q=>flips.some(f=>f.ask===q)?{
+      lead:'Vänd målbilden som frågan säger.',
+      help:'Ändra målbilden enligt frågan innan du börjar. Ett tryck växlar lampan och dess grannar utom diagonalerna.',
+      hint:'Tryck växlar lampan och dess grannar'
+    }:undefined,
     title:'Kedjereaktion',lead:'Återskapa lampbilden med kedjereaktioner',
     help:'Ett tryck växlar lampan och grannarna över, under och på sidorna, men aldrig diagonalt.',
     hint:'Tryck växlar lampan och dess grannar'
   },targets(blank,cells,toggle,2,5),()=>'Vilka lampor ska lysa?',vector(6,1),lampCard,lampPanel)
 
   const rotor=puzzle('rotor',{
+    priority:(card,grade)=>opening.get(card).depth>=3+grade,
     title:'Motrotation',lead:'Vrid visarna till samma lägen som på bilden',
     help:'Varje tryck vrider visaren ett kvarts varv medurs och de närmaste visarna åt motsatt håll.',
     hint:'Tryck vrider medurs, grannar moturs'
   },targets(north,dials,turn,3,6),()=>'Hur ska visarna peka?',vector(3,3),dialCard,dialPanel)
 
   const slider=puzzle('slider',{
+    priority:(card,grade)=>opening.get(card).depth>=4+grade,
     title:'Skjutpussel',lead:'Skjut brickorna på plats med hjälp av hålet',
     help:'Tryck eller dra en bricka intill hålet för att byta plats tills alla brickor och hålet stämmer.',
     hint:'Flytta en granne till tomrutan'
@@ -136,6 +163,11 @@ const TickCircuits = shuffle=>{
     v=>vector(6,5)(v)&&new Set(v).size===6,tileCard,tilePanel)
 
   const trace=puzzle('trace',{
+    priority:(card,grade)=>{
+      const {choice}=routes.find(r=>r.clue===card)
+      if(grade===1)return choice.filter(v=>v!==4).length>=4
+      return choice.reduce((turns,v,i)=>turns+(v===4?0:(v+4-pipes[i])%4),0)>=6
+    },
     title:'Strömvägen',lead:'Vrid rörbitarna tills strömmen når rätt uttag',
     help:'Starten lyser på din panel, be om målets bokstav och vrid rören ett kvarts varv i taget.',
     hint:'Tryck för att vrida ett rör'

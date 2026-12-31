@@ -8,7 +8,7 @@ for(const path of ['games/ritstafetten/game.js','games/tick/game.js','games/klur
   const source=await read(path)
   modules.push(`'../${path}': (module,require)=>{\n${source}\n}`)
 }
-for(const name of ['optics','mechanics','signals','circuits','navigation','flow','events']){
+for(const name of ['optics','mechanics','signals','circuits','navigation','flow','events','locks','variants']){
   modules.push(`'./${name}.js': (module,require)=>{\n${await read('games/tick/'+name+'.js')}\n}`)
 }
 modules.push(`'./bank.js': (module,require)=>{\n${await read('games/klurklubben/bank.js')}\n}`)

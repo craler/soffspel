@@ -333,8 +333,8 @@ const TickEvents = (() => {
     const odds=n=>'Du söker ett '+(n%2?'udda':'jämnt')+' tal.'
     switch(id){
       case 'timers':return x<2?'Jämför A och B.':'Jämför C och D.'
-      case 'radar':return x%2?'Märket ligger till vänster eller höger.':'Märket ligger ovanför eller under mitten.'
-      case 'pairs':return [0,3,4].includes(x)?'En av platserna är uppe till vänster.':'Lämna platsen uppe till vänster tom.'
+      case 'radar':return x%2?'Svaret är vänster eller höger.':'Svaret är upp eller ner.'
+      case 'pairs':return [0,2,3].includes(x)?'En av platserna är uppe till vänster.':'Lämna platsen uppe till vänster tom.'
       case 'signal':return 'Börja med '+['blixten','dödskallen','lågan','timglaset'][first]+'.'
       case 'switches':return 'Exakt '+x.filter(Boolean).length+' brytare ska stå upp.'
       case 'safe':return 'Börja med '+first+'. Följ sedan orden över de två andra hjulen.'
@@ -356,9 +356,9 @@ const TickEvents = (() => {
       case 'pulse':return 'Första pulsen är '+(first?'lång':'kort')+'.'
       case 'relay':return 'Slå på '+x.filter(Boolean).length+' av de tre reläerna.'
       case 'antenna':return x%2?'Jämför öster och väster.':'Jämför norr och söder.'
-      case 'patch':return 'Första ledningen går till uttag '+(first+1)+'.'
+      case 'patch':return 'Första svaret är uttag '+(first+1)+'.'
       case 'stamp':return x<2?'Titta på A och B.':'Titta på C och D.'
-      case 'echo':return 'Mellan ekona går det '+(clue[1]-clue[0])+' s.'
+      case 'echo':return 'Första pausen är '+(clue[1]-clue[0])+' s.'
       case 'maze':return 'Gå först '+directions[first]+', sedan '+directions[x[1]]+'.'
       case 'crane':{
         const col=x.findIndex(v=>v>0)

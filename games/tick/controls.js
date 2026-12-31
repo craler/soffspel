@@ -101,7 +101,7 @@ const TickControls = (() => {
   function safe(box,t,answer,inspect,showProp) {
     const digits = t.lastWrong?.slice() || [0,0,0]
     const {rear,prop}=TickLocks.get(t.lock)
-    const {labels,sources}=TickLocks.guide(t.lock,t.question)
+    const {labels,sources,turns}=TickLocks.guide(t.lock,t.question)
     const look=[]
     if(showProp){
       if(sources.includes('Skylt'))look.push(['plate','skylten'])
@@ -113,9 +113,11 @@ const TickControls = (() => {
     const compact=look.length+Number(rear)>1
     const tools=look.map(([id,n])=>btn('look-'+id,compact?n[0].toUpperCase()+n.slice(1):'Visa '+n)).join('')
     box.innerHTML = `<div class="tick-drums">${labels.map((label,i)=>{
-      const name=sources[i]+' · '+label
+      const shift=turns&&turns[i]!=='0'?turns[i]:''
+      const name=sources[i]+' · '+label+(shift?' · vrid sedan '+shift:'')
       return `<div>
       <small>${sources[i]}</small><span>${label}</span>
+      ${turns?`<b class="tick-adjust"${shift?'':' data-fixed'}>${shift||'±0'}</b>`:''}
       ${btn('plus'+i,'⌃','','aria-label="Öka '+name+'"')}
       <div class="tick-wheel" tabindex="0" role="spinbutton" aria-label="${name}" aria-valuemin="0" aria-valuemax="9"></div>
       ${btn('minus'+i,'⌄','','aria-label="Minska '+name+'"')}

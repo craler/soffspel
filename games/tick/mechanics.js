@@ -11,18 +11,28 @@ const TickMechanics = shuffle => {
     if (!n) return [[]]
     return rows(values,n-1).flatMap(row=>values.map(v=>[...row,v]))
   }
-  function puzzle(id,{deck,questions,result,draw,...spec}) {
+  function puzzle(id,{deck,questions,result,advanced,draw,...spec}) {
     const known = new Set(deck.map(row=>row.join()))
+    const rules=[{questions,result},...advanced]
+    const ruleFor=question=>rules.find(r=>r.questions.includes(question))
+    // Filtrera före blandning så att ingen får ett oavgjort eller omöjligt kort.
+    for(const rule of rules) rule.cards=rule.accept?deck.filter(rule.accept):deck
     return {
       ...spec,
-      deal(n) {
-        const prompts = shuffle(questions)
-        return shuffle(deck).slice(0,n).map((row,i)=>({clue:row.slice(),question:prompts[i%prompts.length]}))
+      deal(n,grade=0) {
+        const rule=rules[grade]||rules[0]
+        const prompts = shuffle(rule.questions)
+        return shuffle(rule.cards).slice(0,n).map((row,i)=>({clue:row.slice(),question:prompts[i%prompts.length]}))
       },
       solve(question,clue) {
-        const i = questions.indexOf(question)
-        if (i<0 || !Array.isArray(clue) || !clue.every(Number.isInteger) || !known.has(clue.join())) return -1
-        return result(clue,i)
+        const rule=ruleFor(question)
+        if (!rule || !Array.isArray(clue) || !clue.every(Number.isInteger) || !known.has(clue.join())) return -1
+        if (rule.accept&&!rule.accept(clue)) return -1
+        return rule.result(clue,rule.questions.indexOf(question))
+      },
+      guide(question) {
+        const rule=ruleFor(question)
+        if(rule&&rule!==rules[0]) return {lead:spec.lead,help:rule.help,hint:rule.hint}
       },
       picture(clue) {
         const row = clue.map(Number)
@@ -66,6 +76,7 @@ const TickMechanics = shuffle => {
       <path d="M-11-7H11V12H-11Z" fill="#151d22" stroke="#090b0d"/>
       ${text(0,10,n,20)}`
   }
+  const weightGap=([a,b,c,d],keep)=>Math.abs(keep(a,b)-keep(c,d))
   const balance = puzzle('balance',{
     title:'Vågen', lead:'Kombinera vikterna 1, 2 och 4.',
     help:'Räkna ihop vikterna i varje skål och kombinera dina lod till summan eller skillnaden som efterfrågas.',
@@ -73,6 +84,18 @@ const TickMechanics = shuffle => {
     deck:rows([1,2,3,4],4).filter(([a,b,c,d])=>a+b!==c+d && a+b<=7 && c+d<=7),
     questions:['Hur mycket saknas för jämvikt?','Vad väger vänster sida?','Vad väger höger sida?'],
     result:([a,b,c,d],i)=>[Math.abs(a+b-c-d),a+b,c+d][i],
+    advanced:[{
+      questions:['Lägg 1 på tyngsta sidan. Vad saknas till jämvikt?','Lägg 2 på tyngsta sidan. Vad saknas till jämvikt?'],
+      hint:'Öka först den större summan.',
+      help:'Summera varje skål. Lägg på extravikten i den tyngre och välj lod som motsvarar den nya skillnaden.',
+      result:([a,b,c,d],i)=>Math.abs(a+b-c-d)+i+1
+    },{
+      questions:['Ta bort lättaste lodet i varje skål. Vad saknas?','Ta bort tyngsta lodet i varje skål. Vad saknas?'],
+      hint:'Välj lod för att få jämvikt igen.',
+      help:'Lämna ett lod i varje skål enligt frågan. Ta skillnaden mellan vikterna som är kvar.',
+      accept:row=>weightGap(row,Math.min)>0&&weightGap(row,Math.max)>0,
+      result:(row,i)=>weightGap(row,i?Math.min:Math.max)
+    }],
     valid:n=>between(n,1,7),
     draw([a,b,c,d]) {
       const tilt = a+b>c+d ? 10 : -10
@@ -134,6 +157,21 @@ const TickMechanics = shuffle => {
     deck:rows(indices(4),4).filter(different),
     questions:[...letters].map(letter=>'Vilket verktyg passar bult '+letter+'?'),
     result:(row,i)=>row[i],
+    advanced:[{
+      questions:['Ta bulten efter krysset.','Ta bulten efter triangeln.','Ta bulten före sexkanten.','Ta bulten före spåret.'],
+      hint:'Läs A till D. Efter D kommer A.',
+      help:'Leta upp formen och gå en plats framåt eller bakåt i bokstavsordning. Före A kommer D. Tryck på verktyget för den nya bulten.',
+      result:(row,i)=>row[(row.indexOf([1,3,2,0][i])+(i<2?1:3))%4]
+    },{
+      questions:['Är krysset före spåret? Ta B, annars C.','Är triangeln före sexkanten? Ta C, annars A.',
+        'Är sexkanten före krysset? Ta D, annars B.','Är spåret före triangeln? Ta A, annars D.'],
+      hint:'Läs från A till D. Välj rätt verktyg.',
+      help:'Jämför de två formernas platser. Den som står längre till vänster är först. Välj sedan verktyget för bokstaven som gäller.',
+      result:(row,i)=>{
+        const [a,b,yes,no]=[[1,0,1,2],[3,2,2,0],[2,1,3,1],[0,3,0,3]][i]
+        return row[row.indexOf(a)<row.indexOf(b)?yes:no]
+      }
+    }],
     valid:i=>between(i,0,3),
     draw:row=>image(256,84,row.map((n,i)=>letters[i]+' '+tools[n]).join(', '),finish('bolt',steel,.58)+repeat(4,i=>`
       <g transform="translate(${32+i*64} 29)">
@@ -186,6 +224,18 @@ const TickMechanics = shuffle => {
     deck:rows(indices(4),2).filter(different),
     questions:['Byt plats på pil och prick.','Vrid båda ett halvt varv.'],
     result:([a,b],i)=>i?[(a+2)%4,(b+2)%4]:[b,a],
+    advanced:[{
+      questions:['Pil medurs, prick moturs. Ett steg var.','Pil moturs, prick medurs. Ett steg var.'],
+      hint:'Utgå från bilden. Ett steg är 90°.',
+      help:'Be om de två riktningarna. Flytta pil och prick ett kvarts varv åt var sitt håll enligt frågan. Knapparna vrider alltid medurs.',
+      accept:([a,b])=>!((a===1&&b===3)||(a===3&&b===1)),
+      result:([a,b],i)=>[(a+(i?3:1))%4,(b+(i?1:3))%4]
+    },{
+      questions:['Byt plats. Vrid sedan båda ett steg medurs.','Byt plats. Vrid sedan båda ett steg moturs.'],
+      hint:'Ett steg är ett kvarts varv.',
+      help:'Börja med pilen där pricken är i bilden och tvärtom. Vrid båda 90 grader i den riktning som står i frågan.',
+      result:([a,b],i)=>[b,a].map(n=>(n+(i?3:1))%4)
+    }],
     valid:row=>list(row,2,0,3),
     draw:dial,
     mount(box,t,answer) {
@@ -208,15 +258,30 @@ const TickMechanics = shuffle => {
   })
 
   // De sex paren av 1, 2, 3 och 5 liter ger var sin unik summa, 3–8 liter.
+  const products=[2,3,5,6,10,15]
+  const differences=[-5,-3,-1,1,3,5]
+  function findPair(row,test){
+    for(let a=0;a<3;a++) for(let b=a+1;b<4;b++) if(test(row[a],row[b])) return [a,b]
+  }
   const coolant = puzzle('coolant',{
     title:'Kylvätskan', lead:'Öppna två ventiler för rätt mängd kylvätska.',
     help:'Läs av litertalen och välj de två rör som tillsammans innehåller den efterfrågade mängden.',
     hint:'Välj två ventiler.',
     deck:rows([1,2,3,5],4).filter(different),
     questions:indices(6).map(i=>'Vilka två rör ger '+(3+i)+' liter ihop?'),
-    result(row,i) {
-      for (let a=0;a<3;a++) for (let b=a+1;b<4;b++) if (row[a]+row[b]===i+3) return [a,b]
-    },
+    result:(row,i)=>findPair(row,(a,b)=>a+b===i+3),
+    advanced:[{
+      questions:products.map(n=>'Vilka två litertal ger '+n+' när de multipliceras?'),
+      hint:'Öppna de två rören.',
+      help:'Be om litertalen och ta dem två och två. Välj rören vars tal gånger varandra ger det efterfrågade värdet.',
+      result:(row,i)=>findPair(row,(a,b)=>a*b===products[i])
+    },{
+      questions:differences.map(n=>'Välj två rör med '+Math.abs(n)+' liter '+(n>0?'mer':'mindre')+' än de andra två.'),
+      hint:'Jämför summorna för de båda paren.',
+      help:'Summera två valda rör och jämför med summan av de två som är kvar. Kolla om det valda paret ska ha mer eller mindre.',
+      // 1 + 2 + 3 + 5 = 11 liter i de fyra rören tillsammans.
+      result:(row,i)=>findPair(row,(a,b)=>a+b-(11-a-b)===differences[i])
+    }],
     valid:row=>list(row,2,0,3)&&row[0]<row[1],
     draw:row=>image(264,108,row.map((n,i)=>letters[i]+' '+n+' liter').join(', '),
       finish('tank')+finish('fluid',['#03677b','#0ec6c6','#0497a5','#07546e','#0095ad'],0)+repeat(4,i=>{
@@ -274,13 +339,29 @@ const TickMechanics = shuffle => {
       return delta
     })
   }
+  const beltPairs=['AB','AC','AD','BC','BD','CD']
+  const crossings=(stages,i)=>path(stages,i).filter(Boolean).length
   const belts = puzzle('belts',{
-    title:'Drivremmar', lead:'Räkna alla korsningar längs rätt rem.',
+    title:'Drivremmar', lead:'Följ remmarna från vänster till höger.',
     help:'Följ remmen från bokstaven och räkna varje gång den går över eller under en annan rem.',
     hint:'Räkna både över och under.',
     deck:rows([1,2,3],2).map(([a,b])=>[a,0,b]),
     questions:[...letters].map(letter=>'Hur många korsningar har rem '+letter+'?'),
-    result:(stages,i)=>path(stages,i).filter(Boolean).length,
+    result:crossings,
+    advanced:[{
+      questions:[...letters].flatMap(letter=>['uppåt','nedåt'].map(dir=>'Räkna rem '+letter+':s korsningar på väg '+dir+'.')),
+      hint:'Följ remmen från vänster till höger.',
+      help:'Följ remmen från dess bokstav. Räkna bara de korsningar där den går uppåt eller nedåt enligt frågan.',
+      result:(row,i)=>path(row,Math.floor(i/2)).filter(delta=>delta===(i%2?1:-1)).length
+    },{
+      questions:beltPairs.map(([a,b])=>'Hur många korsningar skiljer '+a+' och '+b+' åt?'),
+      hint:'Större antalet minus det mindre.',
+      help:'Räkna alla korsningar längs varje efterfrågad rem, både över och under. Välj skillnaden mellan antalen.',
+      result:(row,i)=>{
+        const [a,b]=beltPairs[i]
+        return Math.abs(crossings(row,letters.indexOf(a))-crossings(row,letters.indexOf(b)))
+      }
+    }],
     valid:i=>between(i,0,3),
     draw(stages) {
       const y = i=>16+32*i
@@ -305,7 +386,7 @@ const TickMechanics = shuffle => {
 
   // I fantasilåset fyller varje tapp och motsvarande tand fyra steg.
   const lockpick = puzzle('lockpick',{
-    title:'Tapplåset', lead:'Varje tapp och tand ska bli fyra ihop.',
+    title:'Tapplåset', lead:'Läs av de tre tapparna i rätt ordning.',
     help:'Räkna ut vad som saknas till fyra för varje tapp och ställ in tänderna i rätt ordning.',
     hint:'Tapp + tand = 4. Tryck för att höja.',
     deck:rows([1,2,3],3).filter(([a,,c])=>a!==c),
@@ -314,6 +395,18 @@ const TickMechanics = shuffle => {
       const teeth = row.map(n=>4-n)
       return i?teeth.reverse():teeth
     },
+    advanced:[{
+      questions:['Läs tapparna i ordning 2, 3, 1.','Läs tapparna i ordning 3, 1, 2.'],
+      hint:'Räkna från vänster. Tapp + tand = 4.',
+      help:'Numrera tapparna 1, 2, 3 från vänster. Läs dem i frågans ordning. Välj en tand per tapp så att de tillsammans blir fyra.',
+      result:(row,i)=>indices(3).map(k=>4-row[(i+k+1)%3])
+    },{
+      questions:['Läs bakifrån. Kopiera mitten, fyll resten.','Läs bakifrån. Kopiera ändarna, fyll mitten.'],
+      hint:'Kopiera = samma tal. Fyll = nå 4 ihop.',
+      help:'Börja med tappen längst till höger. Vid kopiering ska tanden ha samma värde som tappen. Vid fyllning ska tappen och tanden tillsammans bli fyra.',
+      accept:row=>row[1]!==2,
+      result:([a,b,c],i)=>i?[c,4-b,a]:[4-c,b,4-a]
+    }],
     valid:row=>list(row,3,1,3),
     draw:row=>image(240,96,'Tappar från vänster '+row.join(', '),`
       ${finish('pins')}
@@ -384,7 +477,7 @@ const TickMechanics = shuffle => {
       </g>`
     })
   }
-  const forces = row=>indices(3).map(i=>row[2*i]*row[2*i+1])
+  const forces = (row,extra=0)=>indices(3).map(i=>(row[2*i]+extra)*row[2*i+1])
   const springs = puzzle('springs',{
     title:'Fjädrarna', lead:'Räkna de ljusa varven på varje fjäder.',
     help:'Räkna bara de ljusa, guldfärgade varven framför axeln. Ta antalet gånger talet till höger. Jämför de tre resultaten och tryck på rätt bokstav.',
@@ -397,6 +490,26 @@ const TickMechanics = shuffle => {
       const values = forces(row)
       return values.indexOf(i?Math.min(...values):Math.max(...values))
     },
+    advanced:[{
+      questions:[4,6,8,10].map(n=>'Vilken fjäder har kraft närmast '+n+'?'),
+      hint:'Varv × talet. Vid lika avstånd vinner starkast.',
+      help:'Räkna ut varje kraft genom att multiplicera de ljusa varven med talet. Välj värdet närmast målet. Vid lika avstånd vinner den starkare fjädern.',
+      result:(row,i)=>{
+        const values=forces(row)
+        const distance=n=>Math.abs(n-(4+2*i))
+        return indices(3).sort((a,b)=>distance(values[a])-distance(values[b])||values[b]-values[a])[0]
+      }
+    },{
+      questions:['Ta bort två varv på varje fjäder. Starkast nu?','Ta bort två varv på varje fjäder. Svagast nu?',
+        'Lägg till två varv på varje fjäder. Starkast nu?','Lägg till två varv på varje fjäder. Svagast nu?'],
+      hint:'Kraft = nytt antal ljusa varv × talet.',
+      help:'Ändra först antalet ljusa varv på varje fjäder. Multiplicera det nya antalet med talet till höger och jämför de tre krafterna.',
+      accept:row=>different(forces(row,-2))&&different(forces(row,2)),
+      result:(row,i)=>{
+        const values=forces(row,i<2?-2:2)
+        return values.indexOf(i%2?Math.min(...values):Math.max(...values))
+      }
+    }],
     valid:i=>between(i,0,2),
     draw(row) {
       const label = indices(3).map(i=>letters[i]+' '+row[i*2]+' ljusa varv gånger '+row[i*2+1]).join(', ')

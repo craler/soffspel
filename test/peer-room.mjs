@@ -107,7 +107,8 @@ test('TV-värden behåller nyckeln lokalt. Mobiler kan varken styra rummet eller
   assert.equal((await b.send({op:'poll',code,key:second.key})).gone,true)
 })
 
-test('TV-ledtrådar behålls lokalt för kodlås, radio och sista kabeln',async t=>{
+// Kodlåset och UV-radion tillhör samma kategori och spelas i olika rundor.
+for(const target of ['safe','radio'])test('TV-ledtrådar behålls lokalt för '+target+' och sista kabeln',async t=>{
   let seed=127
   const roll=t.mock.method(Math,'random',()=>((seed=seed*16807%2147483647)/2147483647))
   const {tab,wire}=network(t),tv=tab()
@@ -116,14 +117,15 @@ test('TV-ledtrådar behålls lokalt för kodlås, radio och sista kabeln',async 
   const players=await Promise.all(phones.map((p,i)=>p.send({op:'join',code,name:'Test '+i})))
   const mobile=(i,op,version,value)=>phones[i].send({op,code,key:players[i].key,version,value})
   let lobby=5,start
-  for(let trial=0;trial<1800;trial++){
+  for(let trial=0;trial<15;trial++){
     start=await tv.send({op:'start',code,key,version:lobby,value:'tick'})
     roll.mock.resetCalls()
-    if(['safe','radio'].every(id=>start.state.tick.modules.includes(id))) break
+    if(start.state.tick.modules.includes(target))break
     lobby=(await tv.send({op:'reset',code,key,version:start.state.version})).state.version
   }
   const {modules,roomHints}=start.state.tick
-  assert.ok(modules.includes('safe')&&modules.includes('radio'))
+  assert.ok(modules.includes(target))
+  assert.ok(!(modules.includes('safe')&&modules.includes('radio')))
   assert.ok(start.state.tick.remainingMs>200000)
   let {version}=start.state
   for(const module of modules){

@@ -11,6 +11,26 @@ body[data-look] .lobby .tick-difficulty button{
 }
 body[data-look] .tick-level-info button{min-width:5.4em;font-size:1em}
 .tick-level-info b{font:700 1.12em var(--numbers);color:var(--glow);white-space:nowrap}
+.tick-level-info em{white-space:nowrap;font-style:normal}
+.tick-level-info em::before{content:'· ';color:var(--glow)}
+@media(max-width:370px){
+  .tick-level-info em{display:block}
+  .tick-level-info em::before{content:none}
+}
+.tick-level-info small{display:block;color:#dbd8cb;font-size:.95em;line-height:1.2;margin-top:.18em}
+.tick-top b small{
+  display:inline-block;vertical-align:middle;margin-left:.65em;color:var(--glow);
+  font:700 .72em/1.2 var(--numbers);letter-spacing:.04em;text-transform:uppercase
+}
+.tick-top [role=timer]{flex-shrink:0}
+.tick-adjust{font:700 1em/1.25 var(--numbers);color:#171717;background:var(--accent);border-radius:3px;margin:0 auto .2em;width:2.6em}
+.tick-adjust[data-fixed]{color:#a7b6bb;background:#101719}
+.tick-drums>div:has(.tick-adjust) span{margin-bottom:0}
+@media(max-height:610px) and (orientation:portrait){
+  .tick-practice .tick-picture.radar{--unit:33px}
+  .tick-practice #compass svg{width:63px}
+  main[data-module=radar] .tick-practice .tick-controls{gap:.4em}
+}
 @media(min-width:650px) and (max-height:500px){
   body[data-look] .lobby .tick-difficulty[role=group]{grid-template-columns:1.26fr repeat(5,1fr);gap:4px}
   body[data-look] .lobby .tick-difficulty button{font-size:.82em}

@@ -2,7 +2,7 @@
 
 [Spela Soffspel](https://craler.github.io/soffspel/) i en webbläsare. Välj **Skapa TV-rum** på en dator, surfplatta eller mobil. Ställ fram den som gemensam skärm eller spegla den på TV:n. Varje spelare behöver en egen mobil för privata uppdrag och kontroller, även värden om den vill delta. Värdens webbläsare håller i spelet. Låt TV-fliken vara öppen och skärmen vaken under spelkvällen. Datorn där spelet utvecklas behöver inte vara på.
 
-[Ritstafetten](https://craler.github.io/soffspel/) har en tryckt pappersstil. I [TICK!](https://craler.github.io/soffspel/#tick) väljer värden mellan fem nivåer med varsin 3D-bomb eller läget **Blandat**. Ni letar efter ledtrådar i bevisrummet och får tre nya gåtor per runda. Efter femton rundor i samma rum har ni fått alla 45, inklusive tolv minispel.
+[Ritstafetten](https://craler.github.io/soffspel/) har en tryckt pappersstil. I [TICK!](https://craler.github.io/soffspel/#tick) väljer värden mellan fem nivåer med varsin 3D-bomb eller läget **Blandat**. Ni letar efter ledtrådar i bevisrummet och får tre gåtor ur olika kategorier varje runda. Från nivå 3 får ni [klurigare regler och svårare minispel](games/tick/README.md#tre-gåtor-och-en-final). Efter femton rundor i samma rum har ni fått alla 45 gåtorna, inklusive tolv minispel.
 
 I TICK! spelar två personer åt gången. En har frågan och den andra har bilden. Övriga ser vilka som spelar och när de själva kommer in. Det sista paret klipper en sladd.
 
