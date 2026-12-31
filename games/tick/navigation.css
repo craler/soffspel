@@ -36,42 +36,83 @@ body[data-view^=tick] main .nav-card button:not(.primary){
 .nav-screen{position:relative;display:grid;min-width:0;place-items:center;gap:.4em}
 .nav-screen>svg{max-width:clamp(142px,25svh,198px)}
 .nav-sonar .nav-screen>svg{max-width:clamp(110px,18svh,150px);border-radius:50%}
-.nav-keys,.nav-footer,.nav-program{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.52em .38em}
+.nav-keys,.nav-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.52em .38em}
 .nav-keys button,.nav-footer button{font-size:.92em;padding:.4em .15em;line-height:1.1}
 .nav-sonar .nav-keys [data-id^=sonar]:not(:has(svg)){font-size:.84em;padding-inline:0}
 .nav-keys button svg,.nav-footer button svg{width:1.5em;height:1.5em;flex:none}
 .nav-footer{grid-column:1/-1;grid-template-columns:repeat(2,clamp(44px,7svh,58px)) 1fr;gap:.62em}
 .nav-footer button.primary{font-size:1em;padding:.5em .3em}
-.nav-maze .nav-keys,.nav-rover .nav-keys{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:5px}
+.nav-maze .nav-keys{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:5px}
 .nav-maze [data-id=maze0]{grid-column:2;grid-row:1}
 .nav-maze [data-id=maze1]{grid-column:3;grid-row:2}
 .nav-maze [data-id=maze2]{grid-column:2;grid-row:2}
 .nav-maze [data-id=maze3]{grid-column:1;grid-row:2}
 .nav-dot{filter:drop-shadow(0 0 2px #56eaa9)}
-.nav-crane [data-id=craneLift],.nav-rover [data-id=roverRun]{grid-column:1/-1}
-body[data-view^=tick] main .nav-station :is([data-id=craneLift],[data-id=roverRun],[data-id=sonarPing]):not(.primary){
+.nav-crane [data-id=craneLift]{grid-column:1/-1}
+body[data-view^=tick] main .nav-station :is([data-id=craneLift],[data-id=rover1],[data-id=sonarPing]):not(.primary){
   background:linear-gradient(#293a38,#182523);border-color:#609686;color:#ddfff2
 }
-.nav-program{
-  width:100%;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;
-  padding:2px;background:#07090b;border-radius:2px;box-shadow:inset 0 2px 3px #000
+.nav-rover [data-id=rover1],.nav-sonar :is([data-id=sonarRing],[data-id=sonarPing]){grid-column:1/-1}
+.nav-rover [data-id=rover1]{grid-row:2}
+.nav-rover :is([data-id=rover0],[data-id=rover2]){
+  flex-direction:column;gap:.12em;font-size:.81em;padding:.2em 0;min-height:48px
 }
-.nav-program span{display:grid;place-items:center;color:#f3f5f6;aspect-ratio:1;background:#262b2f}
-.nav-program span:empty::after{content:"";width:5px;height:2px;background:#899297}
-.nav-program span.active{background:#ff8c43;color:#151618}
-.nav-program svg{width:98%}
+.nav-compare{display:grid;place-items:center;gap:.22em;text-align:center;font-size:.88em;line-height:1.15;flex:1}
+.nav-compare b{font-size:1.22em;color:#ffac6b}
+.nav-directions{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:min(100%,9.5em)}
+.nav-directions i{
+  display:grid;place-items:center;min-width:0;height:1.75em;font:700 1em/1 ui-monospace,monospace;
+  color:#b6c4ca;border:1px solid #525b60;border-radius:3px;background:#111719
+}
+.nav-directions svg{width:1.3em;height:1.3em;color:#99f5d6}
+.nav-directions i.active{background:#ff9e59;border-color:#ffc78d}
+.nav-directions i.active svg{color:#141819}
+.nav-card.rover small{font-size:.94em}
+.nav-card.rover [data-id=navGuide] .nav-directions{width:95%}
+.nav-echo-list{flex:1;display:grid;gap:3px;max-width:11em}
+body[data-view^=tick] main .nav-card.sonar .nav-echo-list button:not(.primary){
+  flex-direction:row;align-items:center;text-align:left;justify-content:center;line-height:1.2;
+  min-height:44px;width:100%;max-width:none;padding:.2em 0;font-size:clamp(12px,.78em,15px)
+}
+body[data-view^=tick] main .nav-card.sonar .nav-echo-list button[aria-pressed=true]:not(.primary){
+  border-color:#91dfc2;background:#203d39
+}
+.nav-echo-list>div{
+  display:flex;gap:.35em;justify-content:center;align-items:center;color:#e1ebeb;text-align:left;
+  font-size:clamp(12px,.78em,15px);line-height:1.16;padding:.22em;border-left:3px solid transparent
+}
+.nav-echo-list>div.now{background:#10201f;border-color:#94e7c8}
+.nav-echo-list b{display:block;white-space:nowrap;font-size:1em}
+.nav-echo-list svg,.nav-shape svg{width:1.4em;height:1.4em;flex:none}
+.tick-own:has(.nav-sonar) .tick-question{
+  display:flex;align-items:center;justify-content:space-evenly;gap:4px;font-size:clamp(12px,.85em,16px)
+}
+.nav-shape{flex:1;display:flex;align-items:center;justify-content:center;padding:.3em 0;
+  color:#c6cfd3;border-bottom:2px solid #5e686b;gap:.09em
+}
+.nav-shape.now{background:#151919;color:white;border-color:#ff9944}
+.nav-shape.sent{color:#99f5d6;border-color:currentColor}
+.nav-pos{color:#a7fada;font-size:.84em;font-weight:800;white-space:nowrap}
+.nav-sonar .nav-keys button{min-height:44px}
+.nav-sonar .nav-keys [data-id=sonarPing]{font-size:.82em}
+.nav-sonar .nav-keys button svg{width:1.35em;height:1.35em}
+.nav-card.sonar{gap:.52em}
 .nav-beam{transform-origin:76px 76px}
 .nav-reticle{filter:drop-shadow(0 0 2px #89e0b0)}
 @media(max-height:680px){
   .tick-panel:has(.nav-card) .tick-own{gap:.4em}
   .nav-station{row-gap:.56em}
   .nav-screen{gap:.3em}
-  .nav-program{max-width:149px}
+  .tick-panel:has(.nav-rover,.nav-sonar){gap:7px}
+  .tick-panel:has(.nav-rover,.nav-sonar) :is(.tick-own,.tick-clue){padding:.48em .58em;gap:.34em}
+  .nav-rover .nav-keys,.nav-sonar .nav-keys{row-gap:5px}
+  .nav-rover .nav-screen>svg{max-width:148px}
+  .nav-directions{max-width:148px}
 }
 @media(min-height:681px) and (max-height:785px){
   .tick-panel:has(.nav-card){gap:.58em}
   .tick-panel:has(.nav-card) .tick-own{padding:.68em .8em;gap:.45em}
-  .nav-rover .nav-screen>svg,.nav-program{max-width:152px}
+  .nav-rover .nav-screen>svg,.nav-rover .nav-directions{max-width:152px}
   .nav-plan{max-width:144px}
 }
 @media(orientation:landscape) and (max-height:500px){
@@ -84,6 +125,70 @@ body[data-view^=tick] main .nav-station :is([data-id=craneLift],[data-id=roverRu
   .nav-rover .nav-screen>svg{max-width:118px}
   .nav-maze .nav-screen>svg,.nav-crane .nav-screen>svg{max-width:132px}
   .nav-station{gap:.48em .58em}
-  .nav-program{max-width:123px}
+  .nav-directions{max-width:123px}
+  .tick-clue:has(.nav-card.sonar) .tick-who{margin:0}
+  .nav-echo-list{width:100%}
+  .nav-card.sonar .nav-plan{width:min(100%,27svh)}
+  .nav-echo-list :is(button,div) span{display:flex;gap:.36em}
+  .nav-echo-list button b{font-size:1em}
+  .nav-echo-list>div{padding:.14em 0;gap:.18em}
+  .nav-card.sonar .nav-echo-list :is(button,div) svg{width:1.12em;height:1.12em}
   .nav-keys{row-gap:.4em}
+}
+@media(max-height:600px){
+  .tick-practice .tick-panel:has(.nav-rover,.nav-sonar) .tick-clue .tick-who{display:none}
+  .tick-practice .tick-panel:has(.nav-rover,.nav-sonar){gap:5px}
+  .tick-practice .nav-card.sonar .nav-plan{width:min(43%,16svh)}
+  .tick-practice .nav-echo-list{gap:1px}
+  .tick-practice .nav-echo-list>div{padding-block:.12em}
+  .tick-practice .nav-echo-list b{font-size:1.04em}
+  .tick-practice .nav-keys{row-gap:4px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .tick-practice .nav-card.sonar .nav-plan{width:min(100%,32svh)}
+  .tick-practice .nav-card.rover .nav-plan{width:min(100%,43svh)}
+  .tick-practice .nav-compare{width:100%;grid-template-columns:1fr 1fr}
+  .tick-practice .nav-compare .nav-directions{grid-column:1/-1}
+  .nav-station{row-gap:5px}
+  .tick-practice .nav-echo-list>div{padding-block:.36em}
+  .tick-practice .nav-echo-list b{font-size:.98em}
+}
+
+/* Hjälparen och föraren delar skärm när alla löser en egen gåta. */
+@media(max-height:650px) and (orientation:portrait){
+  body[data-view=tick-phone] main .nav-card.sonar .nav-echo-list{
+    grid-template-columns:repeat(3,minmax(0,1fr));max-width:none
+  }
+  body[data-view=tick-phone] main .nav-card.sonar .nav-echo-list button:not(.primary){
+    flex-direction:column;text-align:center;gap:3px;min-height:86px;padding:.2em 0
+  }
+  .nav-echo-list button b{white-space:normal;display:block;margin-top:3px;line-height:1.26}
+  .nav-echo-list button b i{display:block;font-size:0}
+  body[data-view=tick-phone] .nav-card.sonar .nav-plan{width:min(33%,102px)}
+}
+@media(max-height:605px) and (orientation:portrait){
+  body[data-view=tick-phone] main .tick-panel:has(.nav-sonar,.tick-drums){gap:4px}
+  body[data-view=tick-phone] .tick-panel:has(.nav-sonar,.tick-drums) .tick-who .avatar{width:1.2em}
+  body[data-view=tick-phone] main .tick-panel:has(.nav-sonar,.tick-drums) :is(.tick-own,.tick-clue){
+    gap:4px;padding-block:5px
+  }
+  body[data-view=tick-phone] .tick-panel:has(.nav-sonar,.tick-drums) .tick-controls{gap:5px}
+  body[data-view=tick-phone] .tick-panel:has(.nav-sonar,.tick-drums) :is(.tick-question,.tick-hint){line-height:1.13}
+}
+@media(orientation:landscape) and (max-height:405px){
+  body[data-view=tick-phone] main .tick-panel:has(.nav-sonar,.nav-rover){gap:4px 8px}
+  body[data-view=tick-phone] main .tick-panel:has(.nav-sonar,.nav-rover) .tick-clue{padding:.25em .34em;gap:.22em}
+  body[data-view=tick-phone] .nav-card.sonar{display:grid;grid-template-columns:40% 1fr;gap:4px}
+  body[data-view=tick-phone] .nav-card.sonar .nav-plan{width:100%}
+  body[data-view=tick-phone] .nav-card.sonar .nav-echo-list button span{display:block}
+  body[data-view=tick-phone] main .nav-card.sonar .nav-echo-list button:not(.primary){
+    padding:0 .12em;gap:.1em;font-size:11.5px
+  }
+  body[data-view=tick-phone] main .nav-card.rover button:not(.primary){
+    display:grid;grid-template-columns:auto auto;gap:.3em;max-width:none
+  }
+  body[data-view=tick-phone] .nav-card.rover .nav-directions{grid-column:1/-1}
+  body[data-view=tick-phone] .nav-card.rover .nav-directions i{height:1.57em}
+  body[data-view=tick-phone] .nav-card.rover small{grid-column:1/-1}
+  body[data-view=tick-phone] .nav-card.rover .nav-plan{width:min(100%,29svh)}
 }

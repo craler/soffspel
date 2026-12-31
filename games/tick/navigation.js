@@ -41,12 +41,15 @@ const TickNavigation = shuffle => {
         return `<div class="tick-picture ${id} nav-card" data-nav-clue="${card.join()}">${draw(card)}</div>`
       },
       activate(area) {
-        const card=area.dataset.navClue.split(',').map(Number)
+        const card=mapValues(area)
         guide(area,card)
       }
     }
   }
 
+  // Bara övningen låter samma spelare se både karta och kontroll.
+  const practiceMap=box=>box.closest('.tick-practice')?.querySelector('.nav-card')
+  const mapValues=area=>area.dataset.navClue.split(',').map(Number)
   // Vit markering följer det som hjälparen läser upp, även efter eget svar.
   function inspect(labels,picture,count=3) {
     return {
@@ -328,7 +331,6 @@ const TickNavigation = shuffle => {
   // Följ fyra absoluta steg med en arm som bara förstår relativa vridningar.
   const robotQuestions=['Start uppåt. Följ spåret.','Start åt höger. Följ spåret.']
   const actionIcons=[icon('M4 13a8 8 0 1 1 12 6M4 6v7h7'),arrows[0],icon('M20 13a8 8 0 1 0-12 6M20 6v7h-7')]
-  const actionNames=['Vrid vänster','Ett steg framåt','Vrid höger']
   function compile(path,heading) {
     const commands=[]
     for (const d of moves(path)) {
@@ -413,42 +415,62 @@ const TickNavigation = shuffle => {
   }
   const programValid=a=>Array.isArray(a) && a.length<=7 && list(a,a.length,2) &&
     a.filter(v=>v===1).length===4 && a.every((v,i)=>v===1 || a[i+1]===1)
+  // Bilden visar hela rutten. Stegknapparna pekar ut en förflyttning i taget.
+  function routeLabels(path,i){
+    return `<span>Steg ${i+1} av 4</span><b>${words[moves(path)[i]]}</b>
+      <span class="nav-directions" aria-hidden="true">${moves(path).map((d,j)=>`<i class="${i===j?'active':''}">${arrows[d]}</i>`).join('')}</span>
+      <small>Nästa steg ›</small>`
+  }
   function programArm(box,t,answer) {
-    const ui=station(box,'rover',repeat(3,i=>key('rover'+i,actionIcons[i],actionNames[i]))+key('roverRun','Kör'),answer)
+    const keys=key('rover0',actionIcons[0]+'Vänster','Vrid vänster')+
+      key('rover2',actionIcons[2]+'Höger','Vrid höger')+key('rover1','Gå')
+    const ui=station(box,'rover',keys,answer)
     const heading=robotQuestions.indexOf(t.question)
     const commands=t.lastWrong?.slice()||[]
-    let timer
-    function show(count=0,playing=false) {
-      const current=simulate(commands.slice(0,count),heading)
-      const done=count>0 && count===commands.length
-      const moving=playing && !done && !current.blocked
-      const steps=commands.filter(v=>v===1).length
-      const valid=done && !current.blocked && programValid(commands)
-      const tape=`<div class="nav-program" aria-label="${commands.map(v=>actionNames[v]).join(', ')}">
-        ${repeat(7,i=>`<span class="${i===count-1?'active':''}">${actionIcons[commands[i]]||''}</span>`)}</div>`
-      const caption=current.blocked?'Stopp vid '+count:valid?'Lås rutten':moving?'Kör…':steps===4?'Kör först':steps+' av 4 steg'
-      ui.update(arm(current)+tape,caption,valid?commands:null,commands.length>0)
-      for (let i=0;i<3;i++) ui.button('rover'+i).disabled=moving || steps===4 ||
-        (i!==1 && (commands.length-steps===3 || (commands.length && commands.at(-1)!==1)))
-      ui.button('roverRun').disabled=moving || !commands.length
-      if (playing && !current.blocked) moveArm(ui.screen,current,commands[count-1])
-      if (moving) {
-        timer=setTimeout(()=>{if (box.isConnected) show(count+1,true)},185)
+    const guide=practiceMap(box)
+    function show(animate=false) {
+      const current=simulate(commands,heading)
+      const steps=current.path.length-1
+      const valid=!current.blocked && programValid(commands)
+      if(guide) {
+        const path=mapValues(guide), nextStep=Math.min(3,steps)
+        guide.innerHTML=`<div class="nav-plan">${pattern(path,nextStep)}</div>
+          <div class="nav-compare"><span>${valid?'Jämför vägen':'Steg '+(steps+1)+' av 4'}</span>
+          <b>${valid?'A → B':words[moves(path)[steps]]}</b>
+          <span class="nav-directions">${moves(path).map((d,j)=>`<i class="${steps===j?'active':''}">${arrows[d]}</i>`).join('')}</span></div>`
       }
+      const tape=`<div class="nav-directions" aria-label="Körd väg, ${moves(current.path).map(d=>words[d]).join(', ')}">
+        ${repeat(4,i=>`<i class="${i===steps-1?'active':''}">${arrows[moves(current.path)[i]]||i+1}</i>`)}</div>`
+      const caption=current.blocked?'Ångra steget':valid?'Lås vägen':steps+' av 4 steg'
+      ui.update(arm(current)+tape,caption,valid?commands:null,commands.length>0)
+      const d=current.heading
+      const allowed=dir=>{
+        const to=next(current.path.at(-1),dir)
+        return to>=0&&!current.path.includes(to)
+      }
+      const turn=steps===4||commands.length-steps>=3||(commands.length>0&&commands.at(-1)!==1)
+      ui.button('rover0').disabled=turn||!allowed((d+3)%4)
+      ui.button('rover2').disabled=turn||!allowed((d+1)%4)
+      const walk=ui.button('rover1')
+      const blocked=!allowed(d)
+      const stuck=blocked&&ui.button('rover0').disabled&&ui.button('rover2').disabled
+      walk.innerHTML=arrows[d]+(steps===4?'Fyra steg':stuck?'Ångra först':blocked?'Vrid först':'Gå '+words[d])
+      walk.disabled=steps===4||blocked
+      if (animate && !reducedMotion()) moveArm(ui.screen,current,commands.at(-1))
     }
-    for (let i=0;i<3;i++) ui.on('rover'+i,()=>{commands.push(i);show()})
-    ui.on('navUndo',()=>{clearTimeout(timer);commands.pop();show()})
-    ui.on('navReset',()=>{clearTimeout(timer);commands.length=0;show()})
-    ui.on('roverRun',()=>reducedMotion()?show(commands.length):show(1,true),'lever')
-    show(commands.length)
+    for (let i=0;i<3;i++) ui.on('rover'+i,()=>{commands.push(i);show(true)},i===1?'lever':'dial')
+    ui.on('navUndo',()=>{commands.pop();show()})
+    ui.on('navReset',()=>{commands.length=0;show()})
+    show()
   }
   const rover=kit('rover',{
-    title:'Robotarmen',lead:'Programmera fyra steg med vridningar.',
-    help:'Vrid armen ett kvarts varv med sidopilarna, gå fram med mittpilen och provkör programmet från A till B.',
-    hint:'Mittpilen går framåt. Ta fyra steg.',
+    title:'Robotarmen',lead:'Beskriv din väg. Följ kompisens steg.',
+    help:'Be om de fyra riktningarna från A till B. Vänster och Höger vrider den gröna pilen på stället. Gå flyttar armen en punkt dit pilen pekar. Bara förflyttningar räknas. Jämför de fyra pilarna innan du låser vägen.',
+    ask:practice=>practice?'Följ vägen från A till B.':'Hur går din väg från A till B?',
+    hint:'Vrid pilen. Tryck Gå för att ta ett steg.',
     questions:robotQuestions,deck:routes(4).filter(p=>turns(moves(p))===2),
     result:compile,valid:programValid,
-    ...inspect((path,i)=>`Steg ${i+1} ▸<b>${words[moves(path)[i]]}</b>`,pattern,4),mount:programArm
+    ...inspect(routeLabels,pattern,4),mount:programArm
   })
 
   // Ekolodet har åtta bäringar och tre avstånd. Innersta ringen är ett.
@@ -491,16 +513,30 @@ const TickNavigation = shuffle => {
         r="11" fill="none" stroke="#fff" stroke-width="3"/>`,'152 152')
   }
   function search(box,t,answer) {
-    const ui=station(box,'sonar',steer('sonarLeft',3)+steer('sonarRight',1)+key('sonarRing','Ring')+key('sonarPing','Pinga'),answer)
+    const order=t.question.startsWith('Kors')?[2,1,0]:[0,1,2]
+    const ui=station(box,'sonar',key('sonarLeft',arrows[3],'Vrid ett nummer bakåt')+
+      key('sonarRight',arrows[1],'Vrid ett nummer framåt')+key('sonarRing','Byt ring')+key('sonarPing','Pinga'),answer)
     const hits=t.lastWrong?.slice()||[]
+    const guide=practiceMap(box)
     let cursor=0
     function show() {
-      const ready=hits.length===3
-      ui.update(sweep(hits,cursor),ready?'Lås ekona':hits.length+' av 3 ekon',ready?hits:null,hits.length>0 || cursor!==0)
-      ui.button('sonarRing').textContent='Ring '+(distance(cursor)+1)+' ↻'
-      ui.button('sonarPing').textContent='Pinga '+(bearings(cursor)+1)
-      ui.button('sonarPing').disabled=ready || hits.includes(cursor)
+      const ready=hits.length===3, step=order[hits.length]
+      if(guide) {
+        const card=mapValues(guide)
+        guide.innerHTML=finder(card,step??order[2],true)
+      }
+      const pos='Nr '+(bearings(cursor)+1)+' · Ring '+(distance(cursor)+1)
+      const marked=hits.includes(cursor)
+      ui.update(sweep(hits,cursor)+'<b class="nav-pos" aria-live="polite">'+pos+'</b>',
+        ready?'Lås ekona':hits.length+' av 3 ekon',ready?hits:null,hits.length>0 || cursor!==0)
+      const ring=ui.button('sonarRing')
+      ring.textContent='Byt till ring '+((distance(cursor)+1)%3+1)
+      ui.button('sonarPing').innerHTML=ready?'Alla valda':shape(step)+(marked?'Flytta siktet':'Pinga '+echoNames[step].toLowerCase())
+      ui.button('sonarPing').disabled=ready||marked
+      for(const id of ['sonarLeft','sonarRight','sonarRing'])ui.button(id).disabled=ready
       ui.button('navUndo').disabled=!hits.length
+      const title=box.closest('.tick-own')?.querySelector('.tick-question')
+      if(title)title.innerHTML=order.map((i,k)=>`<span class="nav-shape ${k<hits.length?'sent':i===step?'now':''}">${shape(i)}${echoNames[i]}${k<hits.length?' ✓':''}</span>`).join('')
     }
     function turn(d) {
       cursor=(cursor+24+d*3)%24
@@ -515,6 +551,7 @@ const TickNavigation = shuffle => {
     ui.on('navUndo',()=>{cursor=hits.pop();show()})
     ui.on('navReset',()=>{cursor=0;hits.length=0;show()})
     function point(e) {
+      if(hits.length===3)return
       const rect=ui.screen.querySelector('svg').getBoundingClientRect()
       const dx=e.clientX-rect.x-rect.width/2, dy=e.clientY-rect.y-rect.height/2
       const sector=(8+Math.round(Math.atan2(dx,-dy)*4/Math.PI))%8
@@ -522,22 +559,40 @@ const TickNavigation = shuffle => {
       if (cursor!==sector*3+ring) {cursor=sector*3+ring;show()}
     }
     ui.screen.onpointerdown=e=>{
-      if (!e.isPrimary || e.button!==0) return
+      if (!e.isPrimary || e.button!==0 || !e.target.closest('svg') || hits.length===3) return
       ui.screen.setPointerCapture(e.pointerId)
       point(e)
     }
     ui.screen.onpointermove=ui.screen.onpointerup=e=>{if (ui.screen.hasPointerCapture(e.pointerId)) point(e)}
     show()
   }
+  const shape=i=>`<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${echoes[i]}" fill="${['#ff9944','#67b9fb','#da81ef'][i]}"/></svg>`
+  function finder(card,i=0,practice=false){
+    return `<div class="nav-plan">${sweep(card,i,true)}</div><div class="nav-echo-list">${card.map((c,k)=>{
+      const label=shape(k)+`<span>${echoNames[k]}<b>Nr ${bearings(c)+1}<i> · </i>Ring ${distance(c)+1}</b></span>`
+      return practice?`<div class="${i===k?'now':''}">${label}</div>`:key('echo'+k,label)
+    }).join('')}</div>`
+  }
   const sonar=kit('sonar',{
     title:'Djupsökning',lead:'Vrid ekolodet. Pinga tre ekon.',
-    help:'Vrid strålen till rätt nummer, byt ring med ringknappen och pinga varje form i ordning, innerst är ring 1.',
-    hint:'Dra eller vrid. Ring 1 är innerst.',
+    help:'Fråga efter nummer och ring för den markerade formen. Nummer 1 är rakt upp, ring 1 närmast mitten. Tryck på rätt plats på radarn eller använd pilarna och Byt ring. Pinga en form i taget från vänster till höger.',
+    hint:'Tryck på radarn. Pinga rätt nummer och ring.',
     questions:['Triangel, kvadrat, kors.','Kors, kvadrat, triangel.'],
     deck:range(8).flatMap(a=>[[0,2,5],[0,6,3],[0,3,1]].map((set,k)=>set.map((d,i)=>((a+d)%8)*3+(i+k+a)%3))),
     result:(card,q)=>q?card.slice().reverse():card.slice(),
     valid:a=>list(a,3,23) && unique(a),
-    ...inspect((card,i)=>`${echoNames[i]} ▸<b>Nr ${bearings(card[i])+1} · Ring ${distance(card[i])+1}</b>`,(card,i)=>sweep(card,i,true)),
+    draw:finder,
+    guide(area,card){
+      const buttons=area.querySelectorAll('button')
+      buttons.forEach((b,i)=>{
+        b.setAttribute('aria-pressed',String(i===0))
+        b.onclick=()=>{
+          area.querySelector('.nav-plan').innerHTML=sweep(card,i,true)
+          buttons.forEach((node,j)=>node.setAttribute('aria-pressed',String(i===j)))
+          sound('dial')
+        }
+      })
+    },
     mount:search
   })
 

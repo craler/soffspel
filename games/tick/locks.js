@@ -72,68 +72,97 @@ const TickLocks=(()=>{
     ]
   }
   const plans=[]
-  function plan(type,prop,labels,hint,help,read,rear=false){
-    const tasks=bank[type]
-    plans.push({type,prop,labels:labels.split('/'),hint,help,read,rear,
+  function plan(type,prop,wheels,hint,help,read,rear=false){
+    const tasks=bank[type], slots=wheels.split('/').map(w=>w.split(':'))
+    const sources=slots.map(w=>w[0]),labels=slots.map(w=>w[1])
+    plans.push({type,prop,labels,sources,hint,help,read,rear,
       prompts:tasks.map(([q])=>q),tasks})
   }
   // 0 används bara av sparade rum från före de nya låsen.
-  plan('mark','plate','Märke/Vägg/Sista bak','Märke · Vägg · Sista siffran på baksidan',
+  plan('mark','plate','Kortet:Märket/Skylt:Rumsnr/Serienr:Sista','Läs skylten BEVISRUM. Vänd för serienumret.',
     'Fråga efter märket. Läs skylten och sista siffran i serienumret.',
     (x,v)=>[x,v.wall,v.last],true)
 
-  plan('rank','holes','Kortet/Hål/Streck','Svaret · Räkna hål och streck på väggen',
+  plan('rank','holes','Kortet:Svar/Hålplåt:Hål/Hålplåt:Streck','Räkna hålen och strecken på plåten på väggen.',
     'Läs kortet i storleksordning. Räkna de runda hålen och sedan de lodräta strecken på plåten.',
     (x,v)=>[x,v.holes,v.lines])
-  plan('diff','plate','B/Kortet/A','Kabelkort B · Skillnad · Kabelkort A',
+  plan('diff','plate','Lapp:B/Kortet:Skillnad/Lapp:A','Läs B och A på kabelkortet på bordet.',
     'Läs numret vid B på lappen. Räkna större minus mindre på kompisens kort. Läs numret vid A.',
     (x,v)=>[v.b,x,v.a])
-  plan('uv','uv','UV 1/UV 2/Sladdar','Två märken på väggen · Antal sladdar',
+  plan('uv','uv','UV + kort:Märke 1/UV + kort:Märke 2/Bomben:Sladdar','Slå upp väggens UV-märken på kortet. Räkna sladdarna.',
     'Börja på den sida frågan anger. Översätt båda märkena med kompisens kort. Räkna sladdarna på bomben.',
     (x,v)=>[...x,v.n])
-  plan('count','plate','Sista bak/Antal/Först bak','Baksidan · Svaret · Baksidan',
+  plan('count','plate','Serienr:Sista/Kortet:Antal/Serienr:Första','Vänd bomben för serienumret. Noll är jämnt.',
     'Vänd bomben. Ta sista siffran i serienumret, kompisens antal och sedan första siffran i serienumret. Noll är jämnt.',
     (x,v)=>[v.last,x,v.first],true)
-  plan('high','dials','Vänster/Höger/Kortet','Läs båda mätarna på väggen · Svaret',
+  plan('high','dials','Mätare:Vänster/Mätare:Höger/Kortet:Störst','Läs visarna på väggen från vänster.',
     'Läs av visarna från vänster till höger. Ta den större av de två efterfrågade siffrorna på kortet.',
     (x,v)=>[v.left,v.right,x])
-  plan('add','date','Kortet/Månad/Mitt bak','Ental · Månad på väggen · Mitten bak',
+  plan('add','date','Kortet:Ental/Datum:Månad/Serienr:Mitten','Se datumstämpeln på väggen. Vänd för serienumret.',
     'Ta sista siffran i summan, månadens nummer i stämpeln och siffran i mitten av bombens serienummer.',
     (x,v)=>[x,v.month,v.middle],true)
-  plan('range','plate','Lägre/Vägg/Högre','Lägre av de två · Vägg · Högre av de två',
-    'Sortera kompisens fyra siffror och välj de två som frågan gäller. Sätt väggens siffra mellan dem, med den lägre först.',
+  plan('range','plate','Kortet:Lägre/Skylt:Rumsnr/Kortet:Högre','Sätt numret på skylten BEVISRUM mellan dem.',
+    'Sortera de fyra siffrorna på kortet. Välj de två i frågan och sätt den lägre till vänster och den högre till höger. I mitten ska numret på väggskylten BEVISRUM stå.',
     (x,v)=>[x[0],v.wall,x[1]])
-  plan('low','holes','Streck/Kortet/A','Streck på väggen · Svaret · Kabelkort A',
+  plan('low','holes','Hålplåt:Streck/Kortet:Minst/Lapp:A','Räkna strecken på plåten. Läs A på kabelkortet.',
     'Räkna bara de lodräta strecken på plåten. Ta den mindre av siffrorna på kortet och läs numret vid A på lappen.',
     (x,v)=>[v.lines,x,v.a])
-  plan('unlit','uv','UV vänster/Kortet/UV höger','Vänster UV · Svaret · Höger UV',
+  plan('unlit','uv','UV + kort:Vänster/Kortet:Svar/UV + kort:Höger','Matcha väggens två UV-märken med kortet.',
     'Läs märkena på väggen från vänster med hjälp av kortet. Frågan avgör vilken av kortets andra två siffror som ska stå i mitten.',
     (x,v,c)=>[c[v.uv[0]],x,c[v.uv[1]]])
-  plan('spread','dials','Kortet/Mätare/Mitt bak','Skillnad på kortet · Skillnad på väggen · Mitten bak',
+  plan('spread','dials','Kortet:Skillnad/Mätare:Skillnad/Serienr:Mitten','Ta även skillnaden mellan väggens visare. Vänd för serienumret.',
     'Ta största minus minsta av de tre kvarvarande siffrorna. Ta sedan högre minus lägre på mätarna. Läs sedan mitten av serienumret.',
     (x,v)=>[x,Math.abs(v.left-v.right),v.middle],true)
-  plan('compare','date','Dag 1/Dag 2/Antal','Dagens två siffror på väggen · Svaret',
+  plan('compare','date','Datum:Dag 1/Datum:Dag 2/Kortet:Antal','Läs båda siffrorna under DAG på stämpeln på väggen.',
     'Läs båda siffrorna under DAG på stämpeln, även en inledande nolla. Räkna sedan hur många av de andra märkena som stämmer med frågan.',
     (x,v)=>[Math.floor(v.day/10),v.day%10,x])
-  plan('turn','plate','Sladdar/Kortet/Summa','Antal sladdar · Svaret · Summans sista siffra bak',
+  plan('turn','plate','Bomben:Sladdar/Kortet:+5 steg/Serienr:Summa','Räkna sladdarna. Addera siffrorna bak och ta entalet.',
     'Räkna sladdarna. Ställ mitthjulet på märkets siffra och gå fem steg framåt. Efter 9 kommer 0. Lägg ihop baksidans tre siffror och behåll entalet.',
     (x,v)=>[v.n,x,(v.first+v.middle+v.last)%10],true)
 
-  plan('clock','clock','Min 1/Min 2/Kortet','Minuternas två siffror · Närmast timmen',
+  plan('clock','clock','Klocka:Minut 1/Klocka:Minut 2/Kortet:Närmast','Läs minuternas två siffror på vägguret. Jämför timmen med kortet.',
     'Läs minuterna med två siffror. Använd sedan den senast passerade heltimmen. Vid 3.40 skriver ni 4 och 0 och letar efter kortets siffra närmast 3.',
     (x,v)=>[Math.floor(v.minute/10),v.minute%10,x])
-  plan('tracks','tracks','Spår 1/Spår 2/Spår 3','Sortera kortet · Följ tre spår på väggen',
+  plan('tracks','tracks','Tavlan:Spår 1/Tavlan:Spår 2/Tavlan:Spår 3','Sortera kortet. Följ märkenas spår åt höger på tavlan.',
     'Ordna märkena efter siffrorna på kortet. Följ vart och ett av de tre valda märkenas spår från vänster till höger. Behåll spåret genom korsningarna.',
     x=>x)
-  plan('disc','disc','Pil/Granne/Sladdar','Under pilen · Ett steg på skivan · Antal sladdar',
+  plan('disc','disc','Skivan:Vid pilen/Skivan:Granne/Bomben:Sladdar','Hitta märkets siffra på skivan. Räkna sladdarna.',
     'Läs siffran vid pilen. Hitta sedan märkets siffra på skivan. Gå ett steg i riktningen som står i frågan och läs grannen. Räkna till sist sladdarna.',
     (x,v)=>[v.disc[0],x,v.n])
-  plan('lamps','lamps','Ljus 1/Ljus 2/Ljus 3','Se lamporna tändas · Läs märkena på kortet',
+  plan('lamps','lamps','Kortet:Ljus 1/Kortet:Ljus 2/Kortet:Ljus 3','Matcha lamporna på väggen med kortets märken.',
     'Tre lampor tänds i tur och ordning, sedan kommer en paus. Hitta lampornas märken på kortet. Skriv siffrorna i den ordning frågan anger. Förstora tavlan för en stillbild.',
     x=>x)
 
   const ids=plans.map((_,i)=>i).slice(1)
   const get=id=>plans[ids.includes(id)?id:0]
+  // Formuleringen som skickades ut finns kvar för redan startade rum.
+  // Rubrikerna förklarar var varje hjul hämtar sin siffra, utan att läsa av rummet.
+  function guide(id,question){
+    const plan=get(id), labels=plan.labels.slice(), sources=plan.sources
+    let prompt=question
+    if(plan.type==='range'){
+      const i=plan.prompts.indexOf(question)
+      const ranks=[['Lägst','Näst lägst'],['Näst högst','Högst'],['Näst lägst','Näst högst']][i]
+      if(ranks){
+        labels[0]=ranks[0]
+        labels[2]=ranks[1]
+        prompt=['Vilka två siffror är lägst på kortet?','Vilka två siffror är högst på kortet?',
+          'Sortera kortets siffror. Vilka två hamnar i mitten?'][i]
+      }
+    }else if(plan.type==='uv'){
+      const reverse=question===plan.prompts[1]
+      labels[0]=reverse?'Höger':'Vänster'
+      labels[1]=reverse?'Vänster':'Höger'
+    }else if(plan.type==='lamps'&&question===plan.prompts[1]){
+      labels.reverse()
+    }else if(plan.type==='count'){
+      prompt=question.replace('?',' på kortet?')
+    }else if(plan.type==='rank'){
+      const rank=['Lägst','Näst lägst','Näst högst','Högst'][plan.prompts.indexOf(question)]
+      if(rank)labels[0]=rank
+    }
+    return {prompt,labels,sources}
+  }
   const history=previous=>Array.isArray(previous)?[...new Set(previous.filter(id=>ids.includes(id)))]:[]
   function next(previous,shuffle){
     const seen=history(previous)
@@ -195,6 +224,6 @@ const TickLocks=(()=>{
     const code=pattern.read(task[1](card,v),v,card)
     return code.every(n=>Number.isInteger(n)&&n>=0&&n<=9)?code:-1
   }
-  return {ids,get,next,keep,values,uvMarks,solve}
+  return {ids,get,guide,next,keep,values,uvMarks,solve}
 })()
 if(typeof module!=='undefined')module.exports=TickLocks

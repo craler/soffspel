@@ -220,58 +220,9 @@ const TickBlackout = (() => {
     const hint=places.length===6?'Slå in alla tre sifferpar i samtalets ordning.':
       places.length===1?groups[Math.floor(places[0]/2)]+' märket · '+(places[0]%2?'högra':'vänstra')+' siffran.':
       'Slå in siffrorna på de markerade platserna.'
-    box.innerHTML=`<h2>Kodlåset</h2><p class="live-guide">${hint}</p>
-      <div class="live-digits" aria-live="polite">${groups.map((label,j)=>`<div><small>${label}</small><b></b><b></b></div>`).join('')}</div>
-      <div class="live-keypad">${[1,2,3,4,5,6,7,8,9,'del',0,'ok'].map(d=>
-        btn('digit'+d,d==='del'?'⌫':d==='ok'?'Lås upp':d,d==='ok'?'primary':'',d==='del'?'aria-label="Radera en siffra"':'')).join('')}</div>
-      <p class="live-code-status" role="status"></p>`
-    const keys=box.querySelector('.live-keypad')
-    const status=box.querySelector('.live-code-status')
-    const cells=Array.from(box.querySelectorAll('.live-digits b'))
-    let digits='',attempt=0,done=false,blocked=0
-    function paint(){
-      cells.forEach((cell,j)=>{
-        const i=places.indexOf(j)
-        cell.classList.toggle('private',i!==-1)
-        cell.classList.toggle('next',i===digits.length)
-        cell.textContent=i<0?'·':digits[i]??'–'
-      })
-      button('digitok').disabled=digits.length!==places.length||performance.now()<blocked
-      button('digitdel').disabled=!digits
-    }
-    function key(id){
-      if(done||box.hidden||modal.open) return
-      SoffSound.effect('tap')
-      if(id==='ok'){
-        if(!button('digitok').disabled) send({event:'code',digits,attempt})
-        return
-      }
-      if(id==='del')digits=digits.slice(0,-1)
-      else if(digits.length<places.length) digits+=id
-      paint()
-    }
-    for(const k of ['del','ok',0,1,2,3,4,5,6,7,8,9]) on('digit'+k,()=>key(k))
-    document.addEventListener('keydown',e=>{
-      if(e.metaKey||e.altKey||e.ctrlKey||e.repeat||box.hidden||modal.open)return
-      if(/^\d$/.test(e.key)) key(e.key)
-      else if(e.key==='Backspace'){e.preventDefault();key('del')}
-      else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')key('ok')
-    },{signal})
-    let unlock
-    signal.addEventListener('abort',()=>clearTimeout(unlock),{once:true})
-    return ({tick:t,i})=>{
-      if(t.attempt!==attempt) digits=''
-      attempt=t.attempt
-      done=t.ready.includes(i)
-      keys.hidden=done
-      if(done) digits='✓'.repeat(places.length)
-      blocked=performance.now()+t.retryMs
-      clearTimeout(unlock)
-      if(t.retryMs)unlock=setTimeout(paint,t.retryMs+15)
-      status.textContent=done?'Din del är klar. Hjälp laget hitta de andra märkena.':
-        attempt?'Fel kod. Kontrollera ordningen och försök igen.':''
-      paint()
-    }
+    const display=`<h2>Kodlåset</h2><p class="live-guide">${hint}</p>
+      <div class="live-digits" aria-live="polite">${groups.map(label=>`<div><small>${label}</small><b></b><b></b></div>`).join('')}</div>`
+    return TickControls.keypad(box,send,signal,{event:'code',places,submit:'Lås upp',display})
   }
 
   function panel(box,s,send,signal){

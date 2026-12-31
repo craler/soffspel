@@ -75,22 +75,31 @@ body[data-view^=tick] main .mech-keys button[aria-pressed=true]{
   display:grid;place-items:center;border:1px solid #ffb42c;border-radius:.1em;width:1.45em;aspect-ratio:1;
   background:#0f1318;font-size:clamp(17px,2.7svh,24px);
 }
-.mech-spring button{gap:0;overflow:hidden}
+.mech-spring button{gap:0;overflow:hidden;padding:.45em .2em;position:relative;isolation:isolate}
 .mech-spring b{
-  width:74%;padding:.17em 0;color:#101619;border-radius:.08em;
-  background:linear-gradient(#e0e4e0 10%,#afbaba 84%,#6a747a 85%);box-shadow:0 3px 4px #0008;
+  width:78%;padding:.32em 0;z-index:1;position:relative;color:#151c20;border-radius:.16em;
+  background:linear-gradient(120deg,#869599,#e0e5e2 43%,#8d9ca1);
+  border:1px solid #222e35;box-shadow:inset 0 2px #f4f3e7ad,0 3px #49555c,0 5px 5px #0009;
+  text-shadow:0 1px #fff9
 }
+.mech-spring b::before,.mech-spring b::after{
+  content:"";position:absolute;top:44%;width:4px;height:4px;background:#54606a;border-radius:50%;
+  box-shadow:inset 0 2px 2px #000b,0 1px #f4f6e8aa
+}
+.mech-spring b::before{left:10%}
+.mech-spring b::after{right:10%}
 .mech-spring i{
-  width:40%;height:1.7em;transform-origin:bottom;
-  background:repeating-linear-gradient(-9deg,#644419 0 1px,#eea52a 1px 3px,#ffdb63 3px 4px,transparent 4px 8px),
-    linear-gradient(90deg,transparent 30%,#222c35 31%,#829199 40%,#202328 67%,transparent 68%);
+  width:56%;height:.95em;transform-origin:bottom;border-bottom:3px solid #919997;
+  background:linear-gradient(#03070ac9,transparent 65%),linear-gradient(90deg,transparent 12%,#684118 13%,#ffc661 19%,#ecc05d 21%,#84491d 28%,transparent 29% 71%,#684118 72%,#ffc661 78%,#ecc05d 80%,#84491d 87%,transparent 88%);
+  box-shadow:0 3px 1px #13191d
 }
 @media(prefers-reduced-motion:no-preference){
   .mech-marker,.mech-valve i::before{transition:transform .19s ease-out}
   .mech-teeth button::before{transition:height .14s ease-out}
   .mech-teeth b{transition:bottom .14s ease-out}
-  .mech-spring button:active i{transform:scaleY(.5)}
-  .mech-spring button:active b{transform:translateY(.6em)}
+  .mech-spring i,.mech-spring b{transition:transform .09s ease-out}
+  .mech-spring button:active i{transform:scaleY(.4)}
+  .mech-spring button:active b{transform:translateY(.38em)}
 }
 @media(orientation:landscape) and (max-height:500px){
   .tick-picture[data-readings]{padding:.2em}

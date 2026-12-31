@@ -343,7 +343,7 @@ dialog:has(.tick-drills) h2{font-size:1.5em}
 }
 .tick-drill-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:.22em}
 .tick-drills{grid-auto-rows:1fr}
-.tick-drills button:only-child,.tick-extras .primary{grid-column:1/-1}
+.tick-drills button:only-child,.tick-extras [data-id=drill-broadcast],.tick-extras .primary{grid-column:1/-1}
 .tick-extras{border-top:1px solid #b5a58963;padding-top:.82em}
 dialog:has(.tick-drills) button{
   padding:.62em .18em;min-height:44px;min-width:0;white-space:normal;
@@ -372,7 +372,7 @@ dialog:has(.tick-drills) button:hover{filter:brightness(1.14)}
   dialog .tick-drill-tabs button{font-size:.84em}
   .tick-drills{grid-template-columns:repeat(4,minmax(0,1fr));gap:.36em}
   .tick-extras{grid-template-columns:1fr 1.2fr 1.65fr;padding-top:.38em}
-  .tick-extras .primary{grid-column:auto}
+  .tick-extras .primary,.tick-extras [data-id=drill-broadcast]{grid-column:auto}
   body[data-look] dialog[open]:has(.tick-drills){width:min(96vw,48em);padding:.55em;gap:.34em;font-size:14px}
   dialog:has(.tick-drills) h2{font-size:1.28em}
 }
