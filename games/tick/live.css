@@ -1,5 +1,8 @@
 /* Händelser. Samma färger och metallfinish som övriga instrument. */
-.tick-levels .tick-modes[role=group]{grid-template-columns:1fr 1fr}
+.tick-levels .tick-modes[role=group]{grid-template-columns:1.2fr .88fr 1.18fr}
+.tick-modes small{border:1px solid currentColor;font:.72em/1.1 var(--numbers);text-transform:uppercase;padding:.2em;border-radius:3px}
+body[data-look] .tick-level-info button{min-width:5.4em;font-size:1em}
+.tick-level-info b{font:700 1.12em var(--numbers);color:var(--glow)}
 body[data-look] .tick-modes button[aria-pressed=true]{background:#98d2bb;border-color:#c3ecd9;color:#122821}
 body[data-look] .tick-modes button{min-height:44px}
 .tick-panel:has(.live-game){gap:clamp(8px,1.35svh,16px)}
@@ -63,22 +66,29 @@ body[data-look] main .live-receiver .primary{color:#142622;background:#90d9b8;bo
 .live-map{
   position:relative;width:100%;aspect-ratio:1.6;overflow:hidden;touch-action:none;border-radius:4px;
   border:2px solid #070c11;background:
-    linear-gradient(75deg,#14293044,transparent 70%),
-    repeating-linear-gradient(90deg,#bdddd512 0 1px,transparent 1px 10%),
-    repeating-linear-gradient(0deg,#bdddd512 0 1px,transparent 1px 16.66667%),#0a1a1e;
+    linear-gradient(75deg,#5e2bbb49,transparent 70%),
+    repeating-linear-gradient(90deg,#b59fed17 0 1px,transparent 1px 10%),
+    repeating-linear-gradient(0deg,#b59fed17 0 1px,transparent 1px 16.66667%),#120e23;
   box-shadow:inset 0 0 16px #000c,0 1px #fff3;cursor:crosshair;
   container-type:inline-size;isolation:isolate
 }
-.live-map::before{content:"";position:absolute;inset:50% 0 0;pointer-events:none;background:linear-gradient(#4c626055,#102325 72%);border-top:1px solid #97c6bc66}
+.live-map::before{content:"";position:absolute;inset:50% 0 0;pointer-events:none;background:linear-gradient(#5d468855,#201439 72%);border-top:1px solid #cbaff866}
 .live-map-beam,.live-shadow{position:absolute;inset:0;pointer-events:none}
-.live-map-beam{background:radial-gradient(circle at var(--beam-x) var(--beam-y),#fffdddcc,#f8cc8466 12%,transparent 23%)}
+.live-map-beam{background:radial-gradient(circle at var(--beam-x) var(--beam-y),#e8cbff99,#aa67ff5c 12%,transparent 23%)}
+.live-game:has(.live-lamp:not([hidden])){
+  background:radial-gradient(ellipse at 42% 42%,#39215b66,transparent 71%),linear-gradient(150deg,#282434,#11101a);
+  border-color:#76628f
+}
+.live-lamp h2{color:#eadcff;text-shadow:0 0 .8em #a661ffb0}
+.live-lamp .live-map-status{color:#d5b9ff}
+.uv-ray{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 body[data-look] main .live-map button:not(.primary){
   position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);width:22%;height:32%;
   min-width:44px;min-height:44px;border:0;background:none;box-shadow:none;padding:0;touch-action:none
 }
-.live-map button i{border:2px solid #c5e1dd96;width:1.7em;height:1.7em;border-radius:50%;box-shadow:0 0 0 5px #abcfc51a;display:grid;place-items:center}
+.live-map button i{border:2px solid #d6c6ffad;width:1.7em;height:1.7em;border-radius:50%;box-shadow:0 0 0 5px #abcfc51a;display:grid;place-items:center}
 .live-map button.scanned i::before{content:"✓";font-size:1em;font-weight:800;color:#a6e5c4}
-.live-map button[aria-pressed=true] i{border-color:#ffe8b5;box-shadow:0 0 1em #ffe6aa69}
+.live-map button[aria-pressed=true] i{border-color:#fff;box-shadow:0 0 .45em #cf9aff,0 0 1.2em #893fff}
 .live-map button.scanned[aria-pressed=true] i::before{color:#23190e}
 .live-map:has(.live-torch) button[aria-pressed=true] i,.live-map:has(.flood) button i{visibility:hidden}
 .live-map-status{display:flex;justify-content:space-between;font:700 .81em var(--numbers);color:var(--mint)}
@@ -218,7 +228,7 @@ main[data-lighting=reserve] .tick-bench .live-beacon{opacity:1;animation-duratio
 main[data-lighting=reserve] :is(.live-bulb,.live-glow,.live-blinds,.live-dust),
 main[data-event=blackout] :is(.live-bulb,.live-glow,.live-blinds,.live-dust){animation:live-fail .69s both}
 main[data-event=puzzle][data-lighting=normal] .live-room{animation:live-choke .6s both}
-main[data-event=blackout] .tick-bench>img{filter:brightness(.75) saturate(.55)}
+main[data-event=blackout] .tick-bench>img{filter:brightness(.68) saturate(.46) hue-rotate(213deg)}
 main[data-event=blackout] :is(.tick-left,.tick-log,.tick-bottom,.tick-bench button,.tick-tools){visibility:hidden}
 main[data-event=signal] .tick-stage :is(.tick-steps,.tick-bottom,.tick-bench button){visibility:hidden}
 main[data-lighting=reserve] .tick-stage .tick-bottom{visibility:hidden}
@@ -252,12 +262,16 @@ main[data-event=blackout] .live-vote{top:43%}
 /* Den verkliga TV-bilden lyser igenom käglan. Sifferparen ligger på
    plåten, hyllan, väggen, pappret, i klockans lucka och på bordsytan. */
 .live-torch{position:absolute;inset:0;overflow:hidden;isolation:isolate;container-type:size;pointer-events:none}
+.live-shadow::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 19% 34% at var(--uv-x,var(--beam-x)) var(--uv-y,var(--beam-y)),#5127a832 0%,#2d15664a 50%,#120d4073 64%,#080625b0 89%,#050416d1 114%,#04030bdf 170%)
+}
 .live-shadow{
-  background:radial-gradient(ellipse 19% 34% at var(--beam-x) var(--beam-y),#edfcff24 0%,#d1e8ed12 42%,#9ebed30f 53%,#121d284a 64%,#060d188f 89%,#040912cd 114%,#04060add 170%);
   animation:live-dim .48s both
 }
 @keyframes live-dim{0%{opacity:0}100%{opacity:1}}
-.live-torch.flood .live-shadow{background:#10223666}
+.live-torch.flood .live-shadow::before{background:radial-gradient(ellipse at 50% 53%,#4a1d9e3d,#26175e90)}
+.live-map .live-shadow::before{display:none}
 .live-glyph{
   position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);min-width:12cqw;
   display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:.08em .35em;
@@ -269,7 +283,7 @@ main[data-event=blackout] .live-vote{top:43%}
 .live-glyph strong{font:850 2.8em/1 var(--numbers);letter-spacing:.04em}
 .live-glyph small{grid-column:span 2;text-align:center;font-size:.92em;text-transform:uppercase;letter-spacing:.12em}
 .live-glyph:nth-child(5),.live-glyph:nth-child(7){transform:translate(-50%,-50%) perspective(25em) rotateX(29deg) rotateZ(-4deg)}
-.live-search .live-glyph:nth-child(5){color:#202722;filter:none}
+
 .live-glyph:nth-child(6){background:#081212e6;border:1px solid #a2dacb96;border-radius:.13em;padding:.35em .6em;filter:drop-shadow(0 3px 4px #0008)}
 .live-map .live-glyph{font-size:3.2cqw;filter:drop-shadow(0 3px 2px #000)}
 .live-map .live-glyph strong{font-size:2em}
@@ -277,7 +291,7 @@ main[data-event=blackout] .live-vote{top:43%}
 .live-map .live-glyph small{letter-spacing:0;font-size:1.1em;text-transform:none}
 .live-map .live-glyph:nth-child(6){padding:.23em}
 .live-map .live-glyph:nth-child(5),.live-map .live-glyph:nth-child(7){transform:translate(-50%,-50%)}
-.live-map .live-shadow{background:radial-gradient(ellipse 25% 35% at var(--beam-x) var(--beam-y),#f6edd65c,transparent)}
+.live-map .live-shadow{background:radial-gradient(ellipse 25% 35% at var(--beam-x) var(--beam-y),#c6afff5c,transparent)}
 .live-map .live-shadow,.live-map .live-glyph{transition:none}
 .tick-practice .live-search{overflow:hidden}
 main[data-event=blackout] .tick-player{z-index:auto}
@@ -285,7 +299,7 @@ main[data-event=blackout] .tick-player{z-index:auto}
   .tick-practice .live-search .live-glyph{
     left:var(--desk-x);top:var(--desk-y);font-size:min(1.48cqw,2.4cqh)
   }
-  .tick-practice .live-search .live-shadow{
+  .tick-practice .live-search .live-shadow::before{
     --beam-x:var(--desk-x);--beam-y:var(--desk-y);
     mask:radial-gradient(ellipse 14% 21% at 41% 55%,#0007 32%,#000b 73%,#000 121%)
   }
@@ -294,12 +308,12 @@ main[data-event=blackout] .tick-player{z-index:auto}
   [data-lens=panel] .tick-practice .live-search{display:none}
   .tick-stage .live-search,.tick-practice .live-search{position:absolute;inset:0 auto auto 50%;transform:translateX(-50%);width:100vw;height:var(--desk-h)}
   main[data-event=blackout] .tick-coach,main[data-event=blackout] .tick-stage{--desk-w:100%!important}
-  [data-lens=room] .tick-practice{position:relative;--desk-h:min(72svh,97vw)}
+  [data-lens=room] .tick-practice{position:relative}
   .tick-stage .live-prompt{position:static;font-size:16px;display:grid;gap:.45em;padding:0 4vw}
   .live-search-title,.live-search-count,.live-vote,.live-alarm,.live-order{position:static;transform:none;white-space:normal;flex-wrap:wrap;width:100%}
   .live-search-title>span,.live-search-count>span{padding:0;border:0}
   main[data-event=blackout] .tick-stage :is(.tick-log,.tick-bottom),main[data-event=signal] .tick-stage .tick-bottom{display:none}
-  .live-search .live-glyph{font-size:2.6cqw}
+  .live-search .live-glyph{font-size:clamp(10px,min(2.6cqw,4cqh),17px)}
   .live-search .live-glyph small{letter-spacing:0;font-size:1.18em}
 }
 @media(max-width:380px),(max-height:710px){
@@ -327,24 +341,30 @@ main[data-event=blackout] .tick-player{z-index:auto}
 
 /* Förstoring av fackets stansade text finns i underkanten på TV:n. */
 .live-search .live-glyph:nth-child(6){opacity:0}
-.tick-stage .live-shadow{mask:radial-gradient(ellipse 20% 27% at 50% 54%,#0007 32%,#000b 73%,#000 121%)}
+.tick-stage .live-shadow::before{mask:radial-gradient(ellipse 20% 27% at 50% 54%,#0007 32%,#000b 73%,#000 121%)}
 .live-search .live-glyph svg path[fill]:not([fill=none]){fill:currentColor}
 .live-search .live-glyph svg path[stroke]{stroke:currentColor;opacity:.62}
 .live-search .live-glyph svg path:not(:first-child){opacity:.42}
-.live-search .live-glyph{filter:drop-shadow(0 0 .24em #7dffe880) drop-shadow(0 2px 2px #061011)}
+.live-search .live-glyph{
+  color:#e4fffe;
+  text-shadow:0 0 .18em #6ee2ff,0 0 .44em #ab73ff;
+  filter:drop-shadow(0 0 .22em #59d3ff8c) drop-shadow(0 2px 2px #1a0749)
+}
+.live-search .live-glyph svg{filter:drop-shadow(0 0 .12em #68dcff)}
+.live-search .live-glyph small{color:#f5efff;text-shadow:0 0 .3em #c689ff}
+.live-search-title>b,.live-search-count>b{color:#d7adff;text-shadow:0 0 .4em #8056f5c9}
+.live-search-count{background:#0e0920dc}
 .live-search .live-glyph:nth-child(4){transform:translate(-50%,-50%) rotateZ(2deg)}
 .live-search .live-glyph:nth-child(3){transform:translate(-50%,-50%) rotateZ(-2.2deg)}
-.live-search .live-glyph:nth-child(5){color:#30271d}
-.live-plan{position:absolute;inset:0;pointer-events:none;color:#a6c3bd55;width:100%;height:100%}
+.live-search .live-glyph:nth-child(5){
+  color:#eff6ff;filter:drop-shadow(0 0 .3em #906eff) drop-shadow(0 1px 2px #0f0527);
+  text-shadow:0 0 .1em #cb8aff,0 0 .13em #280f85
+}
+.live-plan{position:absolute;inset:0;pointer-events:none;color:#d1b3ff7d;width:100%;height:100%}
 .live-map:has(.live-torch) .live-plan{opacity:.64}
 .live-map button i{background:#091517bc}
-.live-map button[aria-pressed=true] i{background:#f8dfaf55}
+.live-map button[aria-pressed=true] i{background:#f1ddffb0}
 .live-map button.scanned[aria-pressed=true] i::before{color:#111b17}
-@property --beam-x{syntax:'<percentage>';initial-value:50%;inherits:true}
-@property --beam-y{syntax:'<percentage>';initial-value:50%;inherits:true}
-@media(prefers-reduced-motion:no-preference){
-  .live-search .live-shadow{transition:--beam-x .16s ease-out,--beam-y .16s ease-out}
-}
 .live-search-count strong{font:800 1.18em var(--numbers);color:#ffc49c}
 .live-search-count{bottom:2.2%}
 .live-search-title{top:10.4%}
@@ -426,7 +446,7 @@ body[data-look] main .live-tabs button:not(.primary){min-height:44px;touch-actio
   .live-game :is(.live-reader,.live-holder)>:not(.live-level,.live-dial){grid-column:2}
   .live-game .live-nudge{gap:3px}
   body[data-look] main .live-nudge button{padding:0;min-width:0}
-  .live-game .live-map{max-width:84svh;justify-self:center}
+  .live-game .live-map{max-width:79svh;justify-self:center}
   .live-game .live-receiver:has(.live-transcript:not([hidden])) .live-wave{display:none}
   .live-game .live-receiver{padding:.72em}
   .live-game label.live-wire{height:clamp(70px,23svh,100px)}
@@ -439,7 +459,7 @@ body[data-look] main .live-tabs button:not(.primary){min-height:44px;touch-actio
   .live-game .live-map{max-width:78svh}
   .live-game .live-message{min-height:0}
   .tick-practice .live-keypad{grid-template-columns:repeat(4,1fr)}
-  .tick-practice .live-game .live-map{max-width:73svh}
+  .tick-practice .live-game .live-map{max-width:68svh}
   .tick-practice .live-game:has(.live-lamp:not([hidden])){padding:7px 10px}
   .tick-practice .live-game .live-code .live-guide{max-width:none}
 }
@@ -503,4 +523,113 @@ body[data-view=tick-phone] main[data-event=puzzle] .tick-panel{gap:clamp(7px,1.1
   body[data-view=tick-demo] main[data-event=puzzle][data-lens=panel]{padding-bottom:calc(5px + env(safe-area-inset-bottom))}
   body[data-view=tick-demo] main[data-event=puzzle] .tick-player .tick-panel{gap:5px}
   body[data-view=tick-demo] main[data-event=puzzle] .tick-panel :is(.tick-clue,.tick-own){padding-block:5px;gap:4px}
+}
+
+/* Provläget Par i tur har bara en roll per telefon. */
+.duo-turns .tick-cap{font-size:.92em;letter-spacing:.1em}
+.duo-turns .tick-team{display:grid;grid-template-columns:1fr;gap:1em;text-align:left;margin:.8em 0}
+.duo-turns .tick-team li{min-width:0;gap:.7em}
+.duo-turns .tick-team li div{display:grid;gap:.18em;min-width:0}
+.duo-turns .tick-team li small{font:700 .8em/1.2 var(--numbers);color:var(--accent);margin:0;text-transform:uppercase;letter-spacing:.075em}
+.duo-turns .tick-team li+li small{color:var(--mint)}
+.duo-turns .tick-team b{font-size:1.18em;white-space:normal;overflow-wrap:anywhere;line-height:1.14}
+.duo-turns .tick-team .avatar{flex:none;width:2.55em}
+.duo-tip,.duo-turns p{font-size:.95em;color:#e3ddcf;line-height:1.4;text-wrap:pretty;overflow-wrap:anywhere}
+.duo-turns p{border-top:1px solid #fff3;padding-top:.85em;margin-top:.85em}
+.tick-panel .duo-turns{
+  background:linear-gradient(125deg,#23292c,#13171b);border:1px solid #898a825c;
+  box-shadow:inset 0 2px var(--glow);border-radius:4px;padding:1.4em
+}
+.tick-panel .duo-turns .tick-team{margin:1.5em 0}
+.tick-panel[data-turn=show] .tick-clue .tick-who{font-size:1em}
+.tick-panel:is([data-turn=ask],[data-turn=show]) .tick-who strong{font-size:1.4em}
+.tick-panel[data-turn=ask] .tick-question{font-size:1.3em}
+@media(orientation:landscape) and (max-height:500px){
+  .tick-panel:is([data-turn=show],[data-turn=watch])>.tick-clue,
+  .tick-panel[data-turn=watch]>.duo-turns{grid-column:2;grid-row:1/3}
+  .tick-panel .duo-turns{padding:.75em}
+  .tick-panel .duo-turns .tick-team{margin:.65em 0;gap:.58em}
+  .tick-panel[data-turn=ask] .tick-question{font-size:1.05em}
+}
+
+@media(orientation:portrait),(min-height:501px){
+  body[data-view=tick-phone] .tick-panel[data-turn=show] .tick-clue{
+    flex-direction:column;align-items:stretch;gap:1em;padding:1.15em .85em
+  }
+  body[data-view=tick-phone] .tick-panel[data-turn=show] .tick-who{
+    justify-content:center;flex-direction:row;align-items:center
+  }
+  .tick-panel[data-turn=show] .tick-clue:not(.wide) .tick-picture{align-self:center}
+}
+.tick-panel[data-turn=show] .tick-clue .tick-who .avatar{width:2em;flex-shrink:0}
+
+/* Den gemensamma skärmen kan vara en mobil som speglas på en TV.
+   Scenens kant följer då skärmen, även om huvudinnehållet har sidmarginal. */
+@media(max-width:800px),(orientation:landscape) and (max-height:500px){
+  body[data-view=tick-tv] main{width:100%;padding-block:0 env(safe-area-inset-bottom);align-self:start}
+  body[data-view=tick-tv] main .tick-stage{gap:.52em;font-size:15px;--desk-h:min(54svh,92vw)}
+  body[data-view=tick-tv] main .tick-stage .tick-left{display:none}
+  body[data-view=tick-tv] main .tick-stage .tick-log-title{display:none}
+  body[data-view=tick-tv] main .tick-stage .tick-right:has(.tick-team){padding:.55em .63em}
+  body[data-view=tick-tv] main .tick-stage .tick-team{margin-top:.5em;gap:.24em .65em;grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-view=tick-tv] main .tick-stage .tick-team li{font-size:15px;gap:.4em}
+  body[data-view=tick-tv] main .tick-stage .tick-team .avatar{width:1.75em}
+  body[data-view=tick-tv] .tick-stage .tick-bottom{margin:0;gap:.16em;line-height:1.17}
+  body[data-view=tick-tv] .tick-stage .tick-bottom span{font-size:.92em}
+  .tick-stage .duo-turns p{margin-top:.52em;padding-top:.45em}
+  .tick-stage .duo-turns .tick-team b{font-size:1.03em}
+  body[data-view=tick-tv] main .live-prompt:empty{display:none}
+  body[data-view=tick-tv] main .live-prompt{width:100%}
+  body[data-view=tick-tv] main[data-event=blackout] .tick-stage .tick-log{display:none}
+}
+@media(max-width:800px) and (orientation:portrait){
+  body[data-view=tick-tv] main .tick-stage:has(.tick-team li:nth-child(5)){--desk-h:min(47svh,88vw)}
+  body[data-view=tick-tv] main[data-event=blackout] .tick-stage{--desk-h:min(60svh,99vw)}
+  body[data-view=tick-tv] .tick-stage .tick-log{width:100%;padding-inline:max(3vw,env(safe-area-inset-left))}
+  .tick-stage .live-search-count{gap:.4em}
+  .tick-stage .live-search-count span{order:3;flex:0 0 100%}
+}
+@media(orientation:landscape) and (max-height:500px){
+  body[data-view=tick-tv] header{min-height:0;padding:calc(3px + env(safe-area-inset-top)) 3vw 3px}
+  body[data-view=tick-tv] main .tick-stage{
+    --desk-h:calc(100svh - 106px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    --desk-w:100%;display:grid;grid-template-columns:70% 30%;grid-template-rows:var(--desk-h) auto;
+    align-items:center;justify-items:center;gap:4px 0
+  }
+  body[data-view=tick-tv] main .tick-stage .tick-object{
+    grid-column:1;grid-row:1;width:58%;height:100%;margin-left:40%;padding:0;
+    justify-content:center;align-items:center
+  }
+  body[data-view=tick-tv] main .tick-stage .tick-bomb{width:min(100%,calc(var(--desk-h) - 48px))}
+  body[data-view=tick-tv] main .tick-stage .tick-log{grid-column:2;grid-row:1;width:100%;padding:0 2vw 0 .4vw;align-self:center}
+  body[data-view=tick-tv] main .tick-stage .tick-right:has(.tick-team){padding:.5em .48em}
+  body[data-view=tick-tv] main .tick-stage .tick-team{grid-template-columns:minmax(0,1fr);gap:.22em;text-align:left}
+  body[data-view=tick-tv] main .tick-stage .tick-team li{font-size:clamp(13px,3.8svh,16px)}
+  body[data-view=tick-tv] main .tick-stage .tick-team .avatar{width:min(5.1svh,1.58em)}
+  .tick-stage .tick-cap{font-size:12px}
+  .tick-stage .tick-tools{gap:4px}
+  .tick-stage .tick-tools .tick-rear{font-size:13px}
+  body[data-view=tick-tv] main .tick-stage .tick-bottom{grid-column:1/-1;grid-row:2;align-self:center;gap:.2em .85em;min-height:44px;padding:0 2.5vw}
+  body[data-view=tick-tv] .tick-stage .tick-bottom b{font-size:15px}
+  body[data-view=tick-tv] main .tick-stage .tick-bottom:empty{display:none}
+  body[data-view=tick-tv] main .tick-stage .live-prompt{grid-column:1/-1;grid-row:2;font-size:14px;gap:.15em;padding:0 2vw}
+  .tick-stage .live-prompt .live-search-title,.tick-stage .live-search-count{gap:.5em}
+  .tick-stage .live-search-count{padding:0}
+  .tick-stage .live-order{display:flex;flex-direction:row;align-items:center;justify-content:center;max-height:none;gap:.25em .85em;padding:.4em}
+  .tick-stage .live-order b{font-size:.96em}
+  .tick-stage .live-alarm{padding:.3em;gap:.7em}
+  body[data-view=tick-tv] main[data-event=blackout] .tick-stage .tick-object{width:100%;grid-column:1/-1;margin:0;padding:0}
+  body[data-view=tick-tv] main[data-event=blackout] .tick-stage .tick-bomb{width:min(44vw,var(--desk-h))}
+  .tick-stage .duo-turns .tick-team b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tick-stage .tick-right .tick-result{display:grid;gap:6px;margin:0 0 .65em}
+  .tick-stage .tick-result h2{font-size:clamp(18px,3vw,26px)}
+  body[data-view=tick-tv] main .tick-stage .tick-right button{font-size:14px;padding:.5em .55em}
+  body[data-view=tick-tv] main[data-status=won] .tick-stage{--desk-h:calc(100svh - 58px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+
+@media(max-width:364px){
+  body[data-view=tick-tv] header:has(#roomcode:not(:empty)) .brand{display:none}
+  body[data-view=tick-tv] #roomcode{flex:none}
+  body[data-view=tick-tv] #exit{white-space:nowrap;margin:0;padding-inline:.46em}
+  body[data-view=tick-tv] nav{gap:0}
 }

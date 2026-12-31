@@ -1,0 +1,281 @@
+/* Ett gemensamt rum, med omslaget kvar tills värden startar. */
+body[data-view=lobby] main{width:min(calc(100% - var(--edge)*1.6),1810px)}
+.lobby{
+  max-width:177svh;grid-template-columns:27fr 25fr 43fr;gap:2.5%;
+  font-size:clamp(16px,1.35vw,27px)
+}
+.game-poster{display:grid;justify-items:center;min-width:0;align-items:center}
+.game-poster :is(.paper-art,.klur-cover){width:100%;height:auto;margin:5% auto 0}
+.game-poster h1{width:100%;font-size:clamp(32px,3.8vw,72px);line-height:1}
+.game-poster h1 .wordmark{display:block;width:100%}
+.game-poster h1 .tick-logo{width:68%}
+.tick-poster .tick-bomb{width:117%;margin:-5% -8.5% -11%}
+.tick-poster p{font-size:1.04em;font-weight:650;color:var(--glow);text-shadow:0 2px 6px #000}
+body[data-look]{--numbers:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace}
+.lobby .invite{padding:1.3em .6em 1em;min-width:0}
+.lobby .invite h2{font-size:clamp(19px,1.76vw,38px)}
+.lobby .invite p{font-size:.92em;margin-top:.85em}
+.lobby #qr svg{width:min(100%,36svh);height:auto;margin:.7em auto .4em;background:white}
+.lobby .digits{font-size:1em;padding:.35em .8em;white-space:nowrap}
+.lobby .address{font-size:clamp(12px,1.17vw,24px);margin:.14em auto 0;letter-spacing:-.02em}
+.lobby .roster{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.4svh,32px)}
+.lobby .roster .split{margin:0 0 .1em}
+.lobby .roster h2{font-size:clamp(28px,3.05vw,58px)}
+.lobby .roster .people{gap:clamp(7px,1.3svh,17px)}
+.lobby .roster .people .person{min-height:clamp(54px,8.5svh,105px);padding:.2em .45em}
+.lobby .roster .people .person .avatar{width:clamp(36px,6svh,78px)}
+.lobby .roster .person .quiet{padding:.35em .25em;margin-right:-.35em}
+.lobby .roster .person>div{min-width:0}
+.lobby .roster .empty{color:var(--muted);justify-content:flex-start;border-width:1.5px}
+.lobby .roster .empty .icon{margin-inline:.38em}
+.lobby .roster .start,body[data-look] .lobby .roster .start{margin:0;gap:1em}
+.lobby .start p{font-size:.94em;line-height:1.3;text-wrap:pretty}
+.lobby .start button{font-size:1.12em;padding:.78em 1em}
+body[data-look] .lobby .roster .empty{color:#c3bdb2}
+body[data-look] .lobby .roster .tick-levels{margin:0}
+body[data-look] .lobby .tick-levels button{font-size:.9em}
+body[data-look] .lobby .tick-level-info{flex-wrap:nowrap}
+body[data-look] .lobby .tick-modes button{gap:.4em}
+body[data-look] .lobby .tick-modes small{font-size:.7em;font-weight:800}
+body[data-look] .lobby .tick-level-info b{font-size:1.25em}
+.relay-settings{display:grid;gap:.56em}
+.relay-settings [role=group]{display:grid;gap:.4em;grid-template-columns:repeat(3,minmax(0,1fr))}
+.relay-settings [role=group]+[role=group]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.relay-settings button{
+  font-size:.94em;min-height:44px;background:var(--paper);border:2px solid;
+  box-shadow:2px 2px var(--ink);border-radius:1px;padding:.56em .15em
+}
+.relay-settings [aria-pressed=true]{color:white;border-color:var(--teal);background:var(--teal)}
+.relay-settings p{font-size:.9em;color:var(--muted);text-align:left}
+
+/* En lättare omslagsbild och samma inställningar på spelarens egen skärm. */
+.in-room{display:grid;justify-items:center;gap:clamp(12px,2.5svh,30px);margin:auto;width:min(100%,32rem)}
+.in-room .game-poster{width:min(94%,360px);display:flex;gap:5%}
+.in-room .game-poster :is(.paper-art,.klur-cover){flex:none;width:38%;margin:0}
+.in-room .game-poster h1{min-width:0;font-size:clamp(22px,7vw,32px)}
+.in-room .tick-poster{width:min(64%,31svh);justify-content:center}
+.in-room .tick-logo svg{margin:auto}
+.room-welcome{width:100%;display:grid;justify-items:center;gap:.38em}
+.room-welcome h2{font-size:clamp(26px,4.7svh,41px);max-width:100%}
+.room-welcome>.avatar{width:clamp(58px,11svh,94px)}
+.room-welcome strong{font-size:.95em;color:var(--teal)}
+.in-room .people{width:100%;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.in-room .person{font-size:.92em;border-width:1.5px;min-height:48px;gap:.48em;padding:.38em}
+.in-room .avatar:not(.room-welcome>.avatar){width:2em}
+.in-room .person div{min-width:0}
+.in-room .person b{text-align:left}
+body[data-look] .room-welcome strong{color:var(--glow)}
+body[data-look] .in-room .person{background:#161c20db;border:1px solid #fff3;border-radius:4px}
+body[data-look] .in-room .person.away{color:#ffb182}
+body[data-look] .room-welcome h2{font-weight:750}
+@media(min-width:901px) and (max-width:1120px), (min-width:901px) and (max-height:660px){
+  body[data-view=lobby] main{width:95%;padding-block:1.5vh}
+  body[data-view=lobby] header{min-height:0;padding-block:6px;padding-inline:2.5%}
+  body[data-view=lobby] #help span{display:none}
+  .lobby{grid-template-columns:25fr 25fr 46fr;gap:2%;font-size:15px}
+  .lobby .roster{gap:1.25svh}
+  .lobby .roster .people{gap:6px}
+  .lobby .roster .people .person{min-height:46px;padding:0 .4em}
+  .lobby .roster .start button{padding:.65em .8em}
+  .lobby .tick-levels{gap:.42em}
+  .lobby .invite h2{font-size:1.24em}
+  .lobby .digits{font-size:.9em}
+  .lobby .start p{font-size:14px}
+}
+@media(max-width:900px){
+  body[data-view=lobby] main{padding-block:.75rem 1.5rem}
+  .lobby{display:grid;grid-template-columns:37fr 60fr;gap:12px 3%;max-width:none;align-items:center;font-size:16px}
+  .lobby .invite,.lobby .game-poster{width:100%;max-width:320px;justify-self:center}
+  .lobby .game-poster{display:flex;justify-content:center;gap:5%;align-self:end}
+  .lobby .game-poster :is(.paper-art,.klur-cover){width:39%;margin:0}
+  .lobby .game-poster h1{width:56%}
+  .lobby .game-poster.klur-poster h1{font-size:clamp(17px,2.1vw,25px)}
+  .lobby .tick-poster p{display:none}
+  .lobby .tick-poster .tick-bomb{width:48%;margin:-5% 0}
+  .lobby .tick-poster h1 .tick-logo{width:92%}
+  .lobby .invite{padding:.95em .4em .75em;align-self:start}
+  .lobby .invite h2{font-size:clamp(17px,2.6vw,23px)}
+  .lobby .roster{grid-column:2;grid-row:1/3;gap:15px;max-width:none;width:100%}
+  .lobby .roster h2{font-size:25px}
+  .lobby .roster .people{grid-template-columns:1fr 1fr}
+  .lobby .roster .people .person{min-height:48px;padding:.13em .35em;font-size:15px}
+  .lobby .roster .people .person .avatar{width:34px}
+  .lobby .roster .people .empty:nth-child(n+3){display:none}
+  .lobby .roster .start{gap:.65em}
+  .lobby .start p{font-size:14px}
+  .lobby .roster .start button{font-size:1em;padding:.7em}
+  .lobby .tick-levels [aria-label="Välj svårighetsgrad"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lobby .tick-level-info{font-size:14px}
+  .lobby .relay-settings button{font-size:.92em}
+}
+@media(max-width:700px){
+  body:is([data-view=home],[data-view=klur-home],[data-view=tick-home],[data-view=lobby]) header:has(#games:not([hidden])){
+    display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand nav" "games games" "status status";padding-inline:3vw
+  }
+  header #games{width:100%;gap:3px}
+  header #games button{font-size:clamp(13px,3.8vw,16px);min-width:0;padding:.3em .48em;gap:.27em;min-height:40px}
+  body[data-view=lobby] #help span{display:none}
+  body[data-view=lobby] #exit{margin-left:0}
+  body[data-view=lobby] nav{gap:0}
+  body[data-view=lobby] nav .quiet{padding-inline:.38em}
+  .lobby .roster .people{gap:7px}
+  .lobby .roster .people .person{gap:.3em;padding-right:2px}
+  .lobby .roster .people .person .avatar{width:31px}
+  .lobby .roster .people .person .quiet{min-width:38px;margin-right:0}
+  .lobby .roster .people .person b{font-size:.95em}
+}
+@media(max-width:559px){
+  .lobby{grid-template-columns:43fr 54fr;align-items:center;gap:16px 3%}
+  .lobby .roster{grid-column:1/3;grid-row:auto;gap:.75em}
+  .lobby .game-poster{display:grid;align-self:center;gap:0}
+  .lobby .game-poster :is(.paper-art,.klur-cover){width:100%;margin:7% auto 0}
+  .lobby .game-poster h1{width:100%}
+  .lobby .game-poster.klur-poster h1{font-size:clamp(17px,5.5vw,27px)}
+  .lobby .tick-poster .tick-bomb{width:114%;margin:-4% -7% -14%}
+  .lobby .tick-poster p{display:block;font-size:.86em}
+  .lobby .tick-poster h1 .tick-logo{width:80%}
+  .lobby .invite{width:100%;padding:.83em .37em .53em;font-size:clamp(12px,3.4vw,16px)}
+  .lobby .invite h2{font-size:1.04em}
+  .lobby #qr svg{width:min(100%,24svh);margin:.42em auto .17em}
+  .lobby .digits{font-size:.9em;padding:.35em .5em}
+  .lobby .invite p{margin-top:.55em}
+  .lobby .address{font-size:.9em;overflow-wrap:anywhere;line-height:1.2}
+  .lobby .roster .split{margin-top:.2em}
+  .lobby .roster .start{flex-direction:column;justify-content:center;gap:9px}
+  .lobby .roster .start p{text-align:center}
+  .lobby .roster .start button{width:100%;font-size:1.08em}
+  .lobby .roster .people .empty{font-size:13px}
+  body[data-look] .lobby .tick-modes button{flex-wrap:wrap;font-size:.86em;padding:.36em}
+  .lobby .relay-settings button{font-size:.86em}
+}
+@media(max-width:388px){
+  body header #games button .icon{display:none}
+  body header #games button{padding-inline:.54em}
+  .lobby .roster .people .person .avatar{width:26px}
+  .lobby .roster .people .person{padding-left:.24em}
+  .lobby .relay-settings button{font-size:.8em}
+}
+@media(orientation:landscape) and (max-height:500px){
+  body[data-view=joined] main{padding:0 0 1em}
+  .in-room{grid-template-columns:40fr 57fr;max-width:750px;width:100%;gap:10px 3%}
+  .in-room .people{grid-column:2;grid-row:1/3}
+  .in-room .game-poster h1{font-size:clamp(16px,2.9vw,22px)}
+  .room-welcome{font-size:14px}
+  .room-welcome>.avatar{width:42px}
+  .room-welcome h2{font-size:23px}
+  .in-room .person{font-size:.86em;min-height:42px}
+}
+
+.join-mark{min-height:44px;width:min(78%,14rem);display:flex;align-items:center;justify-content:center;gap:.45em;font-size:1.55em;font-weight:850;letter-spacing:-.04em}
+.join-mark .tick-logo{width:5.25em}
+body[data-look][data-view=join] .sheet{background:linear-gradient(125deg,#22272af2,#0e1215ee);border:1px solid #ffffff47;box-shadow:0 12px 32px #0006}
+body[data-look][data-view=join] .sheet::before,body[data-klur][data-view=join] .sheet::before{display:none}
+body[data-look][data-view=join] .sheet h2{transform:none;font-family:inherit}
+body[data-look][data-view=join] .sheet .eyebrow{color:var(--glow)}
+body[data-look][data-view=join] .sheet input{color:var(--ink);background:#fffaf0;border-color:transparent}
+body[data-look][data-view=join] .sheet .primary{background:var(--accent);color:var(--ink)}
+body[data-klur][data-view=join] .sheet{border:0;border-radius:var(--card-radius);box-shadow:0 22px 50px #10063557}
+body[data-klur][data-view=join] .sheet .eyebrow,body[data-klur] .join-mark{color:var(--teal)}
+body[data-klur][data-view=join] .sheet h2{font-family:inherit;transform:none}
+body[data-klur][data-view=join] .sheet .primary{border-radius:1.65em;border:0}
+@media(orientation:landscape) and (max-height:430px){
+  body[data-view=join] .sheet{display:grid;grid-template-columns:42% 55%;align-items:center;gap:6px 3%;padding:.75em 1em;font-size:16px}
+  body[data-view=join] .sheet>*{grid-column:1}
+  body[data-view=join] .join-mark{width:100%;margin:auto;font-size:21px}
+  body[data-view=join] .sheet form{grid-area:2/2/4}
+  body[data-view=join] .sheet h2{font-size:24px}
+  body[data-view=join] .sheet>p{grid-area:1/2;font-size:14px;line-height:1.26}
+  body[data-view=join] .sheet:not(:has(p))>form{grid-row:1/4;align-self:center}
+}
+
+/* När telefonen är värd ska koden och Start rymmas även före första
+   inställningen. Samma reglage ligger alltid utfällda på TV:n. */
+#gameSettings{display:contents}
+.lobby .roster .quick-choice{display:none}
+@media(max-width:559px),(orientation:landscape) and (max-height:500px){
+  body[data-view=lobby] main{padding-block:.45rem calc(.75rem + env(safe-area-inset-bottom))}
+  .lobby{row-gap:10px}
+  .lobby .roster .quick-choice{
+    display:grid;grid-template-columns:1fr auto;column-gap:5px;text-align:left;width:100%;line-height:1.15;
+    padding:.4em .72em;min-height:48px;font-size:15px;align-items:center
+  }
+  .lobby .roster .quick-choice b{font-size:.98em}
+  .lobby .quick-choice span{grid-row:2;font-weight:600;font-size:.9em}
+  .lobby .quick-choice::after{
+    content:"";width:.55em;height:.55em;grid-row:1/3;grid-column:2;align-self:center;
+    border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 .2em .26em
+  }
+  .lobby .quick-choice[aria-expanded=true]::after{transform:rotate(225deg);margin:0 .2em -.26em}
+  .lobby .quick-choice[aria-expanded=false]+#gameSettings,.lobby .start-details{display:none}
+  .lobby .roster .people .person{min-height:44px;padding-block:.05em}
+  .lobby .roster .people .person button{padding-block:0;min-height:40px}
+  .lobby .roster h2{font-size:21px}
+  .lobby .roster{gap:9px}
+  .lobby .roster .split{margin:0}
+  .lobby .roster .start,.lobby .roster .start button{gap:8px}
+  .lobby .roster .start button{padding:.58em .72em;min-height:46px}
+  .lobby .roster .start{flex-direction:row}
+  .lobby .roster .start button:disabled{width:auto}
+  .lobby .start p{font-size:13px}
+  .lobby .roster .people .empty{min-height:44px}
+}
+@media(max-width:559px){
+  .lobby .invite{padding:.65em .36em .53em}
+  .lobby .invite p{font-size:.87em;margin-top:.32em}
+  .lobby .address{line-height:1.18}
+  .lobby #qr svg{width:min(100%,22svh)}
+  .lobby .tick-poster p{font-size:.81em}
+}
+@media(max-width:559px) and (max-height:680px){
+  .lobby .invite h2,.lobby .invite p,.lobby .tick-poster p{display:none}
+  .lobby #qr svg{margin:0 auto .32em}
+  .lobby .invite .address{font-size:11px;margin-top:.41em}
+  .lobby .roster .people{gap:5px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px){
+  body[data-view=lobby] header:has(#games:not([hidden])){
+    display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"brand games nav" "status status status";
+    min-height:0;padding:calc(.16em + env(safe-area-inset-top)) 2.4vw .16em
+  }
+  body[data-view=lobby] .brand span,body[data-view=lobby] #help span,body[data-view=lobby] .brand>strong,
+  body[data-view=lobby] header #games button .icon,body[data-view=lobby] #expand{display:none}
+  body[data-view=lobby] .brand{font-size:0}
+  body[data-view=lobby] .sofa{width:32px}
+  body[data-view=lobby] #games button{font-size:14px;padding:.3em .49em}
+  body[data-view=lobby] main{padding-block:6px;align-self:start}
+  .lobby{grid-template-columns:35fr 62fr;row-gap:6px}
+  .lobby .invite h2,.lobby .invite p{display:none}
+  .lobby .invite{padding:.42em}
+  .lobby .address{font-size:11px}
+  .lobby #qr svg{margin:0 auto .4em;width:min(100%,35svh)}
+  .lobby .digits{font-size:.78em;padding:.2em .55em}
+  .lobby .game-poster{max-width:48svh}
+  .lobby .roster{align-self:center;gap:7px}
+  .lobby .roster .start{justify-content:center}
+  .lobby .roster .start button{flex:1}
+  .lobby .roster .people{gap:5px}
+  .lobby .roster .people:has(.person:not(.empty):nth-child(5)){max-height:calc(100svh - 202px);overflow-y:auto;align-content:start;padding:2px 4px 5px}
+  .lobby .roster .quick-choice{display:flex;justify-content:space-between;font-size:14px;min-height:44px}
+  .lobby .roster .quick-choice span{text-align:right}
+}
+
+body[data-look] .lobby .roster .quick-choice{
+  background:linear-gradient(125deg,#2c3034,#14191e);border:1px solid #878178;
+  color:#fff6e6;box-shadow:0 2px #100f0f;border-radius:4px
+}
+body[data-look] .lobby .roster .quick-choice span{color:#ffd4ab}
+body[data-look] .lobby .roster .quick-choice[aria-expanded=true]{border-color:#ffb16b}
+body[data-klur][data-view=join] main .sheet .eyebrow{color:#544298}
+@media(max-width:559px) and (max-height:680px){
+  body[data-view=lobby] main{padding-block:.25em calc(.44em + env(safe-area-inset-bottom))}
+  .lobby{row-gap:7px}
+  .lobby .roster{gap:7px}
+  .lobby .roster .people:has(.person:not(.empty):nth-child(5)){
+    max-height:clamp(98px,calc(100svh - 495px),149px);overflow-y:auto;align-content:start;padding:2px 3px 4px
+  }
+  .lobby .invite .address{overflow-wrap:anywhere;letter-spacing:-.03em}
+  .lobby .roster .quick-choice{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px){
+  .lobby .roster .people:has(.person:not(.empty):nth-child(5)){max-height:clamp(98px,calc(100svh - 226px),203px)}
+}

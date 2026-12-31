@@ -105,6 +105,58 @@ globalThis.SoffSound = (() => {
     source.start(ctx.currentTime+delay,offset,length)
   }
 
+  // Vändningen, glidet och nedslaget är olika delar av samma pappersljud.
+  // Små övertoner på två pennslag skiljer en ny rituppgift från en gissning.
+  let pageTurn=0
+  function paper(name,speed){
+    if(name!=='pencilTick') stop('paper')
+    function slide(at,from,seconds,rate,level){
+      if(!buffer) return
+      const node=ctx.createBufferSource(), gain=connect(node,'paper')
+      const start=ctx.currentTime+at
+      node.buffer=buffer
+      node.playbackRate.value=rate*speed
+      const end=start+seconds/node.playbackRate.value
+      gain.setValueAtTime(0,start)
+      gain.linearRampToValueAtTime(level,start+.009)
+      gain.setValueAtTime(level,end-.048)
+      gain.linearRampToValueAtTime(0,end)
+      node.start(start,clips.card[0]+from,seconds)
+    }
+    function knock(at,hz,level){
+      play('pick',at,hz/805,.78*level,'paper')
+      tone(hz*1.04,hz,.53,.19*level,at,'sine','paper')
+      tone(hz*2.3,hz*2.26,.19,.055*level,at,'sine','paper')
+    }
+    switch(name){
+      case 'drawStart':
+        slide(0,.01,.48,1.19,.58)
+        knock(.27,715,1)
+        knock(.45,1110,1.18)
+        break
+      case 'guessStart':
+        slide(0,.075,.63,.94,.66)
+        play('pick',.51,.82,.59,'paper')
+        if(!buffer) tone(516,320,.24,.1,0,'sine','paper')
+        break
+      case 'sheet':
+        if(++pageTurn%2) slide(0,.18,.46,1.06,.62)
+        else {
+          slide(0,.005,.35,1.29,.56)
+          slide(.093,.18,.47,.97,.47)
+        }
+        break
+      case 'pass':
+        slide(0,.035,.43,1.38,.54)
+        play('pick',.24,.91,.7,'paper')
+        break
+      case 'pencilTick':
+        play('pick',0,1.24,.56,'clock')
+        tone(598,460,.1,.049,0,'sine','clock')
+        break
+    }
+  }
+
   // Klockan följer spelets återstående tid, även vid tidsavdrag.
   function clock(seconds) {
     stop('clock')
@@ -127,6 +179,9 @@ globalThis.SoffSound = (() => {
     const speed=.955+Math.random()*.09
     switch (name) {
       case 'clock': return clock(value)
+      case 'drawStart': case 'guessStart': case 'sheet': case 'pass': case 'pencilTick':
+        return paper(name,speed)
+      case 'tock': play('tock',0,1,1,'clock'); tone(660,500,.07,.07,0,'sine','clock'); break
       case 'tap': play('pick',0,1.58,.65); tone(564,412,.07,.066); break
       case 'snip': play('snip',0,speed); tone(390,124,.085,.075); break
       case 'draw': play('draw',0,speed,1,'draw'); break

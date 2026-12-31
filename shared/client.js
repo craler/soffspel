@@ -106,6 +106,9 @@ const RoomClient = (() => {
 
     return {
       request,
+      preview:async()=>{
+        try{ return (await send({op:'preview',code})).game }catch{ return undefined }
+      },
       resume:() => {
         if (!session?.key) return false
         request('poll')

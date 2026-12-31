@@ -461,6 +461,18 @@ const TickBomb = (() => {
     return ([x,y,z])=>[width/2+s*(x*ca+z*sa),width/2+s*(-bench-(y+foot)*cp+(z*ca-x*sa)*sp)]
   }
 
+  // Mitt på UV-remsan i fullt öppet läge, räknat i bildens andelar.
+  // Samma mått som i buildDrawer. Höljenas klockor sitter olika högt.
+  function drawerPoint(data){
+    const {layout}=configuration(data)
+    const {x,clock,front,roll,slope,size,foot}=layout
+    const down=.655*size,depth=.291*size
+    const y=-down*Math.cos(roll)
+    const project=projection(heading(0,layout),foot,1)
+    return project([x+down*Math.sin(roll),clock+y*Math.cos(slope)-depth*Math.sin(slope),
+      front+y*Math.sin(slope)+depth*Math.cos(slope)])
+  }
+
   function wireAt(event,container,state,a) {
     if(Math.cos(a)<.43)return -1
     const box=container.getBoundingClientRect()
@@ -790,9 +802,9 @@ const TickBomb = (() => {
           ctx.scale(size,size)
           ctx.fillStyle=dark
           ctx.fillRect(-.636,.332,1.27,.079+down*.51)
-          ctx.drawImage(state.paper,-.597,.412,1.194,.445*down)
-          if(!state.reveal){
-            ctx.fillStyle='#0a1112c9'
+          if(state.reveal)ctx.drawImage(state.paper,-.597,.412,1.194,.445*down)
+          else{
+            ctx.fillStyle='#171329'
             ctx.fillRect(-.597,.412,1.194,.445*down)
           }
           ctx.fillStyle=metal
@@ -1027,26 +1039,29 @@ const TickBomb = (() => {
   function drawerLabel(card,tag){
     const c=card.getContext('2d')
     const stock=c.createLinearGradient(0,0,600,224)
-    stock.addColorStop(0,'#d7c6a2')
-    stock.addColorStop(.54,'#efe5c6')
-    stock.addColorStop(1,'#c7bf9c')
+    stock.addColorStop(0,'#18112d')
+    stock.addColorStop(.54,'#362469')
+    stock.addColorStop(1,'#1b103e')
     c.fillStyle=stock
     c.fillRect(0,0,600,224)
     c.save()
-    c.strokeStyle='#4a4b41'
+    c.strokeStyle='#cbb9ff'
     c.lineWidth=4
     c.strokeRect(12,11,576,202)
-    c.fillStyle='#594e3c'
+    c.fillStyle='#9f8bc1'
     for(let i=0;i<1050;i++){
       c.globalAlpha=.03+.11*(i%3)
       c.fillRect((157*i)%599,(113*i)%223,1+(i%7)*.8,1)
     }
     c.globalAlpha=1
     c.textAlign='center'
-    c.fillStyle='#7b2c20'
+    c.shadowColor='#9b62ff'
+    c.shadowBlur=14
+    c.fillStyle='#ddaaff'
     c.font='900 41px monospace'
     c.fillText('UV',154,82)
-    c.fillStyle='#161c19'
+    c.fillStyle='#f0ffff'
+    c.shadowColor='#58d4ff'
     c.font='900 62px Arial'
     c.fillText(tag.mark.toUpperCase(),154,150,232)
     c.fillRect(287,35,3,155)
@@ -1098,7 +1113,7 @@ const TickBomb = (() => {
         map.needsUpdate=true
         previous=state.code
       }
-      ink.color.set(state.reveal?0xfffdf1:0x413b30)
+      ink.visible=state.reveal
     }
   }
 
@@ -1192,7 +1207,7 @@ const TickBomb = (() => {
     const windowLight = light(0xffdfba, cold ? 1.8 : 3.62, -3.6, 4.7, 2.7)
     const fill=light(cold ? 0xb2d9ec : 0xfff1de, .853, 1, 1.5, 3)
     const rim=light(cold ? 0x85cbff : 0xc0e1f1, cold ? 4.1 : 3.46, 4, 2, -3)
-    const torch=light(0xe4f6ff,0,0,0,4)
+    const torch=light(0x9d58ff,0,0,0,4)
     light(cold ? 0x93afbb : 0xf7a664, .47, -3, -6, -1)
     // Riktiga skuggor under beslag, luckor och sladdar. Spara skuggkartan
     // så länge ingenting har vridits, låsts upp eller klippts.
@@ -1392,13 +1407,13 @@ const TickBomb = (() => {
         const alert=reserve||state.light==='danger'||state.light==='alert'
         const [x,y]=state.beam
         const reach=Math.exp(-(((x-50)/21)**2+((y-53)/35)**2))
-        torch.intensity=dark?4.3*reach:state.light==='flood'?1.5:0
+        torch.intensity=dark?7.1*reach:state.light==='flood'?2.9:0
         torch.position.set((x-50)*.138,(50-y)*.12,3.8)
         windowLight.intensity=(cold?1.8:3.62)*(dark?.19:reserve?.36:1)
         fill.intensity=dark?.12:alert?1.31:.853
-        fill.color.set(alert?0xff5530:cold?0xb2d9ec:0xfff1de)
+        fill.color.set(dark?0x674aff:alert?0xff5530:cold?0xb2d9ec:0xfff1de)
         rim.intensity=dark?1.57:cold?4.1:3.46
-        rim.color.set(alert?0xff6743:cold?0x85cbff:0xc0e1f1)
+        rim.color.set(dark?0x9652ff:alert?0xff6743:cold?0x85cbff:0xc0e1f1)
         warning.intensity = reserve?.137:state.seconds <= 15 ? .078 : .024
         warning.color.set(state.status === 'won' ? 0x00ff95 : 0xff351f)
         if (displayKey !== state.displayKey) {
@@ -2090,5 +2105,5 @@ const TickBomb = (() => {
     }
   }
 
-  return {mount}
+  return {mount,drawerPoint}
 })()

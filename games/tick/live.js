@@ -26,7 +26,7 @@ const TickLive = (() => {
     const a=current?.state.tick.live
     if(!a||a.phase==='puzzle')return false
     const text=a.phase==='blackout'?
-      '<p><b>Samtal.</b> Svara med ljud eller läs tyst. Läs upp de tre märkena i ordning.</p><p><b>Lampa.</b> Svep över väggen, bordet och luckan. Läs upp två siffror per märke.</p><p><b>Kod.</b> Fyll i dina markerade siffror. Det första märket ger det första sifferparet.</p>':
+      '<p><b>Samtal.</b> Svara med ljud eller läs tyst. Läs upp de tre märkena i ordning.</p><p><b>UV-lampa.</b> Svep över väggen, bordet och luckan. Läs upp två siffror per märke.</p><p><b>Kod.</b> Fyll i dina markerade siffror. Det första märket ger det första sifferparet.</p>':
       '<p><b>Balans.</b> Håll kulan i ringen och stanna där. Om du också läser av mätaren låser sig kulan automatiskt.</p><p><b>Signal.</b> När visaren når fältet, ropa NU! Du kan också trycka för att ge tecken på mobilerna.</p><p><b>Klipp.</b> Tryck när du får signalen. En miss kostar två sekunder. Nästa varv ger en ny chans.</p>'
     dialog(title[a.phase],'<div class="live-help">'+text+'</div>')
     return true
@@ -252,7 +252,7 @@ const TickLive = (() => {
       on('reset'+k,()=>{effect('lever');send({event:'restore',key:k,serial:f.serial})})
     }
   }
-  function roomMount(a){
+  function roomMount(a,view){
     const bench=$('.tick-bench')
     if(!bench)return
     // Glödlampan, skenet på bordet och fönsterljuset har egna lager så att
@@ -262,14 +262,17 @@ const TickLive = (() => {
       <div class="live-dust">${Array.from({length:28},(_,i)=>
         `<i style="left:${11+(i*37)%28}%;top:${19+(i*47)%39}%;animation-delay:-${(i*.83).toFixed(2)}s"></i>`).join('')}</div></div>`)
     if(a.phase==='blackout'){
-      bench.closest('section').insertAdjacentHTML('beforeend',
+      bench.parentElement.insertAdjacentHTML('beforeend',
         '<div class="live-search">'+TickBlackout.screen(a.tiles)+'</div>')
+      view.aim=TickUV.mount($('.live-search .live-shadow'),view.abort.signal,{
+        model:$('.tick-bomb'),center:TickBomb.drawerPoint(view.state.tick)
+      })
     }
     if(!a.solo)$('.tick-stage').insertAdjacentHTML('beforeend','<div class="live-prompt" role="status"></div>')
   }
   function room(s){
     const t=s.tick,a=t.live
-    if(a.phase==='blackout') TickBlackout.shine($('.live-search .live-torch'),a)
+    if(a.phase==='blackout') TickBlackout.shine($('.live-search .live-torch'),a,current.aim)
     if(a.solo)return
     const notice=$('.live-prompt')
     const f=a.fault
@@ -288,7 +291,7 @@ const TickLive = (() => {
       const text=drawer?'I luckan · '+tag.mark+' '+tag.pair:
         a.help?'Nödljus på':solved===6?'Lys på alla tre märkena':'Sök på väggen, bordet och i luckan'
       content=`<div class="live-search-title"><b>Strömavbrott</b>
-        <span>${a.picked?'Samtal besvarat':'Svara · '+label(s,a.caller)} &nbsp; / &nbsp; Lampa · ${label(s,a.lamp)}</span></div>
+        <span>${a.picked?'Samtal besvarat':'Svara · '+label(s,a.caller)} &nbsp; / &nbsp; UV-lampa · ${label(s,a.lamp)}</span></div>
         <div class="live-search-count"><b>${solved} av 6 rätt</b>
         <span>${esc(text)}</span><strong role="timer">${clock(t.remainingMs)}</strong></div>`
     }else if(a.phase==='signal'){
@@ -306,7 +309,7 @@ const TickLive = (() => {
 
   function mount(view){
     const {state:s,send}=view,t=s.tick,a=t.live
-    if(s.i===-1||a.solo)roomMount(a)
+    if(s.i===-1||a.solo)roomMount(a,view)
     if(s.i===-1||a.phase==='puzzle')return
     const part=a.solo||a.phase!=='signal'?'':' · '+(a.wave+1)+'/2'
     $('.tick-panel').innerHTML=`<div class="tick-top"><b>${title[a.phase]}${part}</b>

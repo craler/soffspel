@@ -7,10 +7,13 @@ const isFile = location.protocol === 'file:'
 const published = !!$('meta[name="public-rooms"]')
 const isHost = published || ['127.0.0.1','localhost'].includes(location.hostname)
 const draftKey = 'soffspel:ritstafetten:utkast:' + code
-let local, stamp, version, finishDrawing
+let local, stamp, version, finishDrawing, autoSubmit, relayClock
 const hasTick = typeof TickUI !== 'undefined'
-let tickSelected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas|-explosion|-ovningar|-modeller|-stromavbrott|-samtal|-balans|-final)?$/.test(location.hash)
+let selected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas|-explosion|-ovningar|-modeller|-stromavbrott|-samtal|-balans|-final|-par)?$/.test(location.hash) ? 'tick' :
+  typeof KlurUI!=='undefined' && /^#klur(klubben)?$/.test(location.hash) ? 'klur' : 'relay'
 let privateWifi = false
+let relayOptions=Relay.settings()
+const relayPoster='<img class="paper-art" width="1200" height="1000" src="games/ritstafetten/stafett.png" alt="En fisk blir en val som blir en ubåt">'
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn = (id,label,cls='',attrs='') =>
   `<button type="button" class="${cls}" data-id="${id}" ${attrs}>${label}</button>`
@@ -24,7 +27,7 @@ const subheading = label => `<div class="eyebrow">${label}</div>`
 
 $('.brand').innerHTML = Art.logo
 $('#help').innerHTML = icon('help') + '<span>Så spelar ni</span>'
-$('#help').onclick = () => tickSelected ? TickUI.help() : dialog('Så spelar ni', `
+$('#help').onclick = () => selected==='tick' ? TickUI.help() : selected==='klur' ? KlurUI.help() : dialog('Så spelar ni', `
   <ol class="guide">
     <li><b>Rita</b> ditt ord utan bokstäver. Du får rita hela saken eller delarna var för sig. Tryck på <b>Dela ordet</b> om du vill ha ett tips.</li>
     <li><b>Gissa</b> vad någon annan har ritat. Nästa person ritar din gissning.</li>
@@ -63,11 +66,12 @@ function dialog(title, text, label, action) {
 }
 function page(name, html) {
   if (hasTick) TickUI.stop()
-  finishDrawing = null
+  if (typeof KlurUI!=='undefined') KlurUI.stop()
+  finishDrawing = autoSubmit = null
   if (name!=='gallery') pausePlayback()
-  $('#joinCode').hidden = !published || !['home','tick-home'].includes(name)
+  $('#joinCode').hidden = !published || !['home','tick-home','klur-home'].includes(name)
   $('#games').hidden = true
-  document.title = (name.startsWith('tick') ? 'TICK!' : name === 'home' ? 'Ritstafetten' : 'Spelrum') + ' · Soffspel'
+  document.title = (name.startsWith('tick') ? 'TICK!' : name.startsWith('klur') ? 'Klurklubben' : name === 'home' ? 'Ritstafetten' : 'Spelrum') + ' · Soffspel'
   $('meta[name="theme-color"]').content = '#fff0d5'
   if (modal.open && modal.querySelector('.contribution')) modal.close()
   if (local || name==='select') $('#storage').hidden = $('#network').hidden = true
@@ -87,30 +91,40 @@ function homeLink() {
 }
 window.addEventListener('hashchange', () => location.reload())
 
-function selectGame(tick) {
-  if (tickSelected===tick) return
-  tickSelected=tick
+function selectGame(id) {
+  if (selected===id) return
+  selected=id
   // Bara värdens flik byter speladress. Mobilen måste behålla rumskoden.
-  if (!code && !isFile) history.replaceState(null,'',location.pathname+(tick?'#tick':''))
+  const hash=id==='tick'?'#tick':id==='klur'?'#klurklubben':''
+  if (!code && !isFile) history.replaceState(null,'',location.pathname+hash)
 }
 
 function pickGame(refresh) {
   if (!hasTick) return
-  const menu = $('#games')
-  menu.hidden = false
-  menu.innerHTML = btn('relayGame',icon('pencil')+'Ritstafetten','','aria-pressed="'+!tickSelected+'"') +
-    btn('tickGame',TickUI.icon+'TICK!','','aria-pressed="'+tickSelected+'"')
+  const menu=$('#games')
+  const entries=[['relay',icon('pencil')+'Ritstafetten'],['tick',TickUI.icon+'TICK!']]
+  if (typeof KlurUI!=='undefined') entries.push(['klur',KlurUI.icon+'Klurklubben'])
+  menu.hidden=false
+  menu.innerHTML=entries.map(([id,label])=>btn(id+'Game',label,'','aria-pressed="'+(selected===id)+'"')).join('')
   menu.querySelectorAll('button').forEach((el,i) => el.onclick = () => {
-    if (tickSelected === !!i) return
-    const keyboard = el.matches(':focus-visible')
-    selectGame(!!i)
-    refresh()
-    if (keyboard) menu.children[i].focus()
+    const id=entries[i][0]
+    if (selected===id) return
+    const keyboard=el.matches(':focus-visible')
+    if(document.body.dataset.view==='lobby'){
+      request('setup',selection(id)).then(()=>{if(keyboard) menu.children[i]?.focus()})
+    }else{
+      selectGame(id)
+      refresh()
+      if (keyboard) menu.children[i].focus()
+    }
   })
+}
+function selection(id=selected){
+  return id==='tick'?TickUI.selection():id==='klur'?KlurUI.selection():relayOptions
 }
 function hostRoom() {
   if (isFile) dialog('Spela med mobiler','<p>Dubbelklicka på <b>Starta.command</b> i mappen Soffspel på din Mac. Anslut mobilerna till samma wifi.</p>')
-  else request('create')
+  else request('create',selection())
 }
 function enterRoom() {
   $('#enter').onsubmit = event => {
@@ -127,7 +141,14 @@ $('#joinCode').onclick = () => {
 }
 function home() {
   const remote = !isHost && !isFile
-  if (tickSelected) {
+  if (selected==='klur') {
+    KlurUI.home(remote,home)
+    if (remote) enterRoom()
+    else on('host',hostRoom)
+    pickGame(home)
+    return
+  }
+  if (selected==='tick') {
     if (TickUI.openExercise(location.hash)) return
     TickUI.home(remote)
     if (remote) enterRoom()
@@ -144,7 +165,7 @@ function home() {
         btn('host',icon('tv') + forward('Skapa TV-rum'),'primary big')}
       <div class="alternatives">${btn('pass',icon('group')+'Dela en skärm')}${btn('solo',icon('pencil')+'Prova själv')}</div>
     </div>
-    ${hasTick ? '<img class="hero paper-art" width="1200" height="1000" src="games/ritstafetten/stafett.png" alt="En fisk blir en val som blir en ubåt">' : Art.hero}
+    ${hasTick ? relayPoster.replace('paper-art','hero paper-art') : Art.hero}
   </div>`)
   pickGame(home)
   on('host',hostRoom)
@@ -163,13 +184,31 @@ function home() {
 function join() {
   exit('Till start',homeLink)
   page('join', `<section class="sheet">
-    <div class="cast">${avatar(1)}${avatar(0)}${avatar(3)}</div>
+    <div class="join-mark" aria-live="polite">Soffspel</div>
     ${subheading('Rum ' + formatted(code))}
     <h2>Vad heter du?</h2>
     ${published?'<p>Använd ett smeknamn. De andra i rummet ser det du skickar.</p>':''}
     <form><input required maxlength="16" autocomplete="off" placeholder="Smeknamn" aria-label="Smeknamn" value="${esc(client.pendingName())}">
       <button class="primary">${forward('Hoppa in!')}</button></form>
   </section>`)
+  // Byt bara märket och färgerna. Låt det påbörjade smeknamnet och
+  // tangentbordet vara kvar om värden svarar efter att man börjat skriva.
+  if(!published||typeof PeerRoom!=='undefined') client.preview().then(id=>{
+    if(document.body.dataset.view!=='join'||!['relay','tick','klur'].includes(id)) return
+    const mark=$('.join-mark')
+    selectGame(id)
+    if(id==='tick'){
+      TickUI.theme()
+      mark.innerHTML=TickUI.logo
+    }else if(id==='klur'){
+      KlurUI.style()
+      mark.innerHTML=KlurUI.icon+'Klurklubben'
+    }else{
+      mark.innerHTML=Art.wordmark
+      mark.setAttribute('role','img')
+      mark.setAttribute('aria-label','Ritstafetten')
+    }
+  })
   $('form').onsubmit = e => {
     e.preventDefault()
     const name = $('input').value.trim()
@@ -204,7 +243,8 @@ function work({draw,item}, step, turns, send) {
       error('Utkastet kan inte sparas. Håll fliken öppen.')
     }
   }
-  const heading = `<div class="task-head">${count(step,turns)}${draw?'<span role="status">Rita utan bokstäver</span>':''}</div>`
+  if(local) globalThis.SoffSound?.effect(draw?'drawStart':'guessStart')
+  const heading = `<div class="task-head">${count(step,turns)}${clockFace()}${draw?'<span role="status">Rita utan bokstäver</span>':''}</div>`
   if (!draw) {
     page('guess', `<section class="task">${heading}
       <h2>Vad föreställer bilden?</h2>
@@ -214,6 +254,7 @@ function work({draw,item}, step, turns, send) {
     </section>`)
     const input = $('input')
     input.oninput = () => store(input.value)
+    autoSubmit=()=>{ if (input.value.trim()) send(input.value) }
     $('form').onsubmit = e => {
       e.preventDefault()
       if (input.value.trim()) send(input.value)
@@ -244,6 +285,7 @@ function work({draw,item}, step, turns, send) {
       </div>
       ${btn('send',forward('Skicka bild'),'primary')}
     </div>
+    <p class="turn-phone">${icon('phone')}Vänd mobilen för större rityta</p>
   </section>`)
 
   on('parts',()=>{
@@ -252,7 +294,7 @@ function work({draw,item}, step, turns, send) {
     $('#word').textContent=open?parts:item.text
     control.setAttribute('aria-expanded',open)
     control.textContent=open?'Hela ordet':'Dela ordet'
-    globalThis.SoffSound?.effect('card')
+    globalThis.SoffSound?.effect('sheet')
   })
   const canvas = $('canvas')
   const drawing = Drawing.create(canvas, () => {
@@ -292,7 +334,7 @@ function work({draw,item}, step, turns, send) {
     pens.forEach((b,i) => b.setAttribute('aria-pressed',mode!=='erase' && color===i))
     for (const id of ['erase','fill']) button(id).setAttribute('aria-pressed',mode===id)
     canvas.classList.toggle('erasing',mode==='erase')
-    $('.task-head span').textContent = mode==='fill' ? 'Tryck i en sluten yta' :
+    $('.task-head [role=status]').textContent = mode==='fill' ? 'Tryck i en sluten yta' :
       mode==='erase' ? 'Sudda med ett drag' : 'Rita utan bokstäver'
   }
   const pens = main.querySelectorAll('[data-pen]')
@@ -318,9 +360,14 @@ function work({draw,item}, step, turns, send) {
   on('undo',drawing.undo)
   on('redo',drawing.redo)
   on('clear',() => dialog('Rensa bilden?','<p>Du kan få tillbaka bilden med Ångra.</p>','Rensa',drawing.clear))
-  on('send',() => {
+  function sendPaper(){
     try { send(drawing.toPNG()) } catch (e) { error(e.message) }
-  })
+  }
+  on('send',sendPaper)
+  autoSubmit=()=>{
+    drawing.finish()
+    if(!drawing.isEmpty()) sendPaper()
+  }
   if (saved) drawing.restore(saved.paper || saved).catch(e => { if (canvas.isConnected) error(e.message) })
 }
 
@@ -413,7 +460,7 @@ function gallery(s, names, figures) {
     </div>
   </div>`)
   showStamps()
-  if (turning) globalThis.SoffSound?.effect(s.stage?'card':'stamp')
+  if (turning) globalThis.SoffSound?.effect(s.stage?'sheet':'stamp')
   for (let j=first; j<=s.stage; j++) on('card'+j,() => magnify(j,first,s.stage))
   on('all',() => {
     pausePlayback()
@@ -530,64 +577,167 @@ function people(s, slots=false) {
   const compact = s.i >= 0 && s.names.some(name => name.length > 10)
   return '<ul class="people'+(compact?' compact':'')+'">'+rows.join('')+'</ul>'
 }
+function relayMenu(){
+  const {pack,seconds}=relayOptions
+  return `<div class="relay-settings">
+    <div role="group" aria-label="Välj ord">${Object.entries(Relay.packs).map(([id,label])=>
+      btn('pack-'+id,label,'','aria-pressed="'+(pack===id)+'"')).join('')}</div>
+    <div role="group" aria-label="Tid per steg">${Relay.clocks.map(n=>
+      btn('time-'+n,n?n+' s':'Fri tid','','aria-pressed="'+(seconds===n)+'"')).join('')}</div>
+    <p>${seconds?'Per steg · Bild och gissning skickas vid noll.':'Byt steg när alla är klara.'}</p>
+  </div>`
+}
+function poster(phone){
+  if(selected==='tick'){
+    return `<section class="game-poster tick-poster"><h1>${TickUI.logo}</h1>
+      ${phone?'':'<div class="tick-bomb"></div><p></p>'}</section>`
+  }
+  if(selected==='klur'){
+    return `<section class="game-poster klur-poster"><h1>Klurklubben</h1>${KlurUI.cover}</section>`
+  }
+  return `<section class="game-poster relay-poster">
+    <h1 aria-label="Ritstafetten">${Art.wordmark}</h1>${relayPoster}</section>`
+}
 function lobby(data) {
   const {state:s,code,privateAddress} = data
   const address = privateWifi && privateAddress || data.address
+  const tick=selected==='tick', klur=selected==='klur', phone=s.i>=0
+  const title=tick?'TICK!':klur?'Klurklubben':'Ritstafetten'
   overview = false
-  if (s.i >= 0) {
-    page('joined', `<section class="sheet">
-      ${avatar(s.avatars[s.i])}${subheading('Du är med!')}<h2>Hej ${esc(s.names[s.i])}!</h2>
-      <p>Värden startar på TV:n.</p>
-      ${people(s)}</section>`)
+  const {seconds,pack}=relayOptions
+  const details=tick?TickUI.summary():klur?KlurUI.summary():Relay.packs[pack]+' · '+(seconds?seconds+' s per steg':'Fri tid')
+  if (phone) {
+    page('joined', `<div class="in-room">
+      ${poster(true)}
+      <section class="room-welcome" aria-live="polite">
+        ${avatar(s.avatars[s.i])}
+        <h2>Hej ${esc(s.names[s.i])}!</h2>
+        <p>Värden startar på TV:n.</p>
+        <strong>${esc(details)}</strong>
+      </section>
+      ${people(s)}
+    </div>`)
+    document.title=title+' · Soffspel'
+    if (tick) TickUI.theme()
+    if (klur) KlurUI.style()
     return
   }
-
-  const loopback = !published && address.includes('127.0.0.1')
-  const link = address + '/#' + code
-  const n = s.names.length
-  const min = tickSelected ? 2 : 3
-  page('lobby', `<div class="lobby">
-    <section class="invite">
-      <h2>${loopback?'Prova på datorn':'Skanna med mobilen'}</h2>
-      <div id="qr" role="img" aria-label="QR-kod till rummet"></div>
-      ${privateAddress ? '<div class="net-picker" role="group" aria-label="Nät för QR-kod">'+
-        btn('wifi','Wifi','','aria-pressed="'+!privateWifi+'"')+btn('private','Tailscale','','aria-pressed="'+privateWifi+'"')+'</div>' : ''}
-      ${published?'<p>Eller öppna adressen och ange koden</p>':loopback?'<p>Endast denna dator. För mobilspel, kör Starta.command på wifi.</p>':privateWifi?'<p>Öppna med Tailscale på</p>':'<p>Samma wifi som TV-datorn</p>'}
-      <div class="address">${loopback?'<a target="_blank" rel="noopener" href="'+esc(link)+'">'+esc(link)+'</a>':esc(address)}</div>
-      <div class="digits">Kod <b>${formatted(code)}</b></div>
-    </section>
-    <section class="roster">
-      <div class="split"><h2>Vilka är med?</h2>${subheading(n+' av 8')}</div>
-      ${people(s,true)}
-      ${tickSelected?TickUI.levelMenu():''}
-      <div class="start">
-        <p class="${n>=min&&tickSelected&&!s.online.includes(false)?'tick-lobby-intro':''}">${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':tickSelected?'Tre av '+TickGame.challenges.length+' gåtor och en sladdfinal.':'Alla får varsitt hemligt ord.'}</p>
-        ${btn('start',forward(tickSelected?'Starta TICK!':'Börja rita!'),'primary',n<min?'disabled':'')}
-      </div>
-    </section>
-  </div>`)
-  const qr = qrcode(0,'M')
-  if (tickSelected) {
-    TickUI.theme()
-    TickUI.bindLevels(n)
+  const link=address+'/#'+code
+  const n=s.names.length, min=klur?1:tick?2:3
+  const loopback=!published&&address.includes('127.0.0.1')
+  // Behåll affisch, QR-kod och vridning när någon hoppar in eller byter nivå.
+  const current=$('.lobby')
+  if(current?.dataset.game!==selected||current.dataset.link!==link){
+    page('lobby',`<div class="lobby" data-game="${selected}">
+      ${poster(false)}
+      <section class="invite">
+        <h2>${loopback?'Prova på datorn':'Skanna med mobilen'}</h2>
+        <div id="qr" role="img" aria-label="QR-kod till rummet"></div>
+        ${privateAddress?'<div class="net-picker" role="group" aria-label="Nät för QR-kod">'+
+          btn('wifi','Wifi','','aria-pressed="'+!privateWifi+'"')+btn('private','Tailscale','','aria-pressed="'+privateWifi+'"')+'</div>':''}
+        <div class="digits">Kod <b>${formatted(code)}</b></div>
+        <p>${published?'Eller ange koden på':loopback?'Endast den här datorn':privateWifi?'Öppna med Tailscale på':'Samma wifi som TV-datorn'}</p>
+        <div class="address">${loopback?'<a target="_blank" rel="noopener" href="'+esc(link)+'">'+esc(link)+'</a>':esc(address)}</div>
+      </section>
+      <section class="roster"></section>
+    </div>`)
+    $('.lobby').dataset.link=link
+    document.title=title+' · Soffspel'
+    const qr=qrcode(0,'M')
+    qr.addData(link)
+    qr.make()
+    $('#qr').innerHTML=qr.createSvgTag(8,32)
+    pickGame()
   }
-  qr.addData(link)
-  qr.make()
-  $('#qr').innerHTML = qr.createSvgTag(8,32)
-  pickGame(() => lobby(data))
-  on('wifi',() => { privateWifi = false; lobby(data) })
-  on('private',() => { privateWifi = true; lobby(data) })
-  on('start',() => request('start',tickSelected?TickUI.selection():undefined))
+  on('wifi',() => { privateWifi=false; lobby(data) })
+  on('private',() => { privateWifi=true; lobby(data) })
+  const focus=document.activeElement?.matches(':focus-visible')&&document.activeElement?.dataset.id
+  const expanded=button('settings')?.getAttribute('aria-expanded')==='true'
+  const controls=klur?KlurUI.menu():`
+    ${btn('settings','<b>Inställningar</b><span>'+esc(details)+'</span>','quick-choice',
+      'aria-controls="gameSettings" aria-expanded="'+expanded+'"')}
+    <div id="gameSettings">${tick?TickUI.levelMenu():relayMenu()}</div>`
+  $('.roster').innerHTML=`<div class="split"><h2>Vilka är med?</h2>${subheading(n+' av 8')}</div>
+    ${people(s,true)}
+    ${controls}
+    <div class="start">
+      <p class="${n>=min&&!s.online.includes(false)?tick?'start-details tick-lobby-intro':'start-details':''}">${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':klur?'En poäng per rätt svar.':tick?'':'Alla får varsitt ord.'}</p>
+      ${btn('start',forward(klur?'Börja klura!':tick?'Starta TICK!':'Börja rita!'),'primary',n<min?'disabled':'')}
+    </div>`
+  on('settings',()=>{
+    const el=button('settings')
+    const open=el.getAttribute('aria-expanded')!=='true'
+    el.setAttribute('aria-expanded',open)
+    if(open) el.scrollIntoView({block:'nearest'})
+    $('.roster .start').scrollIntoView({block:'nearest'})
+  })
+  const save=()=>request('setup',selection())
+  if(tick){
+    TickUI.poster(n)
+    TickUI.bindLevels(n,save)
+  }else if(klur) KlurUI.bindMenu(save)
+  else{
+    for(const pack of Object.keys(Relay.packs)) on('pack-'+pack,()=>request('setup',{...relayOptions,pack}))
+    for(const seconds of Relay.clocks) on('time-'+seconds,()=>request('setup',{...relayOptions,seconds}))
+  }
+  if(focus) button(focus)?.focus({preventScroll:true})
+  on('start',() => request('start',selection()))
   s.names.forEach((name,j) => on('drop'+j,() =>
     dialog('Ta bort '+esc(name)+'?','<p>Platsen blir ledig och spelaren behöver ansluta igen.</p>','Ta bort',() => request('remove',j))))
 }
 
+// Bara värden flyttar fram stafetten. Mobilen avslutar pennstrecket och
+// skickar sitt bidrag en gång när den gemensamma tiden passerar noll.
+function clockFace(){
+  return relayClock?'<span class="relay-clock" role="timer" aria-label="Tid kvar"></span>':''
+}
+function stopClock(){
+  if(!relayClock) return
+  clearInterval(relayClock.timer)
+  relayClock=null
+  globalThis.SoffSound?.stop('clock')
+}
+function stepClock(){
+  const c=relayClock
+  if(!c||version!==c.version) return
+  const seconds=Math.max(0,Math.ceil((c.until-performance.now())/1000))
+  const face=$('.relay-clock')
+  if(!face) return
+  if(seconds!==c.left||!face.textContent){
+    face.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+    face.classList.toggle('last',seconds<=5)
+    if(c.host&&seconds>0&&seconds<=5&&c.left>seconds) globalThis.SoffSound?.effect('pencilTick')
+    c.left=seconds
+  }
+  if(seconds===0&&!c.ended){
+    c.ended=true
+    if(autoSubmit){
+      if(modal.open) modal.close()
+      autoSubmit()
+      const task=$('.task')
+      if(task){
+        task.inert=true
+        task.classList.add('time-up')
+      }
+    }
+  }
+}
+function syncClock(s){
+  if(relayClock?.version!==s.version||!s.clock) stopClock()
+  if(!s.clock) return
+  const until=performance.now()+s.clock.remainingMs
+  if(relayClock){
+    relayClock.until=Math.min(until,relayClock.until)
+  }else{
+    relayClock={until,host:s.i<0,version:s.version,timer:setInterval(stepClock,95)}
+  }
+}
 function waiting(s) {
   const host = s.i < 0, ready = s.ready.length, total = s.names.length
   page('waiting', `<section class="waiting">
     ${host?'':avatar(s.avatars[s.i])}
-    ${count(s.step,s.turns)}
-    <h2>${host?(s.step===0?'Pennorna fram!':'Stafetten går vidare!'):'Skickat!'}</h2>
+    <div class="relay-step">${count(s.step,s.turns)}${clockFace()}</div>
+    <h2>${host?(s.phase==='guess'?'Gissa bilden!':s.phase==='both'?'Rita eller gissa!':'Dags att rita!'):'Skickat!'}</h2>
     <div class="progress">
       <progress aria-label="Antal klara" value="${ready}" max="${total}"></progress>
       <b>${ready} av ${total} klara</b>
@@ -601,6 +751,11 @@ function waiting(s) {
 }
 
 function render(data) {
+  syncClock(data.state)
+  renderState(data)
+  if(relayClock) stepClock()
+}
+function renderState(data) {
   const {state:s} = data
   const host = s.i < 0
   // Rita aldrig om ett påbörjat uppdrag för att någon annan svarar eller
@@ -609,33 +764,46 @@ function render(data) {
   const next = JSON.stringify([
     s.version, !!s.task, s.reaction, ...(s.task || s.show ? [] : [s.ready,s.online])
   ])
-  if (next === stamp && !s.tick) {
+  if (next === stamp && !s.tick && !s.klur) {
     if (s.show && host && reactionCounts) showStamps(true)
     return
   }
   stamp = next
-  if (version!==undefined && s.version!==version && host && s.ready) {
-    globalThis.SoffSound?.effect(s.step%2?'card':'draw')
-  }
+  if (version!==undefined && s.version!==version && s.ready && (host||s.task)) {
+    const draw=host?s.phase!=='guess':s.task.draw
+    globalThis.SoffSound?.effect(draw?'drawStart':'guessStart')
+  }else if(!host&&s.ready&&!s.task&&['draw','guess'].includes(document.body.dataset.view)){
+    globalThis.SoffSound?.effect('pass')
+  }else if(s.lobby) globalThis.SoffSound?.stop('paper')
   if (!host && Number.isInteger(s.reaction) && document.body.dataset.view==='watch') globalThis.SoffSound?.effect('stamp')
   // En öppen hjälptext eller ett valt kommando kan tillhöra förra spelet.
-  if (modal.open && version !== s.version) modal.close()
+  if (modal.open && version !== s.version &&
+      !(s.lobby?.game===selected && modal.querySelector('.klur-settings'))) modal.close()
   version = s.version
   const draft = RoomClient.read(draftKey)
   if (draft && (!s.task || draft.version!==version)) RoomClient.save(draftKey,null)
   document.body.dataset.device = host?'tv':'phone'
   $('#roomcode').textContent = 'Rum ' + formatted(data.code)
+  if (s.klur) {
+    selectGame('klur')
+    return KlurUI.render(s)
+  }
   if (s.tick) {
-    selectGame(true)
+    selectGame('tick')
     return TickUI.render(s)
   }
   if (!s.ready && !s.show) {
-    if (!host) selectGame(false)
+    if(s.lobby){
+      selectGame(s.lobby.game)
+      if(selected==='tick') TickUI.configure(s.lobby)
+      else if(selected==='klur') KlurUI.configure(s.lobby)
+      else relayOptions=s.lobby
+    }
     if (host) exit('Stäng rummet',() => dialog('Stäng rummet?','<p>Alla spelare kopplas från.</p>','Stäng rummet',() => request('close')))
     else exit('Lämna',() => dialog('Lämna rummet?','<p>Din plats blir ledig.</p>','Lämna',() => request('leave')))
     return lobby(data)
   }
-  selectGame(false)
+  selectGame('relay')
   exit(host?'Till lobbyn':'',() => dialog('Till lobbyn?',
     '<p>Bilder och gissningar raderas. Alla behåller sina platser.</p>','Till lobbyn',() => request('reset')))
   if (s.show) {
@@ -659,6 +827,7 @@ const client = RoomClient.create({
     main.setAttribute('aria-busy', active)
   },
   end(reason) {
+    stopClock()
     RoomClient.save(draftKey,null)
     $('#storage').hidden = true
     if (!reason) return homeLink()
