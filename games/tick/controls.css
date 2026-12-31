@@ -333,7 +333,7 @@ body[data-view=tick-phone] .tick-who strong{min-width:0}
   body[data-view=tick-phone] .tick-who strong{font-size:1.04em}
   /* Låt figuren och rollen stå kvar när ett långt smeknamn tar plats. */
   body[data-view=tick-phone] main:is([data-module=rover],[data-module=sonar],[data-module=safe]) .tick-panel[data-turn=all] .tick-who{
-    white-space:nowrap;max-width:100%
+    white-space:nowrap;max-width:100%;contain:inline-size
   }
   body[data-view=tick-phone] main:is([data-module=rover],[data-module=sonar],[data-module=safe]) .tick-panel[data-turn=all] .tick-who strong{overflow:hidden;text-overflow:ellipsis}
   body[data-view=tick-phone] .tick-own:has(.miss){gap:.33em}
