@@ -98,16 +98,30 @@ const TickControls = (() => {
     on('lock',()=>answer(bits.slice()))
   }
 
-  function safe(box,t,answer,inspect) {
+  function safe(box,t,answer,inspect,showProp) {
     const digits = t.lastWrong?.slice() || [0,0,0]
-    const {labels,rear}=TickLocks.get(t.lock)
-    box.innerHTML = `<div class="tick-drums">${labels.map((label,i)=>`<div>
-      <span>${label}</span>
-      ${btn('plus'+i,'⌃','','aria-label="Öka '+label+'"')}
-      <div class="tick-wheel" tabindex="0" role="spinbutton" aria-label="${label}" aria-valuemin="0" aria-valuemax="9"></div>
-      ${btn('minus'+i,'⌄','','aria-label="Minska '+label+'"')}
-    </div>`).join('')}</div>
-    <div class="tick-lock-row">${rear?btn('inspect',Art.icon('redo')+'Vänd bomben'):''}${confirm('Öppna')}</div>`
+    const {rear,prop}=TickLocks.get(t.lock)
+    const {labels,sources}=TickLocks.guide(t.lock,t.question)
+    const look=[]
+    if(showProp){
+      if(sources.includes('Skylt'))look.push(['plate','skylten'])
+      if(prop==='uv')look.push(['uv','UV-märken'])
+      if(TickProps.names[prop])look.push(['instrument',TickProps.names[prop].toLowerCase()])
+      if(sources.includes('Lapp'))look.push(['note','kabelkortet'])
+      if(sources.includes('Bomben'))look.push(['front','sladdar'])
+    }
+    const compact=look.length+Number(rear)>1
+    const tools=look.map(([id,n])=>btn('look-'+id,compact?n[0].toUpperCase()+n.slice(1):'Visa '+n)).join('')
+    box.innerHTML = `<div class="tick-drums">${labels.map((label,i)=>{
+      const name=sources[i]+' · '+label
+      return `<div>
+      <small>${sources[i]}</small><span>${label}</span>
+      ${btn('plus'+i,'⌃','','aria-label="Öka '+name+'"')}
+      <div class="tick-wheel" tabindex="0" role="spinbutton" aria-label="${name}" aria-valuemin="0" aria-valuemax="9"></div>
+      ${btn('minus'+i,'⌄','','aria-label="Minska '+name+'"')}
+    </div>`}).join('')}</div>
+    <div class="tick-lock-row">${tools}${rear?btn('inspect',Art.icon('redo')+(compact?'Vänd':'Vänd bomben')):''}${confirm('Öppna')}</div>`
+    for(const [id] of look)on('look-'+id,()=>showProp(id))
     box.querySelectorAll('.tick-wheel').forEach((el,i)=>{
       function change(delta) {
         digits[i] = (digits[i]+delta+10)%10
@@ -319,12 +333,67 @@ const TickControls = (() => {
   }
 
   const controls = {timers,radar,pairs,signal,switches,safe,route,wires,punch,radio}
-  function mount(t,answer,inspect) {
+  function mount(t,answer,inspect,showProp) {
     const box = $('.tick-controls')
     const id=t.modules[t.stage]
     if (TickGame.kits[id]) return TickGame.kits[id].mount(box,t,answer)
     if (!Object.hasOwn(controls,id)) return TickInstruments.mount(id,box,t,answer)
-    return controls[id](box,t,answer,inspect)
+    return controls[id](box,t,answer,inspect,showProp)
   }
-  return {mount,showCut,snips,colorNames}
+  // Samma knappsats för strömavbrottets sifferpar och radions fyrsiffriga kod.
+  function keypad(box,send,signal,{event,places,submit,display}){
+    box.innerHTML=`${display}
+      <div class="live-keypad">${[1,2,3,4,5,6,7,8,9,'del',0,'ok'].map(d=>
+        btn('digit'+d,d==='del'?'⌫':d==='ok'?submit:d,d==='ok'?'primary':'',d==='del'?'aria-label="Radera en siffra"':'')).join('')}</div>
+      <p class="live-code-status" role="status"></p>`
+    const keys=box.querySelector('.live-keypad')
+    const status=box.querySelector('.live-code-status')
+    const cells=Array.from(box.querySelectorAll('.live-digits b'))
+    let digits='',attempt=0,done=false,blocked=0
+    function paint(){
+      cells.forEach((cell,j)=>{
+        const i=places.indexOf(j)
+        cell.classList.toggle('private',i!==-1)
+        cell.classList.toggle('next',i===digits.length)
+        cell.textContent=i<0?'·':digits[i]??'–'
+      })
+      button('digitok').disabled=digits.length!==places.length||performance.now()<blocked
+      button('digitdel').disabled=!digits
+    }
+    function key(id){
+      if(done||box.hidden||modal.open) return
+      SoffSound.effect('tap')
+      if(id==='ok'){
+        if(!button('digitok').disabled) send({event,digits,attempt})
+        return
+      }
+      if(id==='del')digits=digits.slice(0,-1)
+      else if(digits.length<places.length) digits+=id
+      paint()
+    }
+    for(const k of ['del','ok',0,1,2,3,4,5,6,7,8,9]) on('digit'+k,()=>key(k))
+    document.addEventListener('keydown',e=>{
+      if(e.metaKey||e.altKey||e.ctrlKey||e.repeat||box.hidden||modal.open)return
+      if(/^\d$/.test(e.key)) key(e.key)
+      else if(e.key==='Backspace'){e.preventDefault();key('del')}
+      else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')key('ok')
+    },{signal})
+    let unlock
+    signal.addEventListener('abort',()=>clearTimeout(unlock),{once:true})
+    return ({tick:t,i})=>{
+      if(t.attempt!==attempt) digits=''
+      attempt=t.attempt
+      done=t.ready.includes(i)
+      keys.hidden=done
+      if(done) digits='✓'.repeat(places.length)
+      blocked=performance.now()+t.retryMs
+      clearTimeout(unlock)
+      if(t.retryMs)unlock=setTimeout(paint,t.retryMs+15)
+      status.textContent=done?'Din del är klar. Hjälp laget hitta de andra märkena.':
+        attempt?(event==='transmit'?'Fel kod. Lyssna igen.':'Fel kod. Kontrollera ordningen och försök igen.'):''
+      paint()
+    }
+  }
+
+  return {mount,showCut,snips,colorNames,keypad}
 })()

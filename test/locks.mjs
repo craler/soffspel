@@ -181,3 +181,31 @@ test('Varje lås kan lösas via rätt mobil efter återanslutning i alla tre lä
     assert.equal(Game.view(again,0,5).lock,undefined)
   }
 })
+
+test('Varje hjul visar en källa och uppgiften utan att hämta ett privat kort',()=>{
+  for(const id of [0,...Locks.ids]){
+    const plan=Locks.get(id)
+    const labels=plan.labels.slice()
+    for(const text of plan.prompts){
+      const guide=Locks.guide(id,text)
+      assert.equal(guide.sources.length,3)
+      assert.equal(guide.labels.length,3)
+      assert.ok(guide.sources.every(x=>x&&x!=='Vägg'))
+      assert.ok(guide.labels.every(x=>x&&x!=='Vägg'))
+      assert.ok(guide.prompt.length>0)
+    }
+    assert.deepEqual(plan.labels,labels)
+  }
+  const plan=Locks.get(7)
+  const [low,high,middle]=plan.prompts.map(q=>Locks.guide(7,q))
+  assert.deepEqual(low.labels,['Lägst','Rumsnr','Näst lägst'])
+  assert.deepEqual(high.labels,['Näst högst','Rumsnr','Högst'])
+  assert.deepEqual(middle.labels,['Näst lägst','Rumsnr','Näst högst'])
+  assert.match(low.prompt,/kortet/)
+  assert.match(plan.hint,/BEVISRUM/)
+  assert.deepEqual(low.sources,['Kortet','Skylt','Kortet'])
+  assert.deepEqual(Locks.solve(plan.prompts[0],[9,7,2,0],{lock:7,wall:'6',serial:'012'}),[0,6,2])
+  assert.equal(Game.exercise('safe',0,1000,[],'sign').roomHints.lock,7)
+  assert.deepEqual(Locks.guide(3,Locks.get(3).prompts[1]).labels,['Höger','Vänster','Sladdar'])
+  assert.deepEqual(Locks.guide(16,Locks.get(16).prompts[1]).labels,['Ljus 3','Ljus 2','Ljus 1'])
+})

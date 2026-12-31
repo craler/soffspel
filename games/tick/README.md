@@ -6,12 +6,12 @@
 
 [Prova med ett par i taget](https://craler.github.io/soffspel/#tick-par). TV:n visar vem som frågar, vem som har bilden och vilka som står på tur. Den som frågar är ensam om att styra låset. Ni byter par efter varje svar som öppnar ett lås. Det sista paret hittar och klipper en sladd. Alla 2–8 får minst en roll på de fyra stegen. Med två spelare turas ni om att fråga.
 
-I **Prova själv** visas båda rollerna på samma skärm. Välj **Med händelser** eller **Klassiskt** i lobbyn om alla vill spela samtidigt.
+I **Prova själv** visas båda rollerna på samma skärm. Välj **Med händelser**, **Radiosignal** eller **Klassiskt** i lobbyn om alla vill spela de tre gåtorna samtidigt.
 
 ## Vem har bilden i de vanliga lägena?
 
 - **Fråga** visar vem du behöver prata med. Läs upp frågan. Den personen har bilden du behöver. Du gör själv valet på din mobil.
-- **Hjälp** visar vem som behöver din bild. Den finns kvar när du svarat rätt.
+- **Hjälp** eller **Läs för** visar vem som behöver din bild. Den finns kvar när du svarat rätt.
 
 Är ni två hjälper ni varandra. Är ni tre kan Kim ha bilden som Lo frågar efter, Lo ha bilden till Mira och Mira ha bilden till Kim. Läs namnen igen när ni går vidare. Med fler än två spelare byter ni vem ni hjälper mellan stegen.
 
@@ -19,9 +19,9 @@ Alla får en egen bild och löser en egen fråga samtidigt. En formulering kan �
 
 ## Tre gåtor och en final
 
-Värden väljer spelläge och nivå i lobbyn och kan lägga till **+60 s**. **Par i tur** har samma tid och felavdrag som **Klassiskt**. **Med händelser** är förvalt och ger er 90 extra sekunder. Välj **Klassiskt** för att gå direkt mellan de tre gåtorna och sedan klippa när ni hittat rätt sladd. Alla nivåer går att välja direkt. I **Blandat** byter ni bombmodell varje runda. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
+Värden väljer spelläge och nivå i lobbyn och kan lägga till **+60 s**. **Par i tur** har samma tid och felavdrag som **Klassiskt**. **Med händelser** är förvalt. Det och **Radiosignal** ger er 90 extra sekunder. Välj **Klassiskt** för att gå direkt mellan de tre gåtorna och sedan klippa när ni hittat rätt sladd. Alla nivåer går att välja direkt. I **Blandat** byter ni bombmodell varje runda. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
 
-| Nivå | Med händelser | Klassiskt | Avdrag per fel | Sladdfinal |
+| Nivå | Med händelser eller Radiosignal | Klassiskt | Avdrag per fel | Sladdfinal |
 | --- | --- | --- | --- | --- |
 | Blandat | 4:30 | 3:00 | 5 s | Följ lappen |
 | 1 · Paketet | 5:30 | 4:00 | 3 s | Följ lappen |
@@ -48,6 +48,16 @@ Efter första eller andra gåtan slocknar rummet och en lucka på bomben öppnas
 
 Spelet använder åtta förinspelade svenska meddelanden från ElevenLabs. Bara den mobil som väljer att lyssna hämtar repliken. Uppspelningen avbryts om du byter flik eller lämnar momentet. Det behövs inget konto hos en rösttjänst.
 
+### Radiosignal
+
+[Välj Radiosignal](https://craler.github.io/soffspel/#tick-radiorum) i lobbyn för att få en sändning i stället för strömavbrottet. Två personer spelar mellan första och andra eller andra och tredje gåtan. TV:n visar vem som har respektive uppgift. Sedan fortsätter alla med samma runda och finalen **På min signal**.
+
+1. **Kodlåset** har en lapp med ett sökband i MHz. Läs upp båda gränserna för den som har radion.
+2. **Radion** har en skala och en ratt. Tryck på **Slå på radion** eller **Spela tyst**. Dra på skalan till rätt område. Vrid ratten eller finjustera med − och + tills alla staplar lyser. Släpp och vänta tills signalen låser sig.
+3. **Lyssna och svara**. Den som har radion läser upp fyra siffror. Den som har kodlåset trycker in dem i samma ordning och väljer **Skicka**. En nolla räknas även i början. Rösten upprepar koden. Det går också att lyssna igen eller trycka på **Läs koden**.
+
+[Övningen](https://craler.github.io/soffspel/#tick-radio) samlar båda rollerna på samma skärm. Vid **Öva igen** ändras frekvens och kod. Spelet kombinerar tio inspelade siffror och fyra korta fraser från ElevenLabs i `radio.wav`. Brus och filtrering skapas lokalt med Web Audio. Radion kräver ingen mikrofon. När en spelare lämnar fliken stannar ljudet.
+
 ### På min signal
 
 Hitta sladden som hör till ditt märke och lås ditt val. Nu delar TV:n in er i två grupper som byter roller efter första omgången. Alla får klippa en gång.
@@ -62,6 +72,7 @@ En spelare kan föreslå att ni köper hjälp. En annan behöver godkänna inom 
 
 - Vid en gåta får var och en se bilden till sin fråga och en ledtråd till första steget.
 - Under strömavbrottet tänds nödljuset så att alla sifferpar syns på TV:n.
+- Under radiosökningen får den som har radion den exakta frekvensen.
 - Under finalen ökar tiden att klippa från 1,8 till 3 sekunder per varv.
 
 Det första felet vid ett vanligt lås kan slå ut belysningen. TV:n visar en följd av tre siffror. Den som fått brytarna på sin mobil trycker i den ordningen. **Visa min gåta** växlar tillbaka utan att tappa det man redan ställt in. Alla andra kan fortsätta med sina uppgifter. Efter 12 sekunder tar reservkraften över automatiskt.
@@ -90,7 +101,7 @@ Det första felet vid ett vanligt lås kan slå ut belysningen. TV:n visar en f�
 | Kylvätskan | Hitta de två rör som tillsammans innehåller rätt antal liter och öppna båda ventilerna. |
 | Drivremmar | Följ rätt rem från bokstaven. Räkna varje gång den passerar över eller under en annan rem. |
 | Tapplåset | Ställ varje tand så att tanden och motsvarande tapp tillsammans blir fyra. |
-| Fjädrarna | Multiplicera antalet guldringar med talet vid fjädern. Jämför krafterna. |
+| [Fjädrarna](https://craler.github.io/soffspel/#tick-fjadrar) | Räkna de ljusa varven framför axeln. Multiplicera med talet till höger och jämför krafterna. |
 
 ### El
 
@@ -131,8 +142,8 @@ Det första felet vid ett vanligt lås kan slå ut belysningen. TV:n visar en f�
 | Strömvägen | Be om målets bokstav. Vrid rören tills strömmen når fram. |
 | Labyrinten | Den som ser kartan följer vägen med fingret och guidar kompisen genom ett tomt rutnät. |
 | Traversen | Flytta översta lådan i taget. Använd det tredje spåret som mellanlager. Varje spår rymmer två lådor. |
-| Robotarmen | Programmera svängar och steg från A till B. Provkör och justera. |
-| Djupsökning | Vrid strålen till rätt nummer, välj ring och pinga formerna i ordning. Innerst är ring 1. |
+| [Robotarmen](https://craler.github.io/soffspel/#tick-robotarm) | Fråga efter vägen från A till B. Vänster och Höger vrider pilen på stället. Gå flyttar armen en punkt. Jämför de fyra stegen och lås vägen. |
+| [Djupsökning](https://craler.github.io/soffspel/#tick-djupsokning) | Be om nummer och ring för den markerade formen. Tryck på rätt plats på radarn eller använd pilarna och ringknappen. Pinga en form i taget. Ring 1 är innerst. |
 | Trimmaren | Matcha vågens varv, höjd och startriktning. Ibland ska vågen speglas. |
 | Slussen | Fördela åtta liter mellan tre glas. Varje hällning slutar när det första glaset är tomt eller det andra fullt. |
 | Minnesbandet | Hjälparen stegar fram fem lampor. Spela in följden i rätt ordning eller baklänges. |
@@ -146,13 +157,15 @@ Fråga efter bokstaven till ditt märke. Slå upp bokstaven på lappen på borde
 - **Nivå 3** har en pil på bomben. Gå ett steg uppåt i nummer om den pekar höger, annars ett steg nedåt.
 - **Nivå 4–5** kräver två ledtrådar. Är serienumrets sista siffra på baksidan större än talet på väggen? Gå framåt. Annars går du bakåt. Gå lika många steg som talet på väggen visar.
 
-Efter sista numret kommer 1. Bakåt från 1 kommer sista numret. Välj sladden på mobilen. I **Klassiskt** klipper du direkt. I **Med händelser** låser du ditt val och väntar på finalen. Alla har varsin sladd och på TV:n ser ni hur de klipps en efter en.
+Efter sista numret kommer 1. Bakåt från 1 kommer sista numret. Välj sladden på mobilen. I **Klassiskt** klipper du direkt. I **Med händelser** och **Radiosignal** låser du ditt val och väntar på finalen. Alla har varsin sladd och på TV:n ser ni hur de klipps en efter en.
 
 ## Sexton varianter av kodlåset
 
 Under en vanlig gåta har kodlåset tre hjul. Varje gång ni får gåtan varierar både frågan på telefonen och var ni hittar siffrorna. Ni kan behöva räkna hål och streck, jämföra visare, läsa en datumstämpel, tolka UV-märken, räkna sladdar eller hämta nummer från kabelkortet och bombens baksida. Texten över hjulen visar ordningen. Tryck på ett föremål på TV:n för att förstora det. **Så spelar ni** förklarar den aktuella uträkningen.
 
-Prova fyra av väggens ledtrådar direkt.
+Ovanför varje hjul står källan och vad ni söker där. I övningen kan ni också öppna rätt föremål direkt med knapparna bredvid **Öppna**. Hjulen behåller sina lägen.
+
+- På [väggskylten](https://craler.github.io/soffspel/#tick-kodlas-skylt) hittar ni numret under BEVISRUM. Sätt det mellan två av siffrorna på kortet.
 
 - [Vägguret](https://craler.github.io/soffspel/#tick-kodlas-ur) har stannat. Läs minuterna och jämför timmen med kortet.
 - På [spårtavlan](https://craler.github.io/soffspel/#tick-kodlas-spar) avgör kortet vilka tre märken ni ska följa genom korsningarna.
@@ -177,6 +190,7 @@ Vid vinst ryker det ibland till lite. Vid förlust hamnar hela laget bland molne
 
 Välj **Prova själv** för en hel runda eller [**Öva moment**](https://craler.github.io/soffspel/#tick-ovningar) för en enskild gåta. Lo visar bilden och sköter den andra kontrollen. På en liten skärm växlar du mellan **Se bordet** och **Till kontrollen**.
 
+- [Ställ in radion](https://craler.github.io/soffspel/#tick-radio) och lyssna efter koden genom bruset.
 - [Prova strömavbrottet](https://craler.github.io/soffspel/#tick-stromavbrott) och växla själv mellan samtal, UV-lampa och kodlås.
 - [Öva på finalen](https://craler.github.io/soffspel/#tick-final) genom att balansera kulan och själv klippa när mätaren ger signal.
 - [Öva på kodlåset](https://craler.github.io/soffspel/#tick-kodlas) och hitta alla tre siffrorna.

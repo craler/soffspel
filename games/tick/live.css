@@ -1,5 +1,8 @@
 /* Händelser. Samma färger och metallfinish som övriga instrument. */
-.tick-levels .tick-modes[role=group]{grid-template-columns:1.2fr .88fr 1.18fr}
+.tick-levels .tick-modes[role=group]{grid-template-columns:1.2fr 1.05fr .83fr 1.1fr}
+@media(max-width:800px) and (orientation:portrait){
+  .tick-levels .tick-modes[role=group]{grid-template-columns:1fr 1fr}
+}
 .tick-modes small{border:1px solid currentColor;font:.72em/1.1 var(--numbers);text-transform:uppercase;padding:.2em;border-radius:3px}
 body[data-look] .tick-level-info button{min-width:5.4em;font-size:1em}
 .tick-level-info b{font:700 1.12em var(--numbers);color:var(--glow)}
@@ -230,7 +233,7 @@ main[data-event=blackout] :is(.live-bulb,.live-glow,.live-blinds,.live-dust){ani
 main[data-event=puzzle][data-lighting=normal] .live-room{animation:live-choke .6s both}
 main[data-event=blackout] .tick-bench>img{filter:brightness(.68) saturate(.46) hue-rotate(213deg)}
 main[data-event=blackout] :is(.tick-left,.tick-log,.tick-bottom,.tick-bench button,.tick-tools){visibility:hidden}
-main[data-event=signal] .tick-stage :is(.tick-steps,.tick-bottom,.tick-bench button){visibility:hidden}
+main:is([data-event=signal],[data-event=broadcast]) .tick-stage :is(.tick-steps,.tick-bottom,.tick-bench button){visibility:hidden}
 main[data-lighting=reserve] .tick-stage .tick-bottom{visibility:hidden}
 
 .live-search,.live-prompt{position:fixed;inset:0;pointer-events:none;text-align:center;z-index:1}
@@ -312,7 +315,7 @@ main[data-event=blackout] .tick-player{z-index:auto}
   .tick-stage .live-prompt{position:static;font-size:16px;display:grid;gap:.45em;padding:0 4vw}
   .live-search-title,.live-search-count,.live-vote,.live-alarm,.live-order{position:static;transform:none;white-space:normal;flex-wrap:wrap;width:100%}
   .live-search-title>span,.live-search-count>span{padding:0;border:0}
-  main[data-event=blackout] .tick-stage :is(.tick-log,.tick-bottom),main[data-event=signal] .tick-stage .tick-bottom{display:none}
+  main[data-event=blackout] .tick-stage :is(.tick-log,.tick-bottom),main:is([data-event=signal],[data-event=broadcast]) .tick-stage .tick-bottom{display:none}
   .live-search .live-glyph{font-size:clamp(10px,min(2.6cqw,4cqh),17px)}
   .live-search .live-glyph small{letter-spacing:0;font-size:1.18em}
 }
@@ -381,7 +384,7 @@ main[data-event=blackout] .tick-player{z-index:auto}
 main[data-event=blackout] .tick-bomb{pointer-events:none}
 main[data-event=blackout] .tick-stage .tick-object{z-index:0}
 main[data-event=blackout] .tick-stage .tick-bench{z-index:0}
-main[data-event=signal] .tick-stage .tick-bench button{visibility:visible;pointer-events:none!important;opacity:.7}
+main:is([data-event=signal],[data-event=broadcast]) .tick-stage .tick-bench button{visibility:visible;pointer-events:none!important;opacity:.7}
 @media(min-width:801px) and (min-height:501px){
   body[data-look] .roster .people .person{min-height:clamp(54px,8.35vh,108px);padding:.26em .52em}
   body[data-look] .roster .people .person .avatar{width:clamp(40px,6.45vh,76px)}

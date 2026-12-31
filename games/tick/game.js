@@ -291,7 +291,7 @@ const TickGame = (() => {
 
   function settings(value){
     const {level,mode,extra=0}=value
-    if(mode!==undefined&&!['live','duo'].includes(mode)) throw Error('Okänt spelläge')
+    if(mode!==undefined&&!['live','duo','air'].includes(mode)) throw Error('Okänt spelläge')
     if(value!=='tick'&&level===undefined&&!mode&&value.extra===undefined) throw Error('Välj nivå 1–5')
     rules(level)
     if(extra!==0&&extra!==60) throw Error('Välj 0 eller 60 extra sekunder')
@@ -300,26 +300,28 @@ const TickGame = (() => {
   function start(n,now=Date.now(),previous,level,mode,extra=0){
     if(!Number.isInteger(n)||n<2||n>8) throw Error('TICK! behöver 2–8 spelare')
     if(extra!==0&&extra!==60) throw Error('Välj 0 eller 60 extra sekunder')
-    const live=mode==='live'||mode==='solo'
+    const air=mode==='air'||mode==='airSolo'
+    const live=air||mode==='live'||mode==='solo'
     const durationMs=(rules(level).seconds+extra+(n>4?30:0)+(live?events.extraSeconds:0))*1000
     const g={game:'tick',...bomb(n,previous,level),order:shuffle(indices(n)),status:'playing',
       stage:0,deadline:now+durationMs,mistakes:0}
     if(level!==undefined) g.level=level
     if(mode==='duo') g.duos=pairTurns(g.order)
-    if(live) events.init(g,previous?.events,shuffle,mode==='solo')
+    if(live) events.init(g,previous?.events,shuffle,mode==='solo'||mode==='airSolo',air)
     deal(g)
     return g
   }
 
   // Enbart för lokal övning. I sladdövningen löser man fyra olika kort i följd.
   function exercise(module,model,now=Date.now(),previous,prop){
-    if(module==='blackout'||module==='finale'){
-      const g=start(2,now,undefined,undefined,'solo')
+    if(['blackout','finale','broadcast'].includes(module)){
+      const radio=module==='broadcast'
+      const g=start(2,now,radio?previous:undefined,undefined,radio?'airSolo':'solo')
       if(Number.isInteger(model)&&models[model]) g.model=model
       g.drill=module
-      g.modules=[module==='blackout'?'safe':'wires']
+      g.modules=[module==='finale'?'wires':'safe']
       deal(g)
-      if(module==='blackout') events.reset(g,'blackout')
+      if(module!=='finale') events.reset(g,module)
       else {
         g.seats.forEach((seat,i)=>{seat.wire=i})
         events.wave(g,0,now)
@@ -331,7 +333,7 @@ const TickGame = (() => {
     if(Number.isInteger(model)&&models[model]) g.model=model
     g.modules=[module]
     if(module==='safe'){
-      const requested=prop&&locks.ids.find(i=>locks.get(i).prop===prop)
+      const requested=prop&&locks.ids.find(i=>prop==='sign'?locks.get(i).type==='range':locks.get(i).prop===prop)
       g.roomHints.lock=requested||locks.next(previous,shuffle)
     }else delete g.roomHints.lock
     deal(g)

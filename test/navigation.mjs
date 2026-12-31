@@ -163,3 +163,17 @@ test('Djupsökning använder tre olika bäringar och djup, med vändbar pingordn
   assert.equal(sonar.valid([1,2,1]),false)
   assert.equal(sonar.valid([0,12,24]),false)
 })
+
+test('Kartorna visar fyra steg respektive nummer och ring för alla ekon',()=>{
+  for(const card of allCards(kits.rover)){
+    const map=kits.rover.picture(card)
+    assert.equal(map.match(/<i class="/g).length,4)
+    assert.ok(map.includes('Steg 1 av 4'))
+  }
+  for(const card of allCards(kits.sonar)){
+    const map=kits.sonar.picture(card)
+    assert.doesNotMatch(map,/NaN|undefined/)
+    const coords=Array.from(map.replaceAll(/<\/?i>/g,'').matchAll(/Nr (\d) · Ring (\d)/g),([,n,d])=>(n-1)*3+(d-1))
+    assert.deepEqual(coords,card)
+  }
+})

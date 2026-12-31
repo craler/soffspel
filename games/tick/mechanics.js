@@ -345,11 +345,50 @@ const TickMechanics = shuffle => {
     }
   })
 
+  // Ett ljust varv framför axeln och ett mörkt halvvarv bakom den.
+  // Anslagen glider med fjäderns längd, så avståndet mellan varven är konstant.
+  function springRack(row) {
+    const sheen=(id,colors)=>`<linearGradient id="sp-${id}" x2="0" y2="1">
+      ${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`
+    const metal=`<defs>
+      ${sheen('piston',['#20292e','#8d999f','#dae2e3','#707e84','#344049','#222b31','#727c80'])}
+      ${sheen('stop',['#69777b','#e8ece7','#9ea7a5','#465059','#202932','#616e75','#131d23'])}
+      ${sheen('brass',['#905424','#ed9d3e','#ffe6a3','#fff4ba','#ffc263','#c97c26','#794321','#f2a647'])}
+      ${sheen('back',['#945422','#4a2d18','#2a190d','#73411b','#cf822f'])}
+      ${sheen('plate',['#eef1e8','#bac3c2','#929e9f'])}
+      </defs>`
+    const stop=x=>`<g transform="translate(${x} 0)">
+      <rect x="-7" y="-19" width="14" height="38" rx="2" fill="url(#sp-stop)" stroke="#090e11" stroke-width="1.5"/>
+      <path d="M-4-17v34M2-17v34" stroke="#11181cb3" stroke-width="2"/>
+      <path d="M-2-17v34M5-16v32" stroke="#fff9cd" opacity=".45"/></g>`
+    return metal+repeat(3,i=>{
+      const n=row[2*i],end=49+34*n
+      return `<g class="spring-row" transform="translate(0 ${24+i*48})">
+        <rect x="34" y="-21" width="213" height="43" rx="4" fill="#060b0e" stroke="#445259"/>
+        <path d="M38-18h205M38 18h205" stroke="#151e23" stroke-width="3"/>
+        <g fill="none" stroke="url(#sp-back)" stroke-width="8" stroke-linecap="round">
+          ${repeat(n,j=>`<path d="M${66+34*j} 14c8 0 9-28 17-28"/>`)}
+        </g>
+        <rect x="42" y="-8" width="196" height="16" fill="url(#sp-piston)"/>
+        <rect x="${end+5}" y="-7" width="9" height="14" fill="#07090b8c"/>
+        <path d="M230-13h10v26h-10z" fill="url(#sp-stop)" stroke="#11171a" stroke-width="2"/>
+        ${repeat(n,j=>`<g class="spring-turn" transform="translate(${49+34*j} 0)" fill="none" stroke-linecap="round">
+          <path d="M0-14c8 0 9 28 17 28" stroke="#130b06a6" stroke-width="11"/>
+          <path d="M0-14c8 0 9 28 17 28" stroke="url(#sp-brass)" stroke-width="9"/>
+          <path d="M0-16c8 0 10 26 16 28" stroke="#fff3bd" stroke-width="1.4" opacity=".72"/>
+        </g>`)}
+        ${stop(43)}${stop(end+1)}
+        <rect x="255" y="-18" width="60" height="36" rx="3" fill="url(#sp-plate)" stroke="#10171a"/>
+        <path d="M258-16h54" stroke="#fff" opacity=".72"/>
+        ${text(14,9,letters[i],26)}${text(285,9,'×'+row[2*i+1],26,'#10181d')}
+      </g>`
+    })
+  }
   const forces = row=>indices(3).map(i=>row[2*i]*row[2*i+1])
   const springs = puzzle('springs',{
-    title:'Fjädrarna', lead:'Räkna guldringarna och multiplicera.',
-    help:'Ta antalet guldringar gånger talet till höger och jämför kraften hos de tre fjädrarna.',
-    hint:'Kraft = antal guldringar × talet.',
+    title:'Fjädrarna', lead:'Räkna de ljusa varven på varje fjäder.',
+    help:'Räkna bara de ljusa, guldfärgade varven framför axeln. Ta antalet gånger talet till höger. Jämför de tre resultaten och tryck på rätt bokstav.',
+    hint:'Kraft = ljusa varv × talet till höger.',
     deck:rows([2,3,4,5],3).filter(different).flatMap(lengths=>
       rows([1,2,3],3).filter(different).map(factors=>lengths.flatMap((n,i)=>[n,factors[i]]))
     ).filter(row=>different(forces(row))),
@@ -360,22 +399,8 @@ const TickMechanics = shuffle => {
     },
     valid:i=>between(i,0,2),
     draw(row) {
-      const label = indices(3).map(i=>letters[i]+' '+row[i*2]+' guldringar gånger '+row[i*2+1]).join(', ')
-      return image(260,108,label,finish('spring',['#995419','#fff2ab','#ffbe38','#c9770b','#ffdd67'])+repeat(3,i=>{
-        const n = row[2*i]
-        return `<g transform="translate(0 ${18+36*i})">
-          <rect x="36" y="-15" width="157" height="30" fill="#070e11" stroke="#404e56"/>
-          <path d="M34 0H196" stroke="#4d585d" stroke-width="9"/>
-          <path d="M34-2H196" stroke="#aab9c5" stroke-width="2"/>
-          <path d="M36-12v24m158-24v24" stroke="#a5b3b8" stroke-width="8"/>
-          <path d="M36-10v20m158-20v20" stroke="#303b43" stroke-dasharray="1 2" stroke-width="7"/>
-          ${repeat(n-1,j=>`<path d="M${51+30*j} 11l34-22" stroke="#63401c" stroke-width="4"/>`)}
-          ${repeat(n,j=>`<g transform="translate(${53+j*30} 0) rotate(14)">
-            <ellipse rx="7" ry="12" fill="none" stroke="url(#mech-spring)" stroke-width="6"/>
-          </g>`)}
-          <rect x="206" y="-14" width="50" height="28" rx="1" fill="#d2d7d4"/>
-          ${text(14,8,letters[i],24)}${text(231,9,'×'+row[2*i+1],24,'#0e161c')}</g>`
-      }))
+      const label = indices(3).map(i=>letters[i]+' '+row[i*2]+' ljusa varv gånger '+row[i*2+1]).join(', ')
+      return image(318,144,label,springRack(row))
     },
     mount:immediate('spring',3,i=>`<b>${letters[i]}</b><i aria-hidden="true"></i>`)
   })

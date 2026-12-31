@@ -4,13 +4,13 @@ import Room from '../shared/room.js'
 import TickGame from '../games/tick/game.js'
 import TickEvents from '../games/tick/events.js'
 
-function team(n=4,level){
+function team(n=4,level,mode='live'){
   let now=1000
   const room=new Room(()=>now)
   const people=Array.from({length:n},(_,i)=>i)
   const keys=people.map(i=>room.join('Spelare '+i))
   const act=(op,i,value,version=room.version)=>room.act({op,key:i===-1?room.host:keys[i],value,version})
-  const start=()=>act('start',-1,{game:'tick',mode:'live',level}).tick
+  const start=()=>act('start',-1,{game:'tick',mode,level}).tick
   const see=(i=-1)=>act('poll',i).tick
   const send=(i,value,version)=>act('tick',i,value,version).tick
   const hit=(i,event,options={},version)=>send(i,{event,...options},version)
@@ -386,4 +386,175 @@ test('Varje plats får både telefon och ficklampa innan samma roll återkommer,
       assert.equal(lamps.size,n)
     }
   }
+})
+
+test('Radiosignalen delar sökband och mottagare mellan två spelare i lag om 2–8',()=>{
+  for(let n=2;n<=8;n++){
+    const {start,see,hit,solve,people,room,answer,wait,act}=team(n,3,'air')
+    assert.equal(start().live.air,true)
+    solve()
+    const {tuner,writer,phase}=see().live
+    const here=room.version
+    assert.equal(phase,'broadcast')
+    assert.notEqual(tuner,writer)
+    const {frequency}=see(tuner).live,{band}=see(writer).live
+    assert.ok(TickEvents.onStation(frequency,frequency))
+    assert.ok(frequency>band&&frequency<band+40)
+    for(const i of [-1,...people]){
+      const t=see(i)
+      assert.equal(t.live.code,undefined)
+      assert.equal(t.live.frequency,i===tuner?frequency:undefined)
+      assert.equal(t.live.band,i===writer?band:undefined)
+      assert.equal(t.clue,undefined)
+      assert.equal(t.question,undefined)
+      if(i!==tuner)assert.throws(()=>hit(i,'tune',{frequency}))
+      assert.throws(()=>hit(i,'transmit',{attempt:0,digits:'0000'}))
+    }
+    assert.throws(()=>answer(writer))
+    for(const f of [null,frequency+'',NaN,frequency+.5,frequency+2,frequency-2])
+      assert.throws(()=>hit(tuner,'tune',{frequency:f}))
+    assert.equal(see().mistakes,0)
+    hit(tuner,'tune',{frequency:frequency-1})
+    hit(tuner,'tune',{frequency:frequency-1})
+    const {code}=see(tuner).live
+    assert.match(code,/^\d{4}$/)
+    for(const i of [-1,...people]){
+      assert.equal(see(i).live.tuned,true)
+      if(i!==tuner)assert.equal(see(i).live.code,undefined)
+      if(i!==writer)assert.throws(()=>hit(i,'transmit',{digits:code,attempt:0}))
+      assert.throws(()=>hit(i,'propose',{bid:see(i).live.bid}))
+    }
+    wait(5500)
+    assert.equal(see(tuner).live.code,code)
+    const send=(digits,attempt=0,version=here)=>hit(writer,'transmit',{attempt,digits},version)
+    for(const bad of ['',34,'4 ','123','123x','01234','1234\n'])assert.throws(()=>send(bad))
+    send('0000')
+    assert.equal(see().mistakes,1)
+    assert.throws(()=>send('0000'))
+    assert.throws(()=>send(code,1))
+    wait(2000)
+    assert.equal(see(writer).attempt,1)
+    send(code,1)
+    assert.equal(see().live.phase,'puzzle')
+    assert.equal(see(writer).attempt,0)
+    assert.equal(see().stage,1)
+    assert.equal(see(tuner).live.code,undefined)
+    assert.throws(()=>send(code,1))
+    assert.throws(()=>hit(tuner,'tune',{frequency}))
+    solve()
+    solve()
+    solve()
+    assert.equal(see().live.phase,'signal')
+    act('reset',-1)
+    assert.throws(()=>send(code,1))
+    assert.equal(start().live.phase,'puzzle')
+    solve()
+    assert.equal(see().live.phase,'puzzle')
+    solve()
+    assert.equal(see().live.phase,'broadcast')
+    assert.notEqual(see(see().live.writer).live.band,band)
+    assert.throws(()=>send(code,1))
+  }
+})
+
+test('Radiovågen kan låsas med köpt frekvenstips och en inledande nolla i koden',()=>{
+  const {start,hit,see,solve,room}=team(3,undefined,'air')
+  start()
+  solve()
+  const {tuner,writer,bid}=see().live
+  hit(writer,'propose',{bid})
+  hit(tuner,'buy',{bid:bid+1})
+  assert.equal(see().live.help,true)
+  assert.equal(see().live.spent,15)
+  assert.equal(see(writer).live.frequency,undefined)
+  assert.equal(see(tuner).live.code,undefined)
+  room.g.live.radio.code='0070'
+  hit(tuner,'tune',{frequency:see(tuner).live.frequency+1})
+  assert.equal(see(tuner).live.code,'0070')
+  hit(writer,'transmit',{digits:'0070',attempt:0})
+  assert.equal(see().live.phase,'puzzle')
+  assert.equal(see().live.help,false)
+})
+
+test('Sändningen bryts vid timeout, omstart eller sent svar från förra spelet',()=>{
+  const {room,start,hit,see,solve,wait,act}=team(3,undefined,'air')
+  start()
+  solve()
+  const {tuner,writer}=see().live
+  const {frequency}=see(tuner).live,version=room.version
+  const code=hit(tuner,'tune',{frequency}).live.code
+  wait(see().remainingMs)
+  assert.equal(see().status,'lost')
+  assert.equal(see(tuner).live.code,undefined)
+  act('reset',-1)
+  act('start',-1,{game:'klur',pack:'text',count:5,level:2,seconds:40})
+  assert.throws(()=>hit(writer,'transmit',{digits:code,attempt:0},version))
+  assert.throws(()=>hit(tuner,'tune',{frequency},version))
+  assert.equal(room.g.game,'klur')
+  assert.throws(()=>TickGame.settings({game:'tick',mode:'airSolo'}))
+})
+
+test('Radioövning med båda rollerna varierar mellan omgångar och förbrukar inga UV-samtal',()=>{
+  let previous,last,band
+  for(let k=0;k<100;k++){
+    const g=TickGame.exercise('broadcast',undefined,1000,previous)
+    const see=()=>TickGame.view(g,0,1000).live
+    const act=(event,v)=>TickGame.answer(g,0,{event,...v},1000)
+    const {frequency,tuner,writer}=see()
+    assert.equal(tuner,0)
+    assert.equal(writer,0)
+    assert.equal(see().code,undefined)
+    assert.notEqual(see().band,band)
+    band=see().band
+    act('tune',{frequency})
+    const {code}=see()
+    assert.notEqual(code[0],last)
+    last=code[0]
+    assert.equal(act('transmit',{digits:code,attempt:0}),true)
+    assert.equal(g.status,'won')
+    previous=TickGame.history(g,previous)
+    assert.equal(previous.events.station.code,undefined)
+    assert.equal(previous.events.calls.length,0)
+  }
+  const live=TickGame.start(3,1000,previous,undefined,'live')
+  const history=TickGame.history(live,previous)
+  const next=TickGame.start(3,1000,history,undefined,'air')
+  assert.deepEqual(TickGame.history(next,history).events.calls,history.events.calls)
+  assert.notEqual(next.live.radio.band,band)
+})
+
+test('Signalstyrkan följer ratten men en avläsning låser aldrig stationen',()=>{
+  const {start,hit,see,solve,room}=team(4,undefined,'air')
+  start()
+  solve()
+  const {tuner,writer,level}=see().live
+  const {frequency}=see(tuner).live
+  assert.equal(level,0)
+  const here=room.version
+  const scan=(i,f,seq)=>hit(i,'scan',{frequency:f,seq},here)
+  assert.throws(()=>scan(writer,frequency,1))
+  assert.throws(()=>scan(tuner,frequency,'1'))
+  for(const f of [null,frequency+'',879,1081,frequency+.9,undefined,NaN])assert.throws(()=>scan(tuner,f,1))
+  for(let f=880;f<=1080;f++){
+    const seq=f-879
+    const t=scan(tuner,f,seq)
+    assert.equal(t.live.seq,seq)
+    assert.equal(t.live.dial,f)
+    assert.equal(t.live.code,undefined)
+    assert.equal(t.live.tuned,false)
+    const meter=see().live.level
+    assert.equal(meter===10,Math.abs(f-frequency)<=1)
+    assert.ok(meter>=1&&meter<=10)
+    assert.equal(see(writer).live.level,meter)
+    assert.equal(see(writer).live.dial,undefined)
+    assert.equal(see().live.frequency,undefined)
+  }
+  assert.throws(()=>scan(tuner,frequency,2))
+  assert.equal(room.version,here)
+  hit(tuner,'tune',{frequency})
+  assert.equal(see().live.level,10)
+  assert.throws(()=>scan(tuner,880,202))
+  hit(writer,'transmit',{digits:see(tuner).live.code,attempt:0})
+  assert.throws(()=>scan(tuner,frequency,203))
+  assert.equal(see().live.phase,'puzzle')
 })

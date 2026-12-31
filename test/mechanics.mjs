@@ -117,11 +117,12 @@ test('Tapparna och nyckeltänderna fyller fyra steg även vid omvänd läsning',
   assert.equal(lockpick.valid([4,2,3]),false)
 })
 
-test('Antal guldringar gånger märkt faktor avgör kraften och lika krafter utesluts',()=>{
+test('Antal ljusa varv gånger märkt faktor avgör kraften och lika krafter utesluts',()=>{
   const row = [3,3,5,1,4,2]
   assert.equal(springs.solve('Vilken fjäder är starkast?',row),0)
   assert.equal(springs.solve('Vilken fjäder är svagast?',row),1)
   assert.equal(springs.solve('Vilken fjäder är starkast?',[2,3,3,2,4,1]),-1)
-  assert.equal(springs.picture(row).match(/<ellipse /g).length,12)
+  const rows=springs.picture(row).split('class="spring-row"').slice(1)
+  assert.deepEqual(rows.map(x=>x.match(/class="spring-turn"/g).length),[3,5,4])
   assert.equal(springs.valid(3),false)
 })

@@ -1,0 +1,175 @@
+/* Bärbar FM-mottagare med belyst skala, analog ratt och finjustering. */
+.rx{
+  --brass:#ffc26f;--led:#aaf3d6;
+  padding:clamp(16px,2.3svh,24px) clamp(13px,3.8vw,22px);
+  background:linear-gradient(116deg,#b3bcb12b,transparent 55%,#090d0d33),
+    repeating-linear-gradient(#d7dac806 0 1px,transparent 1px 3px),linear-gradient(#303b3c,#252c2e 53%,#222729);
+  border:1px solid #6d7877;box-shadow:inset 0 2px #ffffff23,inset 0 -4px 2px #080c0f6e,0 6px 26px #0007
+}
+.rx-tuner,.rx-code,.rx-monitor{display:grid;align-items:center;gap:clamp(7px,1.4svh,12px);min-width:0}
+.live-game .rx-band{font-weight:700;color:#fff4db;overflow-wrap:anywhere;font-size:1.04em}
+.rx-glass,.rx-monitor{
+  padding:.62em .75em .55em;color:var(--brass);min-width:0;
+  background:linear-gradient(161deg,#fff1ce0b 0 40%,transparent 40.3%),radial-gradient(ellipse at 42% 0,#452916,#1f1712 75%);
+  border:3px solid #0b0e0e;border-radius:4px;
+  box-shadow:inset 0 4px 11px #050403cc,0 1px 1px #edf9f87a,0 -1px 2px #0009
+}
+.rx.powered .rx-glass{
+  background:linear-gradient(161deg,#fff1ce0a 0 40%,transparent 40.3%),radial-gradient(ellipse at 42% 0,#613614,#25170b 72%);
+  text-shadow:0 0 .45em #ffa44178
+}
+.rx-glass:has(input:focus-visible){outline:2px solid #ffbc6f;outline-offset:3px}
+.rx-read{display:flex;align-items:center;justify-content:space-between;gap:.45em;font:700 1em var(--numbers)}
+.rx-frequency{display:flex;gap:.28em;align-items:baseline;color:#ffca81}
+.rx-frequency output{font-size:clamp(30px,min(10vw,6.6svh),48px);font-weight:700;letter-spacing:-.06em;line-height:1}
+.rx-read small{color:inherit;font-weight:600}
+.rx-level{display:grid;text-align:right;gap:5px;font-weight:700;font-size:.81em}
+.rx-bars{display:flex;gap:3px;justify-content:end}
+.rx-bars i{width:clamp(4px,1.5vw,7px);height:1.05em;background:#89624166;transform:skewX(-7deg)}
+.rx-bars .lit{background:#ffbf69;box-shadow:0 0 6px #fc843884}
+.found .rx-level{color:var(--led)}
+.found .rx-bars .lit{background:var(--led);box-shadow:0 0 6px #8cf5b77a}
+.rx-scale{position:relative;min-height:44px;margin-top:.38em}
+.rx-track{
+  position:absolute;inset:auto 10px 0;height:100%;
+  background:repeating-linear-gradient(90deg,#ffcb81a8 0 1px,transparent 1px 2%) 0 70% / 100% 10px no-repeat;
+  border-bottom:1px solid #e8ba70b0;
+}
+.rx-track span{position:absolute;top:3px;bottom:0;transform:translateX(-50%);font:700 clamp(10px,2.6vw,13px) var(--numbers)}
+.rx-track span::after{content:"";position:absolute;left:50%;bottom:0;height:47%;width:1.5px;background:#ffca85}
+.rx-track i{position:absolute;top:44%;bottom:-4px;left:var(--pos);width:3px;transform:translateX(-50%);
+  background:#ff5937;box-shadow:0 0 5px #ff5b27,1px 0 #200e01aa}
+.rx-track i::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-1px;
+  border:5px solid transparent;border-top:7px solid #ff6742}
+.rx-scale input{
+  appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;
+  cursor:ew-resize;margin:0;padding:0;border:0;opacity:0;touch-action:none
+}
+.rx-scale input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:44px}
+.rx-scale input::-moz-range-thumb{width:20px;height:44px}
+.rx-wheels{
+  display:grid;grid-template-columns:1fr clamp(100px,18.3svh,148px) 1fr;
+  align-items:center;justify-items:center;gap:5px;user-select:none;-webkit-user-select:none
+}
+body[data-look] main .rx-wheels button{
+  display:grid;justify-items:center;gap:1px;width:min(90%,68px);padding:.18em 0;min-height:54px;
+  border-radius:4px;font:700 1.65em/1 var(--numbers);box-shadow:inset 0 2px 0 #ffffff28,0 4px 1px #101214
+}
+.rx-wheels button small{font-size:.5em;letter-spacing:.03em}
+.rx-grip{
+  width:100%;aspect-ratio:1;position:relative;touch-action:none;cursor:grab;
+  background:repeating-conic-gradient(from -.65deg,#e1e2d3cc 0 1.3deg,transparent 1.4deg 15deg);
+  border-radius:50%;-webkit-tap-highlight-color:transparent
+}
+.rx-grip:active{cursor:grabbing}
+.rx-grip::before,.rx-knob,.rx-knob::before,.rx-knob i{content:"";position:absolute;border-radius:50%}
+.rx-grip::before{inset:5%;background:#141a1d;box-shadow:0 2px #7f8681,0 -2px #101315,inset 0 3px 4px #000d}
+.rx-knob{
+  inset:10%;box-shadow:0 0 4px #060b0d;
+  background:repeating-conic-gradient(#101315 0 2deg,#41484b 2.8deg 5.2deg,#24282b 5.7deg 8deg)
+}
+.rx-knob::before{
+  inset:8%;background:conic-gradient(#5f6565,#bcc3bf 16%,#51575a 31%,#9fa9a9 48%,#515658 64%,#d4d8d1 77%,#555b5d);
+  box-shadow:inset 0 0 0 1px #191d1f,0 0 1px 2px #080a0b
+}
+.rx-knob i{
+  inset:12%;background:repeating-radial-gradient(circle,#fff1 0 1px,transparent 1px 2px),linear-gradient(#363f41,#111517);
+  box-shadow:inset 0 0 0 1px #141819
+}
+.rx-knob i::after{content:"";position:absolute;width:6%;height:37%;background:#ffb868;
+  top:-11%;left:47%;border-radius:1px;box-shadow:0 0 3px #371100,0 0 1px 1px #1f1b18}
+.rx-grip:active .rx-knob i::after{background:#ffd68e;box-shadow:0 0 7px #ff8522}
+.rx-actions{display:flex;gap:.42em}
+.rx-actions button{flex:1}
+.rx-actions button:first-child{flex-grow:1.36}
+.rx .rx-instruction{font-size:.88em;color:#e1e7e5}
+.rx-monitor{color:#eaf1ee;overflow-wrap:anywhere;background:linear-gradient(155deg,#173b35,#0f1919)}
+.rx-monitor .rx-stamp{display:flex;align-items:center;justify-content:center;gap:.56em;color:var(--led);
+  font:700 .88em/1.2 var(--numbers);letter-spacing:.04em}
+.rx-stamp i{border-radius:50%;width:.65em;height:.65em;background:#b9ffcf;box-shadow:0 0 .65em #68edbabb}
+.rx-text{font:800 1.65em/1 var(--numbers);letter-spacing:.15em;color:var(--led)}
+.rx .live-digits{grid-template-columns:repeat(4,1fr)}
+.rx-slip{
+  padding:.88em .3em;margin:.65em .3em;box-shadow:0 2px 6px #060907ac;
+  background:repeating-linear-gradient(#3329160c 0 1px,transparent 1px 3px),linear-gradient(105deg,#d5c9ae,#eee8d1 60%,#c6bda8);
+  color:#282c28;display:grid;gap:.45em;font:800 1.25em/1.16 var(--numbers);transform:rotate(-1.35deg)
+}
+.rx-slip small{font-size:.68em;color:#763621;text-transform:uppercase;letter-spacing:.08em}
+.rx-slip strong{font-size:clamp(17px,5.25vw,25px)}
+.rx-speaker{height:clamp(65px,15svh,128px);background:radial-gradient(circle,#080b0bcc 1.6px,#14191a 2px,transparent 2.4px) center/8px 8px;filter:drop-shadow(0 1px #525858)}
+/* Sökningen syns i rummet utan att visa frekvens eller kod. */
+body[data-look] main[data-event=broadcast] .tick-bench button:not(.primary){visibility:hidden;pointer-events:none}
+.rx-gauge{position:absolute;left:8.7%;top:24.4%;width:19%;height:18%;filter:drop-shadow(0 3px 4px #0f0903b5)}
+.rx-needle{transform-origin:112px 92px;transform:rotate(var(--swing,-65deg));filter:drop-shadow(1px 2px 1px #35170866)}
+.rx-gauge.full .rx-pilot{fill:#8effba;filter:drop-shadow(0 0 3px #8affba)}
+.radio-wave{width:100%;height:1.55em;display:flex;align-items:center;gap:2%;background:#090f0e;padding:.25em .48em;border-radius:2px}
+.radio-wave i{height:94%;flex:1;background:#262d2c;transform:skewX(-7deg)}
+.radio-wave .lit{background:var(--flame);box-shadow:0 0 5px #ff8a4466}
+.radio-order :is(span,strong)>i{font-style:normal}
+.radio-order :is(span,strong)>i::after{content:" · "}
+main[data-event=broadcast] .tick-team small{flex-shrink:0;white-space:nowrap}
+.tuned .radio-wave .lit{background:var(--mint);box-shadow:0 0 6px #8bffbd66}
+@media(min-width:801px) and (min-height:501px){
+  .live-order.radio-order{top:54%;width:23%;gap:.57em;padding:.74em .85em}
+  .live-order.radio-order.stack{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.45em;padding:.55em .75em}
+  .radio-order.stack>b{font-size:.94em}
+  .radio-order.stack .radio-wave{height:1em;padding:.16em .28em}
+  .radio-order.stack :is(span,strong){grid-column:1/-1;font-size:.98em}
+  .radio-order.stack :is(span,strong)>i{display:block;font-size:min(.95em,1.23vw);color:#e6cfaa}
+  .radio-order.stack :is(span,strong)>i::after{content:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .rx-needle{transition:transform .19s cubic-bezier(.27,.75,.39,1.27)}
+  .speaking .rx-stamp i{animation:rx-pulse .67s ease-in-out infinite alternate}
+  @keyframes rx-pulse{from{opacity:.42}to{opacity:1}}
+}
+@media(max-height:700px){
+  .rx-tuner,.rx-code,.rx-monitor{gap:7px}
+  .rx{padding:14px 12px}
+  .rx .rx-instruction{font-size:.84em}
+  body[data-look] main .rx .rx-actions button{min-height:44px;padding:.2em}
+}
+@media(max-height:600px){
+  .rx{padding:12px}
+  .rx-tuner,.rx-code,.rx-monitor{gap:5px}
+  .rx-monitor,.rx-glass{padding:.45em .5em}
+  .rx .rx-stamp{font-size:.78em}
+  .rx-wheels{grid-template-columns:1fr 94px 1fr}
+  .rx-frequency output{font-size:28px}
+  .rx-track span{font-size:10px}
+  .rx-scale{margin-top:0}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .rx-wheels{grid-template-columns:1fr min(24svh,95px) 1fr}
+  .rx .rx-instruction{display:none}
+  .rx .rx-glass{display:grid;grid-template-columns:30% 1fr;gap:1em;padding:.35em}
+  .rx-read,.rx-level{display:grid;gap:2px;text-align:center;justify-content:center}
+  .rx .rx-frequency output{font-size:21px}
+  .rx .rx-frequency small{font-size:10px}
+  .rx-level{font-size:11px}
+  .rx-bars{justify-content:center;gap:1px}
+  .rx-bars i{height:5px;width:5px}
+  .rx-scale{align-self:center}
+  .rx-track span:nth-child(even){display:none}
+  .rx.locked:has(.rx-code){grid-template-columns:40% 1fr;gap:8px}
+  .rx-monitor .rx-actions{display:grid;gap:5px}
+  .rx .rx-monitor{font-size:.89em}
+  .rx-text{letter-spacing:0;font-size:1.36em}
+  .rx .rx-code .live-keypad{gap:4px;grid-template-columns:repeat(3,1fr)}
+  .rx .live-keypad button{min-width:0}
+  .tick-panel .rx .live-keypad .primary{font-size:.84em}
+  .rx .live-digits b{font-size:1.23em;padding:.14em 0}
+  .rx .live-code-status{font-size:.8em}
+  .tick-stage .radio-wave{display:none}
+}
+.rx-paper{
+  position:absolute;left:6.5%;top:68.65%;width:22.45%;height:18.9%;color:#392924;
+  display:grid;place-items:center;opacity:.88;font:900 min(2.07cqw,3.8cqh)/1 'Courier New',monospace
+}
+.rx-paper>div{
+  width:67%;display:grid;grid-template-columns:repeat(4,1fr);gap:.23em;text-align:center;
+  transform:perspective(28em) rotateZ(-3.3deg) rotateX(31deg)
+}
+.rx-paper :is(b,svg){grid-column:1/-1;width:100%}
+.rx-paper b{color:#812419;letter-spacing:.13em}
+.rx-paper i{height:.88em;border:1px solid currentColor;border-top:none}

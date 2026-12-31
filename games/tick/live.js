@@ -1,7 +1,7 @@
 // Händelser för TV, varje privat kontroll och den lokala övningen.
 // En vy lever hela momentet. Avläsningarna byter inte ut ett pågående drag.
 const TickLive = (() => {
-  const title={blackout:'Strömavbrott',signal:'På min signal'}
+  const title={blackout:'Strömavbrott',broadcast:'Radiosignal',signal:'På min signal'}
   const effect=name=>SoffSound.effect(name)
   const label=(s,i)=>esc(s.names[i]??'Lo')
   const labels=(s,ids)=>ids.map(i=>label(s,i)).join(', ')
@@ -25,7 +25,7 @@ const TickLive = (() => {
   function help(){
     const a=current?.state.tick.live
     if(!a||a.phase==='puzzle')return false
-    const text=a.phase==='blackout'?
+    const text=a.phase==='broadcast'?TickReceiver.help:a.phase==='blackout'?
       '<p><b>Samtal.</b> Svara med ljud eller läs tyst. Läs upp de tre märkena i ordning.</p><p><b>UV-lampa.</b> Svep över väggen, bordet och luckan. Läs upp två siffror per märke.</p><p><b>Kod.</b> Fyll i dina markerade siffror. Det första märket ger det första sifferparet.</p>':
       '<p><b>Balans.</b> Håll kulan i ringen och stanna där. Om du också läser av mätaren låser sig kulan automatiskt.</p><p><b>Signal.</b> När visaren når fältet, ropa NU! Du kan också trycka för att ge tecken på mobilerna.</p><p><b>Klipp.</b> Tryck när du får signalen. En miss kostar två sekunder. Nästa varv ger en ny chans.</p>'
     dialog(title[a.phase],'<div class="live-help">'+text+'</div>')
@@ -166,6 +166,7 @@ const TickLive = (() => {
   }
 
   function describe(a){
+    if(a.phase==='broadcast')return 'Den som har radion får den exakta frekvensen.'
     if(a.phase==='blackout')return 'Nödljuset visar alla sex sifferpar på en gång.'
     if(a.phase==='signal')return 'Laget får tre sekunder att klippa på varje varv.'
     return 'Alla får en ledtråd och bilden till sin fråga.'
@@ -173,7 +174,7 @@ const TickLive = (() => {
   function showTip(t){
     const id=t.modules[t.stage],a=t.live
     dialog('Din ledtråd',`<div class="live-help">
-      <p>${esc(t.question)}</p>
+      <p>${esc(id==='safe'?TickLocks.guide(t.lock,t.question).prompt:TickGame.kits[id]?.ask?.(true)||t.question)}</p>
       <div class="live-example">${TickPanels.picture(id,a.partner)}</div>
       <p><b>${esc(a.tip||TickGame.kits[id]?.help||'Jämför din fråga med bilden.')}</b></p>
       </div>`)
@@ -182,12 +183,14 @@ const TickLive = (() => {
   function auction(s,send){
     const t=s.tick,a=t.live
     const box=$('.live-auction')
+    box.hidden=a.phase==='broadcast'&&a.tuned
+    if(box.hidden)return
     const id=[a.bid,a.help,!!a.proposal,t.remainingMs<=15000].join('/')
     if(box.dataset.key===id)return
     box.dataset.key=id
     if(a.help){
       box.innerHTML=a.phase==='puzzle'?btn('showTip','Visa min ledtråd','live-bought'):
-        '<b>'+(a.phase==='blackout'?'Nödljus på':'Större fält · 3 s')+'</b>'
+        '<b>'+(a.phase==='broadcast'?'Frekvensen visas på radion':a.phase==='blackout'?'Nödljus på':'Större fält · 3 s')+'</b>'
       on('showTip',()=>showTip(t))
       return
     }
@@ -196,7 +199,7 @@ const TickLive = (() => {
       box.textContent='För lite tid för en ledtråd'
     }else if(a.proposal){
       const own=a.proposal.by===s.i
-      const short={puzzle:'Bild + tips',blackout:'Nödljus',signal:'3 s att klippa'}[a.phase]
+      const short={puzzle:'Bild + tips',broadcast:'Frekvens',blackout:'Nödljus',signal:'3 s att klippa'}[a.phase]
       box.innerHTML=`<div><b>
         <span class="live-long">${own?'Väntar på laget':label(s,a.proposal.by)+' vill köpa hjälp'}</span>
         <span class="live-short">${own?'Ditt förslag':label(s,a.proposal.by)} · ${short}</span>
@@ -207,7 +210,7 @@ const TickLive = (() => {
       on('decline',()=>send({event:'decline',bid}))
       on('accept',()=>send({event:'buy',bid}))
     }else{
-      const text=a.phase==='blackout'?'Tänd nödljus':a.phase==='signal'?'Förläng signalen':'Köp en ledtråd'
+      const text=a.phase==='broadcast'?'Visa frekvens':a.phase==='blackout'?'Tänd nödljus':a.phase==='signal'?'Förläng signalen':'Köp en ledtråd'
       box.innerHTML=btn('propose',text+' · −15 s','live-sell')
       on('propose',()=>dialog('Byt 15 sekunder mot hjälp?',`<div class="live-help"><p>${describe(a)}</p>
         ${a.solo?'':'<p>En lagkamrat behöver godkänna köpet på sin mobil.</p>'}</div>`,
@@ -261,6 +264,7 @@ const TickLive = (() => {
       <i class="live-glow"></i><i class="live-blinds"></i><i class="live-beacon"></i>
       <div class="live-dust">${Array.from({length:28},(_,i)=>
         `<i style="left:${11+(i*37)%28}%;top:${19+(i*47)%39}%;animation-delay:-${(i*.83).toFixed(2)}s"></i>`).join('')}</div></div>`)
+    if(a.phase==='broadcast')bench.querySelector('.live-room').insertAdjacentHTML('beforeend',TickReceiver.gauge)
     if(a.phase==='blackout'){
       bench.parentElement.insertAdjacentHTML('beforeend',
         '<div class="live-search">'+TickBlackout.screen(a.tiles)+'</div>')
@@ -273,11 +277,12 @@ const TickLive = (() => {
   function room(s){
     const t=s.tick,a=t.live
     if(a.phase==='blackout') TickBlackout.shine($('.live-search .live-torch'),a,current.aim)
+    if(a.phase==='broadcast')TickReceiver.indicate(a.level)
     if(a.solo)return
     const notice=$('.live-prompt')
     const f=a.fault
     const drawer=a.beam&&(a.help||TickEvents.spot(...a.beam)===TickEvents.drawer)
-    const key=[a.phase,a.help,a.wave,a.steady,a.picked,a.proposal?.by,f?.step,t.ready,drawer].join('/')
+    const key=[a.phase,a.help,a.wave,a.steady,a.picked,a.tuned,a.level,a.proposal?.by,f?.step,t.ready,drawer].join('/')
     if(notice.dataset.key===key) return
     notice.dataset.key=key
     let content=''
@@ -294,6 +299,8 @@ const TickLive = (() => {
         <span>${a.picked?'Samtal besvarat':'Svara · '+label(s,a.caller)} &nbsp; / &nbsp; UV-lampa · ${label(s,a.lamp)}</span></div>
         <div class="live-search-count"><b>${solved} av 6 rätt</b>
         <span>${esc(text)}</span><strong role="timer">${clock(t.remainingMs)}</strong></div>`
+    }else if(a.phase==='broadcast'){
+      content=TickReceiver.notice(s)
     }else if(a.phase==='signal'){
       const ready=a.holders.length===a.steady.length
       const left=a.cutters.filter(i=>!t.ready.includes(i))
@@ -315,7 +322,7 @@ const TickLive = (() => {
     $('.tick-panel').innerHTML=`<div class="tick-top"><b>${title[a.phase]}${part}</b>
       <span role="timer">${clock(t.remainingMs)}</span></div>
       <div class="live-game"></div>`
-    const panel=a.phase==='signal'?signalPanel:TickBlackout.panel
+    const panel=a.phase==='signal'?signalPanel:a.phase==='broadcast'?TickReceiver.panel:TickBlackout.panel
     view.refresh=panel($('.live-game'),s,send,view.abort.signal)
     window.scrollTo(0,0)
   }
@@ -334,7 +341,7 @@ const TickLive = (() => {
     }
     if(!a.solo&&t.remainingMs>elapsed){
       const delay=a.phase==='signal'?(a.cutters.includes(s.i)?145:260):
-        a.phase==='blackout'?(s.i===-1?90:380):a.fault?220:0
+        a.phase==='blackout'?(s.i===-1?90:380):a.phase==='broadcast'&&!a.tuned?(s.i===-1?190:390):a.fault?220:0
       if(delay&&now-current.lastPoll>=delay){
         current.lastPoll=now
         request('poll')

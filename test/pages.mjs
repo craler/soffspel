@@ -27,11 +27,11 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:css|js))\?v=([a-f0-9]+)"/g)]
   const links=refs.map(([,path])=>path)
   for(const [,path,hash] of refs) assert.equal(hash,await revision(path),path)
-  const needs=['games/ritstafetten/print.css','games/tick/live.css','shared/client.js','shared/sound.js','games/tick/optics.js',
+  const needs=['games/ritstafetten/print.css','games/tick/live.css','games/tick/receiver.css','shared/client.js','shared/sound.js','games/tick/optics.js',
     'games/tick/mechanics.js','games/tick/signals.js','games/tick/circuits.js','games/tick/navigation.js',
     'games/tick/flow.js','games/tick/events.js','games/tick/locks.js','games/tick/game.js','games/tick/instruments.js',
     'games/tick/controls.js','games/tick/blast.js','games/tick/balance.js',
-    'games/tick/uv.js','games/tick/blackout.js','games/tick/live.js','games/tick/lock-props.js','games/tick/ui.js',
+    'games/tick/uv.js','games/tick/blackout.js','games/tick/receiver.js','games/tick/live.js','games/tick/lock-props.js','games/tick/ui.js',
     'games/klurklubben/bank.js','games/klurklubben/game.js','games/klurklubben/ui.js',
     'shared/host.js','shared/peer-room.js','games/ritstafetten/ui.js']
   assert.deepEqual(links.filter(path=>needs.includes(path)),needs)
@@ -47,6 +47,11 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   assert.ok(sound.includes('./shared/foley.wav?v='+await revision('shared/foley.wav')))
   assert.deepEqual(await bytes('shared/foley.wav'),await readFile(new URL('../shared/foley.wav',import.meta.url)))
 
+  const receiver=await read('games/tick/receiver.js')
+  const radio='games/tick/radio.wav'
+  assert.ok(receiver.includes(radio+'?v='+await revision(radio)))
+  assert.ok(!html.includes(radio),'Sändningen ska bara hämtas av den som väljer ljud')
+  assert.deepEqual(await bytes(radio),await readFile(new URL('../'+radio,import.meta.url)))
   const blackout=await read('games/tick/blackout.js')
   const phone=contents.filter(path=>path.startsWith('games/tick/telefon/'))
   assert.equal(phone.length,8)

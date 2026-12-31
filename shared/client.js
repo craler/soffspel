@@ -39,7 +39,7 @@ const RoomClient = (() => {
       const poll = op === 'poll'
       // Återkommande lägesuppdateringar får inte avbryta ett pågående drag
       // genom att göra spelytan inert. Ett vanligt val får alltid gå före.
-      const moving = op==='tick' && (value?.event==='aim'||value?.event==='steady')
+      const moving = op==='tick' && (value?.event==='aim'||value?.event==='steady'||value?.event==='scan')
       if (submitting || (poll && (!session || polling))) return
       const ticket = ++serial
       const current = session?.state

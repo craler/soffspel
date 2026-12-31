@@ -12,9 +12,22 @@ const TickEvents = (() => {
   function requireMove(ok){
     if(!ok) throw Error('Det draget gäller inte längre')
   }
-  function init(g,previous,shuffle,solo=false){
-    const deck=previous?.calls?.length?previous.calls:range(calls.length)
-    const call=shuffle(deck.filter(i=>i!==previous?.lastCall))[0]
+  // Frekvenser anges i tiondels MHz. Byt sökband och första siffra mellan
+  // sändningar. Siffrorna kan upprepas och en inledande nolla är giltig.
+  const bandStarts=[880,920,960,1000,1040]
+  const onStation=(f,target)=>Number.isInteger(f)&&Math.abs(f-target)<=1
+  const strength=(f,target)=>onStation(f,target)?1:Math.max(0,1-Math.abs(f-target)/29)
+  const meter=(f,target)=>Math.max(1,Math.round(10*strength(f,target)))
+  function broadcast(previous,shuffle,tuner,writer){
+    const band=shuffle(bandStarts.filter(f=>f!==previous?.band))[0]
+    const frequency=band+6+shuffle(range(29))[0]
+    const digits=range(10)
+    const first=shuffle(digits.filter(d=>d!==previous?.first))[0]
+    const rest=range(3).map(()=>shuffle(digits)[0])
+    if(rest.every(n=>n===first))rest[2]=(first+1)%10
+    return {tuner,writer,band,frequency,code:String(first)+rest.join(''),tuned:false,seq:0}
+  }
+  function init(g,previous,shuffle,solo=false,air=false){
     // Samtliga får samtalet och lampan en gång var i varje varv. Vid nytt
     // varv blandas paren på nytt, oberoende av vem som klipper först.
     const n=g.order.length
@@ -26,6 +39,17 @@ const TickEvents = (() => {
       if(first>0) turns.push(...turns.splice(0,first))
     }
     const [caller,lamp]=solo?[0,0]:turns.shift()
+    g.live={phase:'puzzle',after:previous?.after===1?2:1,solo,turns,damage:0,spent:0,bid:0}
+    const a=g.live
+    if(air){
+      a.radio=broadcast(previous?.station,shuffle,caller,lamp)
+      a.calls=previous?.calls?.slice()||[]
+      a.lastCall=previous?.lastCall
+      return
+    }
+    if(previous?.station)a.station=previous.station
+    const deck=previous?.calls?.length?previous.calls:range(calls.length)
+    const call=shuffle(deck.filter(i=>i!==previous?.lastCall))[0]
     const recipients=solo||n===2?[caller]:g.order.filter(i=>i!==caller&&i!==lamp)
     const slots=range(6).map(k=>recipients[Math.floor(k*recipients.length/6)])
     const wall=shuffle(range(signs.length))
@@ -35,14 +59,15 @@ const TickEvents = (() => {
     const pairs=shuffle(range(90)).slice(0,6).map(n=>String(10+n))
     const tiles=wall.map((s,k)=>({mark:signs[s],pair:pairs[k]}))
     const order=calls[call].map(s=>wall.indexOf(s))
-    const blackout={caller,lamp,slots,tiles,order,call,lit:[],beam:[50,44],seq:0,picked:false}
-    g.live={phase:'puzzle',after:previous?.after===1?2:1,solo,blackout,
-      calls:deck.filter(i=>i!==call),turns,damage:0,spent:0,bid:0}
+    a.blackout={caller,lamp,slots,tiles,order,call,lit:[],beam:[50,44],seq:0,picked:false}
+    a.calls=deck.filter(i=>i!==call)
   }
   function history(g){
-    const a=g.live
-    return {lastCall:a.blackout.call,calls:a.calls.slice(),after:a.after,
-      caller:a.blackout.caller,lamp:a.blackout.lamp,size:g.order.length,turns:a.turns.slice()}
+    const a=g.live,r=a.radio
+    const kept={lastCall:a.blackout?.call??a.lastCall,calls:a.calls.slice(),after:a.after,
+      caller:r?r.tuner:a.blackout.caller,lamp:r?r.writer:a.blackout.lamp,size:g.order.length,turns:a.turns.slice()}
+    if(r||a.station)kept.station=r?{band:r.band,first:Number(r.code[0])}:a.station
+    return kept
   }
   function reset(g,phase){
     const a=g.live
@@ -54,7 +79,8 @@ const TickEvents = (() => {
     for(const seat of g.seats) Object.assign(seat,{attempt:0,lastWrong:null,retryAt:0})
   }
   function enter(g){
-    reset(g,g.live.after===g.stage?'blackout':'puzzle')
+    const event=g.live.radio?'broadcast':'blackout'
+    reset(g,g.live.after===g.stage?event:'puzzle')
   }
 
   // Ett fel kan slå ut belysningen. Den som hade bilden kan starta om
@@ -89,7 +115,7 @@ const TickEvents = (() => {
   // löpnummer, så två samtidiga godkännanden kan aldrig kosta dubbelt.
   function trade(g,i,v,now){
     const a=g.live
-    requireMove(!a.help&&v.bid===a.bid)
+    requireMove(!a.help&&v.bid===a.bid&&!(a.phase==='broadcast'&&a.radio.tuned))
     if(v.event==='decline'){
       requireMove(a.proposal)
       delete a.proposal
@@ -146,6 +172,33 @@ const TickEvents = (() => {
       reset(g,'puzzle')
       return 'changed'
     }
+  }
+
+  // Telefonen sköter bruset och ratten. Värden måste bekräfta frekvensen
+  // innan rösten får sin kod. Bara skrivaren kan skicka tillbaka fyra siffror.
+  function receive(g,i,v,now){
+    const a=g.live,r=a.radio,seat=g.seats[i]
+    if(v.event==='scan'){
+      requireMove(i===r.tuner&&!r.tuned&&Number.isSafeInteger(v.seq)&&v.seq>r.seq&&valid(v.frequency-880,200)&&Number.isInteger(v.frequency))
+      r.seq=v.seq
+      r.dial=v.frequency
+      return
+    }
+    if(v.event==='tune'){
+      requireMove(i===r.tuner&&onStation(v.frequency,r.frequency))
+      if(!r.tuned){
+        r.tuned=true
+        delete a.proposal
+        a.bid++
+      }
+      return
+    }
+    requireMove(v.event==='transmit'&&r.tuned&&i===r.writer&&v.attempt===seat.attempt&&now>=seat.retryAt)
+    requireMove(typeof v.digits==='string'&&/^\d{4}$/.test(v.digits)&&v.digits.length===4)
+    if(v.digits!==r.code)return 'miss'
+    if(g.drill==='broadcast')return 'won'
+    reset(g,'puzzle')
+    return 'changed'
   }
 
   // Två lag byter plats. I ett litet lag tar samma person först balansen
@@ -211,6 +264,7 @@ const TickEvents = (() => {
     const a=g.live
     if(['propose','buy','decline'].includes(v.event)) return trade(g,i,v,now)
     if(v.event==='restore') return restore(g,i,v)
+    if(a.phase==='broadcast') return receive(g,i,v,now)
     if(a.phase==='blackout') return search(g,i,v,now)
     if(a.phase==='signal') return signal(g,i,v,now)
     throw Error('Ogiltigt val')
@@ -273,6 +327,7 @@ const TickEvents = (() => {
     const a=g.live,host=i===-1
     const info={phase:a.phase,damage:a.damage,spent:a.spent,help:!!a.help,bid:a.bid}
     if(a.solo) info.solo=true
+    if(a.radio) info.air=true
     if(g.drill) info.drill=g.drill
     if(g.status!=='playing') return info
     if(a.proposal) info.proposal={by:a.proposal.by,leftMs:a.proposal.until-now}
@@ -282,7 +337,18 @@ const TickEvents = (() => {
       if(host||a.solo) info.fault.sequence=f.sequence.slice()
       if(f.operator===i) info.fault.serial=f.serial
     }
-    if(a.phase==='blackout'){
+    if(a.phase==='broadcast'){
+      const {tuner,writer,tuned,band,frequency,code}=a.radio
+      const level=tuned?10:a.radio.seq?meter(a.radio.dial,frequency):0
+      Object.assign(info,{tuner,writer,tuned,level})
+      if(i===writer)info.band=band
+      if(i===tuner){
+        info.frequency=frequency
+        info.seq=a.radio.seq
+        if(a.radio.seq)info.dial=a.radio.dial
+        if(tuned)info.code=code
+      }
+    }else if(a.phase==='blackout'){
       const b=a.blackout
       Object.assign(info,{caller:b.caller,lamp:b.lamp,picked:b.picked,slots:b.slots.slice()})
       if(i===b.caller){
@@ -306,6 +372,6 @@ const TickEvents = (() => {
     }
     return info
   }
-  return {init,history,enter,reset,wave,act,upkeep,trip,view,tip,windowMs,dial,period,points,drawer,spot,extraSeconds,cost,balanceMs}
+  return {init,history,enter,reset,wave,act,upkeep,trip,view,tip,onStation,strength,meter,windowMs,dial,period,points,drawer,spot,extraSeconds,cost,balanceMs}
 })()
 if(typeof module!=='undefined') module.exports=TickEvents
