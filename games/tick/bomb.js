@@ -1855,6 +1855,7 @@ const TickBomb = (() => {
       const openAt = resume ? state.openAt : unlock ? now : -Infinity
       const puff = resume ? state.puff : same && status==='won' && state.status==='playing' &&
         state.seconds>0 && config.seed%4===1 && !motion.matches
+      if (puff && !resume) container.dispatchEvent(new CustomEvent('tickpuff'))
       container.dataset.mechanism = String(stage)
       const cutAt = config.colors.map((_, i) => {
         const bit = 1 << i
