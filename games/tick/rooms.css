@@ -400,15 +400,44 @@ body[data-look] main .tick-bench button:not(.primary){
   padding:0;box-shadow:none;background:none;border:0;min-height:44px;
   transform:none;transition:none;line-height:1;gap:.12em
 }
-body[data-look] main .tick-bench :is(.tick-plate,.tick-uv):not(.primary){
+body[data-look] main .tick-bench :is(.tick-plate,.tick-uv,.tick-instrument):not(.primary){
   left:9%;top:25.18%;width:18.4%;height:16.29%;font-size:min(1.66cqw,2.95cqh);
   color:#ede8d5;text-shadow:0 2px 2px #100a07
 }
 .tick-plate small{font:800 .91em/1.1 'Arial Narrow',system-ui,sans-serif;letter-spacing:.18em}
 .tick-plate b{font:900 2.85em/.98 ui-monospace,monospace;text-shadow:0 1px 0 #a9a290,0 2px 4px #000b}
-body[data-look] main .tick-bench .tick-uv:not(.primary),
-body[data-look] main[data-module=radio] .tick-bench .tick-plate:not(.primary){display:none}
-body[data-look] main[data-module=radio] .tick-bench .tick-uv:not(.primary){display:grid}
+body[data-look] main .tick-bench :is(.tick-uv,.tick-instrument):not(.primary),
+body[data-look] main:is([data-module=radio],[data-instrument]:not([data-instrument=""],[data-instrument=plate])) .tick-bench .tick-plate:not(.primary){display:none}
+body[data-look] main:is([data-module=radio],[data-instrument=uv]) .tick-bench .tick-uv:not(.primary),
+body[data-look] main:is([data-instrument=holes],[data-instrument=date],[data-instrument=dials]) .tick-bench .tick-instrument:not(.primary){display:grid}
+.lock-large{font-size:min(3.35em,7vw)}
+.lock-brass,.lock-date,.lock-meters{
+  box-sizing:border-box;width:9.25em;height:4.48em;display:flex;align-items:center;justify-content:center;
+  text-shadow:none;box-shadow:0 .09em .2em #080808b5,inset 0 .05em .07em #ffffff70,inset 0 -.06em #291907ab;border-radius:.16em;
+}
+.lock-meters{gap:.15em;background:linear-gradient(155deg,#5c5148,#211e19 63%);border:.09em solid #74695a}
+.lock-meters svg{width:47%;height:auto;filter:drop-shadow(0 .07em .07em #000a)}
+.lock-date{
+  transform:rotate(-2deg);color:#752815;
+  background:linear-gradient(120deg,#ddc79e,#fff4d1 42%,#c9bb9a);
+  font:900 1em/1 'Courier New',monospace;text-align:center;outline:.09em solid #91452f;outline-offset:-.33em
+}
+.lock-date span{flex:1;letter-spacing:.07em;padding:.1em 0}
+.lock-date span+span{border-left:.1em solid #8a4025}
+.lock-date b{display:block;font:900 2.2em/1 'Courier New',monospace;color:#271c17}
+.lock-brass{
+  flex-direction:column;justify-content:space-evenly;gap:.22em;padding:.32em .45em;
+  background:repeating-linear-gradient(3deg,#36261417 0 1px,transparent 1px 3px),linear-gradient(130deg,#b48e63,#e5ce96 49%,#a98556);
+  border:.09em solid #554534
+}
+.lock-brass span{display:flex;align-items:center;justify-content:center;gap:.29em;width:100%;height:50%}
+.lock-brass span+span{border-top:.1em solid #926f4e;padding-top:.29em}
+.lock-brass i,.lock-brass b{display:block;width:.68em;height:.68em;border-radius:50%;box-shadow:inset 0 .14em .14em #000,0 .08em .06em #ffe5b6;background:#29241b}
+.lock-brass b{height:1.04em;width:.22em;margin:0 .21em;border-radius:0}
+.tick-uv::before{
+  content:"";position:absolute;inset:-72% -47%;pointer-events:none;
+  background:radial-gradient(ellipse closest-side,#975bff73,#7634e95e 51%,#5825de23 67%,transparent 100%)
+}
 .tick-bench .tick-uv-marks{
   border:none;background:radial-gradient(closest-side,#6541ae70,transparent);
   padding:0;gap:.32em;filter:drop-shadow(0 1px 5px #9871ee)

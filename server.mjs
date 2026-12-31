@@ -40,12 +40,16 @@ async function respond(req,res,origins){
       if(req.socket.localAddress!=='127.0.0.1'||req.socket.remoteAddress!=='127.0.0.1')throw Error('Skapa rum på värddatorn med 127.0.0.1')
       if(rooms.size>=12)throw Error('Alla rum används. Stäng ett rum och försök igen.')
       do {code=String(randomInt(100000,1000000))}while(rooms.has(code))
-      const room=new Room()
+      const room=new Room(Date.now,data.value)
       rooms.set(code,room)
       key=room.host
     }
     const room=rooms.get(code)
     if(!room)throw Error('Rummet finns inte kvar')
+    if(op==='preview'){
+      res.setHeader('Content-Type','application/json')
+      return res.end(JSON.stringify({game:room.lobby?.game}))
+    }
     if(op==='join') key=room.join(data.name,data.joinId)
     const state=room.act({...data,key,op:['join','create'].includes(op)?'poll':op})
     if(state.closed) rooms.delete(code)

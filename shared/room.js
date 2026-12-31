@@ -3,6 +3,13 @@ const TickGame=require('../games/tick/game.js')
 const KlurGame=require('../games/klurklubben/game.js')
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('')
 const onlineMs=15000
+// Bara spelets kända inställningar får sparas i rummet och visas för andra.
+function settings(value){
+  if(value===undefined||value?.game==='relay') return game.settings(value)
+  if(value==='tick'||value?.game==='tick') return TickGame.settings(value)
+  if(value?.game==='klur') return KlurGame.settings(value)
+  throw Error('Ogiltigt val')
+}
 class Room {
   host=token()
   closed=false
@@ -10,7 +17,8 @@ class Room {
   usedIds=new Set()
   version=0
   lobbyVersion=0
-  constructor(now=Date.now){
+  constructor(now=Date.now,value){
+    this.lobby=settings(value)
     this.now=now
     this.used=now()
   }
@@ -54,6 +62,14 @@ class Room {
         this.version++
         return {left:true}
       }
+      // En ny spelare kan ha hunnit hoppa in mellan två klick på TV:n.
+      // Tillåt då ett spelval, men aldrig ett som redan ersatts eller avbrutits.
+      if(host&&!g&&op==='setup'&&Number.isSafeInteger(version)&&version<=this.version&&
+         version>=this.lobbyVersion&&version>=(this.settingsVersion??0)){
+        this.lobby=settings(value)
+        this.settingsVersion=++this.version
+        return this.view(i)
+      }
       if(version!==this.version) throw Error('Omgången har ändrats')
       if(host&&op==='close'){
         this.closed=true
@@ -63,21 +79,23 @@ class Room {
         this.usedIds.clear()
         return {closed:true}
       }
-      if(host&&op==='start'&&!g&&(value==='tick'||value?.game==='tick')){
-        if(value.mode!==undefined&&value.mode!=='live') throw Error('Okänt spelläge')
-        if(value!=='tick'&&value.level===undefined&&!value.mode) throw Error('Välj nivå 1–5')
-        this.g=TickGame.start(n,this.used,this.previousTick,value.level,value.mode)
-        this.previousTick=TickGame.history(this.g,this.previousTick)
-      }
-      else if(host&&op==='start'&&!g&&value?.game==='klur') {
-        this.g=KlurGame.start(n,this.used,value,this.previousKlur)
-      }
-      else if(host&&op==='start'&&!g&&value===undefined&&n>=3){
-        this.g=game.start(n,this.relayDeck)
-        this.relayDeck=this.g.deck
+      if(host&&op==='start'&&!g){
+        const chosen=settings(value)
+        if(chosen.game==='tick'){
+          this.g=TickGame.start(n,this.used,this.previousTick,chosen.level,chosen.mode,chosen.extra)
+          this.previousTick=TickGame.history(this.g,this.previousTick)
+        }else if(chosen.game==='klur'){
+          this.g=KlurGame.start(n,this.used,chosen,this.previousKlur)
+        }else{
+          if(n<3) throw Error('Ritstafetten behöver 3–8 spelare')
+          this.g=game.start(n,this.relayDeck,chosen,this.used)
+          this.relayDeck=this.g.deck
+        }
+        this.lobby=chosen
       }
       else if(host&&op==='remove'&&!g&&Number.isInteger(value)&&this.players[value]) this.players.splice(value,1)
       else if(host&&op==='reset'){
+        if(value!==undefined) this.lobby=settings(value)
         this.g=null
         this.lobbyVersion=this.version+1
       } else if(g?.game==='klur'){
@@ -85,7 +103,7 @@ class Room {
       } else if(g?.game==='tick'){
         // Spelarna kan be att få se serienumret utan att lämna soffan.
         // Varje mobil kan vända en gång per relevant gåta. Värden behåller fri rotation.
-        if(!host&&op==='inspect'&&TickGame.canInspect(g)){
+        if(!host&&op==='inspect'&&TickGame.canInspect(g)&&(!g.duos||g.duos[g.stage].ask===i)){
           if(TickGame.expire(g,this.used)) this.version++
           else {
             g.inspections??=[]
@@ -97,12 +115,10 @@ class Room {
         if(!TickGame.answer(g,i,value,this.used)) return this.view(i)
       } else if(g&&g.step<g.turns){
         if(!host&&op==='send'){
-          game.send(g,i,value)
+          if(!game.expire(g,this.used)) game.send(g,i,value,false,this.used)
           if(g.ready.length) return this.view(i)
-        } else if(host&&op==='skip'){
-          const missing=this.players.map((_,j)=>j).filter(j=>!g.ready.includes(j))
-          for(const j of missing) game.send(g,j,null,true)
-        } else throw Error('Ogiltigt val')
+        }else if(host&&op==='skip') game.skip(g,this.used)
+        else throw Error('Ogiltigt val')
       } else if(!host&&g&&op==='react'){
         if(!Number.isInteger(value)||value<0||value>2) throw Error('Välj en stämpel')
         // Ett omsänt tryck är ofarligt. En stämpel påverkar aldrig bildspelets version.
@@ -129,9 +145,10 @@ class Room {
     const g=this.g,now=this.now()
     if(g?.game==='tick'&&TickGame.expire(g,now)) this.version++
     if(g?.game==='klur'&&KlurGame.expire(g,now)) this.version++
+    if(g?.chains&&game.expire(g,now)) this.version++
     const state={version:this.version,i,names:this.players.map(p=>p.name),
       avatars:this.players.map(p=>p.avatar),online:this.players.map(p=>now-p.seen<onlineMs)}
-    if(!g) return state
+    if(!g) return {...state,lobby:{...this.lobby??game.settings()}}
     if(g.game==='klur') return {...state,klur:KlurGame.view(g,i,now)}
     if(g.game==='tick'){
       const tick=TickGame.view(g,i,now)
@@ -150,6 +167,8 @@ class Room {
       }
       return {...state,show:true,galleryIndex:show.index,galleryStep:show.stage,reaction:g.reactions?.[i]??null}
     }
+    if(i<0) state.phase=game.phase(g)
+    if(g.deadline) state.clock={seconds:g.seconds,remainingMs:Math.max(0,g.deadline-now)}
     return {...state,step:g.step,turns:g.turns,ready:g.ready.slice(),
       task:i>=0&&!g.ready.includes(i)?game.task(g,i):null}
   }

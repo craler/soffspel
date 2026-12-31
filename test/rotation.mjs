@@ -210,3 +210,18 @@ test('Vridsidan och serienumret består genom upplåsningar och klipp',()=>{
     bomb.destroy()
   }
 })
+
+test('UV-strålen kan riktas mot den öppna luckan på alla tio bombutföranden',()=>{
+  const bomb=runInNewContext(source+'\nTickBomb')
+  const locations=new Set()
+  for(let model=0;model<5;model++){
+    for(let seed=0;seed<256;seed++){
+      const data={model,seed}
+      const [x,y]=bomb.drawerPoint(data)
+      assert.ok(x>.45&&x<.8&&y>.5&&y<.85)
+      assert.deepEqual(bomb.drawerPoint({...data,serial:'508',count:8}),bomb.drawerPoint(data))
+      locations.add(x.toFixed(2)+'/'+y.toFixed(2))
+    }
+  }
+  assert.ok(locations.size>=10)
+})

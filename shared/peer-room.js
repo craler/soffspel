@@ -122,6 +122,8 @@ const PeerRoom = (() => {
     const {room,code}=tv
     if(Date.now()-room.used>=idle){ await finish(tv); return gone }
     let {key,op}=data
+    // Namnformuläret får bara spelets id. Skapa ingen plats eller aktivitet.
+    if(!local&&op==='preview') return {game:room.lobby?.game}
     if(local){
       if(key!==room.host) return gone
     }else if(!['join','poll','leave','send','tick','inspect','react','klur'].includes(op)||key===room.host) return invalid
@@ -170,6 +172,8 @@ const PeerRoom = (() => {
   async function local(data){
     if(data.op==='create'){
       if(host) return invalid
+      let room
+      try{ room=new Room(Date.now,data.value) }catch{ return invalid }
       for(let retry=0;retry<4;retry++){
         const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000)
         let peer
@@ -178,7 +182,6 @@ const PeerRoom = (() => {
           if(error.message==='unavailable-id') continue
           return {error:'Kunde inte skapa rummet. Kontrollera internet och försök igen.'}
         }
-        const room=new Room()
         host={code,room,connections:new Set()}
         listen(host,peer)
         await save(host,true)

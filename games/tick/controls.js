@@ -100,14 +100,14 @@ const TickControls = (() => {
 
   function safe(box,t,answer,inspect) {
     const digits = t.lastWrong?.slice() || [0,0,0]
-    const labels = ['Märke','Vägg','Sista bak']
+    const {labels,rear}=TickLocks.get(t.lock)
     box.innerHTML = `<div class="tick-drums">${labels.map((label,i)=>`<div>
       <span>${label}</span>
       ${btn('plus'+i,'⌃','','aria-label="Öka '+label+'"')}
       <div class="tick-wheel" tabindex="0" role="spinbutton" aria-label="${label}" aria-valuemin="0" aria-valuemax="9"></div>
       ${btn('minus'+i,'⌄','','aria-label="Minska '+label+'"')}
     </div>`).join('')}</div>
-    <div class="tick-lock-row">${btn('inspect',Art.icon('redo')+'Vänd bomben')}${confirm('Öppna')}</div>`
+    <div class="tick-lock-row">${rear?btn('inspect',Art.icon('redo')+'Vänd bomben'):''}${confirm('Öppna')}</div>`
     box.querySelectorAll('.tick-wheel').forEach((el,i)=>{
       function change(delta) {
         digits[i] = (digits[i]+delta+10)%10
@@ -141,7 +141,7 @@ const TickControls = (() => {
     on('inspect',inspect)
     on('lock',()=>answer(digits.slice()))
     return state=>{
-      if (!state.inspected) return
+      if (!rear||!state.inspected) return
       button('inspect').disabled=true
       button('inspect').textContent='Se TV:n'
     }

@@ -1,11 +1,11 @@
 export const files=[
-  'index.html','style.css','shared/qrcode.js','shared/QR-LICENSE.txt','shared/client.js',
+  'index.html','style.css','shared/lobby.css','shared/qrcode.js','shared/QR-LICENSE.txt','shared/client.js',
   'shared/sound.js','shared/foley.wav','games/tick/bodies.js',
   'games/klurklubben/bank.js','games/klurklubben/game.js','games/klurklubben/ui.js',
   'games/klurklubben/puzzles.css','games/klurklubben/style.css',
   'games/ritstafetten/game.js','games/ritstafetten/art.js','games/ritstafetten/stafett.png',
   'games/ritstafetten/drawing.js','games/ritstafetten/ui.js','games/ritstafetten/print.css',
-  'games/tick/events.js','games/tick/balance.js','games/tick/blackout.js','games/tick/live.js','games/tick/live.css',
+  'games/tick/events.js','games/tick/locks.js','games/tick/balance.js','games/tick/uv.js','games/tick/blackout.js','games/tick/live.js','games/tick/live.css',
   ...Array.from({length:8},(_,i)=>'games/tick/telefon/linje-'+(i+1)+'.wav'),
   'games/tick/game.js','games/tick/bomb.js','games/tick/mini.js','games/tick/panels.js','games/tick/ui.js',
   'games/tick/controls.js','games/tick/controls.css',

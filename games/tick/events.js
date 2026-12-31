@@ -228,7 +228,7 @@ const TickEvents = (() => {
       case 'pairs':return [0,3,4].includes(x)?'En av platserna är uppe till vänster.':'Lämna platsen uppe till vänster tom.'
       case 'signal':return 'Börja med '+['blixten','dödskallen','lågan','timglaset'][first]+'.'
       case 'switches':return 'Exakt '+x.filter(Boolean).length+' brytare ska stå upp.'
-      case 'safe':return 'Första siffran är '+first+'. Läs sedan skylten och baksidan.'
+      case 'safe':return 'Börja med '+first+'. Följ sedan orden över de två andra hjulen.'
       case 'route':return 'Börja på '+(first+1)+' och dra till '+(x[1]+1)+'.'
       case 'gears':return 'Hjul B går '+(first?'medurs':'moturs')+'.'
       case 'pressure':case 'scope':case 'focus':case 'binary':case 'grid':case 'belts':return odds(x)

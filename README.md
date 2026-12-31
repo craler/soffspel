@@ -1,6 +1,6 @@
 # Soffspel
 
-[Spela Soffspel](https://craler.github.io/soffspel/) i en webbläsare. Visa värdens flik på TV:n. Alla andra spelar på varsin mobil. Värdens webbläsare håller i spelet. Låt TV-fliken vara öppen och skärmen vaken under spelkvällen. Datorn där spelet utvecklas behöver inte vara på.
+[Spela Soffspel](https://craler.github.io/soffspel/) i en webbläsare. Välj **Skapa TV-rum** på en dator, surfplatta eller mobil. Ställ fram den som gemensam skärm eller spegla den på TV:n. Varje spelare behöver en egen mobil för privata uppdrag och kontroller, även värden om den vill delta. Värdens webbläsare håller i spelet. Låt TV-fliken vara öppen och skärmen vaken under spelkvällen. Datorn där spelet utvecklas behöver inte vara på.
 
 [Ritstafetten](https://craler.github.io/soffspel/) har en tryckt pappersstil. I [TICK!](https://craler.github.io/soffspel/#tick) väljer värden mellan fem nivåer med varsin 3D-bomb eller läget **Blandat**. Ni letar efter ledtrådar i bevisrummet och får tre nya gåtor per runda. Efter femton rundor i samma rum har ni fått alla 45, inklusive tolv minispel.
 
@@ -8,25 +8,25 @@ I förvalda **Med händelser** delas ett telefonsamtal, en ficklampa och ett kod
 
 I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på alla tio utföranden och öppna låsen i din egen takt. Du kan också [välja en gåta att öva på](https://craler.github.io/soffspel/#tick-ovningar), [öppna kodlåset](https://craler.github.io/soffspel/#tick-kodlas), [klippa sladdar](https://craler.github.io/soffspel/#tick-sladdar) eller [se explosionen](https://craler.github.io/soffspel/#tick-explosion) utan att skapa ett rum.
 
-## Lokalt prov av Klurklubben
+I [Par i tur](https://craler.github.io/soffspel/#tick-par) provar ni ett lugnare upplägg i TICK! En spelare ställer frågan och en annan har bilden. TV:n visar vilka som står på tur. Välj **Par i tur · Test** i lobbyn. De två vanliga spellägena finns kvar.
 
-På den här grenen finns också [Klurklubben](games/klurklubben/README.md). Välj **Klurklubben** i menyn eller lägg till `#klurklubben` i den lokala adressen. Den publika länken överst gäller spelen som redan har publicerats.
+I [Klurklubben](https://craler.github.io/soffspel/#klurklubben) kan 1–8 personer spela i samma rum. Välj åldersgrupp, frågetyp, antal frågor och tid. Det finns också en egen övning för en spelare.
 
 ## Spelkväll med TV och mobiler
 
 1. Välj ett spel och **Skapa TV-rum**. Värden kan också spela genom att själv ansluta med en mobil.
 2. Skanna QR-koden med mobilkameran. Det går också att öppna spelsidan och välja **Ange kod**. Ange de sex siffrorna från TV:n.
 3. Välj varsitt smeknamn. Varje spelare får en egen figur. Värden kan ta bort spelare med krysset i lobbyn. På mobilen finns **Lämna**.
-4. Välj spel längst upp i lobbyn och starta på TV:n. Värden kan välja **Till lobbyn** även mitt i en runda. Koden, spelarna och figurerna följer med vid spelbyte.
+4. Välj spel längst upp i lobbyn. På små värdskärmar finns valen för Ritstafetten och TICK! under **Inställningar**. Starta från värdskärmen. Värden kan välja **Till lobbyn** även mitt i en runda. Koden, spelarna och figurerna följer med vid spelbyte.
 5. Välj **Stäng rummet** när ni är klara.
 
 | Spel | Spelare | Så går det till |
 | --- | --- | --- |
-| [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Rita ett av 240 korta ord. Många kan delas upp som en bildrebus. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
-| [TICK!](games/tick/README.md) | 2–8 | Hjälp varandra med bilderna på mobilerna. Lös tre gåtor och klipp varsin sladd. **Med händelser** tar 3:15–5:30 och **Klassiskt** tar 1:45–4:00 beroende på nivå. Från fem spelare får ni 30 sekunder extra. |
+| [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Välj blandat, korta ord eller bildrebus. Spela fritt eller med 30, 60 eller 90 sekunder per steg. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
+| [TICK!](games/tick/README.md) | 2–8 | Hjälp varandra med bilderna på mobilerna. Lös tre gåtor och klipp varsin sladd. **Med händelser** tar 3:15–5:30 och **Klassiskt** tar 1:45–4:00 beroende på nivå. Från fem spelare får ni 30 sekunder extra. Värden kan lägga till ytterligare 60 sekunder. |
 | [Klurklubben](games/klurklubben/README.md) | 1–8 | Lös frågor och pussel på varsin mobil. Se lösningen och poängen på TV:n. |
 
-Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs pennan när du ritar med ljud på och stämplarna när de landar på TV:n. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem.
+Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs ett pappersbyte och två korta toner på värdskärmen när det är dags att rita. Gissningen har en egen signal. Med ljud på mobilen hörs även pennan. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem.
 
 Den som får samtalet kan välja **Läs tyst** eller **Svara med ljud**. Ljudknappen för samtalet spelar upp den privata ledtråden även på en i övrigt tyst mobil. Inspelningarna är åtta svenska repliker skapade med ElevenLabs. Den valda repliken hämtas från spelsidan först när mottagaren väljer att lyssna. Spelet ringer inga riktiga samtal och behöver varken telefonnummer eller mikrofon.
 
@@ -34,7 +34,7 @@ Den som får samtalet kan välja **Läs tyst** eller **Svara med ljud**. Ljudkna
 
 - Öppna samma flik igen. Spelet försöker återansluta automatiskt. Efter cirka 15 sekunder utan kontakt visas en spelare som ännu inte skickat som pausad.
 - Vid omladdning i samma flik kan spelaren fortsätta på sin senast sparade teckning eller gissning. Upp till 40 redigeringar följer med. Om webbläsaren blockerar lagring behöver fliken hållas öppen.
-- I Ritstafetten kan värden välja **Gå vidare ändå**. Den som saknas står över just det steget. I TICK! behövs alla för varje lås och klockan fortsätter. Avbryt till lobbyn om någon måste gå.
+- I Ritstafetten kan värden välja **Gå vidare ändå**. Den som saknas står över just det steget. I TICK! fortsätter klockan. I **Par i tur** behövs bara det aktuella paret vid varje lås. I övriga lägen behöver alla svara. Avbryt till lobbyn om någon måste gå.
 - Webbläsaren lagrar platsen och eventuellt utkast i flikens `sessionStorage`. Utkast rensas vid bekräftat svar, nytt uppdrag eller stängt rum.
 
 ### Publika rum och integritet
@@ -66,4 +66,4 @@ Lokala rum finns bara i serverns minne. De rensas vid stängning, serverstopp el
 
 Läs [AGENTS.md](AGENTS.md) och kör `node --test test/*.mjs` från roten med Node 24. Med `node server.mjs` körs servern bara på den egna datorn. Skapa ett TV-rum och öppna länken med koden i nya flikar för att prova flera spelare.
 
-Den lokala servern och [webbversionen](hosting/README.md) använder samma rums- och spelregler. Se även [stilprover](docs/stilar/index.html), [menyskissen](docs/meny/index.html), [QR-bibliotekets licens](shared/QR-LICENSE.txt) [Three.js-licensen](games/tick/vendor/THREE-LICENSE.txt) och [PeerJS-licensen](shared/vendor/PEERJS-LICENSE.txt).
+Den lokala servern och [webbversionen](hosting/README.md) använder samma rums- och spelregler. Se även [stilprover](docs/stilar/index.html), [menyskissen](docs/meny/index.html), [QR-bibliotekets licens](shared/QR-LICENSE.txt), [Three.js-licensen](games/tick/vendor/THREE-LICENSE.txt) och [PeerJS-licensen](shared/vendor/PEERJS-LICENSE.txt).

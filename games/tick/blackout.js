@@ -18,7 +18,7 @@ const TickBlackout = (() => {
     return `<div class="live-torch"><div class="live-shadow"></div>
       ${tiles.map(pair).join('')}</div>`
   }
-  function shine(node,a){
+  function shine(node,a,aim){
     const key=[a.seq,a.help].join('/')
     if(node.dataset.beam===key)return
     node.dataset.beam=key
@@ -29,6 +29,12 @@ const TickBlackout = (() => {
       const [x,y]=practice[focus]||[9+a.beam[0]*.5,a.beam[1]]
       node.style.setProperty('--desk-x',x+'%')
       node.style.setProperty('--desk-y',y+'%')
+    }
+    // På telefonen följer ljuset fingret direkt. På TV:n dras mitten
+    // en aning mot bläcket så att siffrorna går att läsa även vid kanten.
+    if(aim){
+      const xy=a.beam.map((value,i)=>focus<0?value:.4*value+.6*TickEvents.points[focus][i])
+      aim(xy,a.solo?(practice[focus]||[9+xy[0]*.5,xy[1]]):null,a.help,focus===TickEvents.drawer)
     }
     node.classList.toggle('flood',a.help)
     node.querySelectorAll('.live-glyph').forEach((el,j)=>{
@@ -73,7 +79,7 @@ const TickBlackout = (() => {
     function accept(){
       heading.textContent='Privat meddelande'
       if(!picked)send({event:'pickup'})
-      status.textContent=a.solo?'Leta med ficklampan i samma ordning.':'Säg de tre märkena till laget i rätt ordning.'
+      status.textContent=a.solo?'Sök med UV-lampan i samma ordning.':'Säg de tre märkena till laget i rätt ordning.'
     }
     function fail(){
       if(signal.aborted||!audio)return
@@ -130,17 +136,24 @@ const TickBlackout = (() => {
   </svg>`
 
   function lamp(box,a,send,signal){
-    box.innerHTML=`<h2>Ficklampan</h2>
-      <p class="live-guide">${a.solo?'Välj en plats. Minns två siffror per märke.':'Dra ljuset över TV:n eller tryck på en plats. Läs upp sifferparen.'}</p>
+    box.innerHTML=`<h2>UV-lampan</h2>
+      <p class="live-guide">${a.solo?'Lys på en plats. Leta efter två siffror per märke.':'Svep över kartan eller tryck på en plats. Läs upp sifferparen på TV:n.'}</p>
       <div class="live-map">
         ${plan}${a.solo?screen(a.tiles):'<i class="live-map-beam"></i>'}
         ${TickEvents.points.map((p,j)=>btn('aim'+j,'<i></i>','','aria-label="'+labels[j]+'" style="'+xy(p)+'"')).join('')}
       </div>
-      <div class="live-map-status"><b></b><span>6 platser</span></div>
+      <div class="live-map-status"><b></b><span>UV · 6 platser</span></div>
       <small>Glöm inte luckan under klockan.</small>`
     const pad=box.querySelector('.live-map'),preview=pad.querySelector('.live-torch')
-    let seq=a.seq,pending,running=false,last=0,job,active
+    const light=TickUV.mount(pad.querySelector('.live-map-beam,.live-shadow'),signal,{mini:true})
+    let seq=a.seq,pending,running=false,last=0,job,active,lastPoint
+    function move(point){
+      if(lastPoint&&lastPoint[0]===point[0]&&lastPoint[1]===point[1])return
+      lastPoint=point
+      light(point)
+    }
     function display([x,y]){
+      move([x,y])
       pad.style.setProperty('--beam-x',x+'%')
       pad.style.setProperty('--beam-y',y+'%')
       pad.querySelectorAll('button').forEach((button,j)=>{

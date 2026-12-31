@@ -39,11 +39,14 @@ const KlurGame=((bank)=>{
     g.edits=g.scores.map(()=>0)
     g.order=q.interactive?[]:q.numbered?[...q.a].sort():shuffle([...q.a])
   }
-  function start(n,now,config,history=[]) {
-    const {level,pack,count,seconds}=config
-    if(!Number.isInteger(n)||n<1||n>8) throw Error('Välj 1–8 spelare')
+  function settings({level,pack,count,seconds}){
     if(![1,2,3].includes(level)||typeof pack!=='string'||!Object.hasOwn(packs,pack)||
        ![5,10].includes(count)||![25,40,60].includes(seconds)) throw Error('Ogiltiga spelval')
+    return {game:'klur',level,pack,count,seconds}
+  }
+  function start(n,now,config,history=[]) {
+    const {level,pack,seconds}=settings(config)
+    if(!Number.isInteger(n)||n<1||n>8) throw Error('Välj 1–8 spelare')
     const g={game:'klur',level,pack,seconds,deck:deck(config,history),scores:Array(n).fill(0),index:0}
     open(g,now)
     return g
@@ -115,6 +118,6 @@ const KlurGame=((bank)=>{
     }
     return v
   }
-  return {start,act,view,expire,defaults,packs}
+  return {start,act,view,expire,defaults,packs,settings}
 })(typeof module==='undefined'?KlurBank:require('./bank.js'))
 if(typeof module!=='undefined') module.exports=KlurGame

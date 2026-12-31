@@ -270,3 +270,23 @@ test('Samma TV och mobil kan klura och byta spel utan ny kod',async t=>{
   assert.deepEqual([...returned.state.avatars],[...joined.state.avatars])
   assert.ok((await phone.send({...req,op:'klur',value:{edit:1,pick:1}})).error)
 })
+
+test('QR-förhandsvisning berättar bara vilket spel som väntar och reserverar ingen plats',async t=>{
+  const {tab}=network(t),tv=tab()
+  const {key,code,state}=await tv.send({op:'create',value:{game:'tick',mode:'duo'}})
+  const phone=tab(code)
+  const preview=()=>phone.send({op:'preview',code})
+  assert.deepEqual(JSON.parse(JSON.stringify(await preview())),{game:'tick'})
+  const game={game:'relay',seconds:60,pack:'rebus'}
+  const changed=await tv.send({op:'setup',code,key,version:state.version,value:game})
+  assert.equal(changed.state.names.length,0)
+  assert.equal((await preview()).game,'relay')
+  const joined=await phone.send({op:'join',code,name:'Prov'})
+  assert.deepEqual({...joined.state.lobby},game)
+  assert.equal(joined.state.i,0)
+  const quiz={game:'klur',pack:'text',count:5,level:2,seconds:25}
+  assert.ok((await phone.send({op:'setup',code,key:joined.key,version:joined.state.version,value:quiz})).error)
+  await tv.send({op:'setup',code,key,version:joined.state.version,value:quiz})
+  assert.deepEqual({...(await phone.send({op:'poll',code,key:joined.key})).state.lobby},quiz)
+  assert.deepEqual(JSON.parse(JSON.stringify(await preview())),{game:'klur'})
+})

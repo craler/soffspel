@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {runInNewContext} from 'node:vm'
 import Room from '../shared/room.js'
 import TickGame from '../games/tick/game.js'
+import TickLocks from '../games/tick/locks.js'
 
 const marks=['Blixt','Dödskalle','Låga','Timglas']
 const words=['blixten','dödskallen','lågan','timglaset']
@@ -60,7 +61,7 @@ function setup(n=3){
 }
 
 test('Samma klassiska skript och spelregler i webbläsaren som på servern',async()=>{
-  const source=(await Promise.all(['optics','mechanics','signals','circuits','navigation','flow','events','game'].map(file=>
+  const source=(await Promise.all(['optics','mechanics','signals','circuits','navigation','flow','events','locks','game'].map(file=>
     readFile(new URL('../games/tick/'+file+'.js',import.meta.url),'utf8')))).join('\n;\n')
   const local=runInNewContext(source+'\nTickGame')
   assert.deepEqual(Object.keys(local),Object.keys(TickGame))
@@ -346,7 +347,10 @@ test('Varje modell byter utförande mellan besök men behåller det under hela r
     assert.equal(phone(2).seed,seed)
     assert.ok(!('variants' in phone(2)))
     assert.equal(Object.keys(room.previousTick.variants).length,seen.size)
-    assert.deepEqual(Object.keys(room.previousTick).sort(),['model','modules','remaining','variants'])
+    const {locks,...deck}=room.previousTick
+    if(locks) assert.ok(locks.every(id=>TickLocks.ids.includes(id)))
+    assert.equal('locks' in phone(2),false)
+    assert.deepEqual(Object.keys(deck).sort(),['model','modules','remaining','variants'])
     act('reset')
   }
   assert.equal(seen.size,5)
@@ -458,7 +462,7 @@ test('Nivå '+(model+1)+' behåller straff, uppdrag och tid vid återanslutning 
   assert.equal(phone(0).level,level)
 })
 
-function checkPuzzle(module,clue,question,n){
+function checkPuzzle(module,clue,question,n,lock){
   if(TickGame.kits[module]){
     const kit=TickGame.kits[module]
     assert.ok(kit.title && kit.lead && kit.help)
@@ -511,7 +515,7 @@ function checkPuzzle(module,clue,question,n){
       if(module==='radio') assert.ok(['Vilken kanal visar UV-märkena?','Vilken kanal blir det baklänges?'].includes(question))
     }else if(module==='safe'){
       assert.ok(clue.every(s=>Number.isInteger(s)&&s>=0&&s<=9))
-      assert.ok(words.some(word=>question==='Vilken siffra har '+word+'?'))
+      assert.ok(TickLocks.get(lock).prompts.includes(question))
     }else if(module==='wires'){
       assert.ok(clue.every(mark=>wires.includes(mark)))
       assert.ok(wireWords.some(word=>question==='Vilken bokstav hör till '+word+'?'))
@@ -542,6 +546,7 @@ for(let n=2;n<=8;n++) test(`Alla ${n} spelare behöver varandras ledtrådar i va
       played.add(module)
       const tv=act('poll').tick
       const state={...common,status:'playing',stage,remainingMs:duration-1000*stage,ready:[],cut:[]}
+      if(module==='safe')state.lock=roomHints.lock
       assert.deepEqual(tv,{...state,roomHints})
       const phones=keys.map((_,i)=>phone(i))
       assert.equal(new Set(phones.map(p=>JSON.stringify(p.clue))).size,n)
@@ -552,7 +557,7 @@ for(let n=2;n<=8;n++) test(`Alla ${n} spelare behöver varandras ledtrådar i va
       for(const [i,p] of phones.entries()){
         const {clue,question,target,source}=p
         assert.deepEqual(p,{...state,clue,question,target,source,attempt:0,lastWrong:null,retryMs:0})
-        checkPuzzle(module,clue,phones[target].question,n)
+        checkPuzzle(module,clue,phones[target].question,n,state.lock)
         assert.notEqual(i,target)
         assert.equal(phones[target].source,i)
         assert.equal(phones[source].target,i)
@@ -700,10 +705,11 @@ test('En begäran att vända precis när tiden går ut visar slutresultatet bara
   assert.equal(act('poll').version,version+1)
 })
 
-test('Kodlåset kräver både bilden och två ledtrådar från rummet i rätt ordning',t=>{
+test('Kodlåset kräver tre giltiga siffror i rätt ordning',t=>{
   const {initial:{tick},solution,answer,phone,advance}=withModule(t,'safe')
   const correct=solution(0)
-  assert.deepEqual(correct.slice(1),[Number(tick.roomHints.wall),Number(tick.roomHints.serial[2])])
+  assert.ok(TickLocks.ids.includes(tick.lock))
+  assert.equal(correct.length,3)
   for(const bad of [correct.join(''),correct[0],correct.slice(1),[...correct,0],[0,'5',3],[10,2,3],[-1,2,3]])
     assert.throws(()=>answer(0,bad))
   for(let pos=0;pos<3;pos++){

@@ -133,3 +133,32 @@ test('Tätt upprepade reglage begränsas och en utebliven ljudfil tystar inte kl
   assert(offline.sources.length>=2)
   assert(offline.sources.every(s=>!s.buffer))
 })
+
+test('Två pennslag annonserar ritning, gissning och pappersbyte låter annorlunda',async()=>{
+  const tv=screen()
+  await tv.activate()
+  const cue=name=>{
+    const i=tv.sources.length
+    tv.effect(name)
+    return tv.sources.slice(i)
+  }
+  const start=cue('drawStart')
+  const taps=start.filter(s=>s.offset===7.74)
+  assert.equal(taps.length,2)
+  assert.ok(taps[1].when-taps[0].when>.13)
+  assert.ok(start.some(s=>!s.buffer))
+  const guess=cue('guessStart')
+  assert.equal(guess.filter(s=>s.offset===7.74).length,1)
+  const turns=[...cue('sheet'),...cue('sheet')]
+  assert.ok(new Set(turns.map(s=>s.offset)).size>1)
+  for(const s of [...start,...guess,...turns,...cue('pass')].filter(s=>s.buffer)){
+    assert.ok(s.offset>=1.10&&s.offset+s.length<=2.10||s.offset===7.74)
+  }
+  const pencil=cue('pencilTick')
+  tv.stop('clock')
+  assert.ok(pencil.every(s=>s.stopped<.02))
+  const offline=screen('',true)
+  await offline.activate()
+  offline.effect('drawStart')
+  assert.ok(offline.sources.filter(s=>!s.buffer).length>=2)
+})

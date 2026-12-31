@@ -8,7 +8,15 @@
 
 Starten, knapparna och bildkedjorna har samma tryckstil. De ojämna kanterna och de prickiga skuggorna ligger utanför själva teckningen. QR-koden har vit bakgrund.
 
+## Välj i lobbyn
+
+Välj **Blandat** för alla 240 ord, **Korta ord** för högst sex bokstäver eller **Bildrebus** för ord som har en föreslagen uppdelning. **Fri tid** är förvalt. Med **30 s**, **60 s** eller **90 s** gäller samma tid per steg för både bilder och gissningar. Om alla svarar tidigare går ni vidare direkt.
+
+Ett pappersljud och två snabba toner på värdskärmen markerar ett nytt ritsteg. Lyssna efter en annan signal när det är dags att gissa. De sista fem sekunderna hörs små tick. Vid noll försöker mobilen skicka den påbörjade bilden eller texten. Ett tomt svar eller en frånkopplad mobil hoppas över efter två sekunders marginal.
+
 ## På mobilen
+
+- Vrid till liggande läge för att få större rityta med verktygen bredvid. Streck och ångrahistorik följer med vid rotation.
 
 - När **Dela ordet** finns kan du trycka för att se en möjlig uppdelning. Tryck på **Hela ordet** för att växla tillbaka. Den som gissar ser enbart din bild. Spelarnas egna gissningar får fortfarande vara meningar.
 - Välj en färg och tryck på pricken för att växla mellan tunn, mellan och tjock penna. Tjockleken gäller också suddet.
@@ -31,4 +39,4 @@ Värden kan gå vidare vid uteblivna svar. En missad tur markeras i visningen. N
 
 ## Nästa runda
 
-**Till lobbyn** raderar omgångens bilder och gissningar. Spelarna behåller sina platser och figurer. Inget bildarkiv sparas. Spelet håller reda på vilka av de 240 startorden ni har fått i rummet. Alla används innan något kommer igen. Ni kan byta spel och fortsätta med samma ordhög.
+**Till lobbyn** raderar omgångens bilder och gissningar. Spelarna behåller sina platser och figurer. Inget bildarkiv sparas. Spelet håller reda på vilka av de 240 startorden ni har fått i rummet. Spelet använder hela den valda ordhögen innan den fylls på. Ni kan byta spel och fortsätta med samma ordhög.

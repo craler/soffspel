@@ -2,7 +2,13 @@
 
 [Öppna TICK!](https://craler.github.io/soffspel/#tick) på TV:n och välj **Skapa TV-rum**. Skanna QR-koden med varsin mobil. Ni kan vara 2–8 spelare. [Så fungerar spelrummet](../../README.md).
 
-## Vem har bilden?
+## Par i tur · Test
+
+[Prova med ett par i taget](https://craler.github.io/soffspel/#tick-par). TV:n visar vem som frågar, vem som har bilden och vilka som står på tur. Den som frågar är ensam om att styra låset. Ni byter par efter varje svar som öppnar ett lås. Det sista paret hittar och klipper en sladd. Alla 2–8 får minst en roll på de fyra stegen. Med två spelare turas ni om att fråga.
+
+I **Prova själv** visas båda rollerna på samma skärm. Välj **Med händelser** eller **Klassiskt** i lobbyn om alla vill spela samtidigt.
+
+## Vem har bilden i de vanliga lägena?
 
 - **Fråga** visar vem du behöver prata med. Läs upp frågan. Den personen har bilden du behöver. Du gör själv valet på din mobil.
 - **Hjälp** visar vem som behöver din bild. Den finns kvar när du svarat rätt.
@@ -13,7 +19,7 @@ Alla får en egen bild och löser en egen fråga samtidigt. En formulering kan �
 
 ## Tre gåtor och en final
 
-Värden väljer spelläge och nivå i lobbyn. **Med händelser** är förvalt och ger er 90 extra sekunder. Välj **Klassiskt** för att gå direkt mellan de tre gåtorna och sedan klippa när ni hittat rätt sladd. Alla nivåer går att välja direkt. I **Blandat** byter ni bombmodell varje runda. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
+Värden väljer spelläge och nivå i lobbyn och kan lägga till **+60 s**. **Par i tur** har samma tid och felavdrag som **Klassiskt**. **Med händelser** är förvalt och ger er 90 extra sekunder. Välj **Klassiskt** för att gå direkt mellan de tre gåtorna och sedan klippa när ni hittat rätt sladd. Alla nivåer går att välja direkt. I **Blandat** byter ni bombmodell varje runda. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
 
 | Nivå | Med händelser | Klassiskt | Avdrag per fel | Sladdfinal |
 | --- | --- | --- | --- | --- |
@@ -37,7 +43,7 @@ Varje runda drar tre av 45 gåtor. Fyra av fem rundor innehåller ett av de tolv
 Efter första eller andra gåtan slocknar rummet och en lucka på bomben öppnas. Ni behöver tre sifferpar. Är ni samma gäng får alla både samtalet och ficklampan en gång var innan rollerna lottas om.
 
 1. **Samtalet** går till en mobil. Tryck på **Svara med ljud** eller **Läs tyst**. Säg de tre märkena högt i ordning. Du kan lyssna igen. Om uppspelningen misslyckas visas märkena som text.
-2. **Ficklampan** styrs från en annan mobil. Dra över kartan eller tryck på en plats. Läs upp de två siffrorna vid respektive märke på TV:n. Ett av de tre märkena finns alltid i luckan under klockan.
+2. **UV-lampan** styrs från en annan mobil. Följ den lila ljuskäglan på TV:n. Dra över kartan eller tryck på en plats. Läs upp de två siffrorna vid respektive märke på TV:n. Ett av de tre märkena finns alltid i luckan under klockan.
 3. **Kodlåset** fördelas på de andra mobilerna. Fyll i dina markerade siffror i samtalets ordning. Om ni är två växlar den som svarade mellan samtalet och kodlåset.
 
 Spelet använder åtta förinspelade svenska meddelanden från ElevenLabs. Bara den mobil som väljer att lyssna hämtar repliken. Uppspelningen avbryts om du byter flik eller lämnar momentet. Det behövs inget konto hos en rösttjänst.
@@ -108,7 +114,7 @@ Det första felet vid ett vanligt lås kan slå ut belysningen. TV:n visar en f�
 | Signaler | Läs upp tre märken. Tryck på dem i efterfrågad ordning, ibland baklänges. |
 | Brytare | Läs upp numren på pilarna som pekar åt det håll frågan gäller. Den som frågar fäller upp just de numren. |
 | Spåret | Beskriv vägen mellan A och B åt det håll frågan gäller. Dra eller tryck på fem punkter i följd. |
-| Kodlås | Första siffran kommer från kompisens bild. Den andra står på väggen. Den tredje är sista siffran på bombens baksida. Dra i sifferhjulen eller använd pilarna. |
+| Kodlås | Läs ledtråden ovanför varje hjul. Jämför siffrorna på kortet med läsningen i rummet. Dra i hjulen eller använd pilarna. |
 | Manometern | Jämför två mätare. Dra visaren till det högsta eller lägsta trycket eller till skillnaden mellan dem. |
 | Kugghjul | Börja vid A. Varje gång två hjul möts vänder riktningen. Räkna även de små hjulen och ställ in B, C och D. |
 | Hålkort | Be om hålen på kompisens kort. Bara ett av dem finns också på ditt nedre kort. Markera och stansa det. |
@@ -142,9 +148,15 @@ Fråga efter bokstaven till ditt märke. Slå upp bokstaven på lappen på borde
 
 Efter sista numret kommer 1. Bakåt från 1 kommer sista numret. Välj sladden på mobilen. I **Klassiskt** klipper du direkt. I **Med händelser** låser du ditt val och väntar på finalen. Alla har varsin sladd och på TV:n ser ni hur de klipps en efter en.
 
+## Tolv varianter av kodlåset
+
+Under en vanlig gåta har kodlåset tre hjul. Varje gång ni får gåtan varierar både frågan på telefonen och var ni hittar siffrorna. Ni kan behöva räkna hål och streck, jämföra visare, läsa en datumstämpel, tolka UV-märken, räkna sladdar eller hämta nummer från kabelkortet och bombens baksida. Texten över hjulen visar ordningen. Tryck på ett föremål på TV:n för att förstora det. **Så spelar ni** förklarar den aktuella uträkningen.
+
+Samma rum går igenom alla tolv varianterna innan en kommer tillbaka. [Öva kodlåset](https://craler.github.io/soffspel/#tick-kodlas) har en egen ordning som sparas i fliken om webbläsaren tillåter det. Välj **Öva igen** för nästa variant. Under strömavbrottet gäller i stället sifferparen från samtalet.
+
 ## Undersök bevisrummet
 
-Värden kan dra i sidled för att vrida bomben ett helt varv på bordet. Tryck på väggskylten, UV-märkena eller lappen på bordet för att förstora dem. Under kodlåset kan varje spelare också trycka på **Vänd bomben** en gång från mobilen. Det räcker att en person gör det för att alla ska se baksidan på TV:n. På nivå 4 och 5 får alla vända den en gång till under sladdfinalen.
+Värden kan dra i sidled för att vrida bomben ett helt varv på bordet. Tryck på väggskylten, UV-märkena eller lappen på bordet för att förstora dem. När ett kodlås behöver serienumret kan den som svarar också trycka på **Vänd bomben** en gång från mobilen. Det räcker att en person gör det för att alla ska se baksidan på TV:n. På nivå 4 och 5 får alla vända den en gång till under sladdfinalen.
 
 Välj [**Närbild**](https://craler.github.io/soffspel/#tick-modeller) på startsidan för att undersöka modellerna utan tidspress. Bläddra med pilarna, tryck på **Byt variant** och använd **Lås upp** för att se de tre stegen. Tryck direkt på sladdarna eller siffrorna för att provklippa. Med tangentbord kan du markera modellen med tabbtangenten och trycka på motsvarande siffra. Med **Vänd** ser du etiketten på baksidan. Kameran står stilla när du drar i sidled. Du kan rulla sidan som vanligt med lodräta svep.
 
@@ -158,7 +170,7 @@ Vid vinst ryker det ibland till lite. Vid förlust hamnar hela laget bland molne
 
 Välj **Prova själv** för en hel runda eller [**Öva moment**](https://craler.github.io/soffspel/#tick-ovningar) för en enskild gåta. Lo visar bilden och sköter den andra kontrollen. På en liten skärm växlar du mellan **Se bordet** och **Till kontrollen**.
 
-- [Prova strömavbrottet](https://craler.github.io/soffspel/#tick-stromavbrott) och växla själv mellan samtal, ficklampa och kodlås.
+- [Prova strömavbrottet](https://craler.github.io/soffspel/#tick-stromavbrott) och växla själv mellan samtal, UV-lampa och kodlås.
 - [Öva på finalen](https://craler.github.io/soffspel/#tick-final) genom att balansera kulan och själv klippa när mätaren ger signal.
 - [Öva på kodlåset](https://craler.github.io/soffspel/#tick-kodlas) och hitta alla tre siffrorna.
 - [Öva på sladdarna](https://craler.github.io/soffspel/#tick-sladdar) och klipp själv fyra sladdar med fyra olika bildkort.

@@ -52,8 +52,9 @@ async function admit(db,request,op){
 }
 
 const encode=room=>JSON.stringify({...room,usedIds:[...room.usedIds]})
-async function create(db){
-  const room=new Room()
+async function create(db,value){
+  let room
+  try{ room=new Room(Date.now,value) }catch{ throw new RequestError() }
   for(let i=0;i<4;i++){
     const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000)
     const result=await db.prepare(`INSERT OR IGNORE INTO rooms(code,revision,used,data)
@@ -165,7 +166,7 @@ export async function handleRoom(request,db){
     const url=new URL(request.url)
     const data=await readRequest(request,url)
     if(data.op==='create'||data.op==='join') await admit(db,request,data.op)
-    const result=data.op==='create'?await create(db):await act(db,data)
+    const result=data.op==='create'?await create(db,data.value):await act(db,data)
     return Response.json({...result,address:url.origin},{headers})
   }catch(error){
     const safe=error instanceof RequestError

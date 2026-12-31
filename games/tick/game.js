@@ -1,5 +1,6 @@
 const TickGame = (() => {
   const events=typeof module==='undefined'?TickEvents:require('./events.js')
+  const locks=typeof module==='undefined'?TickLocks:require('./locks.js')
   const retryMs=1000
   const mixed={seconds:180,penalty:5}
   const levels=Object.freeze([
@@ -43,7 +44,7 @@ const TickGame = (() => {
     pairs:['Vilka två bomber har samma märke?',null],
     signal:['I vilken ordning blinkar märkena?','Vilken är ordningen baklänges?'],
     switches:['Vilka pilar pekar upp?','Vilka pilar pekar ner?'],
-    safe:names.map(mark=>'Vilken siffra har '+mark+'?'),
+    safe:locks.get(0).prompts,
     route:['Hur går spåret från A till B?','Hur går spåret från B till A?'],
     pressure:['Vilket tryck är högst?','Vilket tryck är lägst?','Hur stor är skillnaden?'],
     gears:['A går medurs. Hur går B, C och D?','A går moturs. Hur går B, C och D?'],
@@ -53,13 +54,7 @@ const TickGame = (() => {
     wires:[...names,'stjärnan','månen','kronan','nyckeln'].map(mark=>'Vilken bokstav hör till '+mark+'?')
   }
 
-  // Samma par när värden laddar om. TV:n visar märkena i den här ordningen.
-  function uvMarks(roomHints){
-    if(!/^\d{3}$/.test(roomHints?.serial)) return []
-    const serial=Number(roomHints.serial)
-    const first=serial%4
-    return [first,(first+1+Math.floor(serial/4)%3)%4]
-  }
+  const uvMarks=locks.uvMarks
 
   function punchAnswer(question,clue){
     const match=/^Vilket hål delar vi av ([1-9], [1-9], [1-9], [1-9])\?$/.exec(question)
@@ -128,8 +123,7 @@ const TickGame = (() => {
       const ask=index>=0?index:['Vilka brytare ska stå upp?','Vilka brytare ska stå ner?'].indexOf(question)
       if(ask>=0) return clue.map(bit=>ask===0?bit:1-bit)
     }
-    if(module==='safe'&&index>=0&&/^\d$/.test(roomHints?.wall)&&/^\d{3}$/.test(roomHints?.serial))
-      return [clue[index],Number(roomHints.wall),Number(roomHints.serial[2])]
+    if(module==='safe')return locks.solve(question,clue,roomHints)
     return -1
   }
 
@@ -186,10 +180,10 @@ const TickGame = (() => {
   }
 
   // Dra utan återläggning. Även vid åtta spelare får alla olika bilder.
-  function puzzles(module,n){
+  function puzzles(module,n,lock){
     if(kits[module]) return kits[module].deal(n)
     const slots=indices(n)
-    const prompts=shuffle(questions[module])
+    const prompts=shuffle(module==='safe'?locks.get(lock).prompts:questions[module])
     const prompt=i=>prompts[i%prompts.length]
     if(module==='timers'){
       const times=shuffle(indices(55).map(i=>i+5))
@@ -279,8 +273,9 @@ const TickGame = (() => {
     let seed=random(65536)
     const last=previous?.variants?.[model]
     if(last!==undefined && (seed & 1)===last) seed^=1
-    return {modules,remaining,model,seed,
-      colors:shuffle(palette).slice(0,n),cut:[],roomHints:hints(n,level)}
+    const colors=shuffle(palette).slice(0,n),roomHints=hints(n,level)
+    if(modules.includes('safe'))roomHints.lock=locks.next(previous?.locks,shuffle)
+    return {modules,remaining,model,seed,colors,cut:[],roomHints}
   }
 
   // Värden behåller kortlekarna, turordningen och senaste utförande per modell.
@@ -288,24 +283,36 @@ const TickGame = (() => {
   function history(g,previous){
     const variants={...previous?.variants,[g.model]:g.seed & 1}
     const kept={model:g.model,modules:g.modules.slice(),remaining:g.remaining.slice(),variants}
+    const seen=locks.keep(previous?.locks,g.roomHints.lock)
+    if(seen)kept.locks=seen
     if(g.live||previous?.events) kept.events=g.live?events.history(g):previous.events
     return kept
   }
 
-  function start(n,now=Date.now(),previous,level,mode){
+  function settings(value){
+    const {level,mode,extra=0}=value
+    if(mode!==undefined&&!['live','duo'].includes(mode)) throw Error('Okänt spelläge')
+    if(value!=='tick'&&level===undefined&&!mode&&value.extra===undefined) throw Error('Välj nivå 1–5')
+    rules(level)
+    if(extra!==0&&extra!==60) throw Error('Välj 0 eller 60 extra sekunder')
+    return {game:'tick',level,mode,extra}
+  }
+  function start(n,now=Date.now(),previous,level,mode,extra=0){
     if(!Number.isInteger(n)||n<2||n>8) throw Error('TICK! behöver 2–8 spelare')
+    if(extra!==0&&extra!==60) throw Error('Välj 0 eller 60 extra sekunder')
     const live=mode==='live'||mode==='solo'
-    const durationMs=(rules(level).seconds+(n>4?30:0)+(live?events.extraSeconds:0))*1000
+    const durationMs=(rules(level).seconds+extra+(n>4?30:0)+(live?events.extraSeconds:0))*1000
     const g={game:'tick',...bomb(n,previous,level),order:shuffle(indices(n)),status:'playing',
       stage:0,deadline:now+durationMs,mistakes:0}
     if(level!==undefined) g.level=level
+    if(mode==='duo') g.duos=pairTurns(g.order)
     if(live) events.init(g,previous?.events,shuffle,mode==='solo')
     deal(g)
     return g
   }
 
   // Enbart för lokal övning. I sladdövningen löser man fyra olika kort i följd.
-  function exercise(module,model,now=Date.now()){
+  function exercise(module,model,now=Date.now(),previous){
     if(module==='blackout'||module==='finale'){
       const g=start(2,now,undefined,undefined,'solo')
       if(Number.isInteger(model)&&models[model]) g.model=model
@@ -323,6 +330,8 @@ const TickGame = (() => {
     const g=start(module==='wires'?4:2,now)
     if(Number.isInteger(model)&&models[model]) g.model=model
     g.modules=[module]
+    if(module==='safe')g.roomHints.lock=locks.next(previous,shuffle)
+    else delete g.roomHints.lock
     deal(g)
     return g
   }
@@ -332,9 +341,26 @@ const TickGame = (() => {
     return g.status==='playing'&&(!g.live||g.live.phase==='puzzle')&&(id==='safe'||(g.level>=4&&id==='wires'))
   }
 
+  // Ett separat provläge. Åtta platser räcker för att alla ska få minst
+  // en tur. Sprid både frågan och bilden även för små sällskap.
+  function pairTurns(order){
+    const schedule={
+      2:[0,1,1,0,0,1,1,0],
+      3:[0,1,2,0,1,2,0,1],
+      4:[0,1,2,3,1,2,3,0],
+      5:[0,1,2,3,4,0,1,2],
+      6:[0,1,2,3,4,5,1,2],
+      7:[0,1,2,3,4,5,6,0],
+      8:[0,1,2,3,4,5,6,7]
+    }[order.length]
+    return indices(4).map(k=>({ask:order[schedule[2*k]],show:order[schedule[2*k+1]]}))
+  }
+
   function deal(g){
     // Flytta ledtråden ett steg längre runt samma bord för varje nytt lås.
-    const {order,stage}=g,n=order.length,distance=1+stage%(n-1)
+    const {order,stage}=g,n=order.length
+    const pair=g.duos?.[stage]
+    const distance=pair?(order.indexOf(pair.ask)-order.indexOf(pair.show)+n)%n:1+stage%(n-1)
     g.ready=[]
     g.seats=[]
     delete g.inspections
@@ -344,7 +370,7 @@ const TickGame = (() => {
         attempt:0,lastWrong:null,retryAt:0
       }
     })
-    puzzles(g.modules[stage],n).forEach(({clue,question},i)=>{
+    puzzles(g.modules[stage],n,g.roomHints.lock).forEach(({clue,question},i)=>{
       const seat=g.seats[i]
       seat.clue=clue
       g.seats[seat.target].question=question
@@ -440,6 +466,7 @@ const TickGame = (() => {
     if(expire(g,now)) return true
     const seat=g.seats[i]
     if(g.status!=='playing'||!Number.isInteger(i)||!seat) throw Error('Ogiltigt val')
+    if(g.duos&&g.duos[g.stage].ask!==i) throw Error('Det är inte din tur')
     if(g.live&&value?.event){
       switch(events.act(g,i,value,now)){
         case 'won': return win(g,now)
@@ -466,7 +493,7 @@ const TickGame = (() => {
       if(g.live) seat.wire=choice
       else g.cut.push(choice)
     }
-    if(g.ready.length<g.seats.length||g.live?.fault) return false
+    if(!g.duos&&(g.ready.length<g.seats.length||g.live?.fault)) return false
     return advance(g,now)
   }
 
@@ -476,10 +503,19 @@ const TickGame = (() => {
     const state={status,stage,remainingMs:g.remainingMs??(g.deadline-now),ready:g.ready.slice(),mistakes,
       model,seed,modules:g.modules.slice(),colors:g.colors.slice(),cut:g.cut.slice()}
     if(g.level!==undefined) state.level=g.level
+    if(g.duos) state.duos=g.duos.map(pair=>({...pair}))
     if(g.live) state.live=events.view(g,i,now)
+    if(g.modules[stage]==='safe'&&g.roomHints.lock&&status==='playing'&&(!g.live||g.live.phase==='puzzle'))
+      state.lock=g.roomHints.lock
     if(i===-1) state.roomHints={...g.roomHints,cables:g.roomHints.cables.slice()}
     if(status!=='playing'||!Number.isInteger(i)||!g.seats[i]) return state
     const {clue,question,target,source,attempt,lastWrong,retryAt}=g.seats[i]
+    if(g.duos){
+      const {ask,show}=g.duos[stage]
+      if(i===ask) return {...state,question,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
+      if(i===show) return {...state,clue:clue.slice(),target}
+      return state
+    }
     if(g.live&&g.live.phase!=='puzzle') return {...state,attempt,retryMs:Math.max(0,retryAt-now)}
     if(state.live?.partner){
       const id=g.modules[g.stage],card=state.live.partner
@@ -488,6 +524,6 @@ const TickGame = (() => {
     return {...state,clue:clue.slice(),question,target,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
   }
 
-  return {start,history,exercise,answer,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,challenges}
+  return {start,settings,history,exercise,answer,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,challenges}
 })()
 if(typeof module!=='undefined') module.exports=TickGame

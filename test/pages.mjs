@@ -29,9 +29,9 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   for(const [,path,hash] of refs) assert.equal(hash,await revision(path),path)
   const needs=['games/ritstafetten/print.css','games/tick/live.css','shared/client.js','shared/sound.js','games/tick/optics.js',
     'games/tick/mechanics.js','games/tick/signals.js','games/tick/circuits.js','games/tick/navigation.js',
-    'games/tick/flow.js','games/tick/events.js','games/tick/game.js','games/tick/instruments.js',
+    'games/tick/flow.js','games/tick/events.js','games/tick/locks.js','games/tick/game.js','games/tick/instruments.js',
     'games/tick/controls.js','games/tick/blast.js','games/tick/balance.js',
-    'games/tick/blackout.js','games/tick/live.js','games/tick/ui.js',
+    'games/tick/uv.js','games/tick/blackout.js','games/tick/live.js','games/tick/ui.js',
     'games/klurklubben/bank.js','games/klurklubben/game.js','games/klurklubben/ui.js',
     'shared/host.js','shared/peer-room.js','games/ritstafetten/ui.js']
   assert.deepEqual(links.filter(path=>needs.includes(path)),needs)
@@ -57,7 +57,7 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   }
 
   // Kör den faktiska TV-koden i webbläsarens laddningsordning utan Node-moduler.
-  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||path.endsWith('/bank.js')||/^games\/tick\/(optics|mechanics|signals|circuits|navigation|flow|events)\.js$/.test(path)||path==='shared/host.js').map(read))
+  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||path.endsWith('/bank.js')||/^games\/tick\/(optics|mechanics|signals|circuits|navigation|flow|events|locks)\.js$/.test(path)||path==='shared/host.js').map(read))
   const room=runInNewContext(source.join('\n;\n')+'\n;new Room()',{crypto})
   const people=['P1','P2','P3'].map(name=>room.join(name))
   const host=(op,value)=>room.act({key:room.host,version:room.version,op,value})

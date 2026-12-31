@@ -15,7 +15,7 @@ const KlurUI=(()=>{
   }
   function style(){
     document.body.dataset.klur=''
-    $('meta[name="theme-color"]').content='#efe7ff'
+    $('meta[name="theme-color"]').content='#191338'
   }
   function help(){
     dialog('Så spelar ni Klurklubben',`<ol class="guide">
@@ -26,44 +26,78 @@ const KlurUI=(()=>{
     </ol>`)
   }
 
-  // Ett litet optiskt pussel på omslaget. Samma färger återkommer i svaren.
-  const cover=`<svg aria-hidden="true" class="hero klur-cover" viewBox="0 0 600 480" fill="none" stroke="#241b46" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+  // Klubbens tre kort. Ögat och omloppsbanorna hör ihop med symbolen i frågeraden.
+  const cover=`<svg aria-hidden="true" class="hero klur-cover" viewBox="0 0 640 500" fill="none" stroke-linejoin="round" stroke-linecap="round">
     <defs>
-      <pattern id="kkdots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.7" fill="#241b46" stroke="none"/></pattern>
-      <pattern id="kklines" width="14" height="14" patternTransform="rotate(34)" patternUnits="userSpaceOnUse"><path d="M1 0v14" stroke-width="3"/></pattern>
+      <linearGradient id="kkpurple" x1="0" x2=".8" y1="0" y2="1">
+        <stop stop-color="#b497ff"/><stop offset=".45" stop-color="#8056f5"/><stop offset="1" stop-color="#45279d"/>
+      </linearGradient>
+      <linearGradient id="kkmint" x1=".2" x2=".8" y1="0" y2="1">
+        <stop stop-color="#cbffea"/><stop offset=".52" stop-color="#72efd1"/><stop offset="1" stop-color="#3e9fab"/>
+      </linearGradient>
+      <linearGradient id="kkgold" x1="0" x2=".9" y1="0" y2="1">
+        <stop stop-color="#fff5a8"/><stop offset=".65" stop-color="#ffbb51"/><stop offset="1" stop-color="#f3817a"/>
+      </linearGradient>
       <path id="kkstar" d="M0-29Q2-3 25 0Q3 3 0 29Q-3 3-25 0Q-3-3 0-29Z"/>
     </defs>
-    <circle cx="315" cy="248" r="211" fill="url(#kkdots)" stroke="none"/>
-    <g transform="translate(134 266) rotate(-23)">
-      <rect x="-72" y="-144" width="201" height="263" rx="14" fill="#241b46"/>
-      <rect x="-79" y="-152" width="201" height="263" rx="14" fill="#ffda54"/>
-      <path d="M-50 13L9-71H68L9 13Z" fill="#ff94b1"/><path d="M-50 13h59l30 48h-60Z" fill="#fffdf3"/>
-      <path d="M-53-116h30m-15-15v30" />
+    <g stroke="#c3b4ff" stroke-width="1.5" opacity=".58">
+      <ellipse cx="320" cy="250" rx="324" ry="159" transform="rotate(-18 320 250)"/>
+      <circle cx="320" cy="250" r="231" stroke-dasharray="2 12" stroke-width="3"/>
     </g>
-    <g transform="translate(430 228) rotate(23)">
-      <rect x="-95" y="-101" width="209" height="276" rx="15" fill="#241b46"/>
-      <rect x="-103" y="-111" width="209" height="276" rx="15" fill="#78e0c3"/>
-      <path d="M-50-76h128V135H-50Z" fill="url(#kklines)"/>
-      <circle cx="21" cy="37" r="51" fill="#fffdf3"/>
-      <path d="M44 21q0-24-21-24T2 17m42 4q0 12-22 20v5m0 15v2" stroke-width="11"/>
+    <g fill="#f3e7ff">
+      <use href="#kkstar" transform="translate(121 78) scale(.83)"/>
+      <use href="#kkstar" transform="translate(517 425) scale(.56)"/>
+      <use href="#kkstar" transform="translate(39 367) scale(.36)"/>
+      <use href="#kkstar" transform="translate(554 78) scale(.44)"/>
+      <circle cx="606" cy="213" r="7"/><circle cx="149" cy="61" r="4"/>
+      <circle cx="67" cy="407" r="4"/><circle cx="405" cy="31" r="4"/>
     </g>
-    <g transform="translate(291 241) rotate(-6)">
-      <rect x="-123" y="-163" width="258" height="354" rx="16" fill="#241b46"/>
-      <rect x="-132" y="-174" width="258" height="354" rx="16" fill="#835cf3"/>
-      <rect x="-117" y="-158" width="228" height="322" rx="10" stroke-width="3" stroke="#fffae9"/>
-      <use href="#kkstar" x="-76" y="-112" fill="#ffda54"/><use href="#kkstar" x="70" y="116" fill="#ffda54"/>
-      <path d="M-107 8Q0-130 103 8Q0 148-107 8Z" fill="#241b46"/>
-      <path d="M-107-2Q0-142 103-2Q0 129-107-2Z" fill="#fffdf3"/>
-      <circle cx="-3" cy="-2" r="59" fill="#ffabbe"/><circle cx="-3" cy="-2" r="38" fill="#241b46"/>
-      <circle cx="12" cy="-17" r="14" fill="white" stroke="none"/>
-      <path d="M-4-85v-25M30-80l13-21M-38-81l-9-17M-3 82v24M31 77l11 18M-37 77l-12 21"/>
+    <g transform="translate(199 281) rotate(-27)">
+      <rect x="-111" y="-141" width="225" height="292" rx="25" fill="#944167"/>
+      <rect x="-111" y="-150" width="225" height="292" rx="25" fill="url(#kkgold)" stroke="#ffedac" stroke-width="3"/>
+      <rect x="-98" y="-137" width="199" height="266" rx="15" stroke="#fff9e6" stroke-width="2.5"/>
+      <g transform="translate(-22 -2)"><path d="M0-60l56 32L0 4l-56-32Z" fill="#fffdf3"/>
+        <path d="M-56-28L0 4v66l-56-33Z" fill="#6f3886"/><path d="M0 4l56-32v65L0 70Z" fill="#ed637d"/></g>
+      <use href="#kkstar" transform="translate(-73 -110) scale(.47)" fill="#932e70"/>
     </g>
-    <use href="#kkstar" x="510" y="76" fill="#ffda54"/><use href="#kkstar" x="112" y="417" fill="#ff94b1"/>
-    <path d="M78 83l-22-20m44 5l-8-28M54 101l-27-4m502 283l29 18m-49 4l16 28"/>
+    <g transform="translate(446 263) rotate(24)">
+      <rect x="-111" y="-141" width="222" height="292" rx="25" fill="#26668f"/>
+      <rect x="-111" y="-150" width="222" height="292" rx="25" fill="url(#kkmint)" stroke="#cdfff2" stroke-width="3"/>
+      <rect x="-98" y="-137" width="196" height="266" rx="15" stroke="#fff" stroke-width="2.5"/>
+      <g stroke="#263062" stroke-width="16" transform="translate(31 -4)">
+        <path d="M-30-28C-25-77 48-56 26-15C18 1 4-6 4 19M4 47v2"/>
+      </g>
+      <use href="#kkstar" transform="translate(71 -108) scale(.47)" fill="#107b8a"/>
+    </g>
+    <g transform="translate(312 243) rotate(-6)">
+      <rect x="-135" y="-176" width="279" height="382" rx="32" fill="#1c1655" opacity=".5"/>
+      <rect x="-138" y="-183" width="276" height="378" rx="28" fill="#382083" stroke="#18133e" stroke-width="3"/>
+      <rect x="-138" y="-192" width="276" height="378" rx="28" fill="url(#kkpurple)" stroke="#dfcaff" stroke-width="4"/>
+      <rect x="-125" y="-179" width="250" height="352" rx="18" stroke="#ebe4ff" stroke-width="2.5"/>
+      <g stroke="#e5d6ff" stroke-width="2">
+        <circle r="112" opacity=".55" stroke-dasharray="1 9" stroke-width="4"/>
+        <path d="M-45-88Q0-117 45-88M-45 88Q0 117 45 88"/>
+      </g>
+      <g fill="#ffe38b">
+        <use href="#kkstar" transform="translate(-93 -145) scale(.79)"/>
+        <use href="#kkstar" transform="translate(93 141) scale(.79)"/>
+      </g>
+      <path d="M-104 0Q0-145 104 0Q0 145-104 0Z" fill="#fffcf5" stroke="#21134f" stroke-width="8"/>
+      <g class="klur-iris">
+        <circle r="53" fill="url(#kkmint)" stroke="#271957" stroke-width="7"/>
+        <circle r="35" fill="#1c1448"/><circle cx="16" cy="-19" r="12" fill="white"/>
+        <circle cx="-16" cy="13" r="6" fill="#c6fffe"/>
+      </g>
+      <g stroke="#fff3c9" stroke-width="5"><path d="M0-122v-30M-22-119l-8-16M22-119l8-16M0 122v28m-22-31-8 16m52-16 8 16"/></g>
+    </g>
+    <use href="#kkstar" x="143" y="431" fill="#79ffdc"/>
+    <use href="#kkstar" transform="translate(480 81) scale(1.05)" fill="#ffe38b"/>
+    <use href="#kkstar" transform="translate(582 355) scale(.72)" fill="#ffe38b"/>
   </svg>`
 
+  const summary=()=>KlurGame.packs[settings.pack]+' · '+labels[settings.level-1]+' · '+settings.count+' frågor · '+settings.seconds+' s'
   function menu(){
-    return btn('klurOptions',KlurGame.packs[settings.pack]+' · '+labels[settings.level-1]+' · '+settings.count+' frågor · '+settings.seconds+' s '+icon('arrow'),'klur-options')
+    return btn('klurOptions',summary()+' '+icon('arrow'),'klur-options')
   }
   function bindMenu(refresh){
     style()
@@ -140,7 +174,7 @@ const KlurUI=(()=>{
       if(host || solved) return `<div class="klur-alt ${t.answer===j?'klur-correct':''}">${label}${solved && t.answer===j?icon('tick'):''}</div>`
       return btn('pick'+j,label,'klur-alt','aria-pressed="'+(j===t.pick)+'"')
     }).join('')
-    const long=!q.visual && t.choices.some(c=>c.length>12 || /[^ -]{7}/.test(c))
+    const long=!q.visual && t.choices.some(c=>c.length>12 || /[^ -]{10}/.test(c))
     return `<div class="klur-choices ${long?'klur-long':''}">${content}</div>`
   }
   function next(t){
@@ -289,5 +323,6 @@ const KlurUI=(()=>{
     interval=setInterval(countdown,100)
     countdown()
   }
-  return {home,help,icon:mark,menu,bindMenu,selection,render,stop}
+  return {home,help,icon:mark,menu,bindMenu,selection,render,stop,style,summary,cover,
+    configure:value=>Object.assign(settings,value)}
 })()
