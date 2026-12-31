@@ -5,10 +5,18 @@ const TickLocks=(()=>{
   const order=[0,1,2,3]
   const pairs=order.flatMap(i=>order.slice(i+1).map(j=>[i,j]))
   const between=(i,j)=>marks[i]+' och '+marks[j]
+  const sorted=c=>c.slice().sort((a,b)=>a-b)
+  const withoutUV=(c,v)=>c.filter((_,i)=>!v.uv.includes(i))
+  function nearest(card,hour,preferHigh){
+    const digits=sorted(card)
+    if(preferHigh)digits.reverse()
+    const least=Math.min(...digits.map(x=>Math.abs(x-hour)))
+    return digits.find(d=>Math.abs(d-hour)===least)
+  }
   const bank={
     mark:marks.map((m,i)=>['Vilken siffra har '+m+'?',card=>card[i]]),
     rank:['lägst','näst lägst','näst högst','högst'].map((m,i)=>
-      ['Vilken siffra är '+m+' på kortet?',card=>card.slice().sort((a,b)=>a-b)[i]]),
+      ['Vilken siffra är '+m+' på kortet?',card=>sorted(card)[i]]),
     count:[
       ['Hur många siffror är jämna?',c=>c.filter(x=>x%2===0).length],
       ['Hur många siffror är udda?',c=>c.filter(x=>x%2).length],
@@ -24,9 +32,43 @@ const TickLocks=(()=>{
       ['Vilka siffror har UV-märkena från höger?',(c,v)=>v.uv.map(i=>c[i]).reverse()]
     ],
     range:[
-      ['Vilka är de två lägsta siffrorna?',c=>c.slice().sort((a,b)=>a-b).slice(0,2)],
-      ['Vilka är de två högsta siffrorna?',c=>c.slice().sort((a,b)=>a-b).slice(2)],
-      ['Vilka är de två mittersta siffrorna i storleksordning?',c=>c.slice().sort((a,b)=>a-b).slice(1,3)]
+      ['Vilka är de två lägsta siffrorna?',c=>sorted(c).slice(0,2)],
+      ['Vilka är de två högsta siffrorna?',c=>sorted(c).slice(2)],
+      ['Vilka är de två mittersta siffrorna i storleksordning?',c=>sorted(c).slice(1,3)]
+    ],
+    unlit:[
+      ['Av de två som saknas på väggen, vilken är störst?',(c,v)=>Math.max(...withoutUV(c,v))],
+      ['Av de två som saknas på väggen, vilken är minst?',(c,v)=>Math.min(...withoutUV(c,v))]
+    ],
+    spread:marks.map((m,i)=>['Stryk '+m+'. Störst minus minst?',c=>{
+      const rest=c.filter((_,j)=>j!==i)
+      return Math.max(...rest)-Math.min(...rest)
+    }]),
+    compare:marks.flatMap((m,i)=>[
+      ['Hur många har högre värde än '+m+'?',c=>c.filter(x=>x>c[i]).length],
+      ['Hur många har lägre värde än '+m+'?',c=>c.filter(x=>x<c[i]).length]
+    ]),
+    turn:marks.map((m,i)=>['Ett halvt varv från '+m+' på sifferhjulet?',c=>(c[i]+5)%10]),
+    clock:[
+      ['Närmast timmen på vägguret? Vid lika, ta lägre.',(c,v)=>nearest(c,v.hour,false)],
+      ['Närmast timmen på vägguret? Vid lika, ta högre.',(c,v)=>nearest(c,v.hour,true)]
+    ],
+    tracks:[
+      ['Följ de tre lägsta. Börja med den lägsta.',[0,1,2]],
+      ['Följ de tre högsta. Börja med den högsta.',[3,2,1]],
+      ['Hoppa över den högsta. Läs resten i fallande ordning.',[2,1,0]],
+      ['Hoppa över den lägsta. Läs resten i stigande ordning.',[1,2,3]]
+    ].map(([text,ranks])=>[text,(c,v)=>{
+      const digits=sorted(c)
+      return ranks.map(r=>v.ends[v.routes[c.indexOf(digits[r])]])
+    }]),
+    disc:marks.flatMap((m,i)=>[
+      ['Ett steg medurs från '+m+' på skivan?',(c,v)=>v.disc[(v.disc.indexOf(c[i])+1)%10]],
+      ['Ett steg moturs från '+m+' på skivan?',(c,v)=>v.disc[(v.disc.indexOf(c[i])+9)%10]]
+    ]),
+    lamps:[
+      ['Vilka siffror blinkar på väggen? Läs i turordning.',(c,v)=>v.lamps.map(i=>c[i])],
+      ['Läs väggens ljus baklänges med kortet.',(c,v)=>v.lamps.map(i=>c[i]).reverse()]
     ]
   }
   const plans=[]
@@ -64,23 +106,37 @@ const TickLocks=(()=>{
   plan('low','holes','Streck/Kortet/A','Streck på väggen · Svaret · Kabelkort A',
     'Räkna bara de lodräta strecken på plåten. Ta den mindre av siffrorna på kortet och läs numret vid A på lappen.',
     (x,v)=>[v.lines,x,v.a])
-  plan('rank','uv','UV vänster/Kortet/UV höger','Vänster UV · Svaret · Höger UV',
-    'Be om siffrorna för märkena på väggen, från vänster. Mellan dem ska du sätta svaret från samma kort.',
+  plan('unlit','uv','UV vänster/Kortet/UV höger','Vänster UV · Svaret · Höger UV',
+    'Läs märkena på väggen från vänster med hjälp av kortet. Frågan avgör vilken av kortets andra två siffror som ska stå i mitten.',
     (x,v,c)=>[c[v.uv[0]],x,c[v.uv[1]]])
-  plan('diff','dials','Kortet/Mätare/Mitt bak','Skillnad på kortet · Skillnad på väggen · Mitten bak',
-    'Ta större minus mindre på kortet. Gör samma sak med mätarna på väggen. Läs sedan mitten av serienumret.',
+  plan('spread','dials','Kortet/Mätare/Mitt bak','Skillnad på kortet · Skillnad på väggen · Mitten bak',
+    'Ta största minus minsta av de tre kvarvarande siffrorna. Ta sedan högre minus lägre på mätarna. Läs sedan mitten av serienumret.',
     (x,v)=>[x,Math.abs(v.left-v.right),v.middle],true)
-  plan('count','date','Dag 1/Dag 2/Antal','Dagens två siffror på väggen · Svaret',
-    'Läs båda siffrorna under DAG på stämpeln, även en inledande nolla. Sista hjulet är svaret från kortet. Noll är jämnt.',
+  plan('compare','date','Dag 1/Dag 2/Antal','Dagens två siffror på väggen · Svaret',
+    'Läs båda siffrorna under DAG på stämpeln, även en inledande nolla. Räkna sedan hur många av de andra märkena som stämmer med frågan.',
     (x,v)=>[Math.floor(v.day/10),v.day%10,x])
-  plan('add','plate','Sladdar/Kortet/Summa','Antal sladdar · Svaret · Summans sista siffra bak',
-    'Räkna sladdarna. Ta sista siffran när du lägger ihop de två märkena. Summera sedan alla tre siffrorna på baksidan och behåll bara entalet.',
+  plan('turn','plate','Sladdar/Kortet/Summa','Antal sladdar · Svaret · Summans sista siffra bak',
+    'Räkna sladdarna. Ställ mitthjulet på märkets siffra och gå fem steg framåt. Efter 9 kommer 0. Lägg ihop baksidans tre siffror och behåll entalet.',
     (x,v)=>[v.n,x,(v.first+v.middle+v.last)%10],true)
+
+  plan('clock','clock','Min 1/Min 2/Kortet','Minuternas två siffror · Närmast timmen',
+    'Läs minuterna med två siffror. Använd sedan den senast passerade heltimmen. Vid 3.40 skriver ni 4 och 0 och letar efter kortets siffra närmast 3.',
+    (x,v)=>[Math.floor(v.minute/10),v.minute%10,x])
+  plan('tracks','tracks','Spår 1/Spår 2/Spår 3','Sortera kortet · Följ tre spår på väggen',
+    'Ordna märkena efter siffrorna på kortet. Följ vart och ett av de tre valda märkenas spår från vänster till höger. Behåll spåret genom korsningarna.',
+    x=>x)
+  plan('disc','disc','Pil/Granne/Sladdar','Under pilen · Ett steg på skivan · Antal sladdar',
+    'Läs siffran vid pilen. Hitta sedan märkets siffra på skivan. Gå ett steg i riktningen som står i frågan och läs grannen. Räkna till sist sladdarna.',
+    (x,v)=>[v.disc[0],x,v.n])
+  plan('lamps','lamps','Ljus 1/Ljus 2/Ljus 3','Se lamporna tändas · Läs märkena på kortet',
+    'Tre lampor tänds i tur och ordning, sedan kommer en paus. Hitta lampornas märken på kortet. Skriv siffrorna i den ordning frågan anger. Förstora tavlan för en stillbild.',
+    x=>x)
 
   const ids=plans.map((_,i)=>i).slice(1)
   const get=id=>plans[ids.includes(id)?id:0]
+  const history=previous=>Array.isArray(previous)?[...new Set(previous.filter(id=>ids.includes(id)))]:[]
   function next(previous,shuffle){
-    const seen=Array.isArray(previous)?previous.filter(id=>ids.includes(id)):[]
+    const seen=history(previous)
     const last=seen.length?get(seen.at(-1)):{}
     const deck=seen.length>=ids.length?ids:ids.filter(i=>!seen.includes(i))
     const fresh=deck.filter(i=>get(i).type!==last.type&&get(i).prop!==last.prop)
@@ -89,8 +145,19 @@ const TickLocks=(()=>{
   }
   function keep(previous,id){
     if(!ids.includes(id))return previous
-    const seen=Array.isArray(previous)?previous.filter(i=>ids.includes(i)):[]
-    return [...(seen.length>=ids.length?[]:seen),id]
+    const seen=history(previous)
+    // En direktlänk får visa samma föremål igen. Räkna det bara en gång.
+    return [...(seen.length>=ids.length?[]:seen.filter(i=>i!==id)),id]
+  }
+  // Ett litet blandat hjul som stannar i samma läge efter en återanslutning.
+  function permutation(n,seed){
+    const digits=Array.from({length:n},(_,i)=>i)
+    for(let i=n-1;i>0;i--){
+      seed=(seed*2267+1031)%65521
+      const j=seed%(i+1)
+      ;[digits[i],digits[j]]=[digits[j],digits[i]]
+    }
+    return digits
   }
   // Avläsningarna är stabila över omladdning. Inget extra facit i mobilens vy.
   function values(room){
@@ -98,7 +165,15 @@ const TickLocks=(()=>{
     const n=room.cables?.length,a=room.cables?.[0]+1,b=room.cables?.[1]+1
     const uv=uvMarks(room)
     const left=(first+wall)%5
-    return {first,middle,last,wall,n,a,b,uv,holes:1+(first+middle)%8,lines:1+(last+wall)%8,
+    const key=Number(room.serial)+1000*wall
+    // Varje spår korsar minst ett annat. Inga gemensamma ändpunkter.
+    const paths=[[1,3,0,2],[2,0,3,1],[1,0,3,2],[2,3,0,1]]
+    const disc=permutation(10,key)
+    return {first,middle,last,wall,n,a,b,uv,
+      hour:1+(key%9),minute:5*(Math.floor(key/9)%12),
+      disc,routes:paths[key%paths.length],ends:disc.slice(0,4),
+      lamps:permutation(4,key).slice(0,3),
+      holes:1+(first+middle)%8,lines:1+(last+wall)%8,
       left,right:(left+1+(middle+last)%4)%5,day:1+Number(room.serial)%28,month:1+(wall+middle)%9}
   }
   function uvMarks(room){
@@ -106,11 +181,15 @@ const TickLocks=(()=>{
     const serial=Number(room.serial),first=serial%4
     return [first,(first+1+Math.floor(serial/4)%3)%4]
   }
+  // I en redan utdelad omgång kan frågan ha en äldre formulering.
+  // De äldre frågorna går att besvara men delas inte längre ut.
+  const prior={9:bank.rank,10:bank.diff,11:bank.count,12:bank.add}
   function solve(question,card,room){
     if(!/^\d$/.test(room?.wall)||!/^\d{3}$/.test(room?.serial)||
-       card.length!==4||!card.every(d=>Number.isInteger(d)&&d>=0&&d<=9))return -1
+       !Array.isArray(card)||card.length!==4||!card.every(d=>Number.isInteger(d)&&d>=0&&d<=9))return -1
     const pattern=get(room.lock)
-    const task=pattern.tasks.find(([q])=>q===question)
+    const same=([q])=>q===question
+    const task=pattern.tasks.find(same)||prior[room.lock]?.find?.(same)
     if(!task)return -1
     const v=values(room)
     const code=pattern.read(task[1](card,v),v,card)

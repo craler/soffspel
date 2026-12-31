@@ -148,11 +148,18 @@ Fråga efter bokstaven till ditt märke. Slå upp bokstaven på lappen på borde
 
 Efter sista numret kommer 1. Bakåt från 1 kommer sista numret. Välj sladden på mobilen. I **Klassiskt** klipper du direkt. I **Med händelser** låser du ditt val och väntar på finalen. Alla har varsin sladd och på TV:n ser ni hur de klipps en efter en.
 
-## Tolv varianter av kodlåset
+## Sexton varianter av kodlåset
 
 Under en vanlig gåta har kodlåset tre hjul. Varje gång ni får gåtan varierar både frågan på telefonen och var ni hittar siffrorna. Ni kan behöva räkna hål och streck, jämföra visare, läsa en datumstämpel, tolka UV-märken, räkna sladdar eller hämta nummer från kabelkortet och bombens baksida. Texten över hjulen visar ordningen. Tryck på ett föremål på TV:n för att förstora det. **Så spelar ni** förklarar den aktuella uträkningen.
 
-Samma rum går igenom alla tolv varianterna innan en kommer tillbaka. [Öva kodlåset](https://craler.github.io/soffspel/#tick-kodlas) har en egen ordning som sparas i fliken om webbläsaren tillåter det. Välj **Öva igen** för nästa variant. Under strömavbrottet gäller i stället sifferparen från samtalet.
+Prova fyra av väggens ledtrådar direkt.
+
+- [Vägguret](https://craler.github.io/soffspel/#tick-kodlas-ur) har stannat. Läs minuterna och jämför timmen med kortet.
+- På [spårtavlan](https://craler.github.io/soffspel/#tick-kodlas-spar) avgör kortet vilka tre märken ni ska följa genom korsningarna.
+- På [sifferskivan](https://craler.github.io/soffspel/#tick-kodlas-skiva) pekar en pil på första siffran. Nästa siffra hittar ni genom att gå medurs eller moturs från kortets värde.
+- [Signallamporna](https://craler.github.io/soffspel/#tick-kodlas-lampor) tänds i en följd som upprepas. Tryck på tavlan för att se den som stillbild. Den som valt minskad rörelse ser ordningen direkt.
+
+Samma rum går igenom alla sexton varianterna innan en kommer tillbaka. Varje variant har egna frågor. [Öva kodlåset](https://craler.github.io/soffspel/#tick-kodlas) har en egen ordning som sparas i fliken om webbläsaren tillåter det. Välj **Öva igen** för nästa variant. Under strömavbrottet gäller i stället sifferparen från samtalet.
 
 ## Undersök bevisrummet
 

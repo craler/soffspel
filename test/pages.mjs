@@ -31,7 +31,7 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
     'games/tick/mechanics.js','games/tick/signals.js','games/tick/circuits.js','games/tick/navigation.js',
     'games/tick/flow.js','games/tick/events.js','games/tick/locks.js','games/tick/game.js','games/tick/instruments.js',
     'games/tick/controls.js','games/tick/blast.js','games/tick/balance.js',
-    'games/tick/uv.js','games/tick/blackout.js','games/tick/live.js','games/tick/ui.js',
+    'games/tick/uv.js','games/tick/blackout.js','games/tick/live.js','games/tick/lock-props.js','games/tick/ui.js',
     'games/klurklubben/bank.js','games/klurklubben/game.js','games/klurklubben/ui.js',
     'shared/host.js','shared/peer-room.js','games/ritstafetten/ui.js']
   assert.deepEqual(links.filter(path=>needs.includes(path)),needs)

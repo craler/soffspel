@@ -6,7 +6,7 @@
 
 I förvalda **Med händelser** delas ett telefonsamtal, en ficklampa och ett kodlås upp mellan er när ljuset slocknar. I finalen byter ni roller så att alla får klippa. Prova [strömavbrottet](https://craler.github.io/soffspel/#tick-stromavbrott) och [På min signal](https://craler.github.io/soffspel/#tick-final) direkt i webbläsaren.
 
-I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på alla tio utföranden och öppna låsen i din egen takt. Du kan också [välja en gåta att öva på](https://craler.github.io/soffspel/#tick-ovningar), [öppna kodlåset](https://craler.github.io/soffspel/#tick-kodlas), [klippa sladdar](https://craler.github.io/soffspel/#tick-sladdar) eller [se explosionen](https://craler.github.io/soffspel/#tick-explosion) utan att skapa ett rum.
+I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på alla tio utföranden och öppna låsen i din egen takt. Du kan också [välja en gåta att öva på](https://craler.github.io/soffspel/#tick-ovningar), öva på [kodlåsets 16 varianter](https://craler.github.io/soffspel/#tick-kodlas), [klippa sladdar](https://craler.github.io/soffspel/#tick-sladdar) eller [se explosionen](https://craler.github.io/soffspel/#tick-explosion) utan att skapa ett rum.
 
 I [Par i tur](https://craler.github.io/soffspel/#tick-par) provar ni ett lugnare upplägg i TICK! En spelare ställer frågan och en annan har bilden. TV:n visar vilka som står på tur. Välj **Par i tur · Test** i lobbyn. De två vanliga spellägena finns kvar.
 
