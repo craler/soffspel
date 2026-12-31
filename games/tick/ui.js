@@ -32,7 +32,7 @@ const TickUI = (() => {
     wires:['Sladdar','Hitta bokstaven på lappen. Klipp din sladd.','Fråga efter bokstaven. Läs numret på lappen på TV:n. Välj sladden och klipp.']
   }
   const time = s => [Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
-  const effect = name=>SoffSound.effect(name)
+  const effect = (name,value)=>SoffSound.effect(name,value)
   const current = t=>t.modules[t.stage]
   const angleIcon = '<svg aria-hidden="true" viewBox="0 0 32 24" class="icon" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8C12 3 30 5 30 12S13 21 5 16M5 3V9L11 10"/></svg>'
   let bomb, interval, previous, deadline, retryAt, snapshot, panelKey, refreshControls
@@ -89,6 +89,7 @@ const TickUI = (() => {
   }
   function stop() {
     clearInterval(interval)
+    if (bomb || snapshot) SoffSound.stop()
     TickBlast.stop()
     bomb?.destroy()
     bomb = previous = snapshot = panelKey = refreshControls = null
@@ -102,6 +103,7 @@ const TickUI = (() => {
     theme()
     const container = $('.tick-bomb')
     bomb = TickBomb.mount(container,'bevisrum',tryWire)
+    container.addEventListener('tickpuff',()=>effect('puff'))
     const b = button('rotate')
     if (b) {
       on('rotate',()=>bomb.turn(bomb.side?0:1))
@@ -206,6 +208,7 @@ const TickUI = (() => {
       if(i<0 || i>=preview.colors.length || preview.cut.includes(i))return
       preview.cut.push(i)
       effect('snip')
+      if (done()) effect('won')
       show()
     }
     mount(snip)
@@ -251,7 +254,7 @@ const TickUI = (() => {
     on('unlock',()=>{
       stage=stage===3 || done()?0:stage+1
       if(!stage)preview.cut=[]
-      effect('lever')
+      effect(stage?'unlock':'lever')
       show()
     })
     if(!preview)preview=TickGame.start(4,Date.now(),null,index+1)
@@ -447,7 +450,7 @@ const TickUI = (() => {
     if (!seconds && previous && t.status==='playing' && document.body.dataset.view!=='tick-demo')
       request('poll')
     if (bomb && previous && seconds>0 && seconds<previous && t.status==='playing')
-      effect(seconds<=15?'urgent':'tick')
+      effect('clock',seconds)
     previous=seconds
     for (const timer of main.querySelectorAll('[role=timer]')) timer.textContent=time(seconds)
     main.classList.toggle('urgent',seconds<=15 && t.status==='playing')
@@ -487,7 +490,10 @@ const TickUI = (() => {
     deadline=now+t.remainingMs
     retryAt=now+(t.retryMs||0)
     snapshot=t
-    if (changed || snipped) previous=null
+    if (changed || snipped || t.mistakes>old?.mistakes) {
+      previous=null
+      SoffSound.stop('clock')
+    }
     main.dataset.status=t.status
     main.dataset.stage=t.stage
     main.dataset.module=current(t)
@@ -506,7 +512,7 @@ const TickUI = (() => {
         showPenalty(penalty(t)*(t.mistakes-old.mistakes))
       }
       else if (changed) effect('unlock')
-      else if (!snipped && t.ready.includes(i) && !old.ready.includes(i)) effect('ready')
+      else if (!snipped && (i<0 ? t.ready.length>old.ready.length : t.ready.includes(i) && !old.ready.includes(i))) effect('ready')
     }
     step()
     if(changed && t.status==='lost'){
@@ -583,6 +589,7 @@ const TickUI = (() => {
       controls.innerHTML='<span role="status">Nedräkning …</span>'
       g.deadline=Date.now()+5000
       sync(view(),-1)
+      effect('clock',5)
       interval=setInterval(()=>{
         if (!TickGame.expire(g)) return step()
         clearInterval(interval)

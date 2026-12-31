@@ -19,7 +19,7 @@ I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på 
 | [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Rita ett hemligt uppdrag. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
 | [TICK!](games/tick/README.md) | 2–8 | Hjälp varandra med bilderna på mobilerna. Lös tre gåtor och klipp varsin sladd. Tiden varierar från 1:45 till 4:00 beroende på nivå. Från fem spelare får ni 30 sekunder extra. |
 
-Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen kan du ändra ljudet i den egna fliken.
+Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs pennan när du ritar med ljud på och stämplarna när de landar på TV:n. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem.
 
 ### Om någon tappar kontakten
 
@@ -51,7 +51,7 @@ Lokala rum finns bara i serverns minne. De rensas vid stängning, serverstopp el
 
 ## Prova utan server
 
-Öppna [index.html](index.html) direkt i webbläsaren. Välj **Prova själv** i något av spelen eller **Dela en skärm** i Ritstafetten. De här lägena sparar inget utkast vid omladdning. Direkt från fil visas den ritade reservbilden i TICK! Använd webbservern eller GitHub Pages för 3D och alla ljudeffekter.
+Öppna [index.html](index.html) direkt i webbläsaren. Välj **Prova själv** i något av spelen eller **Dela en skärm** i Ritstafetten. De här lägena sparar inget utkast vid omladdning. Direkt från fil visas den ritade reservbilden i TICK! Använd webbservern eller GitHub Pages för 3D och alla ljudeffekter. Inspelningarna i `shared/foley.wav` är klippta och mixade med ljud från Sound. Korta signaler och klockans puls skapas med Web Audio.
 
 ## För utveckling
 

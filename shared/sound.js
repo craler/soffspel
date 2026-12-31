@@ -6,10 +6,15 @@ globalThis.SoffSound = (() => {
   const phone = /^#\d{6}$/.test(location.hash)
   const key = 'soffspel:ljud:' + (phone ? 'mobil' : 'tv')
   const clips = {
-    snip:[0,.3,.76], lever:[.3,.3,.69], latch:[.6,.5,.75],
-    card:[1.1,1,.85], stamp:[2.1,.5,.7], blast:[2.6,3.2,.77]
+    // Starttid, längd i sekunder och nivå. Alla ljud delar en enda hämtning.
+    snip:[0,.30,.82], lever:[.30,.30,.59], latch:[.60,.50,.66],
+    card:[1.10,1,.62], stamp:[2.10,.50,.71], blast:[2.60,3.20,.50],
+    tick:[5.80,.135,.34], tock:[5.935,.135,.38], dial:[6.07,.11,.41],
+    puff:[6.18,.96,.30], draw:[7.14,.60,.34], pick:[7.74,.21,.42]
   }
   let ctx, output, buffer, loading
+  const voices = new Map(), recent = new Map()
+  const spacing = {dial:.045, tap:.04, lever:.08, stamp:.13, draw:.55, pick:.08}
   let enabled = !!Context && (RoomClient.read(key) ?? !phone)
 
   function paint() {
@@ -37,9 +42,9 @@ globalThis.SoffSound = (() => {
       if (!ctx) {
         ctx = new Context()
         output = ctx.createGain()
+        output.gain.value = .72
         output.connect(ctx.destination)
       }
-      output.gain.value = .58
       load()
       if (ctx.state!=='running') await ctx.resume()
       return enabled && ctx.state==='running'
@@ -50,45 +55,106 @@ globalThis.SoffSound = (() => {
     }
   }
 
-  // Korta, lokala instrumentljud till klockan, varningarna och knapparna.
-  function beep(from,to,seconds,level,offset=0,wave='sine') {
-    const at = ctx.currentTime + offset
-    const osc = ctx.createOscillator(), gain = ctx.createGain()
-    osc.type = wave
+  // Avbryt även ljud som ligger schemalagda i framtiden, till exempel
+  // ett andra tick efter att laget hunnit klippa den sista sladden.
+  function stop(group) {
+    if (!ctx) return
+    const now=ctx.currentTime
+    for (const [source,voice] of voices) {
+      if (group && voice.group!==group) continue
+      const gain=voice.gain
+      if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(now)
+      else gain.cancelScheduledValues(now)
+      gain.setTargetAtTime(0,now,.003)
+      source.stop(now+.018)
+      voices.delete(source)
+    }
+    if (!group) recent.clear()
+    else recent.delete(group)
+  }
+
+  function connect(source,group) {
+    const gain=ctx.createGain()
+    source.connect(gain).connect(output)
+    voices.set(source,{gain:gain.gain,group})
+    source.onended=()=>voices.delete(source)
+    return gain.gain
+  }
+
+  function tone(from,to,seconds,level,offset=0,wave='sine',group='effect') {
+    const at=ctx.currentTime+offset
+    const osc=ctx.createOscillator(), gain=connect(osc,group)
+    osc.type=wave
     osc.frequency.setValueAtTime(from,at)
     osc.frequency.exponentialRampToValueAtTime(to,at+seconds)
-    gain.gain.setValueAtTime(.0001,at)
-    gain.gain.exponentialRampToValueAtTime(level,at+.003)
-    gain.gain.exponentialRampToValueAtTime(.0001,at+seconds)
-    osc.connect(gain).connect(output)
+    gain.value=0
+    gain.setValueAtTime(0,at)
+    gain.linearRampToValueAtTime(level,at+.005)
+    gain.exponentialRampToValueAtTime(.0001,at+seconds)
     osc.start(at)
     osc.stop(at+seconds+.005)
   }
 
-  function play(name,delay=0,speed=1) {
+  function play(name,delay=0,speed=1,volume=1,group='effect') {
     if (!buffer) return
-    const [offset,length,level] = clips[name]
-    const source = ctx.createBufferSource(), gain = ctx.createGain()
-    source.buffer = buffer
-    source.playbackRate.value = speed
-    gain.gain.value = level
-    source.connect(gain).connect(output)
+    const [offset,length,level]=clips[name]
+    const source=ctx.createBufferSource()
+    source.buffer=buffer
+    source.playbackRate.value=speed
+    connect(source,group).value=level*volume
     source.start(ctx.currentTime+delay,offset,length)
   }
 
-  function effect(name) {
+  // Klockan följer spelets återstående tid, även vid tidsavdrag.
+  function clock(seconds) {
+    stop('clock')
+    const urgent=seconds<=15, last=seconds<=5
+    const beat=(high,delay,level)=>{
+      play(high?'tick':'tock',delay,1,level,'clock')
+      tone(high?920:685,high?530:405,.074,(buffer ? .032 : .11)*level,delay,'sine','clock')
+      if (last) tone(140,67,.23,.115*level,delay,'sine','clock')
+    }
+    beat(urgent || seconds%2,0,last?1.55:urgent?1.32:1)
+    if (urgent) beat(false,.48,last?1.18:.91)
+  }
+
+  function effect(name,value) {
     if (!enabled || document.hidden || !ctx || ctx.state!=='running') return
-    if (Object.hasOwn(clips,name)) return play(name)
+    if (Object.hasOwn(spacing,name)) {
+      if (ctx.currentTime-recent.get(name)<spacing[name]) return
+      recent.set(name,ctx.currentTime)
+    }
+    const speed=.955+Math.random()*.09
     switch (name) {
-      case 'tick': beep(1310,205,.055,.12); break
-      case 'urgent': beep(1820,420,.078,.16); beep(1750,370,.06,.105,.48); break
-      case 'tap': beep(715,645,.073,.12); break
-      case 'dial': play('lever',0,1.38); break
-      case 'error': beep(222,108,.32,.18,0,'triangle'); beep(161,90,.2,.13,.14,'triangle'); break
-      case 'ready': beep(970,1280,.14,.12); break
-      case 'unlock': play('latch'); beep(630,1180,.32,.135,.17); break
-      case 'won': play('latch',.21,.88); beep(480,1530,.58,.13,.4); break
-      case 'lost': play('blast'); beep(144,42,.49,.14,0,'triangle'); break
+      case 'clock': return clock(value)
+      case 'tap': play('pick',0,1.58,.65); tone(564,412,.07,.066); break
+      case 'snip': play('snip',0,speed); tone(390,124,.085,.075); break
+      case 'draw': play('draw',0,speed,1,'draw'); break
+      case 'lever': case 'pick': case 'dial': case 'card': case 'stamp':
+        if (buffer) play(name,0,speed)
+        else tone(470,174,.063,.078)
+        break
+      case 'error':
+        tone(215,166,.22,.16,0,'triangle')
+        tone(162,122,.24,.135,.125,'triangle')
+        break
+      case 'ready': tone(790,945,.15,.092); break
+      case 'unlock':
+        play('latch',0,speed)
+        tone(623,831,.23,.105,.17)
+        break
+      case 'puff': play('puff',.18); break
+      case 'won':
+        stop('clock')
+        play('latch',.12,.91)
+        tone(628,660,.38,.12,.32)
+        tone(989,990,.64,.084,.46)
+        break
+      case 'lost':
+        stop('clock')
+        play('blast')
+        tone(146,41,.63,buffer ? .15 : .32,0,'triangle')
+        break
     }
   }
 
@@ -101,15 +167,16 @@ globalThis.SoffSound = (() => {
       paint()
       if (enabled) {
         if (await unlock()) effect('ready')
-      } else if (output) output.gain.value = 0
+      } else stop()
     }
-    document.addEventListener('click',event=>{
-      if (button.contains(event.target) || !enabled) return
-      if (event.target.closest('button') && (!ctx || ctx.state!=='running' || !loading)) unlock()
-    },true)
-    document.addEventListener('visibilitychange',()=>{
-      if (output) output.gain.value = enabled && !document.hidden ? .58 : 0
-    })
+    function activate(event) {
+      if (button.contains(event.target) || !enabled || document.hidden) return
+      if ((!ctx || ctx.state!=='running' || !loading) && event.target.closest('button,canvas')) unlock()
+    }
+    document.addEventListener('pointerdown',activate,true)
+    document.addEventListener('click',activate,true)
+    document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop() })
+    window.addEventListener('pagehide',()=>stop())
   }
-  return {effect}
+  return {effect,stop}
 })()

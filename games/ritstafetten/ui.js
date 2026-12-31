@@ -250,9 +250,19 @@ function work({draw,item}, step, turns, send) {
     catch (e) { error(e.message) }
   })
   finishDrawing = drawing.finish
+  canvas.addEventListener('pointerdown',event=>{
+    if (event.isPrimary && event.button===0 && mode==='fill') globalThis.SoffSound?.effect('pick')
+  })
+  canvas.addEventListener('pointermove',event=>{
+    if (event.isPrimary && mode==='pen' && drawing.isDrawing()) globalThis.SoffSound?.effect('draw')
+  })
+  canvas.addEventListener('lostpointercapture',event=>{
+    if (event.isPrimary) globalThis.SoffSound?.stop('draw')
+  })
   // Ett andra finger ska aldrig råka skicka ett pågående drag.
   $('.toolbox').addEventListener('click',e => {
     if (drawing.isDrawing()) e.stopPropagation()
+    else if (e.target.closest('button:not([data-id="send"])')) globalThis.SoffSound?.effect('pick')
   },true)
   function update() {
     button('undo').disabled = !drawing.canUndo()
@@ -326,12 +336,15 @@ function watch(s) {
 
 // Reaktioner ändrar inte steget. Uppdatera bara stämpeln som fick ett nytt antal.
 function showStamps(live=false) {
+  let added=false
   main.querySelectorAll('.tv-stamps>span').forEach((slot,i) => {
     const n = Number(reactionCounts[i])
     if (Number(slot.dataset.count)===n) return
+    if (live && n>Number(slot.dataset.count)) added=true
     slot.dataset.count = n
     slot.innerHTML = n ? `<span role="img" class="${live?'fresh':''}" aria-label="${reactions[i]} ${n}">${Art.reaction(i)}<b>${n}</b></span>` : ''
   })
+  if (added) globalThis.SoffSound?.effect('stamp')
 }
 function playButton(delay) {
   const control = button('play')
@@ -588,6 +601,10 @@ function render(data) {
     return
   }
   stamp = next
+  if (version!==undefined && s.version!==version && host && s.ready) {
+    globalThis.SoffSound?.effect(s.step%2?'card':'draw')
+  }
+  if (!host && Number.isInteger(s.reaction) && document.body.dataset.view==='watch') globalThis.SoffSound?.effect('stamp')
   // En öppen hjälptext eller ett valt kommando kan tillhöra förra spelet.
   if (modal.open && version !== s.version) modal.close()
   version = s.version
