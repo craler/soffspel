@@ -1,0 +1,247 @@
+/* Ritstafetten · screenprint i tegelrött, petrol och svart.
+   Samma knappar byter uttryck när värden väljer TICK! */
+body:not([data-look]){
+  --ink:#24221c;--wash:#fff0d6;--paper:#fff6e3;
+  --teal:#006e70;--red:#c52f1d;--sun:#ffda61;--muted:#534435;
+  --slitage:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='157' height='131'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.48 .61' numOctaves='3' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .78 0 0 0 8 -5.05'/%3E%3C/filter%3E%3Crect width='157' height='131' opacity='.54' filter='url(%23f)'/%3E%3C/svg%3E");
+  --fiber:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' width='172' height='153'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='4' stitchTiles='stitch' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .18 0 0 0 0 .07 0 0 0 0 .02 0 0 0 2 -1.02'/%3E%3C/filter%3E%3Crect width='172' height='153' opacity='.2' filter='url(%23n)'/%3E%3C/svg%3E");
+  --stjarna:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2329251d' d='M24 2l10 20L47 7l-4 17 20 1-17 9 14 16-21-6-4 18-7-19L8 55l9-19-16-3 19-8L8 9l18 11Z'/%3E%3C/svg%3E");
+  --passmarke:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cg fill='none' stroke='%2326231d' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M2 25.8l46-1M24.8 2l.6 46M11 25q0-14 14-14t14 14-14 14-14-14Z'/%3E%3Cpath stroke-width='.8' d='M10 24q0-13 13-13 14 0 15 13'/%3E%3C/g%3E%3C/svg%3E");
+  --remsa:url("data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 260 48' preserveAspectRatio='none'%3E%3Cpath fill='black' d='M1 1L23 2l16-1 67 1 34-1 38 1 39-2 41 1-2 4 3 6-1 5 1 10-2 3 2 6-2 2 2 7-6 2-17-1-8 1-46-1-48 2-36-1-55 1-14-1-29 1 2-7-1-4 2-9-3-7 2-4-1-7 2-2Z'/%3E%3C/svg%3E");
+  --raster:radial-gradient(circle,#26231df5 0 1.33px,transparent 1.65px) 0 0/5px 5px,
+    radial-gradient(circle,#26231df5 0 1.33px,transparent 1.65px) 2.5px 2.5px/5px 5px;
+  --fint:radial-gradient(circle,#211e19d6 0 .94px,transparent 1.2px) 0 0/4px 4px,
+    radial-gradient(circle,#211e19d6 0 .94px,transparent 1.2px) 2px 2px/4px 4px;
+  --rivet:polygon(0 9%,1.3% 2%,18% 2.4%,34% 1.5%,66% .7%,88% 1.4%,99% 0,98% 14%,100% 27%,99% 34%,100% 59%,98.6% 73%,100% 88%,99% 100%,74% 98.5%,34% 100%,.4% 97%,1.6% 81%,0 69%,1% 43%,0 38%,1% 23%);
+  background-color:var(--wash);background-image:var(--grain),radial-gradient(ellipse at 42% 34%,#fffcf150 8%,transparent 77%)
+}
+body:not([data-look]) :is(.brand,.sofa,.avatar,.reaction,.icon){shape-rendering:geometricPrecision}
+body:not([data-look]) .paper-emblem{stroke:#25231d}
+body:not([data-look]) path.paper-emblem{stroke:none}
+body:not([data-look]) .sofa .paper-emblem>path:nth-child(1){fill:#e43a22}
+body:not([data-look]) .sofa .paper-emblem>path:nth-child(2){fill:#058787}
+body:not([data-look]) .sofa .paper-emblem>path:last-child{stroke:var(--paper)}
+body:not([data-look]) .icon{stroke-width:2.72;stroke-linecap:square}
+body:not([data-look]) :is(.avatar,.sofa,.reaction){mask:linear-gradient(black,black),var(--slitage);mask-composite:exclude}
+body:not([data-look]) :is(.brand,.intro .meta){letter-spacing:-.03em}
+body:not([data-look]) .intro .meta{font-weight:900;letter-spacing:.04em}
+body:not([data-look]) .intro .meta i{height:.82em;width:.83em;background:var(--stjarna) center/contain no-repeat;rotate:8deg}
+body:not([data-look]) .intro .meta .icon{rotate:-6deg}
+body:not([data-look]) .intro .meta .icon:last-child{rotate:6deg}
+body:not([data-look]) .intro>p{font-weight:600;max-width:31ch}
+body:not([data-look]) .intro h1{transform:rotate(-1.35deg)}
+body:not([data-look]) .wordmark{color:#211d19}
+body:not([data-look]) :is(.roster,.waiting,.sheet,.reveal,.audience)>h2,
+body:not([data-look]) :is(.split,.invite)>h2{
+  color:var(--ink);text-shadow:.032em .03em #d240232e;letter-spacing:-.03em
+}
+
+/* Två lager. Ett svart punkttryck under den ojämnt skurna färgytan. */
+body:not([data-look]) :is(button.primary,.alternatives button,.numbers button,.controls button,
+  .sheet>button,.word-button,dialog button,.stamps button,.tools button,.waiting>button,.net-picker button){
+  position:relative;isolation:isolate;
+  --yta:var(--paper);--tryck:var(--fiber);--kant:#28231e;--offset:5px;--lutning:-.44deg;
+  border-color:transparent;border-radius:0;background:transparent;box-shadow:none;
+  font-weight:700;letter-spacing:.003em;line-height:1.15
+}
+body:not([data-look]) :is(button.primary,.alternatives button,.numbers button,.controls button,
+  .sheet>button,.word-button,dialog button,.stamps button,.tools button,.waiting>button,.net-picker button)::before,
+body:not([data-look]) :is(button.primary,.alternatives button,.numbers button,.controls button,
+  .sheet>button,.word-button,dialog button,.stamps button,.tools button,.waiting>button,.net-picker button):not([data-id=play])::after{
+  content:"";position:absolute;inset:calc(-1 * var(--line));z-index:-1;pointer-events:none;
+  rotate:var(--lutning);mask:var(--remsa) center/100% 100% no-repeat
+}
+body:not([data-look]) :is(button.primary,.alternatives button,.numbers button,.controls button,
+  .sheet>button,.word-button,dialog button,.stamps button,.tools button,.waiting>button,.net-picker button)::before{
+  z-index:-2;background:var(--raster);translate:var(--offset) calc(var(--offset) + 1px);
+  transition:translate .13s
+}
+body:not([data-look]) :is(button.primary,.alternatives button,.numbers button,.controls button,
+  .sheet>button,.word-button,dialog button,.stamps button,.tools button,.waiting>button,.net-picker button):not([data-id=play])::after{
+  /* Håll mitten lugn även under liten text. Färgen bryts längs klippkanten. */
+  background:linear-gradient(transparent,var(--tackning,var(--yta)) 13%,var(--tackning,var(--yta)) 87%,transparent),
+    var(--tryck),var(--grain),var(--yta);
+  box-shadow:inset 0 0 0 var(--line) var(--kant)
+}
+@supports(color:color-mix(in srgb,red,transparent)){
+  body:not([data-look]) button{--tackning:color-mix(in srgb,var(--yta) 92%,transparent)}
+}
+body:not([data-look]) button.primary{
+  --yta:#bf2e1b;--tryck:var(--slitage);--kant:transparent;
+  font-weight:700;color:#fffbee;letter-spacing:.01em
+}
+body:not([data-look]) :is(.alternatives button,.controls button,.numbers button):nth-child(2n){--lutning:.63deg}
+body:not([data-look]) .intro .big{--offset:7px;--lutning:-.75deg;position:relative}
+body:not([data-look]) :is(.intro .big,.start .primary,.sheet .primary,.toolbox .primary) .icon:last-child{width:1.5em;rotate:-6deg}
+body:not([data-look]) .intro .big .icon:first-child{width:1.46em;height:1.46em;rotate:-3deg}
+body:not([data-look]) .alternatives button{--offset:4px;--kant:#3a3125}
+body:not([data-look]) .alternatives .icon{color:var(--teal);width:1.38em;height:1.38em}
+body:not([data-look]) .alternatives button:last-child .icon{color:var(--red)}
+body:not([data-look]) :is(.tools button,.word-button){--offset:2px;--lutning:-.6deg}
+body:not([data-look]) button.word-button{--yta:var(--sun)}
+body:not([data-look]) button.word-button[aria-expanded=true]{--yta:var(--teal);--tryck:var(--slitage);--kant:transparent;color:var(--paper)}
+body:not([data-look]) .tools button:nth-child(2n){--lutning:.92deg}
+body:not([data-look]) .tools button[aria-pressed=true]{--yta:var(--sun);color:var(--ink)}
+body:not([data-look]) .tools button:disabled{opacity:.62}
+body:not([data-look]) .tools button:disabled::before{display:none}
+body:not([data-look]) .tools button::before{background:var(--fint)}
+body:not([data-look]) .controls [data-id=play]::before{
+  z-index:-1;inset:0;background:var(--paper);translate:none;box-shadow:inset 0 0 0 var(--line) var(--ink)
+}
+body:not([data-look]) .controls [data-id=play][aria-pressed=true]::before{background:#aadbc8}
+body:not([data-look]) :is(.primary,.alternatives button,.stamps button,.word-button,.tools button,.numbers button,.controls button):enabled:active{
+  transform:translate(2px,3px);box-shadow:none
+}
+body:not([data-look]) button:enabled:active:not([data-pen],[data-id=play])::before{translate:1px 1px}
+body:not([data-look]) :is(button,input):focus-visible{outline:3px solid var(--teal);outline-offset:4px}
+@media(any-hover:hover){
+  body:not([data-look]) :is(.alternatives button,.controls button,.tools button,.numbers button,.stamps button,.sheet>button,dialog button):not(.primary):enabled:hover{--yta:#f9df92}
+  body:not([data-look]) .primary:enabled:hover{--yta:#ab2516}
+}
+
+/* Den svarta remsan visar valt spel. Texten är hel även på små skärmar. */
+body:not([data-look]) #games button{font-weight:700}
+body:not([data-look]) #games button[aria-pressed=true]{position:relative;isolation:isolate;background:transparent}
+body:not([data-look]) #games button[aria-pressed=true]::before{
+  content:"";position:absolute;inset:-2px;z-index:-1;background-color:var(--ink)
+}
+body:not([data-look]) #games button[aria-pressed=true]::before,
+body:not([data-look]) :is(.digits,.folio,.messages p:not(:empty)){
+  mask:var(--remsa) center/100% 100% no-repeat;background-image:var(--grain);border-radius:0
+}
+body:not([data-look]) nav button{border-radius:1px;font-weight:700}
+body:not([data-look]) :is(#exit,#joinCode){
+  box-shadow:2px 2px currentColor;transform:rotate(-.5deg);background:var(--paper)
+}
+body:not([data-look]) #joinCode{white-space:nowrap}
+body:not([data-look]) #joinCode:enabled:hover{color:var(--ink);background:var(--sun)}
+body:not([data-look]) #exit:enabled:hover{background:#ffdfb4}
+body:not([data-look]) :is(#joinCode,#exit):enabled:active{translate:2px 2px;box-shadow:none}
+body:not([data-look]) .net-picker [aria-pressed=true]{--yta:var(--teal);--kant:var(--teal);color:white}
+body:not([data-look]) .net-picker button{--offset:2px}
+
+/* Papperskort och tejp. Punktmönstret syns bara utanför kortet. */
+body:not([data-look]) :is(.sheet,.invite,dialog,.gallery-card,.person){
+  border-radius:1px;box-shadow:none
+}
+body:not([data-look]) :is(.sheet,.invite,.gallery-card,.paper-frame,.person:not(.empty)){
+  position:relative;overflow:visible;--skugga:7px
+}
+body:not([data-look]) :is(.sheet,.invite,.gallery-card,.paper-frame,.person:not(.empty))::after{
+  content:"";position:absolute;inset:calc(-1 * var(--line));pointer-events:none;
+  background:var(--raster);translate:var(--skugga) var(--skugga);
+  clip-path:polygon(0 100%,0 calc(100% - var(--skugga)),calc(100% - var(--skugga)) calc(100% - var(--skugga)),calc(100% - var(--skugga)) 0,100% 0,100% 100%)
+}
+body:not([data-look]) :is(.sheet,.invite)::before{
+  background:var(--slitage),#008183;opacity:.93;clip-path:var(--rivet);rotate:-1deg
+}
+body:not([data-look]) :is(.sheet,.invite,dialog){
+  background:var(--grain),radial-gradient(ellipse at 38% 30%,#fffcf2,transparent),var(--paper)
+}
+body:not([data-look]) :is(.invite,.sheet,dialog) input{
+  background:#fffef9;border-radius:0;box-shadow:0 3px 0 #423f3833
+}
+body:not([data-look]) dialog{box-shadow:6px 6px var(--ink)}
+body:not([data-look]) .person:not(.empty){--skugga:3px;background-image:var(--grain)}
+body:not([data-look]) .person:not(.empty)::after{inset:-2px;background:var(--fint)}
+body:not([data-look]) .compact .person::after{display:none}
+body:not([data-look]) .person.done{background-color:#bfead7}
+body:not([data-look]) .person .quiet{color:var(--ink)}
+body:not([data-look]) .person .quiet:enabled:hover{color:var(--red)}
+body:not([data-look]) progress,
+body:not([data-look]) progress::-webkit-progress-bar{border-radius:0;background-color:var(--paper)}
+body:not([data-look]) progress::-webkit-progress-value{background:var(--slitage),var(--teal)}
+body:not([data-look]) progress::-moz-progress-bar{background:var(--slitage),var(--teal)}
+@media(orientation:landscape) and (max-height:520px){
+  body:not([data-look])[data-view=join] .sheet{
+    width:min(100%,760px);display:grid;grid-template-columns:1fr 1.15fr;
+    column-gap:22px;row-gap:4px;padding-block:16px
+  }
+  body:not([data-look])[data-view=join] .sheet>*{grid-column:1}
+  body:not([data-look])[data-view=join] .sheet>p{grid-area:1/2;font-size:14px;line-height:1.26}
+  body:not([data-look])[data-view=join] .sheet>form{grid-area:2/2/4;align-self:start;margin-top:3px}
+  body:not([data-look])[data-view=join] .sheet:not(:has(p))>form{grid-row:1/4;align-self:center}
+  body:not([data-look])[data-view=join] .sheet h2{font-size:clamp(23px,4vw,36px)}
+  body:not([data-look])[data-view=join] .cast{font-size:14px}
+}
+
+/* Paletten liknar provtryck. Den vita ritytan och pennans färger är oförändrade. */
+body:not([data-look]) .task .paper-frame{--skugga:4px;min-width:0;align-self:start}
+body:not([data-look]) .task .paper-frame::after{inset:0;background:var(--fint)}
+body:not([data-look]) .sketch{border-radius:0;box-shadow:none}
+body:not([data-look]) .task-head .eyebrow{
+  font-weight:700;line-height:1.38;letter-spacing:.07em;padding-inline:.46em;
+  color:var(--paper);background:var(--teal) var(--grain);clip-path:var(--rivet);rotate:-1deg
+}
+body:not([data-look]) .colors button::before{
+  border-radius:49% 53% 45% 54% / 46% 41% 55% 52%;
+  background:radial-gradient(closest-side,var(--ink) 66%,transparent),var(--slitage),var(--ink);
+  rotate:7deg
+}
+body:not([data-look]) .colors button:nth-child(2n)::before{
+  border-radius:44% 50% 51% 47% / 44% 55% 45% 56%;rotate:-11deg
+}
+body:not([data-look]) .colors .icon{filter:drop-shadow(.6px 1px 0 #18112399)}
+body:not([data-look]) .colors [data-pen="2"] .icon{filter:none}
+body:not([data-look]) .colors button:enabled:hover{background:transparent}
+body:not([data-look]) .tools button small{font-size:clamp(11px,2.7vw,12px)}
+body:not([data-look]) .toolbox button.primary:disabled{
+  opacity:1;--yta:#ead2be;--tryck:var(--fiber);--kant:#986e58;color:#72503f
+}
+body:not([data-look]) .toolbox button.primary:disabled::before{display:none}
+@media(min-width:801px) and (min-height:521px) and (orientation:landscape){
+  body:not([data-look]) .tools button small{font-size:clamp(12px,.85vw,16px)}
+}
+@media(orientation:portrait) and (max-height:520px){
+  body:not([data-look]) .task:has(.long) .paper-frame{max-width:55svh;margin-inline:auto}
+}
+
+/* Bildkedjor och publikens stämplar. */
+body:not([data-look]) .stamps button[aria-pressed=true]{--yta:#b4eee0;--kant:var(--teal);color:#005d5a}
+body:not([data-look]) .stamps button[aria-pressed=true]::before{background:var(--teal)}
+body:not([data-look]) .gallery .gallery-card.latest:not(.prompt){border-color:var(--teal)}
+body:not([data-look]) .gallery .gallery-card.latest:not(.prompt)::after{background-color:#007d7938}
+body:not([data-look]) .overview .gallery-card{--skugga:4px}
+body:not([data-look]) .chain-steps i{clip-path:var(--rivet)}
+body:not([data-look]) .chain-steps i.seen{background:var(--slitage),var(--teal)}
+body:not([data-look]) .gallery.pair::after{background:var(--slitage),var(--red)}
+body:not([data-look]) .prompt .caption{letter-spacing:-.022em}
+body:not([data-look]) .controls [data-id=play]{overflow:visible}
+body:not([data-look]) .controls [data-id=play][aria-pressed=true]::after{bottom:var(--line)}
+@media(max-width:800px){
+  body:not([data-look]) .controls{z-index:1}
+}
+@media(min-width:860px) and (min-height:530px){
+  body:not([data-look]) .sheet{isolation:isolate}
+  body:not([data-look]) main:has(>.sheet){
+    background:var(--passmarke) left 3% top 6%/1.53em no-repeat,var(--passmarke) right 3% bottom 10%/1.53em no-repeat
+  }
+  body:not([data-look]) .start .primary{position:relative}
+  body:not([data-look]) .start .primary::before{rotate:-1.6deg}
+}
+
+@media(orientation:landscape) and (max-height:380px){
+  body:not([data-look]):is([data-view=select],[data-view=pass]) .sheet{
+    width:min(100%,700px);padding:15px;gap:6px;display:grid;grid-template-columns:42% 1fr
+  }
+  body:not([data-look])[data-view=select] .numbers{
+    grid-column:2;grid-row:1/4;gap:8px;margin-block:0
+  }
+  body:not([data-look])[data-view=select] .numbers button{padding:.5em .1em;gap:4px}
+  body:not([data-look])[data-view=pass] .sheet{grid-template-columns:23% 1fr;justify-items:center}
+  body:not([data-look])[data-view=pass] .sheet>.avatar{grid-row:1/4;width:5em}
+  body:not([data-look])[data-view=pass] .sheet>button{width:min(100%,17em)}
+  body:not([data-look])[data-view=select] .sheet p{font-size:15px}
+}
+@media(min-width:801px) and (max-width:980px){
+  body:not([data-look]) header:has(#games:not([hidden])) nav button{padding-inline:.43em}
+}
+@media(orientation:portrait) and (min-width:801px) and (max-width:1100px){
+  body:not([data-look]) .welcome{display:flex;flex-direction:column-reverse;width:min(78vw,60svh)}
+  body:not([data-look]) .hero{width:min(100%,48svh)}
+  body:not([data-look]) .intro{padding:0;text-align:center;width:100%;font-size:1.13em}
+  body:not([data-look]) .intro .meta{justify-content:center}
+  body:not([data-look]) .intro h1{width:93%;margin:1% auto 3%}
+  body:not([data-look]) .intro p{margin:0 auto .85em}
+  body:not([data-look]) .intro :is(.alternatives,.big,form){margin-inline:auto}
+}

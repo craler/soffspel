@@ -40,3 +40,19 @@ test('Soffmärket byts inom samma logotyp även om grafiken laddas i omvänd ord
   assert.doesNotMatch(paper.logo+paper.avatar(0),/tick-emblem/)
   for(const id of playerIds)assert.equal(first.avatar(id),last.avatar(id))
 })
+
+test('Skurna ikoner i Ritstafetten och tunna linjer i TICK! använder samma knapp',()=>{
+  const combined=load(badges,art)
+  const ids=['arrow','back','x','tick','tv','group','phone','pencil','undo','redo',
+    'erase','fill','clear','cards','play','pause','zoom']
+  for(const id of ids){
+    const svg=combined.icon(id)
+    assert.equal(svg.match(/<svg\b/g).length,1)
+    assert.match(svg,/aria-hidden="true"/)
+    assert.match(svg,/class="paper-emblem" d="M[^"]+" fill="currentColor"/)
+    assert.match(svg,/class="tick-emblem" display="none"/)
+    assert.doesNotMatch(svg,/undefined|NaN/)
+  }
+  assert.equal(new Set(ids.map(combined.icon)).size,ids.length)
+  assert.doesNotMatch(combined.icon('help'),/display="none"/)
+})

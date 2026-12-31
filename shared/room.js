@@ -68,7 +68,10 @@ class Room {
         this.g=TickGame.start(n,this.used,this.previousTick,value.level,value.mode)
         this.previousTick=TickGame.history(this.g,this.previousTick)
       }
-      else if(host&&op==='start'&&!g&&value===undefined&&n>=3) this.g=game.start(n)
+      else if(host&&op==='start'&&!g&&value===undefined&&n>=3){
+        this.g=game.start(n,this.relayDeck)
+        this.relayDeck=this.g.deck
+      }
       else if(host&&op==='remove'&&!g&&Number.isInteger(value)&&this.players[value]) this.players.splice(value,1)
       else if(host&&op==='reset'){
         this.g=null

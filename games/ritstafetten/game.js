@@ -1,28 +1,63 @@
 const Relay = (() => {
-  // Alla figurer kan paras med alla motiv. Dra ur båda högarna utan återläggning.
-  const subjects = [
-    'En drake','En haj','En robot','En snigel','Ett spöke','En krokodil',
-    'En bläckfisk','En prinsessa','En enhörning','En ninja','En pingvin','En groda',
-    'En banan','En ost','En potatis','En kaktus','En tårta','En korv',
-    'En häxa','En vampyr','En pirat','En sjöjungfru','En snögubbe','En tomte',
-    'En giraff','En hund','En katt','En ko','En mus','En spindel',
-    'En dinosaurie','En kanin','En elefant','En uggla','En val','En fjäril',
-    'En morot','En glass','En svamp','Ett ägg','En tand','En anka'
-  ]
-  const actions = [
-    'i badkaret','på månen','med solglasögon','på skateboard','som äter pizza','med en ballong',
-    'på skidor','som spelar trummor','i en raket','med mustasch','som fiskar','på en studsmatta',
-    'med en krona','på en cykel','i en luftballong','som lyfter vikter','i en tekopp','på en gunga',
-    'med en halsduk','som spelar gitarr','i en kundvagn','med en trollstav','på en surfbräda','i ett tält',
-    'som blåser bubblor','i en segelbåt','under ett paraply','med en rosett','som steker ägg','i en stövel',
-    'med en kamera','på ett moln','som jonglerar','i en fallskärm','med en napp','i en julgran',
-    'som spottar eld','i en hängmatta','som flyger drake','på en motorcykel','med en ryggsäck','i en kastrull'
-  ]
-  const draw = pile => pile.splice(Math.floor(Math.random()*pile.length),1)[0]
-  function start(n) {
-    const figures = [...subjects], scenes = [...actions]
-    const chains = Array.from({length:n}, () => [{text:draw(figures)+' '+draw(scenes)}])
-    return {chains,step:0,turns:n===1?3:n,ready:[],page:0}
+  // Ett plustecken markerar en möjlig bildrebus. Startkort och galleri
+  // visar alltid hela ordet. Gissningar får vara fria som tidigare.
+  const cards = `
+    Sko+horn Sol+ros Tand+borste Snö+gubbe Smör+gås Fot+boll Måne Regn+båge
+    Flod+häst Jord+gubbe Hals+duk Glas+ögon Bok+hylla Hund+koja Fisk+pinne Stjärna
+    Bläck+fisk Is+björn Sjö+häst Guld+fisk Eld+fluga Häst+sko Fågel+bo Katt+lucka
+    Haj+fena Fågel+holk Damm+råtta Sjö+stjärna Mus+matta Orm+bunke Snö+uggla Sten+bock
+    Mask+ros Vatten+fall Gräs+matta Sol+fjäder Regn+moln Snö+boll Is+bit Träd+koja
+    Regn+jacka Sol+hatt Gummi+stövel Snö+lykta Sand+slott Is+glass Vatten+melon Sol+stol
+
+    Hand+väska Hals+band Arm+band Rygg+säck Natt+linne Sol+glasögon Blixt+lås Ögon+lapp
+    Tand+kräm Hand+duk Hår+borste Bad+kar Bad+mössa Tvätt+maskin Gås+penna Hår+band
+    Säng+lampa Tak+lampa Klocktorn Brev+låda Nyckel+ring Glas+burk Bok+märke Trä+hus
+    Spargris Guld+ring Skatt+kista Pussel+bit Troll+stav Tand+fé Sov+säck Mat+bord
+    Jul+gran Jul+tomte Jul+klapp Skum+tomte Peppar+kaka Pappersbåt Socker+bit Vatten+kanna
+    Bad+boll Gummi+anka Fot+spår Godis+påse Sand+låda Gunghäst Sten+hus Dock+hus
+
+    Kött+bulle Korv+bröd Glass+pinne Kanel+bulle Hallon+saft Smör+kniv Choklad+boll Fisk+soppa
+    Te+kopp Te+påse Kaffe+kopp Glass+bil Mjölk+glas Päron+träd Ägg+kopp Majs+kolv
+    Hus+bil Hus+vagn Polis+bil Brand+bil Last+bil Motor+cykel Snö+plog Bil+nyckel
+    Cykel+hjälm Cykel+lås Segel+båt Motor+båt Luft+ballong Spår+vagn Rymd+skepp Flyg+plan
+    Boll+hav Pingis+rack Basket+boll Tennis+boll Mål+vakt Hockey+puck Pingvin Skateboard
+    Träd+topp Skidbacke Bad+ring Pulka Surfbräda Hopp+rep Fall+skärm Pil+båge
+
+    Bok+mask Nyckel+piga Häst+svans Skal+bagge Blå+val Sjö+ko Nalle+björn Får+ull
+    Is+berg Löv+hög Fågel+bad Vatten+kran Sten+mur Djur+park Ren+horn Sand+papper
+    Apelsin+juice Kokos+nöt Ost+macka Fisk+ben Lök+ring Mat+låda Popcorn Blå+bär
+    Drag+spel Skinn+jacka Fot+bad Sten+bro Hus+tak Stol+ben Is+hockey Glas+kula
+
+    Kaktus Hjärta Krona Robot Banan Tårta Gitarr Paraply
+    Kanin Fjäril Uggla Haj Groda Elefant Papegoja Giraff
+    Katt Hund Snigel Spindel Krokodil Enhörning Dinosaurie Delfin
+    Spöke Pirat Häxa Drake Raket Slott Troll Clown
+    Morot Glass Citron Pizza Svamp Körsbär Ananas Pannkaka
+    Ankare Stege Kamera Trumma Nyckel Ficklampa Fönster Sax
+    Cykel Ballong Helikopter Ubåt Traktor Ambulans Kompass Klocka
+    Strumpa Skjorta Stövel Kjol Mössa Vante Hatt Keps
+  `.trim().split(/\s+/).map(s=>s.split('+'))
+  const words = cards.map(parts=>parts.join(''))
+  const hints = new Map(cards.filter(parts=>parts.length===2).map(parts=>[parts.join(''),parts.join(' + ')]))
+  const parts = word=>hints.get(word)
+
+  function start(n,previous) {
+    // Alla i rummet får nya ord tills högen tar slut. Variera också
+    // bilddelarna inom samma runda när det finns flera ord att välja på.
+    const hand=[], roots=new Set()
+    let left=previous?.left.slice()??[]
+    for(let i=0;i<n;i++){
+      if(!left.length) left=words.map((_,j)=>j)
+      const available=left.filter(j=>!hand.includes(j)&&!previous?.hand.includes(j))
+      const distinct=available.filter(j=>cards[j].every(part=>!roots.has(part.toLowerCase())))
+      const choices=distinct.length?distinct:available
+      const pick=choices[Math.floor(Math.random()*choices.length)]
+      left.splice(left.indexOf(pick),1)
+      hand.push(pick)
+      for(const part of cards[pick]) roots.add(part.toLowerCase())
+    }
+    const chains=hand.map(j=>[{text:words[j]}])
+    return {chains,deck:{left,hand},step:0,turns:n===1?3:n,ready:[],page:0}
   }
   function chain(g,i) {
     const n=g.chains.length
@@ -53,6 +88,6 @@ const Relay = (() => {
     const index=Math.floor(g.page/(g.turns+1)), stage=g.page%(g.turns+1)
     return {index,stage,items:g.chains[index].slice(0,stage+1),last:g.page===(g.turns+1)*g.chains.length-1}
   }
-  return {start,task,send,reveal}
+  return {start,task,send,reveal,parts}
 })()
 if(typeof module!=='undefined') module.exports=Relay

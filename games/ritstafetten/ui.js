@@ -26,7 +26,7 @@ $('.brand').innerHTML = Art.logo
 $('#help').innerHTML = icon('help') + '<span>Så spelar ni</span>'
 $('#help').onclick = () => tickSelected ? TickUI.help() : dialog('Så spelar ni', `
   <ol class="guide">
-    <li><b>Rita</b> ditt hemliga uppdrag utan bokstäver. Alla spelar samtidigt på varsin mobil.</li>
+    <li><b>Rita</b> ditt ord utan bokstäver. Du får rita hela saken eller delarna var för sig. Tryck på <b>Dela ordet</b> om du vill ha ett tips.</li>
     <li><b>Gissa</b> vad någon annan har ritat. Nästa person ritar din gissning.</li>
     <li><b>Titta på TV:n</b> när alla är klara. Värden visar hur varje bildkedja förändrats.</li>
   </ol><p>${document.body.dataset.view==='draw'
@@ -120,6 +120,7 @@ function enterRoom() {
 }
 $('#joinCode').onclick = () => {
   dialog('Ange rumskod', '<form id="enter"><label for="digits">Sex siffror från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet</button></form>')
+  $('#cancel').classList.remove('primary')
   $('#cancel').textContent = 'Avbryt'
   $('#digits').focus()
   enterRoom()
@@ -138,7 +139,7 @@ function home() {
     <div class="intro">
       <div class="meta">${icon('group')}3–8 spelare <i></i> ${icon('phone')}En mobil var</div>
       <h1>Ritstafetten${Art.wordmark}</h1>
-      <p>Rita ett hemligt uppdrag. Gissa vad kompisen ritat. Se hur allt spårar ur!</p>
+      <p>Rita ett ord. Gissa vad kompisen ritat. Se hur allt spårar ur!</p>
       ${remote ? '<form id="enter"><label for="digits">Rumskod från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet'+icon('arrow')+'</button></form>' :
         btn('host',icon('tv') + forward('Skapa TV-rum'),'primary big')}
       <div class="alternatives">${btn('pass',icon('group')+'Dela en skärm')}${btn('solo',icon('pencil')+'Prova själv')}</div>
@@ -180,7 +181,7 @@ function join() {
 function startLocal(n) {
   overview = false
   exit('Avsluta',() => dialog('Avsluta spelet?','<p>Bilder och gissningar raderas.</p>','Avsluta',homeLink))
-  local = {g:Relay.start(n),names:Array.from({length:n},(_,i) => n===1?'Du':'Spelare '+(i+1))}
+  local = {g:Relay.start(n,local?.g.deck),names:Array.from({length:n},(_,i) => n===1?'Du':'Spelare '+(i+1))}
   pass()
 }
 function pass() {
@@ -207,7 +208,7 @@ function work({draw,item}, step, turns, send) {
   if (!draw) {
     page('guess', `<section class="task">${heading}
       <h2>Vad föreställer bilden?</h2>
-      <img class="sketch" src="${esc(item.image)}" alt="Teckning från förra steget">
+      <div class="paper-frame"><img class="sketch" src="${esc(item.image)}" alt="Teckning från förra steget"></div>
       <form><input aria-label="Din gissning" maxlength="60" required autocomplete="off" placeholder="Jag tror att det är …" value="${esc(saved || '')}">
         <button class="primary">${forward('Skicka gissning')}</button></form>
     </section>`)
@@ -221,14 +222,18 @@ function work({draw,item}, step, turns, send) {
     return
   }
 
+  // Ett tips syns bara på originalkortet, aldrig på en spelares gissning.
+  const parts=item.i===undefined&&Relay.parts(item.text)
   const colors = [
     ['#231c45','Svart'], ['#ee345b','Röd'], ['#ffb328','Gul'],
     ['#0caa77','Grön'], ['#4266ef','Blå'], ['#a14ada','Lila']
   ]
   const tool = (id,name,short=name) => btn(id,icon(id)+'<small>'+short+'</small>','tool',`title="${name}" aria-label="${name}"`)
   page('draw', `<section class="task">${heading}
-    <h2 class="${item.text.length>38?'long':''}">${esc(item.text)}</h2>
-    <canvas class="sketch" width="720" height="480" aria-label="Rityta"></canvas>
+    ${parts?`<div class="word-card"><h2 id="word" aria-live="polite">${esc(item.text)}</h2>
+      ${btn('parts','Dela ordet','word-button','aria-controls="word" aria-expanded="false"')}</div>`:
+      `<h2 class="${item.text.length>38?'long':''}">${esc(item.text)}</h2>`}
+    <div class="paper-frame"><canvas class="sketch" width="720" height="480" aria-label="Rityta"></canvas></div>
     <div class="toolbox">
       <div class="colors" role="group" aria-label="Färg">
         ${colors.map(([color,name],i) =>
@@ -241,6 +246,14 @@ function work({draw,item}, step, turns, send) {
     </div>
   </section>`)
 
+  on('parts',()=>{
+    const control=button('parts')
+    const open=control.getAttribute('aria-expanded')!=='true'
+    $('#word').textContent=open?parts:item.text
+    control.setAttribute('aria-expanded',open)
+    control.textContent=open?'Hela ordet':'Dela ordet'
+    globalThis.SoffSound?.effect('card')
+  })
   const canvas = $('canvas')
   const drawing = Drawing.create(canvas, () => {
     if (!canvas.isConnected) return
@@ -319,7 +332,7 @@ function watch(s) {
     ${icon('tv')}<h2>Upp med blicken!</h2><p>Nu visas alla bildkedjor på TV:n.</p>
   </section>`)
   const sent = Number.isInteger(s.reaction)
-  const step = s.galleryStep ? 'Steg '+s.galleryStep : 'Uppdraget'
+  const step = s.galleryStep ? 'Steg '+s.galleryStep : 'Startordet'
   page('watch', `<section class="audience">
     ${subheading('Kedja '+(s.galleryIndex+1)+' av '+s.names.length+' · '+step)}
     <h2>Titta på TV:n!</h2>
@@ -372,7 +385,7 @@ function gallery(s, names, figures) {
   const turning = $('.gallery')?.dataset.page !== pageId
   function card(x,j) {
     const title = j ? avatar(figures[x.i]) + esc(names[x.i]) +
-      (x.skip?' stod över':x.image?' ritade':' gissade') : 'Uppdraget'
+      (x.skip?' stod över':x.image?' ritade':' gissade') : 'Startordet'
     const content = x.skip ? icon('wait') + 'Överhoppat' : x.image
       ? '<img alt="Teckning av '+esc(names[x.i])+'" src="'+esc(x.image)+'">'
       : `<span class="caption" style="--letters:${x.text.length}">${esc(x.text)}</span>`

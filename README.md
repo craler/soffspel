@@ -18,7 +18,7 @@ I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på 
 
 | Spel | Spelare | Så går det till |
 | --- | --- | --- |
-| [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Rita ett hemligt uppdrag. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
+| [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Rita ett av 240 korta ord. Många kan delas upp som en bildrebus. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
 | [TICK!](games/tick/README.md) | 2–8 | Hjälp varandra med bilderna på mobilerna. Lös tre gåtor och klipp varsin sladd. **Med händelser** tar 3:15–5:30 och **Klassiskt** tar 1:45–4:00 beroende på nivå. Från fem spelare får ni 30 sekunder extra. |
 
 Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs pennan när du ritar med ljud på och stämplarna när de landar på TV:n. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem.

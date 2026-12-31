@@ -27,7 +27,7 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   const refs=[...html.matchAll(/(?:src|href)="([^"]+\.(?:css|js))\?v=([a-f0-9]+)"/g)]
   const links=refs.map(([,path])=>path)
   for(const [,path,hash] of refs) assert.equal(hash,await revision(path),path)
-  const needs=['games/tick/live.css','shared/client.js','shared/sound.js','games/tick/optics.js',
+  const needs=['games/ritstafetten/print.css','games/tick/live.css','shared/client.js','shared/sound.js','games/tick/optics.js',
     'games/tick/mechanics.js','games/tick/signals.js','games/tick/circuits.js','games/tick/navigation.js',
     'games/tick/flow.js','games/tick/events.js','games/tick/game.js','games/tick/instruments.js',
     'games/tick/controls.js','games/tick/blast.js','games/tick/balance.js',
