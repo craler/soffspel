@@ -220,13 +220,24 @@ const TickControls = (() => {
     if (!wire || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const rect=wire.getBoundingClientRect()
     if (!rect.width) return
+    const live=wire.classList.contains('live-wire')
     const cut=document.createElement('div')
-    cut.className='tick-cut'
     cut.setAttribute('aria-hidden','true')
-    cut.style.left=rect.left+rect.width/2+'px'
-    cut.style.top=rect.top+rect.height/2+'px'
+    if(live){
+      cut.className='live-wire live-closing'
+      cut.style.width=rect.width+'px'
+      cut.style.height=rect.height+'px'
+      cut.style.left=rect.left+'px'
+      cut.style.top=rect.top+'px'
+      cut.innerHTML=wire.innerHTML
+      if(wire.classList.contains('mini'))cut.classList.add('mini')
+    }else{
+      cut.className='tick-cut'
+      cut.style.left=rect.left+rect.width/2+'px'
+      cut.style.top=rect.top+rect.height/2+'px'
+      cut.innerHTML='<i></i><i></i>'+snips
+    }
     cut.style.setProperty('--wire',wire.style.getPropertyValue('--wire'))
-    cut.innerHTML='<i></i><i></i>'+snips
     main.append(cut)
     setTimeout(()=>cut.remove(),660)
   }
@@ -248,7 +259,7 @@ const TickControls = (() => {
       for (const k of indices(colors.length)) button('wire'+k).setAttribute('aria-pressed',i===k)
       const lock=button('lock')
       lock.disabled=i<0
-      lock.querySelector('span').textContent=i<0?'Välj sladd':`Klipp ${names[i].toLowerCase()} · ${i+1}`
+      lock.querySelector('span').textContent=i<0?'Välj sladd':`${t.live?'Lås val':'Klipp'} · ${names[i]} ${i+1}`
     }
     for (const i of indices(colors.length)) on('wire'+i,()=>{
       select(i)
@@ -315,5 +326,5 @@ const TickControls = (() => {
     if (!Object.hasOwn(controls,id)) return TickInstruments.mount(id,box,t,answer)
     return controls[id](box,t,answer,inspect)
   }
-  return {mount,showCut}
+  return {mount,showCut,snips,colorNames}
 })()

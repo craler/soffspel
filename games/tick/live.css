@@ -1,0 +1,506 @@
+/* Händelser. Samma färger och metallfinish som övriga instrument. */
+.tick-levels .tick-modes[role=group]{grid-template-columns:1fr 1fr}
+body[data-look] .tick-modes button[aria-pressed=true]{background:#98d2bb;border-color:#c3ecd9;color:#122821}
+body[data-look] .tick-modes button{min-height:44px}
+.tick-panel:has(.live-game){gap:clamp(8px,1.35svh,16px)}
+.live-game,.live-role,.live-receiver,.live-holder,.live-tabs,.live-auction,
+.live-fault,.live-call-actions,.live-offer-actions,.live-breakers,.live-keypad{
+  display:grid;gap:clamp(8px,1.45svh,14px);align-items:center;text-align:center;min-width:0
+}
+.live-game [hidden],.live-auction [hidden]{display:none!important}
+.live-game{
+  position:relative;isolation:isolate;padding:clamp(12px,2.1svh,22px) clamp(10px,4.2vw,22px);
+  border:1px solid #636565;border-radius:6px;overflow:hidden;
+  background:linear-gradient(130deg,#364045,#262d30 35%,#181d20 75%,#232629),
+    repeating-linear-gradient(#fff1 0 1px,transparent 1px 3px);
+  box-shadow:inset 0 1px #ffffff42,inset 0 -3px 4px #090e10ad,0 10px 24px #0005
+}
+.live-game::before{
+  content:"";pointer-events:none;position:absolute;inset:5px;z-index:-1;
+  background:radial-gradient(circle,#111 0 1px,#838381 1.2px 2px,#111 2.5px 3px,transparent 3.5px)
+    0 0/8px 8px space;
+  mask:linear-gradient(#000 8px,transparent 8px calc(100% - 8px),#000 calc(100% - 8px)),
+    linear-gradient(90deg,#000 8px,transparent 8px calc(100% - 8px),#000 calc(100% - 8px));
+  mask-composite:intersect
+}
+.live-game h2{color:#fff3dc;margin:0;font:750 1.52em/1.05 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.03em}
+.live-game p{font-size:.92em;line-height:1.32;margin:0}
+.live-game .live-guide{color:#e0e2e0;max-width:34ch;justify-self:center}
+.live-game .live-message{min-height:2.6em}
+.live-game small,.live-game .live-black-status,.live-game .live-crew{font-size:.8em;color:#d4d7d4;line-height:1.28;overflow-wrap:anywhere}
+.live-game .live-black-status,.live-game .live-crew{padding-top:.56em;border-top:1px solid #ffffff20}
+.live-game :is(.live-code-status,.live-sensor):empty{display:none}
+.live-game .live-code-status{color:var(--glow)}
+body[data-look] main :is(.live-game,.live-fault,.live-auction) button{padding:.52em;font-size:.95em;min-height:46px;line-height:1.08;justify-content:center;touch-action:manipulation}
+body[data-look] main .live-game button:disabled{opacity:.57}
+body[data-look] main .live-game button:focus-visible{outline:3px solid #ffbd72;outline-offset:3px}
+.live-tabs,.live-call-actions,.live-offer-actions,.live-breakers{grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+body[data-look] main .live-tabs button:not(.primary){font-size:.82em;min-width:0;padding:.48em .08em}
+body[data-look] main .live-tabs button[aria-pressed=true]{color:#24190e;background:#f5cf98;border-color:#fdcd83}
+.live-receiver{
+  overflow:hidden;padding:1.05em .7em .8em;border:2px solid #101818;border-radius:6px;
+  background:repeating-linear-gradient(0deg,#c7ffed08 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 42% 0,#294947 0,#162b2e 38%,#0c191d 99%);
+  box-shadow:inset 1px 3px 8px #030607b5,0 1px #f7fffa40;
+}
+.live-receiver .live-call-type{font:700 .77em/1.12 var(--numbers);color:var(--mint);letter-spacing:.085em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:.55em}
+.live-receiver .live-call-type svg{width:1.65em}
+.live-receiver h2{font-size:clamp(24px,4.8svh,38px);font-weight:550;line-height:1}
+.live-receiver .live-wave{display:flex;align-items:center;justify-content:center;gap:1.2%;height:clamp(34px,8svh,72px);position:relative}
+.live-wave::before{content:"";position:absolute;inset:50% 4% auto;border-top:1px solid #a6e9d39f}
+.live-wave i{display:block;width:1.1%;height:var(--h);background:var(--mint);box-shadow:0 0 7px #58efcf80;transform:scaleY(.21);animation:live-buzz 2.6s ease infinite}
+.listening .live-wave i{animation:live-voice .79s var(--d) ease-in-out infinite alternate}
+@keyframes live-buzz{0%,30%,100%{transform:scaleY(.12)}8%,19%{transform:scaleY(.6)}15%{transform:scaleY(.2)}}
+@keyframes live-voice{0%{transform:scaleY(.23)}25%{transform:scaleY(.95)}49%{transform:scaleY(.72)}70%{transform:scaleY(.98)}100%{transform:scaleY(.16)}}
+.live-transcript{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:.4em 0;align-items:start}
+.live-transcript span{display:grid;justify-items:center;gap:6px}
+.live-transcript svg{width:min(90%,40px)}
+.live-transcript b{font-size:.76em;white-space:nowrap}
+.live-call-actions{grid-template-columns:1.45fr 1fr;grid-auto-columns:auto}
+body[data-look] main .live-receiver .live-call-actions button{font-size:.88em}
+body[data-look] main .live-receiver .primary{color:#142622;background:#90d9b8;box-shadow:inset 0 1px #dcf4df,0 2px #335642}
+
+.live-map{
+  position:relative;width:100%;aspect-ratio:1.6;overflow:hidden;touch-action:none;border-radius:4px;
+  border:2px solid #070c11;background:
+    linear-gradient(75deg,#14293044,transparent 70%),
+    repeating-linear-gradient(90deg,#bdddd512 0 1px,transparent 1px 10%),
+    repeating-linear-gradient(0deg,#bdddd512 0 1px,transparent 1px 16.66667%),#0a1a1e;
+  box-shadow:inset 0 0 16px #000c,0 1px #fff3;cursor:crosshair;
+  container-type:inline-size;isolation:isolate
+}
+.live-map::before{content:"";position:absolute;inset:50% 0 0;pointer-events:none;background:linear-gradient(#4c626055,#102325 72%);border-top:1px solid #97c6bc66}
+.live-map-beam,.live-shadow{position:absolute;inset:0;pointer-events:none}
+.live-map-beam{background:radial-gradient(circle at var(--beam-x) var(--beam-y),#fffdddcc,#f8cc8466 12%,transparent 23%)}
+body[data-look] main .live-map button:not(.primary){
+  position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);width:22%;height:32%;
+  min-width:44px;min-height:44px;border:0;background:none;box-shadow:none;padding:0;touch-action:none
+}
+.live-map button i{border:2px solid #c5e1dd96;width:1.7em;height:1.7em;border-radius:50%;box-shadow:0 0 0 5px #abcfc51a;display:grid;place-items:center}
+.live-map button.scanned i::before{content:"✓";font-size:1em;font-weight:800;color:#a6e5c4}
+.live-map button[aria-pressed=true] i{border-color:#ffe8b5;box-shadow:0 0 1em #ffe6aa69}
+.live-map button.scanned[aria-pressed=true] i::before{color:#23190e}
+.live-map:has(.live-torch) button[aria-pressed=true] i,.live-map:has(.flood) button i{visibility:hidden}
+.live-map-status{display:flex;justify-content:space-between;font:700 .81em var(--numbers);color:var(--mint)}
+.live-digits{display:grid;grid-template-columns:repeat(3,1fr);gap:.45em}
+.live-digits>div{display:grid;grid-template-columns:1fr 1fr;gap:.2em}
+.live-digits small{grid-column:span 2;font-size:.72em}
+.live-digits b{background:#12171a;border:1px solid #55575a;border-radius:3px;color:#b1aea2;
+  padding:.24em 0;font:700 1.5em/1 var(--numbers);box-shadow:inset 1px 3px 6px #0009}
+.live-digits .private{border-color:#abdfce;color:var(--mint);text-shadow:0 0 8px #91ffd340}
+.live-digits .next{color:var(--flame);border-color:#feaf63}
+.live-keypad{grid-template-columns:repeat(3,1fr);gap:7px;min-width:0}
+body[data-look] main .live-keypad button{font:700 1.25em/1 var(--numbers);padding:0;min-height:clamp(44px,6.6svh,58px)}
+body[data-look] main .live-keypad .primary{font:750 .91em/1 'Helvetica Neue',Arial,sans-serif}
+
+/* Glaskapsel med stålring. Kulan drivs av en dämpad rörelse i två axlar. */
+.live-level,.live-dial{
+  position:relative;width:clamp(148px,min(60vw,30svh),250px);aspect-ratio:1;justify-self:center;
+  border-radius:50%;border:5px solid #7d8584;
+  box-shadow:0 3px 0 4px #111619,0 0 0 4px #9ca39e,0 8px 15px #0009,inset 0 2px 12px #020607e6;
+  margin:.48em 0;isolation:isolate
+}
+.live-level{touch-action:none;cursor:grab;background:radial-gradient(#29463c,#102021 78%)}
+.live-level:active{cursor:grabbing}
+.live-level>svg{width:100%;display:block}
+.live-level::after{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:linear-gradient(157deg,#f9fffa56,transparent 23% 68%,#d1e8e60e 72%,transparent 86%);
+  box-shadow:inset 0 0 6px #bcd4d966
+}
+.live-ball{
+  position:absolute;left:calc(50% + 39% * var(--x,0));top:calc(50% + 39% * var(--y,0));transform:translate(-50%,-50%);
+  width:15%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 34% 27%,#fff 0 7%,#f0ebd8 10%,#b1bfc0 26%,#455357 43%,#161c1f 53%,#222c2f 58%,#a7ac9f 80%,#fff3da 100%);
+  box-shadow:0 1px 1px #0008,1px 4px 4px #000e
+}
+.live-level.on-target{background:radial-gradient(#447d56,#193535 80%)}
+.live-nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+body[data-look] main .live-nudge button:not(.primary){font:700 1.3em/1 var(--numbers);padding:.3em}
+body[data-look] main .live-holder .live-switch:not(.primary){font-size:.88em}
+.live-reading{display:block;min-height:1.25em;color:var(--glow);font:800 1em/1.25 var(--numbers)}
+.on-target~.live-reading,.give>.live-reading{color:#acf3c9}
+.live-dial{
+  display:block;background:radial-gradient(ellipse at 30% 20%,#fffff2,#e3dbc6 55%,#a49c88 89%);
+  box-shadow:0 3px 0 4px #111619,0 0 0 4px #a0a5a0,0 8px 15px #0009,inset 0 0 16px #060706b5
+}
+.live-hand{transform-origin:100px 100px}
+.live-reader .live-reading,.live-cutter .live-reading{font-size:1.18em}
+body[data-look] main .live-game .give .primary{color:#15271e;background:#9be7b9;border-color:#abffce;box-shadow:0 0 22px #8ae8a833,0 2px #345d45}
+.live-cutter{gap:1em}
+.live-wire{height:clamp(96px,22svh,180px);position:relative;background:linear-gradient(90deg,#000a,transparent 8% 92%,#000a),repeating-linear-gradient(118deg,#15191a 0 4px,#171c1d 4px 6px);
+  box-shadow:inset 1px 3px 12px #000,0 1px #fff3;border:2px solid #101111;border-radius:6px;overflow:hidden}
+.live-wire i{position:absolute;top:49%;left:0;width:51%;height:16px;border-radius:2px;box-shadow:0 6px 5px #000b;border-top:1px solid #fff4;
+  background:linear-gradient(#0003,#fff7 28%,transparent 55%,#0009),var(--wire);transform-origin:left;transition:transform .4s}
+.live-wire i:nth-child(2){left:auto;right:0;transform-origin:right}
+.live-wire b{position:absolute;left:14%;top:calc(49% - 12px);background:#e2d4b8;color:#28231e;padding:.4em .5em;font:900 1.25em/1 var(--numbers);transform:rotate(-5deg)}
+.live-wire svg{position:absolute;width:37%;height:64%;top:37%;left:50%;transform:translateX(-50%);filter:drop-shadow(2px 5px 2px #0006)}
+/* Tången och den skrivna knappen utför samma klipp för värden. */
+.live-cutter:has(#live-clip:enabled) label.live-wire{cursor:pointer;touch-action:manipulation}
+.live-cutter.give label.live-wire{border-color:#9be7b9}
+label.live-wire>*{pointer-events:none}
+.live-wire.mini{display:block;width:52px;height:32px;background:transparent;box-shadow:none;border:0;overflow:visible}
+.live-wire.mini i{top:36%;height:7px;box-shadow:0 1px 3px #0006}
+.live-wire.mini svg{top:9%;height:105%;width:68%;filter:drop-shadow(0 1px 1px #0006)}
+.live-wire.live-closing{position:fixed;z-index:5;pointer-events:none;animation:tick-clip .62s both}
+:is(.snipped .live-wire,.live-closing) g{transform-origin:30px 25px;animation:tick-close .54s both;--jaw:34deg}
+:is(.snipped .live-wire,.live-closing) g+g{--jaw:-34deg}
+:is(.snipped .live-wire,.live-closing) i{
+  animation:tick-break .54s both;--split:translateX(-7%) rotate(13deg);
+  border-right:4px solid #ffc06d
+}
+:is(.snipped .live-wire,.live-closing) i+i{
+  --split:translateX(7%) rotate(7deg);border-right:0;border-left:4px solid #ffc06d
+}
+.snipped .live-wire svg{transition:opacity .2s .48s;opacity:0}
+.live-reader:not([hidden])+.live-cutter{gap:.44em}
+.live-reader:not([hidden])+.live-cutter>label.live-wire,.live-reader:not([hidden])+.live-cutter .live-reading:empty{display:none}
+
+/* Tidsauktion och reservström. Spelarens ordinarie instrument lever kvar. */
+.live-auction{gap:.47em;font-size:.9em}
+.live-auction>div{display:grid;gap:.45em}
+.live-auction .live-short{display:none}
+@media(max-height:620px){
+  .live-auction .live-short{display:inline}
+  .live-auction .live-long{display:none}
+}
+.live-auction>div>span{font-size:.92em;line-height:1.25;color:#efe9dd}
+.live-auction>b,.live-auction>div>b{color:var(--mint)}
+body[data-look] main .live-auction .live-sell:not(.primary){background:#171f21b0;color:#ffdaad;border-color:#a29380;font-weight:600;box-shadow:none}
+body[data-look] main .live-auction .live-bought:not(.primary){color:var(--mint);border-color:#72af96}
+body[data-look] main .live-auction .live-offer-actions:has(.primary){grid-template-columns:1fr 2fr}
+.live-fault{gap:.45em;font-size:.94em;background:#31201c;border:1px solid #d48969;padding:.72em;border-radius:4px;color:#ffcdab}
+.live-fault small{font-size:.87em;color:var(--light)}
+.live-lamps{display:flex;justify-content:center;gap:.5em}
+.live-lamps i{border-radius:1px;background:#1a110e;width:1.7em;height:7px;box-shadow:0 1px 2px #ffffff36,inset 0 1px 3px #000b}
+.live-lamps .on{background:#a0f4ba;box-shadow:0 0 .45em #a0f4ba66}
+.live-example{display:grid;justify-items:center;gap:.4em;background:#153032;color:#f9fff8;padding:.8em;border-radius:6px;max-width:100%}
+.live-example .tick-picture{width:100%;max-width:340px}
+.live-example .tick-picture:is(.radar,.twins){max-width:238px}
+.live-help p{line-height:1.38}
+.live-help>p:last-child{margin-bottom:0}
+
+/* Vägg och bord följer samma bildyta. Övergångarna är långsamma för
+   att ljuset ska ge ett djup utan att störa klockan och siffrorna. */
+.live-room,.live-room>i,.live-dust{position:absolute;inset:0;pointer-events:none}
+.live-room{overflow:hidden;isolation:isolate;z-index:0}
+.live-bulb{
+  background:radial-gradient(ellipse 4% 2.4% at 15.1% 15.9%,#fffdeea6,#ffedc241 50%,transparent),
+    radial-gradient(ellipse 12% 18% at 15% 16%,#ffc26b35,transparent);
+  mix-blend-mode:screen;animation:live-current 5.3s ease-in-out infinite alternate
+}
+.live-glow{
+  background:radial-gradient(ellipse 23% 10% at 28% 60%,#ffb25d36,transparent),
+    conic-gradient(from 147deg at 14.5% 16%,transparent,#ffb95f1e 16deg,#ffcd8020 31deg,transparent 52deg);
+  mask:linear-gradient(transparent 14%,#000 23% 47%,#0006 54%,transparent 84%);
+  mix-blend-mode:screen;animation:live-current 5.3s ease-in-out infinite alternate
+}
+.live-blinds{background:radial-gradient(ellipse 27% 33% at 99% 7%,#cbe6ff57,transparent),
+  radial-gradient(ellipse 39% 7.5% at 98% 56%,#9fbfd045,transparent);mix-blend-mode:screen;
+  animation:live-light 11s ease-in-out infinite alternate}
+.live-beacon{background:radial-gradient(ellipse 66% 45% at 95% 16%,#f437124a,transparent),
+  radial-gradient(ellipse 35% 12% at 49% 68%,#ff2b1133,transparent);
+  opacity:0;transition:opacity .6s;mix-blend-mode:screen}
+.live-dust i{position:absolute;width:3px;height:3px;background:#ffeac4ad;border-radius:50%;
+  box-shadow:0 0 4px #ffc47570;opacity:0;animation:live-drift 14s ease-in-out infinite}
+.live-dust i:nth-child(odd){animation-duration:10s;height:2px;width:2px}
+@keyframes live-current{0%{opacity:.52}70%{opacity:.96}78%{opacity:.81}100%{opacity:.94}}
+@keyframes live-light{0%,30%{opacity:.09;transform:translateX(6%)}70%{opacity:.9}100%{opacity:.22;transform:translateX(-1%)}}
+@keyframes live-drift{0%{opacity:0;transform:translate(1vw,-4vh)}30%{opacity:.42}67%{opacity:.18}100%{opacity:0;transform:translate(-3vw,7vh)}}
+@keyframes live-alert{0%,100%{opacity:.08;transform:translateX(22%)}55%{opacity:.95;transform:translateX(0)}}
+@keyframes live-fail{0%{opacity:.95}17%{opacity:.18}45%{opacity:.65}78%,100%{opacity:0}}
+@keyframes live-choke{from{filter:brightness(.7)}to{filter:brightness(1)}}
+main[data-lighting] .tick-bench>img{transition:filter .68s}
+main:is([data-lighting=alert],[data-lighting=danger],[data-lighting=reserve]) .live-beacon{animation:live-alert 4s ease-in-out infinite}
+main[data-lighting=danger] .live-beacon{animation-duration:2.6s}
+main[data-lighting=reserve] .tick-bench>img{filter:brightness(.48) saturate(.79) hue-rotate(-6deg)}
+main[data-lighting=reserve] .tick-bench .live-beacon{opacity:1;animation-duration:3.3s}
+main[data-lighting=reserve] :is(.live-bulb,.live-glow,.live-blinds,.live-dust),
+main[data-event=blackout] :is(.live-bulb,.live-glow,.live-blinds,.live-dust){animation:live-fail .69s both}
+main[data-event=puzzle][data-lighting=normal] .live-room{animation:live-choke .6s both}
+main[data-event=blackout] .tick-bench>img{filter:brightness(.75) saturate(.55)}
+main[data-event=blackout] :is(.tick-left,.tick-log,.tick-bottom,.tick-bench button,.tick-tools){visibility:hidden}
+main[data-event=signal] .tick-stage :is(.tick-steps,.tick-bottom,.tick-bench button){visibility:hidden}
+main[data-lighting=reserve] .tick-stage .tick-bottom{visibility:hidden}
+
+.live-search,.live-prompt{position:fixed;inset:0;pointer-events:none;text-align:center;z-index:1}
+.live-prompt{color:#fff3dc;font-size:min(1.7vw,3vh);text-shadow:0 2px 6px #000}
+.live-prompt:empty{display:none}
+.live-search-title,.live-search-count,.live-order,.live-alarm,.live-vote{
+  position:absolute;display:flex;align-items:center;justify-content:center;gap:.7em;
+  left:50%;transform:translateX(-50%);white-space:nowrap;line-height:1.25
+}
+.live-search-title{top:9.3%;font-weight:550}
+.live-search-count,.live-alarm{bottom:4%}
+.live-search-title>b,.live-search-count>b,.live-order>b{color:var(--glow);font:800 1.1em var(--numbers);letter-spacing:.02em}
+.live-search-title>span,.live-search-count>span{border-left:1px solid #ccc9;padding-left:.7em}
+.live-search-count{background:#0b0d0ed1;padding:.42em .86em;border-radius:4px}
+.live-vote{top:10%;color:#0e2721;font-weight:700;background:#aee8ce;padding:.42em .75em;box-shadow:0 2px 16px #0007;text-shadow:none}
+main[data-event=blackout] .live-vote{top:43%}
+.live-order{left:6.8%;top:40%;width:23%;text-align:left;transform:none;align-items:start;flex-direction:column;white-space:normal;
+  background:linear-gradient(110deg,#16191bf0,#1d2022dd);box-shadow:0 8px 26px #0007;border-left:4px solid #ff9850;padding:.85em;border-radius:3px;overflow-wrap:anywhere}
+.live-order span,.live-order strong{font-size:1.04em}
+.live-order strong{color:var(--mint)}
+.live-alarm{background:#230f0bf0;border:1px solid #e28756;padding:.5em .8em;border-radius:3px;gap:1em}
+.live-alarm b{color:#ffc795}
+.live-alarm>div{display:flex;gap:.3em}
+.live-alarm>div>span{font:800 1.15em var(--numbers);background:#f8e6c6;color:#241a0f;border-radius:3px;padding:.18em .48em;text-shadow:none}
+.live-alarm>div>span.on{background:#8ac2a8;color:#1c3427}
+.live-alarm>div>span.on::after{content:"✓";font-size:.75em}
+.live-alarm small{font-size:.82em}
+
+/* Den verkliga TV-bilden lyser igenom käglan. Sifferparen ligger på
+   plåten, hyllan, väggen, pappret, i klockans lucka och på bordsytan. */
+.live-torch{position:absolute;inset:0;overflow:hidden;isolation:isolate;container-type:size;pointer-events:none}
+.live-shadow{
+  background:radial-gradient(ellipse 19% 34% at var(--beam-x) var(--beam-y),#edfcff24 0%,#d1e8ed12 42%,#9ebed30f 53%,#121d284a 64%,#060d188f 89%,#040912cd 114%,#04060add 170%);
+  animation:live-dim .48s both
+}
+@keyframes live-dim{0%{opacity:0}100%{opacity:1}}
+.live-torch.flood .live-shadow{background:#10223666}
+.live-glyph{
+  position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);min-width:12cqw;
+  display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:.08em .35em;
+  color:#e4ffea;opacity:0;transition:opacity .38s;filter:drop-shadow(0 0 .4em #7dffe880) drop-shadow(0 2px 2px #061011);
+  font:700 min(1.7cqw,3cqh)/1 var(--numbers)
+}
+.live-glyph.seen{opacity:1;transition:opacity .09s}
+.live-glyph svg{width:2.6em;fill:currentColor}
+.live-glyph strong{font:850 2.8em/1 var(--numbers);letter-spacing:.04em}
+.live-glyph small{grid-column:span 2;text-align:center;font-size:.92em;text-transform:uppercase;letter-spacing:.12em}
+.live-glyph:nth-child(5),.live-glyph:nth-child(7){transform:translate(-50%,-50%) perspective(25em) rotateX(29deg) rotateZ(-4deg)}
+.live-search .live-glyph:nth-child(5){color:#202722;filter:none}
+.live-glyph:nth-child(6){background:#081212e6;border:1px solid #a2dacb96;border-radius:.13em;padding:.35em .6em;filter:drop-shadow(0 3px 4px #0008)}
+.live-map .live-glyph{font-size:3.2cqw;filter:drop-shadow(0 3px 2px #000)}
+.live-map .live-glyph strong{font-size:2em}
+.live-map .live-glyph svg{width:1.74em}
+.live-map .live-glyph small{letter-spacing:0;font-size:1.1em;text-transform:none}
+.live-map .live-glyph:nth-child(6){padding:.23em}
+.live-map .live-glyph:nth-child(5),.live-map .live-glyph:nth-child(7){transform:translate(-50%,-50%)}
+.live-map .live-shadow{background:radial-gradient(ellipse 25% 35% at var(--beam-x) var(--beam-y),#f6edd65c,transparent)}
+.live-map .live-shadow,.live-map .live-glyph{transition:none}
+.tick-practice .live-search{overflow:hidden}
+main[data-event=blackout] .tick-player{z-index:auto}
+@media(min-width:801px) and (min-height:501px){
+  .tick-practice .live-search .live-glyph{
+    left:var(--desk-x);top:var(--desk-y);font-size:min(1.48cqw,2.4cqh)
+  }
+  .tick-practice .live-search .live-shadow{
+    --beam-x:var(--desk-x);--beam-y:var(--desk-y);
+    mask:radial-gradient(ellipse 14% 21% at 41% 55%,#0007 32%,#000b 73%,#000 121%)
+  }
+}
+@media(max-width:800px),(orientation:landscape) and (max-height:500px){
+  [data-lens=panel] .tick-practice .live-search{display:none}
+  .tick-stage .live-search,.tick-practice .live-search{position:absolute;inset:0 auto auto 50%;transform:translateX(-50%);width:100vw;height:var(--desk-h)}
+  main[data-event=blackout] .tick-coach,main[data-event=blackout] .tick-stage{--desk-w:100%!important}
+  [data-lens=room] .tick-practice{position:relative;--desk-h:min(72svh,97vw)}
+  .tick-stage .live-prompt{position:static;font-size:16px;display:grid;gap:.45em;padding:0 4vw}
+  .live-search-title,.live-search-count,.live-vote,.live-alarm,.live-order{position:static;transform:none;white-space:normal;flex-wrap:wrap;width:100%}
+  .live-search-title>span,.live-search-count>span{padding:0;border:0}
+  main[data-event=blackout] .tick-stage :is(.tick-log,.tick-bottom),main[data-event=signal] .tick-stage .tick-bottom{display:none}
+  .live-search .live-glyph{font-size:2.6cqw}
+  .live-search .live-glyph small{letter-spacing:0;font-size:1.18em}
+}
+@media(max-width:380px),(max-height:710px){
+  .live-game,.live-role,.live-receiver{gap:7px}
+  .live-game{padding:12px}
+  .live-game h2{font-size:1.32em}
+  .live-game .live-call-type{font-size:.74em}
+  .live-game .live-wave{height:36px}
+  .live-receiver{padding:.68em .47em}
+  .live-transcript b{font-size:.7em}
+  .live-game .live-guide,.live-game .live-message{font-size:.87em}
+  .live-game .live-crew,.live-game .live-black-status{font-size:.76em}
+  body[data-look] main .live-receiver .live-call-actions button{font-size:.8em}
+  .live-level,.live-dial{width:clamp(128px,25svh,170px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .live-room *,.live-room,.live-wave i,.live-shadow,.live-glyph,.tick-bench>img,.live-wire *{animation:none!important;transition:none!important}
+  .snipped .live-wire i{transform:var(--split)}
+  main[data-lighting=reserve] :is(.live-bulb,.live-glow,.live-blinds,.live-dust),
+  main[data-event=blackout] :is(.live-bulb,.live-glow,.live-blinds,.live-dust){opacity:0}
+  main:is([data-lighting=alert],[data-lighting=danger],[data-lighting=reserve]) .live-beacon{opacity:.48}
+  .live-hand{display:none}
+  .listening .live-wave i{transform:none}
+}
+
+/* Förstoring av fackets stansade text finns i underkanten på TV:n. */
+.live-search .live-glyph:nth-child(6){opacity:0}
+.tick-stage .live-shadow{mask:radial-gradient(ellipse 20% 27% at 50% 54%,#0007 32%,#000b 73%,#000 121%)}
+.live-search .live-glyph svg path[fill]:not([fill=none]){fill:currentColor}
+.live-search .live-glyph svg path[stroke]{stroke:currentColor;opacity:.62}
+.live-search .live-glyph svg path:not(:first-child){opacity:.42}
+.live-search .live-glyph{filter:drop-shadow(0 0 .24em #7dffe880) drop-shadow(0 2px 2px #061011)}
+.live-search .live-glyph:nth-child(4){transform:translate(-50%,-50%) rotateZ(2deg)}
+.live-search .live-glyph:nth-child(3){transform:translate(-50%,-50%) rotateZ(-2.2deg)}
+.live-search .live-glyph:nth-child(5){color:#30271d}
+.live-plan{position:absolute;inset:0;pointer-events:none;color:#a6c3bd55;width:100%;height:100%}
+.live-map:has(.live-torch) .live-plan{opacity:.64}
+.live-map button i{background:#091517bc}
+.live-map button[aria-pressed=true] i{background:#f8dfaf55}
+.live-map button.scanned[aria-pressed=true] i::before{color:#111b17}
+@property --beam-x{syntax:'<percentage>';initial-value:50%;inherits:true}
+@property --beam-y{syntax:'<percentage>';initial-value:50%;inherits:true}
+@media(prefers-reduced-motion:no-preference){
+  .live-search .live-shadow{transition:--beam-x .16s ease-out,--beam-y .16s ease-out}
+}
+.live-search-count strong{font:800 1.18em var(--numbers);color:#ffc49c}
+.live-search-count{bottom:2.2%}
+.live-search-title{top:10.4%}
+.live-order{width:24%;left:6.25%;top:50%;transform:translateY(-50%);font-size:.92em;max-height:70vh}
+.live-order small{white-space:nowrap;letter-spacing:0}
+.live-order span,.live-order strong{max-width:100%;overflow-wrap:anywhere;line-height:1.16}
+.tick-team li small{color:#f3d9b8;font-size:.81em;margin-left:auto}
+.tick-team li.ok small{color:inherit}
+.live-alarm{bottom:1.8%;padding:.35em .8em}
+.live-static-dial{display:none}
+@media(prefers-reduced-motion:reduce){
+  .live-static-dial{display:block}
+}
+main[data-event=blackout] .tick-bomb{pointer-events:none}
+main[data-event=blackout] .tick-stage .tick-object{z-index:0}
+main[data-event=blackout] .tick-stage .tick-bench{z-index:0}
+main[data-event=signal] .tick-stage .tick-bench button{visibility:visible;pointer-events:none!important;opacity:.7}
+@media(min-width:801px) and (min-height:501px){
+  body[data-look] .roster .people .person{min-height:clamp(54px,8.35vh,108px);padding:.26em .52em}
+  body[data-look] .roster .people .person .avatar{width:clamp(40px,6.45vh,76px)}
+  body[data-look] .roster .people{gap:clamp(6px,1.22vh,14px)}
+  body[data-look] .roster .split{margin-bottom:.82em}
+  body[data-look] .roster .tick-levels{margin-top:.78em}
+  main[data-event=blackout] .tick-practice .live-search::after{content:"";position:absolute;inset:0 0 0 50%;background:linear-gradient(90deg,transparent,#05081184 23%,#080d1288)}
+  main[data-event=blackout] .tick-player{z-index:2}
+  body[data-view=tick-demo] main:has(.live-game) .tick-panel{font-size:clamp(15px,2.1svh,19px);gap:clamp(8px,1.15svh,15px)}
+  body[data-view=tick-demo] .live-game{padding-top:1em;padding-bottom:1em}
+  body[data-view=tick-demo] :is(.live-level,.live-dial){width:clamp(138px,25svh,236px)}
+}
+@media(max-height:822px){
+  .tick-panel:has(.live-game),.live-game,.live-role{gap:clamp(6px,1.1svh,9px)}
+}
+@media(max-height:680px){
+  .tick-panel:has(.live-game){font-size:15px;gap:7px}
+  .live-game .live-reading{font-size:1em}
+  .live-game .live-guide{line-height:1.2}
+  .tick-panel:has(.live-game) .live-auction>.live-sell{min-height:44px}
+  .tick-practice .live-game :is(.live-crew,.live-black-status){display:none}
+  .tick-practice .live-game .live-code h2{display:none}
+  .live-game .live-code .live-guide{font-size:.85em}
+  body[data-look] main .live-keypad button{min-height:44px}
+  .live-keypad{gap:4px}
+  .tick-practice .live-nudge{gap:5px}
+  .live-game .live-holder,.live-game .live-cutter,.live-game .live-reader{gap:6px}
+}
+@media(max-width:800px),(orientation:landscape) and (max-height:500px){
+  body[data-look] main[data-event=blackout] :is(.tick-coach,.tick-stage) .tick-object{margin-left:0;padding-top:10%}
+  body[data-look] main[data-event=blackout] .tick-tools{display:none}
+  body[data-look] main[data-event=blackout] .tick-coach>.tick-lens{top:43%;z-index:2}
+  .live-order{width:100%;transform:none}
+  main[data-event=blackout] .tick-stage .tick-bench{z-index:-1}
+}
+
+/* Telefonens funktionsväljare får en egen rad även när tavlan byter roll. */
+body[data-look] main .live-tabs button:not(.primary){min-height:44px;touch-action:manipulation}
+@media(max-height:600px) and (orientation:portrait){
+  .tick-panel:has(.live-game),.live-game,.live-receiver{gap:5px}
+  .live-game{padding:9px}
+  .live-game .live-holder .live-level{width:clamp(112px,21.5svh,132px);margin:2px}
+  .live-game .live-receiver{padding:.75em .58em}
+  .live-game .live-receiver:has(.live-transcript:not([hidden])) .live-wave{height:20px}
+  .live-game .live-digits b{padding:.15em 0}
+  .live-game .live-message{min-height:0}
+}
+@media(orientation:landscape) and (max-height:500px){
+  body[data-look] main .tick-panel:has(>.live-game){
+    grid-template-columns:minmax(172px,34%) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;
+    column-gap:10px;row-gap:8px;align-items:center;font-size:15px
+  }
+  .tick-panel:has(.live-game)>.tick-top{grid-column:1;grid-row:1;align-self:end;flex-wrap:wrap}
+  .tick-panel:has(.live-game)>.live-tabs{grid-column:1;grid-row:2;gap:4px}
+  .tick-panel:has(.live-game)>.live-tabs span{display:none}
+  .tick-panel:has(.live-game)>.live-auction{grid-column:1;grid-row:3;align-self:start}
+  body[data-look] main .live-auction .live-offer-actions:has(.primary){grid-template-columns:1fr 2.4fr}
+  .tick-panel>.live-game{grid-column:2;grid-row:1/5;padding:10px;gap:5px}
+  .live-game .live-role,.live-game .live-receiver{gap:5px}
+  .live-game :is(.live-holder,.live-reader){grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:7px 10px}
+  .live-game :is(.live-level,.live-dial){grid-column:1;grid-row:1/7;width:min(100% - 10px,48svh);align-self:center}
+  .live-game :is(.live-reader,.live-holder)>:not(.live-level,.live-dial){grid-column:2}
+  .live-game .live-nudge{gap:3px}
+  body[data-look] main .live-nudge button{padding:0;min-width:0}
+  .live-game .live-map{max-width:84svh;justify-self:center}
+  .live-game .live-receiver:has(.live-transcript:not([hidden])) .live-wave{display:none}
+  .live-game .live-receiver{padding:.72em}
+  .live-game label.live-wire{height:clamp(70px,23svh,100px)}
+  .live-game .live-crew,.live-game .live-black-status{padding-top:.28em}
+  .live-code h2{display:none}
+  .live-digits b{padding:.12em 0}
+}
+@media(orientation:landscape) and (max-height:365px){
+  .live-code:has(.live-keypad:not([hidden]))~.live-black-status,.live-lamp:not([hidden])~.live-black-status{display:none}
+  .live-game .live-map{max-width:78svh}
+  .live-game .live-message{min-height:0}
+  .tick-practice .live-keypad{grid-template-columns:repeat(4,1fr)}
+  .tick-practice .live-game .live-map{max-width:73svh}
+  .tick-practice .live-game:has(.live-lamp:not([hidden])){padding:7px 10px}
+  .tick-practice .live-game .live-code .live-guide{max-width:none}
+}
+
+/* Reservkraften tar tillfälligt platsen för den egna gåtan.
+   Bilden som en medspelare behöver syns hela tiden. */
+.tick-panel:has(>.repair:not(.folded))>.tick-own,.live-fault.folded>:is(small,.live-breakers,.live-lamps){display:none}
+.live-fault.folded{grid-template-columns:1fr auto}
+.live-fault:not(.repair){font-size:.88em;padding:.35em}
+.live-fault [data-id=powerPanel]{width:100%}
+body[data-look] .tick-panel>.live-fault [data-id=powerPanel]{font-size:.9em;background:#1f2425}
+.live-fault.repair:not(.folded){gap:.8em;padding:1em}
+.live-fault.repair:not(.folded) .live-breakers button{min-height:54px;font:700 1.36em var(--numbers)}
+body[data-view=tick-phone] main[data-event=puzzle] .tick-panel{gap:clamp(7px,1.15svh,12px)}
+@media(max-height:700px) and (orientation:portrait){
+  body[data-view=tick-phone] main[data-event=puzzle]{padding-block:3px calc(5px + env(safe-area-inset-bottom))}
+  body[data-view=tick-phone] main[data-event=puzzle] .tick-panel{gap:5px}
+  .tick-panel:has(>.live-auction .live-offer-actions) .tick-own{gap:.28em;padding-block:.32em}
+  body[data-view=tick-phone] main[data-event=puzzle] .tick-panel:has(.live-offer-actions) :is(.tick-own,.tick-clue){gap:4px;padding-block:4px}
+  .tick-panel:has(.live-offer-actions) .tick-who .avatar{width:1.55em}
+}
+@media(min-height:701px) and (orientation:portrait){
+  .tick-panel:has(>.live-auction .live-offer-actions) :is(.tick-own,.tick-clue){padding-block:.65em;gap:.45em}
+}
+.live-auction .live-bid-time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.live-auction,.live-fault{overflow-wrap:anywhere}
+.live-role .live-guide{overflow-wrap:anywhere}
+@media(orientation:landscape) and (max-height:500px){
+  .tick-panel>.live-fault.repair:not(.folded){grid-column:2;grid-row:1/4}
+  .tick-panel:has(>.live-auction):not(:has(.live-fault))>.tick-own{grid-row:1/4}
+  .tick-panel:not(:has(.live-game))>.live-auction:has(.live-offer-actions) .live-offer-actions{grid-template-columns:1fr 1.65fr}
+  .tick-panel:not(:has(.live-game))>.live-auction:has(.live-offer-actions){gap:2px;font-size:13px}
+  .tick-panel:not(:has(.live-game)) .live-offer-actions button{padding-inline:3px}
+  .tick-panel:has(>.live-auction)>.tick-clue{padding-block:.38em}
+  .tick-panel:has(.live-fault:not(.repair),.live-fault.folded)>.tick-own{grid-row:1/4}
+  .tick-panel:has(.live-fault:not(.repair),.live-fault.folded)>.live-auction{grid-column:1/-1}
+  .tick-panel .live-fault{gap:4px;padding:6px;font-size:13px}
+  .live-fault.repair:not(.folded){font-size:15px}
+  .tick-panel .live-fault .live-lamps i{height:5px}
+  .tick-panel:has(.live-fault)>.tick-clue{padding:.32em;gap:.32em}
+  .tick-panel:has(.live-fault)>.tick-top{margin-top:42px}
+  .tick-panel:has(.live-offer-actions) .tick-picture:is(.radar,.twins){--unit:clamp(29px,9svh,38px)}
+  .tick-panel:has(>.live-auction) .nav-card .nav-plan{max-width:32svh}
+  .tick-panel:has(>.live-auction) .nav-card.sonar .nav-plan{max-width:24svh}
+  body[data-view=tick-phone] main[data-event=puzzle]{padding-block:0 env(safe-area-inset-bottom)}
+}
+@media(max-height:700px) and (orientation:portrait){
+  .tick-panel .live-fault{gap:4px;padding:6px;font-size:14px}
+  .tick-panel .live-auction:has(.live-offer-actions){font-size:13px;gap:4px}
+  .live-auction>div{gap:.22em}
+}
+
+.live-fault.folded>.miss{grid-column:1/-1}
+.live-fault.repair:has(.miss){gap:.38em;padding:.6em}
+@media(max-height:600px){
+  .live-fault.repair:has(.miss){gap:4px;padding:5px}
+}
+
+/* I ett helt övningspass har mobilen även knappar för bordet och övningar. */
+@media(orientation:portrait) and (max-height:700px){
+  body[data-view=tick-demo] main[data-event=puzzle][data-lens=panel]{padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+  body[data-view=tick-demo] main[data-event=puzzle] .tick-player .tick-panel{gap:5px}
+  body[data-view=tick-demo] main[data-event=puzzle] .tick-panel :is(.tick-clue,.tick-own){padding-block:5px;gap:4px}
+}

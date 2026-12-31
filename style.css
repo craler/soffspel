@@ -660,3 +660,28 @@ body[data-view=lobby] nav .quiet{padding-inline:.5em}
   .tools small{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Ritstafettens privata hjälpkort lämnar ritytan och verktygen på plats. */
+.word-card{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  min-width:0;gap:8px;margin-bottom:clamp(7px,1.7svh,19px)
+}
+body[data-view=draw] .task .word-card h2{
+  margin:0;min-width:0;overflow-wrap:anywhere;letter-spacing:-.03em;
+  font-size:clamp(20px,min(6vw,4svh),42px)
+}
+.word-card .word-button{
+  min-height:44px;min-width:6.8em;padding:.46em .58em;flex:none;
+  font-size:clamp(13px,1.85svh,18px);font-weight:800;line-height:1;
+  background:var(--sun) var(--grain);box-shadow:2px 2px var(--ink);border:2px solid;
+  transform:rotate(-1.3deg)
+}
+.word-card .word-button[aria-expanded=true]{background:var(--teal) var(--grain);color:white;border-color:var(--ink)}
+@media(orientation:landscape) and (max-height:520px){
+  .word-card{margin:0 212px 3px 0}
+  [data-device=phone] .word-card{margin-right:108px}
+  .task:has(.word-card) .task-head{margin-bottom:0}
+}
+@media(max-width:350px){
+  body[data-view=draw] .task .word-card h2{font-size:19px}
+}

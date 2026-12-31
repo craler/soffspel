@@ -25,7 +25,33 @@ const Art = (() => {
     wifi:'M4 9q8-7 16 0M7 13q5-4 10 0m-7 4q2-1.6 4 0M12 20v.1M3 3l18 18',
     cards:'M8 5h12v16H8zM4 17V2h12'
   }
-  const icon = id => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`
+  // Massiva skär i samma stil som pilen på bildkorten. Den smala linjen
+  // finns kvar i samma knapp när värden växlar till TICK!
+  const blocks = {
+    arrow:'M.9 12Q8 9.2 15.8 9.8L11 4.5 13.5 3 23.7 11 13.3 21.3 10.3 19.8 15 13.5Q6 13.3 1.8 15Z',
+    back:'M23 11Q16.5 9.3 8.3 10L13 4.9 10.4 3.2 .4 12l10.5 9.4 2.9-2.1-5.3-5.6q8-1 13.8 1.6Z',
+    x:'M2.6 5.2 6 1.7 12.2 9l7-6.1 2.5 2.7-6.5 6.3L22 19l-3.1 3.2-7.3-7.1L5.1 22l-3-3.1L9 12Z',
+    tick:'M1.5 12.4 4.2 10l5.2 4.6L20.4 2l2.2 2.6Q16 14.5 9.8 21.4Z',
+    tv:'M2.1 3.4 21.7 3q1.6.3 1.4 3l-.2 10.1q-.1 2-1.6 2.1l-7.5.2.4 1.8 4 .3-.6 2.4L5 22.6l.3-2.5 4.5-.2.2-1.4-7.8-.1Q.6 18 .8 15L1 5Z M4 6.5l.3 9 15.6-.4.1-9.2Z',
+    group:'M1 21q0-8.5 7.8-8.2 7.3.2 7.5 8.1L16 22l-14-.1ZM4.3 7q.4-5.4 5-5t4.4 5.5q-.7 4.9-5.1 4.3T4.3 7ZM14 13Q23 11 23 21l-5 .3Q18 15 14 13Zm.3-9.1q5.7-1 6 3.4t-5.8 4q2-3.5-.2-7.4Z',
+    phone:'M6 1.6 17 1q2 .2 2.2 2.2L20 21q-.1 2-2 2l-11 .2q-2-.2-2-2.5L4 4q0-2 2-2.4ZM7 5l.7 12.6 9.6-.4-.7-12.6Zm4 15a1.4 1.4 0 1 0 2.8 0 1.4 1.4 0 1 0-2.8 0Z',
+    pencil:'M1 22.7l1.5-7.9L17 1q1.6-1.2 3.8 1L23 4.7q.7 1.4-1.4 3.1L8.7 21.4ZM3.8 19.2l3.8-.6-2.9-2.9ZM6 13.7l1.7 1.5 8.5-8.5-1.5-1.4ZM17 4l3.6 3.2.6-.9-3.4-3.2Z',
+    undo:'M1 10.1 11 .7l-.2 5.8Q23 5.4 23 20.8 19.4 10.5 10 11.6l.2 6.9Z',
+    redo:'M23.4 10.6 13.1.9l.3 6C5.7 5 .4 12 .8 21.9q5-11.4 13-9.7l-.3 6.1Z',
+    erase:'M1.5 14.5 13.5 2.1Q15 .4 17.4 3L22 7q1.5 1.4-.6 3.7l-8 8.8 8.9-.1-.4 2.8-14.9-.3-5.4-5.2ZM5 15.5l4.3 4 4.4-5L9 10.8Z',
+    fill:'M1.1 11.6 6 6.4 3.8 2.5 5.7.7l2.6 3.5L11 1.6l10.3 9.7-9.9 10.2Q10 22.9 8.3 21ZM5.3 11l11-.5-5.4-5-1.2 1.3 1.3 1.8-1.5 1.1L7.8 8Zm14.9 4.6q6.3 7-.2 7.1-4.9-.2.2-7.1Z',
+    clear:'M5 8.8l14.8-.5-1.5 14.4-11.7-.5ZM8.1 11l1 9h1.7l-.6-9ZM14 11l-.2 9h1.7l.5-9ZM3 4l5.6-.1L9 1.4l6.6-.3.5 2.6 5-.2.2 3-18.7.7Z',
+    cards:'M6.5 4.5 21 3.8 22 21l-15 .5ZM2 2.8l2.7-.4.5 15.1-3 .4Zm7.4 5.1.3 10.6 9-.4-.5-10.9Z',
+    play:'M4.6 1.8Q15.7 6.8 22 12.6L5 22.7Z',
+    pause:'M5.2 3 10 2.5 9.8 21l-5 .4ZM14.8 3.5l4.8-.4.4 17.2-5.2.5Z',
+    zoom:'M2 9.9A8 8 0 1 1 17 14l6.2 6.2-3 3.1-6.6-6.7A8 8 0 0 1 2 9.9ZM5 10a5.2 5.2 0 1 0 10.4 0A5.2 5.2 0 1 0 5 10ZM6.5 9h2.6V6.4h2.2V9h2.6v2h-2.6v2.7H9.2V11H6.5Z'
+  }
+  const icon = id => {
+    const cut=blocks[id]
+    const line=`<path d="${paths[id]}"${cut?' class="tick-emblem" display="none"':''}/>`
+    const block=cut?`<path class="paper-emblem" d="${cut}" fill="currentColor" fill-rule="evenodd" stroke="none"/>`:''
+    return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${line+block}</svg>`
+  }
 
   const variant = (original,id) => typeof TickIdentity==='undefined' ? original : TickIdentity.variant(original,id)
   const sofa = `

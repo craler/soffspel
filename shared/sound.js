@@ -134,6 +134,27 @@ globalThis.SoffSound = (() => {
         if (buffer) play(name,0,speed)
         else tone(470,174,.063,.078)
         break
+      case 'blackout':
+        play('latch',0,.76)
+        tone(155,41,.79,.18,.07,'triangle')
+        tone(830,108,.47,.04,.05)
+        play('lever',.21,.65,.5)
+        break
+      case 'power':
+        play('lever',0,.84)
+        tone(62,107,.56,.11,.08,'triangle')
+        play('latch',.19,.95,.8)
+        break
+      case 'receiver':
+        for(const t of [0,.28]){
+          tone(428,414,.235,.085,t,'triangle','ring')
+          tone(459,451,.22,.07,t,'sine','ring')
+        }
+        break
+      case 'balance':
+        play('dial',0,.91)
+        play('latch',.08,1.3,.52)
+        break
       case 'error':
         tone(215,166,.22,.16,0,'triangle')
         tone(162,122,.24,.135,.125,'triangle')
