@@ -105,11 +105,13 @@ body[data-look] .net-picker [aria-pressed=true]{background:var(--accent);color:#
 }
 
 /* Gemensam ljudknapp. Den följer med mellan spelen i samma rum. */
-body:not(:is([data-view=lobby],[data-view=gallery],[data-view=tick-home],[data-view=tick-models],[data-view=tick-phone],[data-view=tick-demo],[data-view=tick-tv],[data-view=waiting][data-device=tv])) #sound{display:none}
+body:is([data-view=connecting],[data-view=gone],[data-view=join]) #sound{display:none}
 #sound[aria-pressed=false]{opacity:.8}
 @media (max-width:590px) {
-  body:is([data-view=lobby],[data-view=gallery],[data-view=tick-home],[data-view=tick-models],[data-view=tick-demo],[data-view=tick-tv],[data-view=waiting][data-device=tv]) header .brand{font-size:0}
-  body:is([data-view=lobby],[data-view=gallery],[data-view=tick-home],[data-view=tick-models],[data-view=tick-demo],[data-view=tick-tv],[data-view=waiting][data-device=tv]) header .sofa{width:37px}
+  body:has(#sound:not([hidden])) header .brand{font-size:0}
+  body:has(#sound:not([hidden])) header .sofa{width:37px}
+  header:has(#sound:not([hidden])){gap:4px}
+  header:has(#sound:not([hidden])) #roomcode{min-width:0;overflow:hidden;text-overflow:ellipsis}
 }
 
 /* Vridbar bomb på arbetsbänken. */
