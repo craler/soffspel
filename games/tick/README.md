@@ -2,26 +2,19 @@
 
 [Öppna TICK!](https://craler.github.io/soffspel/#tick) på TV:n och välj **Skapa TV-rum**. Skanna QR-koden med varsin mobil. Ni kan vara 2–8 spelare. [Så fungerar spelrummet](../../README.md).
 
-## Par i tur · Test
+## Par i tur
 
-[Prova med ett par i taget](https://craler.github.io/soffspel/#tick-par). TV:n visar vem som frågar, vem som har bilden och vilka som står på tur. Den som frågar är ensam om att styra låset. Ni byter par efter varje svar som öppnar ett lås. Det sista paret hittar och klipper en sladd. Alla 2–8 får minst en roll på de fyra stegen. Med två spelare turas ni om att fråga.
+Två personer spelar åt gången i alla val som syns i lobbyn. TV:n visar vem som frågar, vem som har bilden och vilka som står på tur. Den som frågar är ensam om att styra låset. Ni byter par efter varje svar som öppnar ett lås. Det sista paret hittar och klipper en sladd. Alla 2–8 får minst en roll på de fyra stegen. Med två spelare turas ni om att fråga.
 
-I **Prova själv** visas båda rollerna på samma skärm. Välj **Med händelser**, **Radiosignal** eller **Klassiskt** i lobbyn om alla vill spela de tre gåtorna samtidigt.
-
-## Vem har bilden i de vanliga lägena?
-
-- **Fråga** visar vem du behöver prata med. Läs upp frågan. Den personen har bilden du behöver. Du gör själv valet på din mobil.
-- **Hjälp** eller **Läs för** visar vem som behöver din bild. Den finns kvar när du svarat rätt.
-
-Är ni två hjälper ni varandra. Är ni tre kan Kim ha bilden som Lo frågar efter, Lo ha bilden till Mira och Mira ha bilden till Kim. Läs namnen igen när ni går vidare. Med fler än två spelare byter ni vem ni hjälper mellan stegen.
-
-Alla får en egen bild och löser en egen fråga samtidigt. En formulering kan återkomma, men två spelare som frågar efter samma märke kan behöva helt olika svar.
+I **Prova själv** visas båda rollerna på samma skärm.
 
 ## Tre gåtor och en final
 
-Värden väljer spelläge och nivå i lobbyn och kan lägga till **+60 s**. **Par i tur** har samma tid och felavdrag som **Klassiskt**. **Med händelser** är förvalt. Det och **Radiosignal** ger er 90 extra sekunder. Välj **Klassiskt** för att gå direkt mellan de tre gåtorna och sedan klippa när ni hittat rätt sladd. Alla nivåer går att välja direkt. I **Blandat** byter ni bombmodell varje runda. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
+Värden väljer upplägg och nivå i lobbyn och kan lägga till **+60 s**. **Par i tur** är förvalt. Med **Par + UV-lampa** eller **Par + radio** får ni ett extra uppdrag och 90 sekunder till. Även då spelar två personer i taget.
 
-| Nivå | Med händelser eller Radiosignal | Klassiskt | Avdrag per fel | Sladdfinal |
+Alla nivåer går att välja direkt. I **Blandat** byter ni bombmodell varje runda. Sladdar, märkningar och ledtrådar varierar även om ni väljer samma nivå igen.
+
+| Nivå | Par + UV-lampa eller radio | Par i tur | Avdrag per fel | Sladdfinal |
 | --- | --- | --- | --- | --- |
 | Blandat | 4:30 | 3:00 | 5 s | Följ lappen |
 | 1 · Paketet | 5:30 | 4:00 | 3 s | Följ lappen |
@@ -32,11 +25,11 @@ Värden väljer spelläge och nivå i lobbyn och kan lägga till **+60 s**. **Pa
 
 Varje nivå har två utföranden. Första gången får ni ett slumpmässigt valt utförande. Nästa gång ni möter samma modell i rummet får ni det andra. Det gäller även i **Blandat**. Exempelvis kan dynamiten ha ett stoppur som följer nedräkningen. Sladdarnas färger och böjar varierar också. [Se bildreferenserna och hur modellerna togs fram](REFERENSER.md).
 
-Från fem spelare får ni 30 sekunder extra. Efter ett fel kan du försöka igen efter en sekund. Klockan fortsätter om någon tappar kontakten. När alla är klara öppnas nästa del av bomben.
+Från fem spelare får ni 30 sekunder extra. Efter ett fel kan du försöka igen efter en sekund. Klockan fortsätter om någon tappar kontakten. När paret har löst gåtan öppnas nästa del av bomben.
 
 Varje runda drar tre av 45 gåtor. Fyra av fem rundor innehåller ett av de tolv minispelen under Kretsar, Styrning och Takt. På femton rundor i samma rum hinner ni med alla 45 innan någon återkommer. Gåtorna räknas när värden startar en runda, även om ni sedan avbryter. Sladdarna är alltid sist.
 
-## Med händelser
+## Extra uppdrag
 
 ### Strömavbrottet
 
@@ -44,13 +37,13 @@ Efter första eller andra gåtan slocknar rummet och en lucka på bomben öppnas
 
 1. **Samtalet** går till en mobil. Tryck på **Svara med ljud** eller **Läs tyst**. Säg de tre märkena högt i ordning. Du kan lyssna igen. Om uppspelningen misslyckas visas märkena som text.
 2. **UV-lampan** styrs från en annan mobil. Följ den lila ljuskäglan på TV:n. Dra över kartan eller tryck på en plats. Läs upp de två siffrorna vid respektive märke på TV:n. Ett av de tre märkena finns alltid i luckan under klockan.
-3. **Kodlåset** fördelas på de andra mobilerna. Fyll i dina markerade siffror i samtalets ordning. Om ni är två växlar den som svarade mellan samtalet och kodlåset.
+3. **Kodlåset** finns hos den som tog samtalet. Växla till **Kod** och fyll i de sex siffrorna i samtalets ordning.
 
 Spelet använder åtta förinspelade svenska meddelanden från ElevenLabs. Bara den mobil som väljer att lyssna hämtar repliken. Uppspelningen avbryts om du byter flik eller lämnar momentet. Det behövs inget konto hos en rösttjänst.
 
 ### Radiosignal
 
-[Välj Radiosignal](https://craler.github.io/soffspel/#tick-radiorum) i lobbyn för att få en sändning i stället för strömavbrottet. Två personer spelar mellan första och andra eller andra och tredje gåtan. TV:n visar vem som har respektive uppgift. Sedan fortsätter alla med samma runda och finalen **På min signal**.
+[Välj Par + radio](https://craler.github.io/soffspel/#tick-radiorum) i lobbyn för att få en sändning i stället för strömavbrottet. Två personer spelar mellan första och andra eller andra och tredje gåtan. TV:n visar vem som har respektive uppgift. När koden stämmer får nästa par sin gåta.
 
 1. **Kodlåset** har en lapp med ett sökband i MHz. Läs upp båda gränserna för den som har radion.
 2. **Radion** har en skala och en ratt. Tryck på **Slå på radion** eller **Spela tyst**. Dra på skalan till rätt område. Vrid ratten eller finjustera med − och + tills alla staplar lyser. Släpp och vänta tills signalen låser sig.
@@ -58,24 +51,21 @@ Spelet använder åtta förinspelade svenska meddelanden från ElevenLabs. Bara 
 
 [Övningen](https://craler.github.io/soffspel/#tick-radio) samlar båda rollerna på samma skärm. Vid **Öva igen** ändras frekvens och kod. Spelet kombinerar tio inspelade siffror och fyra korta fraser från ElevenLabs i `radio.wav`. Brus och filtrering skapas lokalt med Web Audio. Radion kräver ingen mikrofon. När en spelare lämnar fliken stannar ljudet.
 
-### På min signal
+### Hoppa över en gåta
 
-Hitta sladden som hör till ditt märke och lås ditt val. Nu delar TV:n in er i två grupper som byter roller efter första omgången. Alla får klippa en gång.
+En gång per runda kan ni byta **60 sekunder** mot att gå vidare från en av de tre gåtorna. Hela laget går vidare. Händelser och sladdfinalen spelas alltid.
 
-- **Skakiga händer** går ut på att hålla kulan mitt i ringen i 1,4 sekunder. Dra, tryck på pilarna eller välj **Styr genom att luta mobilen** om knappen finns. Håll mobilen stilla när du aktiverar lutning. Luta sedan försiktigt. Dra för att byta tillbaka. Vinklarna lämnar aldrig mobilen.
-- **Signal** ges när alla kulor är stabila och mätaren visar **NU!**. Ropa eller tryck **Ge tecken** så syns signalen hos dem som ska klippa. Sköter du både kulan och signalen låser sig kulan automatiskt.
-- **Klipp** när du får signalen. Tryck direkt på tången eller använd knappen med sladdens färg och nummer. En miss kostar två sekunder på alla nivåer. Vänta in nästa varv om du tvekar. Redan klippta sladdar förblir klippta.
+Välj **Hoppa över** på mobilen och bekräfta förslaget. En annan spelare har upp till 15 sekunder på sig att godkänna. Det aktiva paret bestämmer. Ni betalar först när båda sagt ja och det måste finnas mer än en minut kvar. Att välja **Nej** eller **Ångra** kostar inget.
 
-### Hjälp och reservkraft
+I en hel runda med **Prova själv** räcker din egen bekräftelse. I **Öva moment** kan du byta övning direkt.
 
-En spelare kan föreslå att ni köper hjälp. En annan behöver godkänna inom 15 sekunder. Laget betalar 15 sekunder en gång för det pågående momentet. Ni kan ångra ett förslag eller säga nej utan avdrag.
+### Hjälp under extrauppdraget
 
-- Vid en gåta får var och en se bilden till sin fråga och en ledtråd till första steget.
-- Under strömavbrottet tänds nödljuset så att alla sifferpar syns på TV:n.
-- Under radiosökningen får den som har radion den exakta frekvensen.
-- Under finalen ökar tiden att klippa från 1,8 till 3 sekunder per varv.
+Det aktiva paret kan byta 15 sekunder mot hjälp under strömavbrottet eller radiosökningen. En föreslår och den andra godkänner. Nödljuset visar sifferparen på TV:n. Radiohjälpen visar exakt frekvens för den som har radion.
 
-Det första felet vid ett vanligt lås kan slå ut belysningen. TV:n visar en följd av tre siffror. Den som fått brytarna på sin mobil trycker i den ordningen. **Visa min gåta** växlar tillbaka utan att tappa det man redan ställt in. Alla andra kan fortsätta med sina uppgifter. Efter 12 sekunder tar reservkraften över automatiskt.
+## Tidigare spellägen
+
+Upplägget där alla besvarar egna frågor samtidigt är vilande. För att få tillbaka de tidigare valen **Klassiskt**, **Med händelser** och **Radiosignal** kan en utvecklare sätta `showGroupModes` i [ui.js](ui.js) till `true`. **På min signal** går fortfarande att [öva separat](https://craler.github.io/soffspel/#tick-final).
 
 ## Gåtor
 
@@ -145,7 +135,7 @@ Det första felet vid ett vanligt lås kan slå ut belysningen. TV:n visar en f�
 | [Robotarmen](https://craler.github.io/soffspel/#tick-robotarm) | Fråga efter vägen från A till B. Vänster och Höger vrider pilen på stället. Gå flyttar armen en punkt. Jämför de fyra stegen och lås vägen. |
 | [Djupsökning](https://craler.github.io/soffspel/#tick-djupsokning) | Be om nummer och ring för den markerade formen. Tryck på rätt plats på radarn eller använd pilarna och ringknappen. Pinga en form i taget. Ring 1 är innerst. |
 | Trimmaren | Matcha vågens varv, höjd och startriktning. Ibland ska vågen speglas. |
-| Slussen | Fördela åtta liter mellan tre glas. Varje hällning slutar när det första glaset är tomt eller det andra fullt. |
+| [Slussen](https://craler.github.io/soffspel/#tick-slussen) | Be om målvolymen för A, B och C. Tryck först på tanken du vill hälla från. De andra visar hur många liter de kan ta emot. Tryck på en av dem för att hälla. Alla nio mål går att nå på en till fyra hällningar. |
 | Minnesbandet | Hjälparen stegar fram fem lampor. Spela in följden i rätt ordning eller baklänges. |
 | Spärrhaken | Fånga tre lägen när visaren passerar dem. Med reducerad rörelse stegar du själv. |
 
@@ -157,7 +147,7 @@ Fråga efter bokstaven till ditt märke. Slå upp bokstaven på lappen på borde
 - **Nivå 3** har en pil på bomben. Gå ett steg uppåt i nummer om den pekar höger, annars ett steg nedåt.
 - **Nivå 4–5** kräver två ledtrådar. Är serienumrets sista siffra på baksidan större än talet på väggen? Gå framåt. Annars går du bakåt. Gå lika många steg som talet på väggen visar.
 
-Efter sista numret kommer 1. Bakåt från 1 kommer sista numret. Välj sladden på mobilen. I **Klassiskt** klipper du direkt. I **Med händelser** och **Radiosignal** låser du ditt val och väntar på finalen. Alla har varsin sladd och på TV:n ser ni hur de klipps en efter en.
+Efter sista numret kommer 1. Bakåt från 1 kommer sista numret. Det sista paret behöver bara klippa en sladd. Spelaren med reglagen klipper på mobilen.
 
 ## Sexton varianter av kodlåset
 

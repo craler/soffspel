@@ -1,8 +1,8 @@
 # Klurklubben
 
-[Öppna Klurklubben](https://craler.github.io/soffspel/#klurklubben) eller välj **Klurklubben** i samma lobby som TICK! och Ritstafetten. Värden kan också välja **Prova själv** från startsidan. Den här versionen innehåller TV-kväll och enspelarläget. Klurskolan, Duellen, musikspelaren och de separata rummen i originalet ingår inte.
+[Öppna Klurklubben](https://craler.github.io/soffspel/#klurklubben) eller välj **Klurklubben** i samma lobby som TICK! och Ritstafetten. På startsidan kan du fälla ut valen med **Ändra** före **Prova själv** eller **Skapa TV-rum**. Den här versionen innehåller TV-kväll och enspelarläget. Klurskolan, Duellen, musikspelaren och de separata rummen i originalet ingår inte.
 
-- Ändra rundan med knappen under spelarlistan. Välj 7–9, 10–12 eller 13+ år. En runda har 5 eller 10 frågor och 25, 40 eller 60 sekunder per fråga.
+- Värden väljer direkt under spelarlistan i lobbyn. Tryck på en frågetyp, åldersnivå (7–9, 10–12 eller 13+ år), antal frågor (5 eller 10) och tid per fråga (25, 40 eller 60 sekunder). En bock markerar varje val. Deltagarna ser en sammanfattning på mobilen.
 - I Blandat kommer två textfrågor, en bildfråga, ett pussel och en syn- eller minnesfråga per fem frågor. Inom samma rum prioriteras uppgifter som ännu inte visats.
 - Vid en minnesfråga visas den första bilden i sex sekunder innan frågetiden börjar.
 - Värden kan visa en gemensam ledtråd. Svara på mobilen och ändra svaret fram till facit. Vid återanslutning visas det senaste svar som värden tagit emot. Oskickade pusseldrag finns bara kvar så länge samma sida är öppen.

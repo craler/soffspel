@@ -95,24 +95,32 @@ const KlurUI=(()=>{
     <use href="#kkstar" transform="translate(582 355) scale(.72)" fill="#ffe38b"/>
   </svg>`
 
-  const summary=()=>KlurGame.packs[settings.pack]+' · '+labels[settings.level-1]+' · '+settings.count+' frågor · '+settings.seconds+' s'
-  function menu(){
-    return btn('klurOptions',summary()+' '+icon('arrow'),'klur-options')
+  const summary=(separator=' · ')=>KlurGame.packs[settings.pack]+' · '+labels[settings.level-1]+separator+
+    settings.count+' frågor · '+settings.seconds+' s'
+  const groups=[
+    ['pack','Frågetyp',Object.entries(KlurGame.packs)],
+    ['level','Åldersnivå',labels.map((v,i)=>[i+1,v])],
+    ['count','Antal frågor',[[5,'5'],[10,'10']]],
+    ['seconds','Tid per fråga',[25,40,60].map(n=>[n,n+' s'])]
+  ]
+  function choices(){
+    return `<section class="klur-config" aria-label="Inställningar för rundan">
+      ${groups.map(([key,title,values])=>`<div role="group" aria-labelledby="klur-${key}">
+        <h3 id="klur-${key}">${title}</h3>
+        ${values.map(([id,text])=>btn('klur-'+key+'-'+id,text,'','aria-pressed="'+(settings[key]===id)+'"')).join('')}
+      </div>`).join('')}
+    </section>`
   }
-  function bindMenu(refresh){
+  function bindChoices(refresh){
     style()
-    on('klurOptions',()=>{
-      const select=(key,label,values)=>`<label>${label}<select name="${key}">${values.map(([id,text])=>`<option value="${id}" ${settings[key]===id?'selected':''}>${text}</option>`).join('')}</select></label>`
-      dialog('Välj runda',`<section class="klur-settings">
-        ${select('level','Nivå',labels.map((v,i)=>[i+1,v]))}
-        ${select('pack','Innehåll',Object.entries(KlurGame.packs))}
-        ${select('count','Frågor',[[5,'5 frågor'],[10,'10 frågor']])}
-        ${select('seconds','Tid per fråga',[25,40,60].map(n=>[n,n+' sekunder']))}
-      </section>`,'Klar',()=>{
-        for (const el of modal.querySelectorAll('select')) settings[el.name]=el.name==='pack'?el.value:Number(el.value)
-        refresh()
+    for(const [key,,values] of groups){
+      for(const [id] of values) on('klur-'+key+'-'+id,()=>{
+        if(settings[key]===id) return
+        const old=settings[key]
+        settings[key]=id
+        refresh(key,id,old)
       })
-    })
+    }
   }
   let goHome
   function home(remote,refresh){
@@ -125,11 +133,23 @@ const KlurUI=(()=>{
         <p>Kan du lita på dina ögon? Lös bildgåtor, bygg pussel och avslöja synvillor.</p>
         ${remote?'<form id="enter"><label for="digits">Rumskod från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet'+icon('arrow')+'</button></form>':btn('host',icon('tv')+forward('Skapa TV-rum'),'primary big')}
         <div class="alternatives">${btn('solo',mark+'Prova själv')}</div>
-        <div class="klur-preset">${menu()}</div>
+        <details class="klur-preset">
+          <summary class="klur-options"><span>${summary('\n')}</span><b>Ändra ${icon('arrow')}</b></summary>
+          ${choices()}
+        </details>
       </div>
       ${cover}
     </div>`)
-    bindMenu(refresh)
+    const preset=$('.klur-preset')
+    preset.ontoggle=()=>{
+      preset.querySelector('summary b').firstChild.data=preset.open?'Klar ':'Ändra '
+      if(preset.open)preset.scrollIntoView({block:'nearest'})
+    }
+    bindChoices((key,id,old)=>{
+      button('klur-'+key+'-'+old).setAttribute('aria-pressed','false')
+      button('klur-'+key+'-'+id).setAttribute('aria-pressed','true')
+      preset.querySelector('summary span').textContent=summary('\n')
+    })
     on('solo',practice)
   }
 
@@ -323,6 +343,6 @@ const KlurUI=(()=>{
     interval=setInterval(countdown,100)
     countdown()
   }
-  return {home,help,icon:mark,menu,bindMenu,selection,render,stop,style,summary,cover,
+  return {home,help,icon:mark,choices,bindChoices,selection,render,stop,style,summary,cover,
     configure:value=>Object.assign(settings,value)}
 })()

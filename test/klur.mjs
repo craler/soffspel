@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {runInNewContext} from 'node:vm'
 import Room from '../shared/room.js'
 import bank from '../games/klurklubben/bank.js'
 import game from '../games/klurklubben/game.js'
@@ -135,4 +137,32 @@ test('Klurklubben kan startas med en mobil. Tomma rum och felaktiga val stoppas'
   assert.equal(host('poll').klur.phase,'final')
   assert.throws(()=>host('next'))
   assert.equal(host('reset').klur,undefined)
+})
+
+test('Klurklubbens fyra val visas direkt i lobbyn och varje ändring når spelarna',async()=>{
+  const {act,host,room}=setup(2),buttons=new Map()
+  const source=await readFile(new URL('../games/klurklubben/ui.js',import.meta.url),'utf8')
+  const ui=runInNewContext(source+'\nKlurUI',{
+    KlurGame:game,KlurBank:bank,document:{body:{dataset:{}}},$:()=>({}),
+    btn:(id,label,cls,attrs)=>'<button data-id="'+id+'" '+attrs+'>'+label+'</button>',
+    on:(id,fn)=>buttons.set(id,fn)
+  })
+  ui.bindChoices(()=>host('setup',ui.selection()))
+  assert.equal(buttons.size,13)
+  assert.equal(ui.choices().match(/role="group"/g).length,4)
+  assert.equal(ui.choices().match(/aria-pressed="true"/g).length,4)
+  const expected={...game.defaults}
+  for(const [key,val] of [['pack','eyes'],['level',1],['count',10],['seconds',25]]){
+    const id='klur-'+key+'-'+val
+    buttons.get(id)()
+    expected[key]=val
+    assert.deepEqual(act(1,'poll').lobby,expected)
+    assert.ok(ui.choices().includes('data-id="'+id+'" aria-pressed="true"'))
+    const saved=room.version
+    buttons.get(id)()
+    assert.equal(room.version,saved)
+  }
+  assert.equal(ui.summary(),'Syn och minne · 7–9 år · 10 frågor · 25 s')
+  host('start',ui.selection())
+  assert.deepEqual(host('reset').lobby,expected)
 })

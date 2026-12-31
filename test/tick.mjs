@@ -546,6 +546,7 @@ for(let n=2;n<=8;n++) test(`Alla ${n} spelare behöver varandras ledtrådar i va
       played.add(module)
       const tv=act('poll').tick
       const state={...common,status:'playing',stage,remainingMs:duration-1000*stage,ready:[],cut:[]}
+      if(stage<3)state.skip={bid:0}
       if(module==='safe')state.lock=roomHints.lock
       assert.deepEqual(tv,{...state,roomHints})
       const phones=keys.map((_,i)=>phone(i))
@@ -887,7 +888,8 @@ for(const end of ['poll','svar','tidsstraff']) test('Förlust registreras en gå
   advance(end==='tidsstraff'?176000:180000)
   const last=end==='poll'?act('poll'):answer(0,end==='svar'?correct:incorrect(correct))
   assert.equal(last.version,version+1)
-  const {roomHints,...publicPart}=tick
+  const {roomHints,skip,...publicPart}=tick
+  assert.deepEqual(skip,{bid:0})
   const lost={...publicPart,status:'lost',remainingMs:0,ready:[1],mistakes:end==='tidsstraff'?1:0}
   assert.deepEqual(last.tick,end==='poll'?{...lost,roomHints}:lost)
   advance(10000)
@@ -990,4 +992,141 @@ test('Varje moment kan övas lokalt utan att ett TV-rum eller andra spelare beh�
       if(id==='wires')assert.equal(new Set(selections).size,4)
     }
   }
+})
+
+function skipRoom(mode,n=3){
+  const game=setup(n)
+  const {act,room,keys}=game
+  act('start',room.host,{game:'tick',mode,level:2})
+  const skip=(i,action,bid,stage=0,version)=>act('tick',keys[i],{event:'skip',stage,action,bid},version)
+  return {...game,skip}
+}
+
+test('Bara det aktiva paret kan hoppa över, en gång för hela laget även efter återanslutning',()=>{
+  const {act,room,skip,phone,advance}=skipRoom('duo',8)
+  const {ask,show}=phone(0).duos[0]
+  const spectator=ids(8).find(i=>i!==ask&&i!==show)
+  const before=room.g.deadline,version=room.version
+  assert.equal(phone(spectator).skip,undefined)
+  assert.throws(()=>skip(spectator,'propose',0))
+  assert.throws(()=>skip(show,'buy',0))
+  skip(show,'propose',0)
+  assert.throws(()=>skip(show,'buy',1))
+  assert.throws(()=>skip(spectator,'buy',1))
+  assert.throws(()=>skip(ask,'buy',1,1))
+  assert.throws(()=>skip(ask,'propose',0))
+  assert.equal(room.g.deadline,before)
+  room.g=JSON.parse(JSON.stringify(room.g))
+  advance(3000)
+  assert.deepEqual(phone(ask).skip,{bid:1,proposal:{by:show,leftMs:12000}})
+  assert.deepEqual(act('poll').tick.skip,phone(ask).skip)
+  skip(ask,'buy',1)
+  assert.equal(room.g.deadline,before-60000)
+  assert.equal(room.version,version+1)
+  for(const i of ids(8)){
+    const t=phone(i)
+    assert.equal(t.stage,1)
+    assert.equal(t.skipped,0)
+    assert.equal(t.skip,undefined)
+    assert.equal(t.mistakes,0)
+  }
+  assert.throws(()=>skip(ask,'buy',1,0,version))
+  assert.throws(()=>skip(phone(0).duos[1].ask,'propose',2,1))
+  assert.equal(room.g.deadline,before-60000)
+})
+
+test('Nej, ångra och utgångna förslag kostar inget och högst 60 sekunder kvar spärrar hopp',()=>{
+  for(const mode of [undefined,'live']){
+    const {room,skip,phone,advance}=skipRoom(mode)
+    const before=room.g.deadline
+    skip(0,'propose',0)
+    skip(1,'decline',1)
+    assert.throws(()=>skip(2,'buy',1))
+    skip(2,'propose',2)
+    skip(2,'decline',3)
+    skip(0,'propose',4)
+    advance(15000)
+    assert.equal(phone(1).skip.proposal,undefined)
+    assert.throws(()=>skip(1,'buy',5))
+    advance(phone(0).remainingMs-60001)
+    skip(1,'propose',5)
+    assert.equal(phone(2).skip.proposal.leftMs,1)
+    assert.throws(()=>skip(2,'buy',5))
+    advance(1)
+    assert.throws(()=>skip(2,'buy',6))
+    assert.throws(()=>skip(0,'propose',6))
+    assert.equal(room.g.deadline,before)
+    assert.equal(phone(0).stage,0)
+  }
+})
+
+test('Ledtråd och hopp har skilda pris och godkännanden. Radio och strömavbrott blir kvar',()=>{
+  for(const mode of ['live','air']){
+    const {act,room,keys,phone,skip}=skipRoom(mode)
+    const before=room.g.deadline
+    const hint=(i,event,bid)=>act('tick',keys[i],{event,bid})
+    hint(0,'propose',0)
+    assert.throws(()=>skip(1,'buy',1))
+    hint(1,'buy',1)
+    assert.equal(room.g.deadline,before-15000)
+    skip(2,'propose',2)
+    assert.equal(phone(0).live.proposal,undefined)
+    skip(1,'buy',3)
+    assert.equal(room.g.deadline,before-75000)
+    assert.equal(phone(0).live.phase,mode==='air'?'broadcast':'blackout')
+    assert.equal(phone(0).live.spent,15)
+    assert.equal(phone(0).skip,undefined)
+    const fresh=skipRoom(mode)
+    fresh.skip(0,'propose',0)
+    assert.throws(()=>fresh.act('tick',fresh.keys[1],{event:'buy',bid:1}))
+    assert.throws(()=>fresh.act('tick',fresh.keys[1],{event:'decline',bid:1}))
+    assert.equal(fresh.room.g.deadline,before)
+    assert.equal(fresh.phone(1).skip.proposal.by,0)
+  }
+})
+
+test('En löst gåta och en avbruten runda rensar hoppet. Sena svar påverkar inte nästa spel',()=>{
+  const {act,room,skip,phone,answer,solution}=skipRoom()
+  const before=room.g.deadline,version=room.version
+  answer(0,solution(0))
+  skip(1,'propose',0)
+  for(const i of [1,2])answer(i,solution(i))
+  assert.equal(phone(1).stage,1)
+  assert.equal(phone(1).skip.proposal,undefined)
+  assert.throws(()=>skip(2,'buy',1,0,version))
+  assert.throws(()=>skip(2,'buy',1,1))
+  assert.equal(room.g.deadline,before)
+  skip(0,'propose',phone(0).skip.bid,1)
+  const pending=room.version,bid=phone(1).skip.bid
+  const {names}=act('reset')
+  const klur=act('start',room.host,{game:'klur',pack:'text',level:2,count:5,seconds:40})
+  assert.deepEqual(klur.names,names)
+  assert.throws(()=>skip(1,'buy',bid,1,pending))
+  assert.deepEqual(act('poll'),klur)
+  act('reset')
+  assert.deepEqual(act('start',room.host,'tick').tick.skip,{bid:0})
+})
+
+test('Final och enstaka övningar kan inte hoppas över. En hel solorunda har ett eget hopp',()=>{
+  const {room,phone,skip,solution,answer}=skipRoom('duo')
+  for(let stage=0;stage<3;stage++){
+    const {ask}=phone(0).duos[stage]
+    answer(ask,solution(ask))
+  }
+  const {ask}=phone(0).duos[3]
+  assert.equal(phone(ask).skip,undefined)
+  assert.throws(()=>skip(ask,'propose',0,3))
+  assert.equal(room.g.stage,3)
+  const buy={event:'skip',action:'buy',stage:0,bid:0}
+  for(const id of ['sluice','wires','broadcast','blackout','finale']){
+    const drill=TickGame.exercise(id,0,0)
+    assert.equal(TickGame.view(drill,0,0).skip,undefined)
+    assert.throws(()=>TickGame.answer(drill,0,buy,0))
+  }
+  const g=TickGame.start(2,0,null,undefined,'duo',0,true)
+  const before=g.deadline
+  assert.deepEqual(TickGame.view(g,0,0).skip,{solo:true,bid:0})
+  assert.equal(TickGame.answer(g,g.duos[0].ask,buy,0),true)
+  assert.equal(g.deadline,before-60000)
+  assert.throws(()=>TickGame.answer(g,0,{...buy,bid:1,stage:1},0))
 })

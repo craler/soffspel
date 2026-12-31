@@ -61,7 +61,7 @@ test('Trimmarens 24 vågor har rätt varv, höjd och startriktning. Spegling byt
   }
 })
 
-test('Slussens tio mål kräver mellan tre och sju fullständiga hällningar från åtta liter',()=>{
+test('Slussens nio mål tar en till fyra hällningar och äldre rum kan spelas klart',()=>{
   // Flytta en liter i taget tills källan är tom eller målet fullt.
   const capacities=[8,5,3],moves=new Map([['800',0]])
   for(const [state,distance] of moves){
@@ -76,8 +76,12 @@ test('Slussens tio mål kräver mellan tre och sju fullständiga hällningar fr�
       if(!moves.has(next))moves.set(next,distance+1)
     }
   }
-  const eligible=Array.from(moves).filter(([,n])=>n>=3&&n<=7).map(([row])=>row)
-  assert.equal(eligible.length,10)
+  const eligible=Array.from(moves).filter(([,n])=>n>=1&&n<=4).map(([row])=>row)
+  assert.equal(eligible.length,9)
+  for(const [key,n] of moves){
+    const row=Array.from(key,Number)
+    if(n>=5&&n<=7)assert.deepEqual(sluice.solve('Hur ska vi fördela åtta liter?',row),row)
+  }
   const deck=cards(sluice)
   assert.deepEqual(deck.map(row=>row.join('')).sort(),eligible.sort())
   for(const clue of deck){

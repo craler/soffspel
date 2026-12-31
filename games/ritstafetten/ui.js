@@ -9,7 +9,7 @@ const isHost = published || ['127.0.0.1','localhost'].includes(location.hostname
 const draftKey = 'soffspel:ritstafetten:utkast:' + code
 let local, stamp, version, finishDrawing, autoSubmit, relayClock
 const hasTick = typeof TickUI !== 'undefined'
-let selected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas(?:-[a-z]+)?|-explosion|-ovningar|-modeller|-stromavbrott|-samtal|-balans|-final|-par|-robotarm|-djupsokning|-fjadrar|-radio(?:rum)?)?$/.test(location.hash) ? 'tick' :
+let selected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas(?:-[a-z]+)?|-explosion|-ovningar|-modeller|-stromavbrott|-samtal|-balans|-final|-par|-robotarm|-djupsokning|-fjadrar|-slussen|-radio(?:rum)?)?$/.test(location.hash) ? 'tick' :
   typeof KlurUI!=='undefined' && /^#klur(klubben)?$/.test(location.hash) ? 'klur' : 'relay'
 let privateWifi = false
 let relayOptions=Relay.settings()
@@ -653,7 +653,7 @@ function lobby(data) {
   on('private',() => { privateWifi=true; lobby(data) })
   const focus=document.activeElement?.matches(':focus-visible')&&document.activeElement?.dataset.id
   const expanded=button('settings')?.getAttribute('aria-expanded')==='true'
-  const controls=klur?KlurUI.menu():`
+  const controls=klur?KlurUI.choices():`
     ${btn('settings','<b>Inställningar</b><span>'+esc(details)+'</span>','quick-choice',
       'aria-controls="gameSettings" aria-expanded="'+expanded+'"')}
     <div id="gameSettings">${tick?TickUI.levelMenu():relayMenu()}</div>`
@@ -675,7 +675,7 @@ function lobby(data) {
   if(tick){
     TickUI.poster(n)
     TickUI.bindLevels(n,save)
-  }else if(klur) KlurUI.bindMenu(save)
+  }else if(klur) KlurUI.bindChoices(save)
   else{
     for(const pack of Object.keys(Relay.packs)) on('pack-'+pack,()=>request('setup',{...relayOptions,pack}))
     for(const seconds of Relay.clocks) on('time-'+seconds,()=>request('setup',{...relayOptions,seconds}))
@@ -777,8 +777,7 @@ function renderState(data) {
   }else if(s.lobby) globalThis.SoffSound?.stop('paper')
   if (!host && Number.isInteger(s.reaction) && document.body.dataset.view==='watch') globalThis.SoffSound?.effect('stamp')
   // En öppen hjälptext eller ett valt kommando kan tillhöra förra spelet.
-  if (modal.open && version !== s.version &&
-      !(s.lobby?.game===selected && modal.querySelector('.klur-settings'))) modal.close()
+  if (modal.open && version !== s.version) modal.close()
   version = s.version
   const draft = RoomClient.read(draftKey)
   if (draft && (!s.task || draft.version!==version)) RoomClient.save(draftKey,null)

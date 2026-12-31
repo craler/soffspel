@@ -11,14 +11,14 @@ const TickFlow = shuffle => {
   const lock=label=>'<button type="button" data-id="lock" class="primary">'+label+'</button>'
   function game(id,spec){
     const {title,lead,help,hint,questions,deck,draw,mount,activate,valid,result}=spec
-    return {title,lead,help,hint,mount,activate,valid,tip:spec.tip,
+    return {title,lead,help,hint,mount,activate,valid,tip:spec.tip,ask:spec.ask,
       deal(n){
         const prompts=shuffle(questions)
         return shuffle(deck).slice(0,n).map((clue,i)=>({clue:clue.slice(),question:prompts[i%prompts.length]}))
       },
       solve(question,clue){
         const i=questions.indexOf(question)
-        if(i<0||!deck.some(row=>same(row,clue)))return -1
+        if(i<0||!(spec.saved||deck).some(row=>same(row,clue)))return -1
         return result?result(clue,i):clue.slice()
       },
       picture(clue){
@@ -73,61 +73,88 @@ const TickFlow = shuffle => {
     }
   })
 
-  // Tre mätglas. Häll tills källan är tom eller mottagaren full.
-  const capacities=[8,5,3]
+  // Vatten flyttas tills en tank är tom eller den andra full.
+  const capacities=[8,5,3],letters='ABC'
+  const transfer=(row,i,j)=>Math.min(row[i],capacities[j]-row[j])
   function pour(row,i,j){
-    const next=row.slice()
-    if(i===j)return next
-    const amount=Math.min(row[i],capacities[j]-row[j])
+    const next=row.slice(),amount=transfer(row,i,j)
     next[i]-=amount;next[j]+=amount
     return next
   }
-  const firstPours=new Map()
-  function volumes(){
-    const queue=[{row:[8,0,0],moves:0}],seen=new Set(['8,0,0'])
-    for(const {row,moves} of queue){
-      for(const i of ids(3))for(const j of ids(3)){
-        const next=pour(row,i,j),key=next.join()
-        if(seen.has(key))continue
-        const step='ABC'[i]+' → '+'ABC'[j]
-        firstPours.set(key,[...(firstPours.get(row.join())||[]),step].slice(0,2))
-        queue.push({row:next,moves:moves+1});seen.add(key)
-      }
+
+  // Gå utåt från startläget. Första vägen till ett mål är en kortaste väg.
+  // Gamla rum med de längre uppdragen ska fortfarande kunna spelas färdigt.
+  const routes=new Map([['8,0,0',[]]])
+  const tanks=[],saved=[]
+  for(const [key,path] of routes){
+    if(path.length===7)continue
+    const row=key.split(',').map(Number)
+    for(const i of ids(3))for(const j of ids(3)){
+      const next=pour(row,i,j)
+      if(routes.has(next.join()))continue
+      routes.set(next.join(),[...path,letters[i]+' → '+letters[j]])
+      saved.push(next)
+      if(path.length<4)tanks.push(next)
     }
-    return queue.filter(x=>x.moves>=3&&x.moves<=7).map(x=>x.row)
   }
-  const tanks=volumes()
-  const vessel=(v,i)=>'<span class="flow-glass" style="--step:'+100/capacities[i]+'%;--volume:'+v/capacities[i]+'"><i></i><b>'+v+'</b></span>'
+
+  const vessel=(v,i)=>`<span class="flow-glass" style="--step:${100/capacities[i]}%;--volume:${v/capacities[i]}"><i></i><b>${v}</b></span>`
   const sluice=game('sluice',{
-    tip:clue=>'Börja med åtta liter i A. Häll '+firstPours.get(clue.join()).join(', sedan ')+'.',
-    title:'Slussen',lead:'Häll mellan glasen tills ni fått rätt mängder.',
-    help:'Glasen rymmer 8, 5 och 3 liter. Tryck först på ett glas med vätska och sedan på ett annat. Du häller tills det första är tomt eller det andra fullt. Kompisen har målet.',
-    hint:'Välj från och till. Häll tills tomt eller fullt.',
-    questions:['Hur ska vi fördela åtta liter?'],deck:tanks,
+    tip:clue=>'Börja med åtta liter i A. Häll '+routes.get(clue.join()).slice(0,2).join(', sedan ')+'.',
+    title:'Slussen',lead:'Häll tills A, B och C har rätt antal liter.',
+    help:'Be om målet i liter för A, B och C. Tryck på tanken du vill hälla från. De andra visar hur mycket de kan ta emot. Tryck på en av dem. Vattnet rinner tills den första tanken är tom eller den andra full. Upprepa tills alla mängder stämmer och tryck på Kontrollera.',
+    hint:'Det rinner tills en tank är tom eller full.',
+    ask:practice=>practice?'Matcha mängderna på kortet.':'Hur många liter ska A, B och C ha?',
+    questions:['Hur ska vi fördela åtta liter?'],deck:tanks,saved,
     valid:row=>multiple(3,8)(row)&&row.every((v,i)=>v<=capacities[i])&&row[0]+row[1]+row[2]===8,
-    draw:row=>row.map((v,i)=>'<span>'+vessel(v,i)+'<small>'+'ABC'[i]+' · '+v+' l</small></span>').join(''),
+    draw:row=>row.map((v,i)=>`<span><small>${letters[i]}</small>${vessel(v,i)}<em>${v} liter</em></span>`).join(''),
     mount(box,t,answer){
       let row=t.lastWrong?.slice()||[8,0,0],from=null
       const history=[]
-      box.innerHTML='<div class="flow-tanks">'+row.map((v,i)=>button('cup'+i,vessel(v,i)+'<small>'+'ABC'[i]+' · '+capacities[i]+' l</small>','Glas '+'ABC'[i])).join('')+'</div>'+
-        '<div class="flow-action">'+button('undoPour','Ångra')+lock('Stäng slussen')+'</div>'
+      box.innerHTML=`<div class="flow-guide" role="status"></div>
+        <div class="flow-tanks">${row.map((v,i)=>button('cup'+i,
+          `<span class="flow-head">${letters[i]} <small>max ${capacities[i]} L</small></span>${vessel(v,i)}<span class="flow-tap"></span>`,letters[i])).join('')}</div>
+        <div class="flow-action flow-pour">${button('undoPour','Ångra')}${button('resetPour','Börja om')}${lock('Kontrollera')}</div>`
       function paint(){
+        const start=row[0]===8
+        const options=ids(3).filter(i=>from===null?row[i]:i!==from&&transfer(row,from,i))
+        const names=options.map(i=>letters[i]).join(' eller ')
+        box.querySelector('.flow-guide').textContent=from===null?
+          (start?'1. Tryck på A för att börja.':'1. Välj tank att hälla från.'):
+          '2. Från '+letters[from]+' – tryck på '+names+'.'
         row.forEach((v,i)=>{
           const el=get(box,'cup'+i)
+          const selected=from===i
+          const amount=from===null||selected?0:transfer(row,from,i)
+          const action=selected?'Avbryt':from===null?(v?'Häll från':'Tom'):amount?'+'+amount+' L':'Full'
+          el.disabled=!selected&&!options.includes(i)
           el.dataset.value=v
-          el.setAttribute('aria-label','Glas '+'ABC'[i]+', '+v+' av '+capacities[i]+' liter')
-          el.setAttribute('aria-pressed',from===i)
+          el.dataset.pour=selected?'from':amount?'to':''
+          const description=amount?'Häll hit '+amount+' liter från '+letters[from]:action
+          el.setAttribute('aria-label','Tank '+letters[i]+', '+v+' av '+capacities[i]+' liter. '+description)
+          el.setAttribute('aria-pressed',selected)
           el.querySelector('b').textContent=v
+          el.querySelector('.flow-tap').textContent=action
           el.querySelector('.flow-glass').style.setProperty('--volume',v/capacities[i])
         })
         get(box,'undoPour').disabled=!history.length&&from===null
+        get(box,'resetPour').disabled=start&&from===null
+        get(box,'lock').disabled=start||from!==null
       }
       row.forEach((_,i)=>get(box,'cup'+i).onclick=()=>{
-        if(from===null){if(row[i])from=i;sound()}
-        else{
-          const next=pour(row,from,i)
-          if(!same(next,row)){history.push(row);row=next;sound('lever')}
+        if(from===null){
+          if(!row[i])return
+          from=i
+          sound('dial')
+        }else if(from===i){
           from=null
+          sound()
+        }else{
+          if(!transfer(row,from,i))return
+          history.push(row)
+          row=pour(row,from,i)
+          from=null
+          sound('lever')
         }
         paint()
       })
@@ -136,7 +163,13 @@ const TickFlow = shuffle => {
         else if(history.length)row=history.pop()
         sound();paint()
       }
-      get(box,'lock').onclick=()=>answer(row.slice())
+      get(box,'resetPour').onclick=()=>{
+        history.length=0
+        row=[8,0,0]
+        from=null
+        sound('lever');paint()
+      }
+      get(box,'lock').onclick=()=>{if(from===null&&row[0]!==8)answer(row.slice())}
       paint()
     }
   })
