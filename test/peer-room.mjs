@@ -341,7 +341,7 @@ test('Bluffbyrån via TV-fliken behåller privata kort, spärrar dubbla röster 
   assert.equal((await read(1)).bluff.pick,j)
   assert.equal((await read(2)).bluff.pick,null)
   assert.ok((await send(1,'bluffVote',vote.version,j)).error)
-  for(const op of ['bluffNext','bluffClose','reset']) assert.ok((await send(1,op,vote.version)).error)
+  for(const op of ['bluffNext','bluffClose','bluffSkip','reset']) assert.ok((await send(1,op,vote.version)).error)
   assert.ok(!wire.join('').includes('"authors"'))
   assert.ok(!wire.join('').includes(key))
   const result=(await host('bluffClose',vote.version)).state

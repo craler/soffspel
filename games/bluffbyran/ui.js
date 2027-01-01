@@ -43,6 +43,7 @@ const BluffUI=(()=>{
       clearInterval(round.clock)
       clearTimeout(round.cue)
       round.unbind?.()
+      round.lights?.stop()
       SoffSound.stop('byran')
       round=null
     }
@@ -140,7 +141,7 @@ const BluffUI=(()=>{
     }
     function send(op,value){
       try{
-        if(op!=='poll') move(op==='bluffNext'||op==='bluffShow'?-1:0,op,value)
+        if(op!=='poll') move(['bluffNext','bluffShow','bluffSkip'].includes(op)?-1:0,op,value)
         for(let i=1;i<names.length;i++){
           if(game.phase==='write'&&game.written[i]===null) move(i,'bluffWrite',Math.floor(Math.random()*3))
           if(game.phase==='vote'&&game.votes[i]===null){
@@ -157,7 +158,8 @@ const BluffUI=(()=>{
 
   function bar(s,t,solo){
     const progress=Array.from({length:t.count},(_,i)=>'<i class="'+(i===t.index?'current':i<t.index?'past':'')+'"></i>').join('')
-    const right=t.remaining===undefined?(s.i<0?'':t.scores[s.i]+' p'):'<span role="timer"></span>'
+    const sealed=t.phase==='reveal'&&t.index===t.count-1
+    const right=t.remaining===undefined?(s.i<0||sealed?'':t.scores[s.i]+' p'):'<span role="timer"></span>'
     return `<div class="bb-bar"><span>${mark}${t.index===t.count-1?'Sista löpet':solo?'Provrunda':'Bluffbyrån'}</span>
       <span class="bb-progress"><span aria-hidden="true">${progress}</span> Fråga ${t.index+1} av ${t.count}</span>
       <span class="bb-current">${right}</span></div>`
@@ -378,7 +380,8 @@ const BluffUI=(()=>{
     const landed=voters(t,t.authors.findIndex(a=>a.includes(i)))
     const what=t.hits[i]?'Du skrev facit!':t.votes[i]===t.answer?'Du hittade sanningen!':t.votes[i]===null?
       'Du hann inte rösta.':'Du gick på en bluff!'
-    return `<div class="bb-earned"><b>+${t.bonus[i]} p</b>
+    const points=t.index===t.count-1?'':`<b>+${t.bonus[i]} p</b>`
+    return `<div class="bb-earned">${points}
       <div>${t.extra[i]?'<strong>Sista löpet! +2 extra.</strong> ':''}${what}${landed.length?'<p>Du lurade '+joinNames(s,landed)+'.</p>':''}</div></div>`
   }
   const smile='<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="m8 13 3-3 3 3m4 0 3-3 3 3"/><path d="M8 17Q16 20 24 17C22 28 10 28 8 17Z" fill="currentColor"/></svg>'
@@ -395,7 +398,7 @@ const BluffUI=(()=>{
         const button=canStamp(j)
         const tag=button?'button':'div'
         const attrs=button?'type="button" aria-pressed="false" aria-label="Ge skrattstämpel till '+esc(t.answers[j])+'"':''
-        return `<${tag} ${attrs} class="bb-lie ${list.length?'bb-fooled':''}" style="--row:${k}" data-card="${j}">
+        return `<${tag} ${attrs} class="bb-lie ${list.length?'bb-fooled':t.authors[j].length?'bb-missed':''}" style="--row:${k}" data-card="${j}">
           <span class="bb-letter">${letters[j]}</span>
           <span><b>${esc(t.answers[j])}</b>
           <span class="bb-by"><strong>${players(s,t.authors[j])||'Byrån'}</strong> ${list.length?'lurade '+players(s,list):'· Ingen nappade'}</span></span>
@@ -423,17 +426,24 @@ const BluffUI=(()=>{
       }
     })
   }
-  // Färgade pappersremsor i två kaskader från varsin sida.
-  function confetti(n){
+  // Spridning, flyghöjd och fördröjning varierar mellan pappersbitarna.
+  function confetti(n,kind='sides'){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return ''
     let out=''
     for(let i=0;i<n;i++){
       const side=i%2?1:-1
-      out+='<i style="--dx:'+(-side*(8+i*31%63))+'vw;--dy:-'+(14+i*23%52)+'svh;--delay:'+(i*53%260)+'ms;--spin:'+(side*(170+i*83%580))+'deg"></i>'
+      const rain=kind==='rain'||kind==='gold'&&i%5<2
+      const puff=kind==='puff'
+      const x=rain?i*37%100:puff?50:side>0?1:99
+      const dx=side*(rain?i%17:puff?8+i*17%27:7+i*31%63)
+      const dy=puff?12+i*11%21:15+i*23%52
+      const delay=(i*53+i*i*13)%(rain?540:puff?80:n>40?430:235)
+      out+='<i class="'+(rain?'bb-rain':'')+'" style="left:'+x+'%;--dx:'+dx+'vw;--dy:-'+dy+'svh;--delay:'+delay+'ms;--spin:'+(side*(170+i*83%580))+'deg"></i>'
     }
-    return '<div class="bb-confetti" aria-hidden="true">'+out+'</div>'
+    return '<div class="bb-confetti bb-'+kind+'" aria-hidden="true">'+out+'</div>'
   }
   function cast(s,list){
-    return list.map((i,k)=>'<span class="bb-player" style="--pop:'+Math.min(430,k*78)+'ms">'+
+    return list.map((i,k)=>'<span class="bb-player" style="--pop:'+k*78+'ms">'+
       avatar(s.avatars[i])+'<b>'+esc(s.names[i])+'</b></span>').join('')
   }
   const gleam='<svg class="bb-gleam" viewBox="0 0 72 77" aria-hidden="true" fill="currentColor"><path d="M22 0Q20 24 0 26Q20 27 22 51Q24 29 44 26Q24 23 22 0ZM49 24Q47 46 27 50Q47 52 49 77Q51 52 72 50Q51 47 49 24ZM54 2L58 10L66 13L58 16L54 24L51 16L43 13L51 10Z"/></svg>'
@@ -473,7 +483,16 @@ const BluffUI=(()=>{
     $('.bb-news').insertAdjacentHTML('beforeend','<strong class="bb-print">'+(truth?'Sant!':'Bluff!')+'</strong>')
     $('.bb-strip').innerHTML=gleam+
       '<div class="bb-signed" data-count="'+authors.length+'">'+who+'<span>'+line+'</span></div>'+gleam
-    if(truth||n>=2) stage.insertAdjacentHTML('beforeend',confetti(20))
+    if(truth){
+      if(n) stage.insertAdjacentHTML('beforeend',confetti(6,'puff'))
+      return
+    }
+    const {sweep,pieces}=BluffGame.celebration(n,s.names.length,authors.length)
+    if(sweep){
+      stage.classList.add('bb-sweep')
+      $('.bb-mast').innerHTML='Århundradets bluff!'
+    }
+    stage.insertAdjacentHTML('beforeend',confetti(pieces,sweep?'gold':n===1?'puff':n>=4?'rain':'sides'))
   }
 
   function show(s,r){
@@ -516,7 +535,10 @@ const BluffUI=(()=>{
     if(!r.open&&at>=shot.unveil){
       r.open=true
       unmask(s,shot.j)
-      if(at-shot.unveil<500) SoffSound.effect(shot.j===t.answer?'bluffSeal':'bluffFound')
+      if((r.host||r.solo)&&at-shot.unveil<500){
+        const full=$('.bb-stage').classList.contains('bb-sweep')
+        SoffSound.effect(shot.j===t.answer?'bluffSeal':full?'bluffGold':'bluffFound',voters(t,shot.j).length)
+      }
     }
     const next=r.open?shot.end:shot.unveil
     r.cue=setTimeout(()=>show(s,r),Math.max(1,Math.ceil(next-at)))
@@ -540,11 +562,176 @@ const BluffUI=(()=>{
         ${reveals(s)}
       </div>
       <footer class="bb-after">
-        ${standings(s,false)}
-        ${host||solo?btn('bb-next',forward(last?'Visa resultat':'Nästa fråga'),'primary'):'<p>Värden går vidare på TV:n.</p>'}
+        ${last?'<strong class="bb-closed-score">'+mark+' Poängen avslöjas i finalen</strong>':standings(s,false)}
+        ${host||solo?btn('bb-next',forward(last?'Starta finalen':'Nästa fråga'),'primary'):'<p>Värden går vidare på TV:n.</p>'}
       </footer>
     </section>`
   }
+  const crown=`<svg class="bb-crown" aria-hidden="true" viewBox="0 0 94 63">
+    <g fill="#ffc738" stroke="#102326" stroke-width="4" stroke-linejoin="round">
+      <path d="M7 16 31 33 47 7 63 33 87 16 78 55H16Z"/>
+      <path d="M15 49H79V60H15Z" fill="#ffe998"/><circle cx="7" cy="13" r="5"/><circle cx="47" cy="7" r="5"/><circle cx="87" cy="13" r="5"/>
+      <path d="m47 23 7 9-7 9-7-9Z" fill="#c6371d" stroke-width="2"/>
+    </g></svg>`
+  function portraits(s,group,gold=false){
+    return `<div class="bb-portraits" data-size="${group.length}">`+group.map(i=>
+      `<div class="bb-star${s.names[i].length>10?' bb-long-name':''}">
+        <div>${avatar(s.avatars[i])}${gold?crown:''}</div>
+        <b>${esc(s.names[i])}</b>
+      </div>`).join('')+'</div>'
+  }
+  function prizePage(s,plan){
+    const t=s.bluff,n=plan.laughs,ids=n?plan.comic:t.best.authors
+    // Vid delat skrattpris kan olika ord ha fått stämplar.
+    const shared=n&&t.quotes?.[ids[0]]
+    const quote=n?ids.every(i=>t.quotes?.[i]===shared)&&shared:t.best.text
+    return `<article class="bb-special bb-humour">
+      <div class="bb-mast"><i></i>${n?'Läsarnas val':'Kvällens fullträff'}<i></i></div>
+      <h2>${n?'Skrattpriset':'Kvällens bluff'}</h2>
+      ${portraits(s,ids)}
+      ${quote?'<blockquote>”'+esc(quote)+'”</blockquote>':''}
+      <p>${n?n+(n===1?' skrattstämpel':' skrattstämplar')+(ids.length>1?' var':''):'Lurade '+t.best.count+(t.best.count===1?' person':' personer')}</p>
+    </article>`
+  }
+  function racePage(s){
+    return `<article class="bb-race">
+      <div class="bb-mast"><i></i>Sista löpet<i></i></div>
+      <h2>Poängen räknas</h2>
+      <ol style="--lanes:${s.names.length}">${s.names.map((name,i)=>
+        `<li data-runner="${i}"><b>${esc(name)}</b><div class="bb-track"><span>${avatar(s.avatars[i])}</span></div><strong></strong></li>`
+      ).join('')}</ol>
+    </article>`
+  }
+  function countUp(t,r,ms){
+    // Bygg upp från ställningen före sista frågan. Lås de främsta
+    // platserna innan sista poängen trillar in.
+    const progress=Math.max(0,Math.min(1,(ms-140)/3220))
+    const {finalists,high}=r.plan
+    const values=t.scores.map((n,i)=>{
+      const start=t.before[i]
+      if(progress<.38) return Math.round(start*progress/.38)
+      const part=(progress-.38)/.62
+      return start+Math.floor((n-start)*part)
+    })
+    const sealed=progress>=.76
+    const sorted=values.map((_,i)=>i).sort((a,b)=>values[b]-values[a])
+    const order=sealed?[...finalists,...sorted.filter(i=>!finalists.includes(i))]:sorted
+    for(const [i,row] of r.rows.entries()){
+      const hidden=sealed&&finalists.includes(i)
+      const pos=order.indexOf(i)
+      const label=hidden?'?':values[i]
+      row.classList.toggle('bb-locked',hidden)
+      row.style.setProperty('--pos',pos)
+      row.querySelector('span').style.width=(hidden?100:100*values[i]/Math.max(1,high))+'%'
+      row.lastElementChild.textContent=label
+    }
+  }
+  function edition(s,r,id){
+    const {winners,finalists,high}=r.plan
+    if(id==='press') return `<div class="bb-hold">
+      ${cover}<strong>Extra! Extra!</strong><h2>Stoppa pressarna!</h2><p>Redaktionen räknar poängen …</p></div>`
+    if(id==='prize') return prizePage(s,r.plan)
+    if(id==='race') return racePage(s)
+    if(id==='drum') return `<div class="bb-wait">
+      <div class="bb-mast"><i></i>Slutstriden<i></i></div>
+      ${portraits(s,finalists)}
+      <h2>Vem blir byråchef?</h2>
+      <div class="bb-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>`
+    const mine=winners.includes(s.i),tie=winners.length>1
+    const title=mine?(tie?'Du delar segern!':'Du vann!'):tie?'Delad seger!':'Ny byråchef!'
+    return `<article class="bb-special bb-winners">
+      <div class="bb-mast"><i></i>Bluffbyrån<i></i></div>
+      <h2>${title}</h2>${portraits(s,winners,true)}
+      <p>${gleam}${high} poäng${tie?' var':''}${gleam}</p>
+    </article>${confetti(132,'gold')}`
+  }
+  // Rikta ljusen mot figurerna även när mobilen roteras. Den yttersta
+  // ljuskäglan på varje sida breddas om fler än två delar en plats.
+  function rig(stage){
+    const backdrop=stage.querySelector('.bb-stage-lights')
+    const lamps=Array.from({length:2},(_,side)=>{
+      const lamp=document.createElement('div')
+      lamp.className='bb-lamp'
+      const dust=Array.from({length:33},(_,i)=>{
+        const h=12+(i*37+side*7)%62
+        const x=50+((i*53+i*i*7+side*45)%101-50)*h/180
+        return '<i style="left:'+x+'%;top:'+h+'%;animation-delay:-'+((side*17+i*31)%47)/10+'s"></i>'
+      })
+      lamp.innerHTML='<div class="bb-beam">'+dust.join('')+'</div>'
+      backdrop.append(lamp)
+      return lamp
+    })
+    function focus(){
+      const w=backdrop.clientWidth,h=backdrop.clientHeight
+      const targets=[...stage.querySelectorAll('.bb-wait .bb-star>div')].map(e=>e.getBoundingClientRect())
+      const win=stage.dataset.scene==='winner'
+      for(const [i,lamp] of lamps.entries()){
+        const from=(i ? .755 : .245)*w
+        const target=targets.length===2?targets[i]:null
+        const x=target?target.left+target.width/2:w*(win ? .5 : i ? .69 : .31)
+        const y=target?target.bottom:h*(win ? .6 : .67)
+        const width=target?Math.max(target.width*2.7,w*.19):w*.48
+        const d=Math.hypot(x-from,y+h*.048)
+        lamp.style.left=from+'px'
+        lamp.style.width=width+'px'
+        lamp.style.setProperty('--a',Math.atan2(width*.45,d)+'rad')
+        lamp.style.height=d+'px'
+        lamp.style.transform='translateX(-50%) rotate('+Math.atan2(from-x,y+h*.048)+'rad)'
+      }
+    }
+    const observer=new ResizeObserver(focus)
+    observer.observe(backdrop)
+    observer.observe(stage.querySelector('.bb-scene'))
+    return {focus,stop:()=>observer.disconnect()}
+  }
+  function present(s,r){
+    if(round!==r||r.summary) return
+    const t=s.bluff,now=performance.now()
+    r.start=Math.min(r.start,now-t.elapsed)
+    const at=now-r.start
+    const frame=!t.skipped&&r.plan.frames.find(f=>at<f.end)
+    clearTimeout(r.cue)
+    if(!frame){
+      r.summary=true
+      SoffSound.stop('byran')
+      r.lights?.stop()
+      main.innerHTML=final(s,r.solo)
+      window.scrollTo(0,0)
+      on('bb-again',practiceMenu)
+      on('bb-lobby',()=>request('reset'))
+      return
+    }
+    const {id,start,end}=frame
+    if(!r.frame){
+      main.innerHTML=`<section class="bb-finale" aria-label="Prisutdelning">
+        <div class="bb-stage-lights" aria-hidden="true"></div>
+        <div class="bb-final-bar"><b>${mark} Final</b>
+          ${r.host||r.solo?btn('bb-skip',forward('Visa resultat'),'bb-all'):''}
+        </div>
+        <div class="bb-scene" aria-live="polite"></div>
+      </section>`
+      r.lights=rig($('.bb-finale'))
+      on('bb-skip',()=>{if(round===r) r.send('bluffSkip')})
+      window.scrollTo(0,0)
+    }
+    if(r.frame!==id){
+      r.frame=id
+      const stage=$('.bb-finale')
+      stage.dataset.scene=id
+      $('.bb-scene').innerHTML=edition(s,r,id)
+      r.lights.focus()
+      if(id==='race') r.rows=Array.from(stage.querySelectorAll('[data-runner]'))
+      else r.rows=null
+      SoffSound.stop('byran')
+      if((r.host||r.solo)&&at-start<430) SoffSound.effect('byran-'+id)
+    }
+    const racing=id==='race'
+    if(racing) countUp(t,r,at-start)
+    const wait=racing&&at-start<3460?Math.min(95,end-at):end-at
+    r.cue=setTimeout(()=>present(s,r),Math.max(1,Math.ceil(wait)))
+  }
+
   function final(s,solo){
     const t=s.bluff,high=Math.max(...t.scores),winners=t.scores.flatMap((n,i)=>n===high?[i]:[])
     const headline=winners.length===1?'Byråchef':winners.length===s.names.length?'Helt lika!':'Delad seger!'
@@ -559,7 +746,7 @@ const BluffUI=(()=>{
       <p>${players(s,t.best.authors)} lurade ${t.best.count} ${t.best.count===1?'person':'personer'}.</p>
     </aside>`:''
     return `<section class="bb-final">
-      ${confetti(36)}<div class="bb-champ"><div class="bb-cup">${art(8)}</div><h2>${headline}</h2><strong>${title}</strong>${favorite}</div>
+      <div class="bb-champ"><div class="bb-cup">${art(8)}</div><h2>${headline}</h2><strong>${title}</strong>${favorite}</div>
       <div class="bb-list">
         ${prize}
         ${standings(s,true)}
@@ -582,6 +769,7 @@ const BluffUI=(()=>{
   }
   function sync(s,r){
     const t=s.bluff
+    if(t.phase==='final') return present(s,r)
     if(t.phase==='reveal') return show(s,r)
     if(t.phase!=='write'&&t.phase!=='vote') return
     if(!r.solo){
@@ -617,10 +805,9 @@ const BluffUI=(()=>{
     else exit('')
     const r=round={key,host,solo,send,phase:t.phase}
     if(t.phase==='final'){
-      main.innerHTML=final(s,solo)
-      on('bb-again',practiceMenu)
-      on('bb-lobby',()=>request('reset'))
-      if(before) SoffSound.effect('won')
+      r.plan=BluffGame.ceremony(t)
+      r.start=performance.now()-t.elapsed
+      present(s,r)
       return
     }
     if(t.phase==='reveal'){

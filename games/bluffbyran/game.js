@@ -148,6 +148,54 @@ const BluffGame=((bank)=>{
       return frame
     })
   }
+  // En gemensam bluff får en enda fest. Bara de som faktiskt kunde
+  // rösta på kortet räknas vid full pott.
+  function celebration(n,players,authors){
+    const sweep=authors>0&&n>=2&&n===players-authors
+    return {sweep,pieces:[1,8,18,30,44,58,74,92,104][n]+(sweep?32:0)}
+  }
+
+  function closeEdition(g,now){
+    g.applause??=g.scores.map(()=>0)
+    g.quotes??=g.scores.map(()=>null)
+    // Bara kvarvarande stämplar när värden går vidare räknas.
+    for(const [j,card] of g.ballot.entries()){
+      const n=g.laughs?.filter(k=>k===j).length||0
+      if(!n) continue
+      for(const author of card.authors){
+        g.applause[author]+=n
+        if(n>(g.quotes[author]?.n||0)) g.quotes[author]={n,text:card.text}
+      }
+    }
+    if(g.index+1===g.count){
+      g.phase='final'
+      g.finalAt=now
+    }else{
+      g.index++
+      open(g,now)
+    }
+  }
+
+  // Finalisterna presenteras i platsordning, även vid delad seger
+  // eller delad andraplats. Samma tider på alla skärmar.
+  function ceremony(t){
+    const high=Math.max(...t.scores),second=[...t.scores].sort((a,b)=>b-a)[1]
+    const seats=(values,min)=>values.flatMap((v,i)=>v>=min?[i]:[])
+    const winners=seats(t.scores,high),finalists=seats(t.scores,second)
+    const laughs=Math.max(...t.applause),comic=laughs?seats(t.applause,laughs):[]
+    const frames=[]
+    let start=0
+    function add(id,ms){
+      frames.push({id,start,end:start+ms})
+      start+=ms
+    }
+    add('press',2100)
+    if(laughs||t.best) add('prize',3600)
+    add('race',4100)
+    add('drum',2800)
+    add('winner',4100)
+    return {frames,winners,finalists,comic,high,laughs}
+  }
   function expire(g,now){
     if(!g.until||now<g.until) return false
     if(g.phase==='write') vote(g,now)
@@ -168,14 +216,12 @@ const BluffGame=((bank)=>{
         return false
       }
       if(op==='bluffNext' && g.phase==='reveal'){
-        // Endast den sista stämpeln per mobil räknas när värden går vidare.
-        g.applause??=g.scores.map(()=>0)
-        for(const j of g.laughs||[]){
-          if(j!==null) for(const author of g.ballot[j].authors) g.applause[author]++
-        }
-        if(g.index+1===g.count) g.phase='final'
-        else { g.index++; open(g,now) }
+        closeEdition(g,now)
         return true
+      }
+      if(op==='bluffSkip'&&g.phase==='final'){
+        g.skipped=true
+        return false
       }
     }else if(Number.isInteger(i)&&i>=0&&i<g.scores.length){
       if(g.phase==='reveal' && op==='bluffLaugh'){
@@ -214,6 +260,10 @@ const BluffGame=((bank)=>{
     const v={phase,index,count,scores:g.scores.slice()}
     if(phase==='final'){
       v.applause=g.applause?.slice()||g.scores.map(()=>0)
+      v.before=g.scores.map((n,k)=>n-(g.bonus?.[k]||0))
+      v.elapsed=Math.max(0,now-(g.finalAt??now))
+      if(g.skipped||g.finalAt===undefined) v.skipped=true
+      if(g.quotes) v.quotes=g.quotes.map(q=>q?.text||'')
       if(g.best) v.best={...g.best,authors:g.best.authors.slice()}
       return v
     }
@@ -245,6 +295,8 @@ const BluffGame=((bank)=>{
       v.votes=g.votes.slice()
       v.hits=g.hits.slice()
       v.bonus=g.bonus.slice()
+      // Sista frågans facit ska inte avslöja den nya ledaren.
+      if(index===count-1) v.scores=g.scores.map((n,k)=>n-g.bonus[k])
       v.extra=g.extra?.slice()||g.scores.map(()=>false)
       v.laughs=g.ballot.map((_,j)=>g.laughs?.filter(k=>k===j).length||0)
       if(i>=0) v.laugh=g.laughs?.[i]??null
@@ -254,6 +306,6 @@ const BluffGame=((bank)=>{
     }
     return v
   }
-  return {defaults,settings,start,act,view,expire,limit,voteTime,key,headlines}
+  return {defaults,settings,start,act,view,expire,limit,voteTime,key,headlines,celebration,ceremony}
 })(typeof module==='undefined'?BluffFacts:require('./facts.js'))
 if(typeof module!=='undefined') module.exports=BluffGame

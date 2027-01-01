@@ -379,6 +379,7 @@ test('Skrattpriset har privata, flyttbara stämplar. I Sista löpet belönas bar
     const {version,bluff}=send(2,'bluffVote',a)
     assert.deepEqual(bluff.bonus,[i===2?5:3,1,1,2])
     assert.deepEqual(bluff.extra,[i===2,false,false,false])
+    if(i===2) assert.deepEqual(bluff.scores,[6,2,2,4])
     assert.equal(bluff.laugh,null)
     if(i>0) assert.throws(()=>send(3,'bluffLaugh',a,stale))
     stale=version
@@ -399,7 +400,16 @@ test('Skrattpriset har privata, flyttbara stämplar. I Sista löpet belönas bar
     host('bluffNext',undefined,version)
   }
   assert.deepEqual(read(0).bluff.applause,[3,3,0,0])
-  assert.deepEqual(read(-1).bluff.scores,[11,3,3,6])
+  const last=read(-1).bluff
+  assert.deepEqual(last.scores,[11,3,3,6])
+  assert.deepEqual(last.before,[6,2,2,4])
+  assert.deepEqual(last.quotes,['Trägalge','Trägalge','',''])
+  const plan=Bluff.ceremony(last)
+  assert.deepEqual(plan.comic,[0,1])
+  assert.deepEqual(plan.finalists,[0,3])
+  assert.deepEqual(plan.winners,[0])
+  assert.deepEqual(plan.frames.map(f=>f.id),['press','prize','race','drum','winner'])
+  assert.equal(plan.frames.at(-1).end,16700)
   assert.throws(()=>send(3,'bluffLaugh',0))
 })
 
@@ -472,4 +482,77 @@ test('Bara värden kan visa allt. Omladdning, stämplar och gamla knapptryck sta
   assert.throws(()=>host('bluffShow',undefined,version))
   assert.equal(read(0).bluff.showAll,undefined)
   assert.equal(Bluff.headlines(read(1).bluff).length,1)
+})
+
+test('Konfettin ökar per lurad spelare. Guldet kräver att hela motståndarsidan föll för samma bluff',()=>{
+  for(let n=3;n<=8;n++){
+    let last=0
+    for(let i=0;i<n;i++){
+      const {sweep,pieces}=Bluff.celebration(i,n,1)
+      assert.equal(sweep,i===n-1)
+      assert.ok(pieces>last)
+      if(!i) assert.equal(pieces,1)
+      last=pieces
+    }
+    assert.equal(Bluff.celebration(n,n,0).sweep,false)
+  }
+  assert.deepEqual(Bluff.celebration(2,4,2),Bluff.celebration(2,3,1))
+  assert.equal(Bluff.celebration(1,3,2).sweep,false)
+})
+
+test('Finalen överlever omladdning. Bara värden kan hoppa över den och ingen kan ändra poängen',()=>{
+  const {room,host,read,send,advance}=group()
+  host('start',options)
+  let stale
+  for(let j=0;j<3;j++){
+    assert.throws(()=>host('bluffSkip'))
+    for(let i=0;i<3;i++) send(i,'bluffWrite','Tidningsanka '+i)
+    const lie=read(0).bluff.own
+    send(1,'bluffVote',lie)
+    send(2,'bluffVote',lie)
+    stale=host('bluffClose').version
+    assert.throws(()=>host('bluffSkip'))
+    host('bluffNext')
+  }
+  const {version,bluff}=read(-1)
+  assert.equal(bluff.elapsed,0)
+  assert.equal(bluff.skipped,undefined)
+  assert.deepEqual(bluff.scores,[6,0,0])
+  const plan=Bluff.ceremony(bluff)
+  assert.deepEqual(plan.comic,[])
+  assert.deepEqual(plan.finalists,[0,1,2])
+  assert.equal(plan.frames[1].id,'prize')
+  assert.equal(bluff.best.count,2)
+  advance(10100)
+  room.g=JSON.parse(JSON.stringify(room.g))
+  const fresh=read(2).bluff
+  assert.equal(fresh.elapsed,10100)
+  assert.deepEqual(Bluff.ceremony(fresh),plan)
+  assert.throws(()=>host('bluffNext',undefined,stale))
+  assert.throws(()=>host('bluffShow'))
+  assert.throws(()=>send(2,'bluffSkip'))
+  assert.throws(()=>send(2,'bluffVote',0,stale))
+  for(let i=0;i<2;i++) assert.equal(host('bluffSkip').version,version)
+  assert.deepEqual(read(0).bluff,{...fresh,skipped:true})
+  host('reset')
+  host('start',options)
+  assert.throws(()=>host('bluffSkip',undefined,version))
+  assert.equal(read(1).bluff.phase,'write')
+})
+
+test('Delad vinst utan stämplar eller träffar går direkt från löpsedeln till poängjakten',()=>{
+  const {room,host,read}=group(8)
+  host('start',options)
+  for(let j=0;j<3;j++){
+    host('bluffClose')
+    host('bluffClose')
+    host('bluffNext')
+  }
+  const t=read(-1).bluff,plan=Bluff.ceremony(t)
+  assert.deepEqual(plan.winners,[0,1,2,3,4,5,6,7])
+  assert.deepEqual(plan.finalists,plan.winners)
+  assert.deepEqual(plan.frames.map(f=>f.id),['press','race','drum','winner'])
+  for(const [k,f] of plan.frames.entries()) assert.equal(f.start,k?plan.frames[k-1].end:0)
+  delete room.g.finalAt
+  assert.equal(read(1).bluff.skipped,true)
 })

@@ -56,6 +56,11 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   assert.ok(sound.includes('./shared/foley.wav?v='+await revision('shared/foley.wav')))
   assert.deepEqual(await bytes('shared/foley.wav'),await readFile(new URL('../shared/foley.wav',import.meta.url)))
 
+  const finale='games/bluffbyran/final.wav'
+  assert.ok(sound.includes(finale+'?v='+await revision(finale)))
+  assert.deepEqual(await bytes(finale),await readFile(new URL('../'+finale,import.meta.url)))
+  assert.ok(!html.includes(finale))
+
   const receiver=await read('games/tick/receiver.js')
   const radio='games/tick/radio.wav'
   assert.ok(receiver.includes(radio+'?v='+await revision(radio)))

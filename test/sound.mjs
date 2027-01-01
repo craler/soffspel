@@ -6,6 +6,7 @@ import {runInNewContext} from 'node:vm'
 const sound=readFileSync(new URL('../shared/sound.js',import.meta.url),'utf8')
 const wav=readFileSync(new URL('../shared/foley.wav',import.meta.url))
 const duration=wav.readUInt32LE(40)/wav.readUInt32LE(28)
+const finale=readFileSync(new URL('../games/bluffbyran/final.wav',import.meta.url))
 
 // Låt klockan gå utan att spela upp något ljud på testdatorn.
 function screen(hash='',offline=false) {
@@ -23,7 +24,7 @@ function screen(hash='',offline=false) {
     state='running'
     get currentTime(){ return now }
     createGain(){return {gain:param(),connect(){}}}
-    decodeAudioData(){return {duration}}
+    decodeAudioData(bytes){return {duration:bytes===wav?duration:5.3}}
     createBufferSource() {
       const node={
         playbackRate:{},connect:v=>v,
@@ -36,7 +37,7 @@ function screen(hash='',offline=false) {
   }
   const env={AudioContext:Context,document,window:document,location:{hash},
     RoomClient:{read:k=>storage.get(k),save:(k,v)=>storage.set(k,v)},
-    fetch:async()=>{downloads++;return {ok:!offline,arrayBuffer:()=>wav}}}
+    fetch:async path=>{downloads++;return {ok:!offline,arrayBuffer:()=>path==='games/bluffbyran/final.wav'?finale:wav}}}
   runInNewContext(sound,env)
   return {button,sources,storage,document,events,
     get downloads(){return downloads},
@@ -171,7 +172,7 @@ test('Bluffbyrån prasslar en gång och stoppar kommande röster och stämplar n
     const paper=tv.sources.filter(s=>s.buffer&&s.when===0)
     const pops=tv.sources.filter(s=>s.buffer&&s.when>0)
     assert.equal(paper.length,1)
-    assert.equal(pops.length,Math.min(n,5))
+    assert.equal(pops.length,n)
     tv.stop('byran')
     for(const clip of pops) assert.ok(clip.stopped<clip.when)
     for(const cue of ['bluffFound','bluffSeal']){
@@ -184,4 +185,55 @@ test('Bluffbyrån prasslar en gång och stoppar kommande röster och stämplar n
       assert.ok(clips[1].stopped<clips[1].when)
     }
   }
+})
+
+test('Applåder följer stora bluffar. Virvel och segerljud kan avbrytas utan ny ljudhämtning',async()=>{
+  const tv=screen()
+  await tv.activate()
+  assert.equal(tv.downloads,1)
+  tv.effect('bluffType')
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(tv.downloads,2)
+  function cue(name,n){
+    const first=tv.sources.length
+    tv.effect(name,n)
+    const sounds=tv.sources.slice(first)
+    assert.ok(sounds.length)
+    tv.stop('byran')
+    assert.ok(sounds.every(s=>s.stopped<.02))
+    return sounds.find(s=>s.buffer?.duration===5.3)
+  }
+  assert.equal(cue('bluffFound',3),undefined)
+  const claps=cue('bluffFound',4)
+  assert.ok(claps)
+  assert.equal(cue('bluffGold',2).buffer,claps.buffer)
+  cue('byran-press')
+  const prize=cue('byran-prize')
+  assert.equal(prize.buffer,claps.buffer)
+  cue('byran-race')
+  const roll=cue('byran-drum'),win=cue('byran-winner')
+  assert.ok(roll.length/roll.playbackRate.value>2&&roll.length/roll.playbackRate.value<2.8)
+  assert.equal(claps.offset,win.offset)
+  assert.ok(claps.length<1.6&&win.length>3)
+  assert.ok(prize.length>claps.length&&prize.length<win.length)
+  assert.equal(roll.offset+roll.length,win.offset)
+  assert.equal(tv.downloads,2)
+  const rate=finale.readUInt32LE(24)
+  assert.equal(finale.length,44+2*Math.round((win.offset+win.length)*rate))
+  for(const sample of [claps,roll,win]){
+    let peak=0
+    for(let i=0;i<Math.round(rate*sample.length);i++){
+      peak=Math.max(peak,Math.abs(finale.readInt16LE(44+2*(Math.round(sample.offset*rate)+i))))
+    }
+    assert.ok(peak>2000&&peak<32767)
+  }
+  const offline=screen('',true)
+  await offline.activate()
+  offline.effect('byran-drum')
+  assert.ok(offline.sources.length>10)
+  assert.ok(offline.sources.every(s=>!s.buffer))
+  const phone=screen('#123456')
+  await phone.activate()
+  phone.effect('byran-winner')
+  assert.equal(phone.sources.length,0)
 })

@@ -8,8 +8,9 @@
 2. I lobbyn trycker **värden på spelarens namn** för att byta mellan **Skriv själv** och **Tre förslag**. Mobilen visar vilket som gäller för dig. Valet låses vid start och gäller hela spelet. När du provar själv väljer du innan första frågan.
 3. Läs frågan på TV:n eller på mobilen. Hitta på en bluff på högst 40 tecken eller välj en av dina tre bluffar. Skrivtipset står kvar ovanför fältet när du skriver. Långa svar får flera rader. På hälften av korten får ni en liten notis med en lucka. Då kan du prova hur meningen låter på din mobil innan du skickar in.
 4. Alla röstar i hemlighet på det de tror är sant. Den egna bluffen är markerad och spärrad. Värden har facit. Det skickas ut till mobilerna vid avslöjandet.
-5. Byrån visar upp till två av de mest populära bluffarna som fick röster och sparar sanningen till sist. Först ser ni vilka som röstade på ett svar. Sedan kommer stämpeln och namnet på den som lurade dem. Om ingen gick på en bluff visas sanningen direkt.
-6. Värden kan trycka **Visa allt** för att gå till sammanställningen. Där finns alla svar och poäng. På mobilen kan du läsa källan och ge en skrattstämpel till en annan spelares bluff. Tryck igen för att ångra eller välj en annan. Värden går vidare när alla hunnit läsa. Efter sista frågan ser ni slutställningen och den bluff som lurade flest.
+5. Byrån visar upp till två av de mest populära bluffarna som fick röster och sparar sanningen till sist. Först ser ni vilka som röstade på ett svar. Sedan kommer stämpeln och namnet på den som lurade dem. Ju fler som gick på bluffen, desto mer konfetti. Om alla motspelare nappar och de är minst två får ni ett guldregn. Om ingen gick på en bluff visas sanningen direkt.
+6. Värden kan trycka **Visa allt** för att gå till sammanställningen. Där finns alla svar och fram till sista frågan även ställningen. På mobilen kan du läsa källan och ge en skrattstämpel till en annan spelares bluff. Tryck igen för att ångra eller välj en annan. Värden går vidare när alla hunnit läsa. Efter sista frågan ligger totalpoängen dolda fram till finalen.
+7. Värden trycker på **Starta finalen**. Först delas Skrattpriset ut. Om ingen delat ut stämplar lyfter vi fram den bluff som lurade flest, om någon lyckades. Följ poängjakten och se vilka som går till slutstriden. Efter trumvirveln kröns en eller flera vinnare. Värden kan när som helst trycka på **Visa resultat**. Då får alla se slutställningen direkt.
 
 ## Poäng och tid
 
@@ -28,6 +29,7 @@
 - Tre rader med nio förslag blandas var för sig. Varje spelare får ett från varje rad i slumpad ordning. De tre förslagen är privata för den mobilen i spelvyn. Hela frågebanken finns i den offentliga källkoden.
 - [Spelreglerna](game.js) fördelar frågorna mellan ämnena. Först när rummet har visat alla frågorna kan ett kort dyka upp igen. Bara visade frågor förbrukas om värden avbryter.
 - Rättningen använder angivna svar och stavningsvarianter. Den bortser från bland annat versaler och inledande artiklar. Två fria formuleringar med samma betydelse kan fortfarande räknas som olika svar.
+- Finalen tar knappt 17 sekunder, eller 13 sekunder om det saknas både stämplar och lyckade bluffar. Vid återanslutning fortsätter den från värdens tid. Med minskad rörelse visas samma scener utan konfetti och svepande ljus.
 - [Rummet](../../shared/room.js) sköter tur, tid och poäng. [Spelvyn](ui.js) håller utkast i den egna flikens session. Den sparar inga utkast i provrundan. Val av skrivsätt följer platsen i lobbyn och försvinner när spelaren lämnar den.
 
 Läs även [Vad Bluffbyrån kan lära av Fibbage 1–4](RESEARCH.md) om källor, regelval och hur man kan testa nya frågor.

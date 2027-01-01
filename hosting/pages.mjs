@@ -23,6 +23,7 @@ for(const [file,ref,dep] of [
   ['games/tick/bomb.js','./bodies.js','games/tick/bodies.js'],
   ...files.filter(path=>path.startsWith('games/tick/telefon/')).map(path=>['games/tick/blackout.js',path,path]),
   ['games/tick/receiver.js','games/tick/radio.wav','games/tick/radio.wav'],
+  ['shared/sound.js','games/bluffbyran/final.wav','games/bluffbyran/final.wav'],
   ['shared/sound.js','./shared/foley.wav','shared/foley.wav']
 ]){
   const contents=await read(resolve(target,file))
