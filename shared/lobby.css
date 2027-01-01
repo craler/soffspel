@@ -109,7 +109,7 @@ body[data-look] .room-welcome h2{font-weight:750}
   .lobby .relay-settings button{font-size:.92em}
 }
 @media(max-width:700px){
-  body:is([data-view=home],[data-view=klur-home],[data-view=tick-home],[data-view=lobby]) header:has(#games:not([hidden])){
+  body:is([data-view=home],[data-view=klur-home],[data-view=tick-home],[data-view=bluff-home],[data-view=lobby]) header:has(#games:not([hidden])){
     display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand nav" "games games" "status status";padding-inline:3vw
   }
   header #games{width:100%;gap:3px}
@@ -278,4 +278,47 @@ body[data-klur][data-view=join] main .sheet .eyebrow{color:#544298}
 }
 @media(orientation:landscape) and (max-height:500px) and (min-width:560px){
   .lobby .roster .people:has(.person:not(.empty):nth-child(5)){max-height:clamp(98px,calc(100svh - 226px),203px)}
+}
+
+/* Fyra spel. På smala skärmar får namnen två rader med varsin ikon
+   i stället för att spelväljaren krymper eller måste skrollas i sidled. */
+@media(min-width:801px){
+  header:has(#games:not([hidden])){padding-inline:3%;column-gap:1vw}
+  header #games{gap:.15em}
+  header #games button{padding-inline:.38em}
+}
+@media(min-width:1251px){
+  header:has(#games:not([hidden])) .brand{font-size:1.43em}
+  header:has(#games:not([hidden])) nav .quiet{padding-inline:.48em}
+}
+@media(min-width:801px) and (max-width:1120px){
+  header #games button .icon{display:none}
+  header:has(#games:not([hidden])) .brand{font-size:1.28em}
+}
+@media(min-width:801px) and (max-width:960px){
+  header:has(#games:not([hidden])) .brand{font-size:0}
+  header:has(#games:not([hidden])) .sofa{width:37px}
+  header:has(#games:not([hidden])) #exit .icon{display:none}
+}
+@media(max-width:700px){
+  header #games button{font-size:clamp(17px,3.98vw,20px);padding-inline:.39em}
+}
+@media(max-width:474px){
+  header #games{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px}
+  body header #games button{min-height:44px;font-size:clamp(16px,4.7vw,20px);padding-inline:.2em;gap:.44em}
+  body header #games button .icon{display:block;width:1.13em;height:1.13em}
+}
+@media(orientation:portrait) and (max-width:474px) and (max-height:620px){
+  body[data-view=home] .welcome .hero{width:auto;max-width:90%;height:18svh}
+  body[data-view=klur-home] .welcome .klur-cover{max-height:18svh}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:701px) and (max-width:800px){
+  body[data-view=lobby] header #games button{font-size:16px;padding-inline:.35em}
+  header:has(#games:not([hidden])) .brand{font-size:0}
+  header:has(#games:not([hidden])) .sofa{width:34px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:700px){
+  body[data-view=lobby] header:has(#games:not([hidden])){
+    grid-template-columns:1fr auto;grid-template-areas:"brand nav" "games games" "status status"
+  }
 }
