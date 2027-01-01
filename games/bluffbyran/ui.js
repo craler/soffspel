@@ -509,6 +509,11 @@ const BluffUI=(()=>{
     if(k<0){
       r.summary=true
       SoffSound.stop('byran')
+      // Även vid ”Visa allt” hörs facit en gång. En återanslutning
+      // direkt till sammanställningen ska vara tyst.
+      if(t.showAll&&r.frame!==undefined&&!r.truthShown&&(r.host||r.solo)){
+        SoffSound.effect('bluffSeal',voters(t,t.answer).length)
+      }
       main.innerHTML=reveal(s,r.solo)
       window.scrollTo(0,0)
       syncLaugh(s)
@@ -534,10 +539,11 @@ const BluffUI=(()=>{
     }
     if(!r.open&&at>=shot.unveil){
       r.open=true
+      r.truthShown=shot.j===t.answer
       unmask(s,shot.j)
       if((r.host||r.solo)&&at-shot.unveil<500){
         const full=$('.bb-stage').classList.contains('bb-sweep')
-        SoffSound.effect(shot.j===t.answer?'bluffSeal':full?'bluffGold':'bluffFound',voters(t,shot.j).length)
+        SoffSound.effect(r.truthShown?'bluffSeal':full?'bluffGold':'bluffFound',voters(t,shot.j).length)
       }
     }
     const next=r.open?shot.end:shot.unveil
