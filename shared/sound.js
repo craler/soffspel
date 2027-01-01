@@ -12,7 +12,7 @@ globalThis.SoffSound = (() => {
     tick:[5.80,.135,.34], tock:[5.935,.135,.38], dial:[6.07,.11,.41],
     puff:[6.18,.96,.30], draw:[7.14,.60,.34], pick:[7.74,.21,.42]
   }
-  let ctx, output, buffer, loading
+  let ctx, output, buffer, loading, gala, loadingGala
   const voices = new Map(), recent = new Map()
   const spacing = {dial:.045, tap:.04, lever:.08, stamp:.13, draw:.55, pick:.08}
   let enabled = !!Context && (RoomClient.read(key) ?? !phone)
@@ -27,13 +27,24 @@ globalThis.SoffSound = (() => {
     </svg>`
   }
 
-  function load() {
-    if (loading || buffer || location.protocol==='file:') return
-    loading = fetch('./shared/foley.wav?v=03cc560473')
+  function decode(path){
+    return fetch(path)
       .then(r=>r.ok ? r.arrayBuffer() : Promise.reject())
       .then(bytes=>ctx.decodeAudioData(bytes))
+  }
+  function load() {
+    if (loading || buffer || location.protocol==='file:') return
+    loading = decode('./shared/foley.wav?v=03cc560473')
       .then(decoded=>{ buffer=decoded })
       .catch(()=>{ loading=null })
+  }
+
+  // Bara Bluffbyråns värd eller provspelare behöver publiken och virveln.
+  function loadGala(){
+    if (loadingGala || gala || location.protocol==='file:') return
+    loadingGala=decode('games/bluffbyran/final.wav?v=2bd5154c46')
+      .then(decoded=>{gala=decoded})
+      .catch(()=>{loadingGala=null})
   }
 
   async function unlock() {
@@ -170,12 +181,36 @@ globalThis.SoffSound = (() => {
     if (urgent) beat(false,.48,last?1.18:.91)
   }
 
+  // Ett kort bifall hinner klinga ut före nästa svar. Spara hela
+  // applåden, inklusive publikens jubel, till vinnaren.
+  function audience(kind,level,delay=0){
+    const roll=kind==='drum'
+    if(!gala){
+      if(roll) for(let t=0;t<2.32;t+=.092-.022*t){
+        tone(186,82,.12,.02+t*t*.023,t,'triangle','byran')
+      }
+      return
+    }
+    const source=ctx.createBufferSource(),gain=connect(source,'byran')
+    const at=ctx.currentTime+delay
+    const length={drum:1.9,clap:1.16,prize:2.55,winner:3.4}[kind]
+    source.buffer=gala
+    source.playbackRate.value=roll ? .76 : 1
+    gain.value=level
+    if(kind==='clap'||kind==='prize'){
+      gain.setValueAtTime(level,at+length-.5)
+      gain.linearRampToValueAtTime(0,at+length)
+    }
+    source.start(at,roll?0:1.9,length)
+  }
+
   function effect(name,value) {
     if (!enabled || document.hidden || !ctx || ctx.state!=='running') return
     if (Object.hasOwn(spacing,name)) {
       if (ctx.currentTime-recent.get(name)<spacing[name]) return
       recent.set(name,ctx.currentTime)
     }
+    if(name==='bluffType'||name==='bluffPress'||name.startsWith('byran-')) loadGala()
     const speed=.955+Math.random()*.09
     switch (name) {
       case 'clock': return clock(value)
@@ -203,17 +238,44 @@ globalThis.SoffSound = (() => {
       case 'bluffPress':
         stop('byran')
         play('card',0,1.38,.85,'byran')
-        for(let i=0;i<Math.min(value,5);i++){
+        for(let i=0;i<Math.min(value,8);i++){
           const at=.19+i*.081
           play('pick',at,.95+i*.09,.75,'byran')
           tone(290+i*52,120,.075,.058,at,'triangle','byran')
         }
         break
-      case 'bluffFound':
+      case 'bluffFound': case 'bluffGold':
         play('stamp',0,1.1,.92,'byran')
         tone(215,58,.15,.15,0,'triangle','byran')
         play('lever',.13,1.34,.62,'byran')
         tone(215,670,.12,.064,.11,'sine','byran')
+        if(name==='bluffGold'||value>=4) audience('clap',name==='bluffGold' ? .72 : .085*value,.12)
+        break
+      case 'byran-press':
+        play('latch',0,.76,.62,'byran')
+        tone(148,39,.32,.18,.05,'triangle','byran')
+        play('card',.28,.97,.86,'byran')
+        play('stamp',.62,.9,.82,'byran')
+        break
+      case 'byran-prize':
+        play('card',0,1.52,.83,'byran')
+        play('stamp',.21,1.2,.88,'byran')
+        audience('prize',.65,.18)
+        break
+      case 'byran-race':
+        for(let i=0;i<23;i++) play('dial',.12+i*.11,.92+i*.032,.58,'byran')
+        play('latch',2.62,1.16,.85,'byran')
+        tone(135,67,.18,.16,2.63,'triangle','byran')
+        break
+      case 'byran-drum':
+        audience('drum',.84)
+        break
+      case 'byran-winner':
+        play('stamp',0,.84,1,'byran')
+        tone(213,52,.28,.22,0,'triangle','byran')
+        play('lever',.18,1.22,.7,'byran')
+        tone(1315,1312,.82,.084,.2,'sine','byran')
+        audience('winner',.97,.1)
         break
       case 'bluffSeal':
         play('stamp',0,.85,.85,'byran')
