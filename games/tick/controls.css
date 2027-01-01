@@ -16,9 +16,9 @@
 .tick-picture:is(.safe,.signal,.wires) svg{width:min(9vw,5.4svh,48px)}
 .tick-picture .tick-target small{font-size:clamp(11px,1.8svh,15px)}
 .tick-picture.safe .tick-target b,.tick-picture.switches b{
-  font:800 1.4em/1 ui-monospace,monospace;color:var(--flame)
+  font:800 1.4em/1 var(--numbers);color:var(--flame)
 }
-.tick-picture.switches b{font:800 .95em/1.35 system-ui,sans-serif}
+.tick-picture.switches b{font:800 .95em/1.35 var(--body)}
 .tick-picture.switches [data-bit="1"]{color:var(--mint)}
 .tick-picture.switches span{font-size:.85em;color:#e1e6e2}
 .tick-picture:is(.signal,.wires) .tick-target>span{
@@ -74,13 +74,13 @@
 .tick-panel:has(.tick-drums) .tick-controls{gap:.68em}
 .tick-drums span{font-size:.85em;color:var(--glow)}
 body[data-view^=tick] main .tick-drums button{
-  border-radius:.4em .4em 0 0;min-height:44px;padding:.18em 0;font:900 1.55em/.8 system-ui,sans-serif;
+  border-radius:.4em .4em 0 0;min-height:44px;padding:.18em 0;font:900 1.55em/.8 var(--body);
   box-shadow:inset 0 2px 1px #fff3,0 3px 3px #0008
 }
 body[data-view^=tick] main .tick-drums button:last-child{border-radius:0 0 .4em .4em}
 .tick-wheel{
   user-select:none;-webkit-user-select:none;touch-action:none;cursor:ns-resize;
-  font:900 clamp(32px,5.5svh,54px)/1.25 ui-monospace,monospace;text-align:center;
+  font:900 clamp(32px,5.5svh,54px)/1.25 var(--numbers);text-align:center;
   color:#131619;text-shadow:0 1px 0 white;background:
     repeating-linear-gradient(#20283280 0 1px,transparent 1px 5px) left center/7% 100% no-repeat,
     repeating-linear-gradient(#20283280 0 1px,transparent 1px 5px) right center/7% 100% no-repeat,
@@ -141,7 +141,7 @@ body[data-view^=tick] main .tick-harness button[aria-pressed=true]:not(.primary)
   border-color:#ffdc91;box-shadow:inset 0 0 20px #ffb45663,0 0 0 1px var(--flame)
 }
 .tick-harness b{
-  min-width:1.65em;font:900 1.15em/1.3 ui-monospace,monospace;border:1px solid #1a1711;
+  min-width:1.65em;font:900 1.15em/1.3 var(--numbers);border:1px solid #1a1711;
   background:linear-gradient(101deg,#b3b0a7,#f9f8ef 24%,#ecebe5 76%,#bdbdb7);
   border-radius:1px;color:#121415;position:relative;z-index:1;
   box-shadow:inset 0 -3px var(--wire),0 0 0 1px #121516,0 3px 4px #0009
@@ -258,7 +258,7 @@ body[data-view^=tick] main .tick-harness button[aria-pressed=true]:not(.primary)
 }
 .tick-picture.punch b,body[data-look] main .tick-card button:not(.primary){
   background:#102426;color:#ffefc7;border-radius:50%;border:1px solid #fff3bf;
-  box-shadow:inset 0 3px 4px #000b;font:900 1.24em/1 ui-monospace,monospace
+  box-shadow:inset 0 3px 4px #000b;font:900 1.24em/1 var(--numbers)
 }
 .tick-picture.punch b{font-size:.91em}
 body[data-look] main .tick-card button:not(.primary){padding:0;aspect-ratio:1}
@@ -288,11 +288,11 @@ body[data-look] main .tick-card button[aria-pressed=true]:not(.primary){
   background:repeating-linear-gradient(#19241e,#19241e 2px,#111 3px);
   color:#b3fcd0;border-radius:.26em;border:1px solid #716e5d;box-shadow:inset 0 4px 5px #0009
 }
-.tick-receiver span{font:800 .77em ui-monospace,monospace;letter-spacing:.08em}
-.tick-receiver output{font:900 1.92em/1 ui-monospace,monospace;letter-spacing:.16em;text-shadow:0 0 9px #57ff9780}
+.tick-receiver span{font:800 .77em var(--numbers);letter-spacing:.08em}
+.tick-receiver output{font:900 1.92em/1 var(--numbers);letter-spacing:.16em;text-shadow:0 0 9px #57ff9780}
 .tick-radio label{
   display:grid;grid-template-columns:1em 1fr 1em;align-items:center;gap:.5em;
-  font:800 1.04em ui-monospace,monospace;color:#f8eaca
+  font:800 1.04em var(--numbers);color:#f8eaca
 }
 body[data-look] .tick-radio input{
   padding:0;margin:0;height:44px;min-height:44px;border:0;box-shadow:none;cursor:ew-resize;

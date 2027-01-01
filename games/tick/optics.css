@@ -11,7 +11,7 @@
   box-shadow:inset 0 1px #cbd4da52,inset 0 -2px 3px #000a,0 1px #ccc5
 }
 .optic-card :is(b,small){line-height:1.15}
-.optic-card text,.optic-pad text{font-family:ui-monospace,monospace}
+.optic-card text,.optic-pad text{font-family:var(--numbers)}
 .optic-card svg{display:block;width:100%;height:auto}
 .optic-pad{
   display:grid;grid-template-columns:repeat(var(--keys,4),minmax(0,1fr));gap:.5em;min-width:0
@@ -33,7 +33,7 @@ body[data-view^=tick] main .optic-pad [aria-pressed=true]:not(.primary){
 .optic-card.mirror{grid-template-columns:repeat(5,1fr);padding:.6em .2em .35em;gap:.14em}
 .optic-card.mirror>div{display:grid;justify-items:center;gap:.44em;width:100%}
 .optic-card.mirror>div+div{border-left:1px solid #8494a441}
-.optic-card.mirror b,.optic-pad.mirror b{font:800 .95em/1 ui-monospace,monospace}
+.optic-card.mirror b,.optic-pad.mirror b{font:800 .95em/1 var(--numbers)}
 .optic-card.mirror b{padding:1px .5em;background:#d3d4c9;color:#0a0c0e;box-shadow:0 1px 2px #000b}
 :is(.optic-card,.optic-pad).mirror i{
   display:grid;place-items:center;width:clamp(29px,5.25svh,47px);aspect-ratio:1;border-radius:50%;
@@ -61,7 +61,7 @@ body[data-view^=tick] main .optic-pad [aria-pressed=true]:not(.primary){
     radial-gradient(#fff,#c8d8dc 72%,#95abb5);
   box-shadow:0 2px 2px #0008,inset 0 0 4px #111f2a99;border-radius:.12em;padding:.44em .15em
 }
-.optic-card.shadow b{padding:.1em .2em;font:900 1em/1 ui-monospace,monospace;background:#0d1920;color:white}
+.optic-card.shadow b{padding:.1em .2em;font:900 1em/1 var(--numbers);background:#0d1920;color:white}
 .optic-card.shadow svg{min-width:0}
 .optic-pad.shadow{--keys:2}
 .optic-pad.shadow button{padding:.1em}
@@ -76,11 +76,11 @@ body[data-view^=tick] main .optic-pad [aria-pressed=true]:not(.primary){
 .optic-card.prism>div{
   display:flex;align-items:center;justify-content:center;gap:.26em;min-width:0
 }
-.optic-card.prism b{font:800 1em/1 ui-monospace,monospace}
+.optic-card.prism b{font:800 1em/1 var(--numbers)}
 .optic-card.prism>div>svg{width:clamp(42px,8svh,62px);min-width:0}
 .optic-card.prism>div>div{display:grid;justify-items:center;gap:.24em}
 .optic-card.prism>div>div svg{width:clamp(48px,8svh,68px);filter:drop-shadow(0 0 .25em #b3ffe33d)}
-.optic-card.prism small{font:750 .8em/1 system-ui,sans-serif}
+.optic-card.prism small{font:750 .8em/1 var(--body)}
 .optic-pad.prism svg{width:clamp(41px,6.6svh,54px);filter:drop-shadow(0 1px 2px #0009)}
 .optic-pad.prism [aria-pressed=true] svg{filter:drop-shadow(0 0 4px #c5fffa)}
 .optic-pad.prism small{font-size:.85em;font-weight:800}
@@ -100,7 +100,7 @@ body[data-view^=tick] main .optic-pad [aria-pressed=true]:not(.primary){
   background:linear-gradient(#91ffdc 20%,#42dca9 72%,#0a1114 73%) 0 0 / 100% .46em;
   box-shadow:0 0 0 2px #151c1d,0 1px 3px #0007
 }
-.optic-pad.grid button{font:800 1.28em/1 ui-monospace,monospace}
+.optic-pad.grid button{font:800 1.28em/1 var(--numbers)}
 
 /* En perforerad filmremsa med fyra rutor. */
 .optic-card.film{
@@ -120,9 +120,9 @@ body[data-view^=tick] main .optic-pad [aria-pressed=true]:not(.primary){
     linear-gradient(110deg,transparent 43%,#fff5 44%,transparent 45%),radial-gradient(#eeeee4,#adbaaf);
   box-shadow:inset 0 0 6px #0910109c
 }
-.optic-card.film b{position:absolute;left:3%;top:4%;font:900 .76em/1 ui-monospace,monospace}
+.optic-card.film b{position:absolute;left:3%;top:4%;font:900 .76em/1 var(--numbers)}
 .optic-card.film svg{width:68%;max-height:79%}
-.optic-card.film span{font:900 1.8em/1 ui-monospace,monospace}
+.optic-card.film span{font:900 1.8em/1 var(--numbers)}
 .optic-card.film>div:has(span){background:repeating-linear-gradient(135deg,#15191a 0 4px,#262828 4px 8px);color:#ffc650}
 .optic-pad.film button{padding:.18em}
 .optic-pad.film svg{width:clamp(32px,5.4svh,48px)}
@@ -136,7 +136,7 @@ body[data-view^=tick] main .optic-pad [aria-pressed=true]:not(.primary){
 .optic-pad.focus button{padding:.12em}
 .optic-pad.focus b{
   display:grid;place-items:center;width:clamp(31px,5svh,42px);aspect-ratio:1;border-radius:50%;
-  font:900 1.18em/1 ui-monospace,monospace;color:#f0f3f4;
+  font:900 1.18em/1 var(--numbers);color:#f0f3f4;
   background:#191f23;border:2px solid #869299;box-shadow:0 2px 2px #101213,inset 0 2px 3px #000b
 }
 .optic-pad.focus [aria-pressed=true] b{

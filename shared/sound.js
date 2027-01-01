@@ -224,7 +224,7 @@ globalThis.SoffSound = (() => {
       if (ctx.currentTime-recent.get(name)<spacing[name]) return
       recent.set(name,ctx.currentTime)
     }
-    if(name==='bluffType'||name==='bluffPress'||name.startsWith('byran-')) loadGala()
+    if(name==='bluffType'||name==='bluffPress'||name.startsWith('byran-')||name.startsWith('klur')||name.startsWith('chain')) loadGala()
     const speed=.955+Math.random()*.09
     switch (name) {
       case 'clock': return clock(value)
@@ -300,6 +300,44 @@ globalThis.SoffSound = (() => {
         tone(155,41,.79,.18,.07,'triangle')
         tone(830,108,.47,.04,.05)
         play('lever',.21,.65,.5)
+        break
+      // Soffan rullar in, studsar till och far vidare.
+      case 'scene':
+        play('card',0,.82,.8)
+        play('pick',.3,.74,1.1)
+        tone(172,92,.16,.11,.3,'triangle')
+        play('pick',.47,.95,.8)
+        tone(392,523,.16,.06,.46)
+        play('card',.84,1.34,.62)
+        break
+      // Sista kortet i en bildkedja hålls täckt medan trumman går.
+      case 'chainDrum':
+        for(let t=0;t<1.15;t+=.085-.02*t) tone(182,84,.1,.024+t*.045,t,'triangle','paper')
+        play('card',1.1,1.2,.9,'paper')
+        break
+      case 'chainEnd':
+        play('stamp',0,.92,1)
+        for(const [k,hz] of (value?[523,659,784,1047]:[392,370,494,784]).entries()) tone(hz,hz*.998,.36,.075,.06+k*.085)
+        galaSound('clap',.8,.12)
+        break
+      // Klurklubbens trumvirvel har tre slag, ett för varje svar som faller bort.
+      case 'klurDrum':
+        for(let t=0;t<2.35;t+=.118-.02*t) tone(168,88,.1,.014+t*.022,t,'triangle','byran')
+        for(const [k,at] of [1.1,1.52,1.94].entries()) play('pick',at,.84-k*.09,.95,'byran')
+        break
+      case 'klurTruth':
+        play('stamp',0,1.14,.85)
+        if(!value){ tone(330,311,.22,.08,.08); tone(262,196,.5,.09,.3); break }
+        for(const [k,hz] of [523,659,784,1047].entries()) tone(hz,hz*.998,.42,.075,.05+k*.075)
+        if(value===1) galaSound('clap',.7,.18)
+        break
+      case 'klurFinal':
+        play('stamp',.7,1.24,.6,'byran'); tone(262,261,.3,.07,.72,'sine','byran')
+        play('stamp',1.6,1.1,.7,'byran'); tone(330,329,.3,.07,1.62,'sine','byran')
+        for(let t=2.1;t<3.5;t+=.1-.03*(t-2.1)) tone(178,86,.1,.022+(t-2.1)*.03,t,'triangle','byran')
+        play('stamp',3.58,.88,1,'byran')
+        for(const [k,hz] of [523,659,784,1047].entries()) tone(hz,hz*.998,.7,.08,3.6+k*.09,'sine','byran')
+        galaSound('winner',.9,3.66)
         break
       case 'power':
         play('lever',0,.84)

@@ -21,6 +21,7 @@ for(const [file,ref,dep] of [
   ['games/tick/ui.js','games/tick/bord.jpg','games/tick/bord.jpg'],
   ['games/tick/bomb.js','games/tick/ytor.jpg','games/tick/ytor.jpg'],
   ['games/tick/bomb.js','./bodies.js','games/tick/bodies.js'],
+  ...files.filter(path=>path.endsWith('.woff2')).map(path=>['shared/type.css',path.replace('shared/',''),path]),
   ...files.filter(path=>path.startsWith('games/tick/telefon/')).map(path=>['games/tick/blackout.js',path,path]),
   ['games/tick/receiver.js','games/tick/radio.wav','games/tick/radio.wav'],
   ['shared/sound.js','games/bluffbyran/final.wav','games/bluffbyran/final.wav'],

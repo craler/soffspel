@@ -344,3 +344,42 @@ body:not([data-look],[data-klur],[data-bluff]) .controls [data-id=play][aria-pre
   body[data-view=draw] .task-head .eyebrow{display:none}
   body[data-view=draw] .task .word-card h2{font-size:15px}
 }
+
+/* Galleriets upplösning. Lappen döljer bidraget men namnet syns direkt. */
+.reveal .verdict{font-size:clamp(23px,2.7vw,50px);overflow-wrap:anywhere;flex:0 1 auto}
+.chain-stamp{
+  position:absolute;z-index:3;right:-1%;bottom:3.5%;padding:.24em .5em;pointer-events:none;
+  font:900 clamp(20px,2.5vw,48px)/1.1 var(--print);color:#fffbef;background:var(--red);
+  border:.1em solid var(--ink);transform:rotate(-7deg);box-shadow:.13em .15em var(--ink)
+}
+.chain-stamp.kept{background:var(--teal)}
+.encore{
+  position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;justify-content:center;gap:clamp(4px,1vw,20px);
+  pointer-events:none;height:clamp(60px,15svh,170px);overflow:hidden;align-items:flex-end
+}
+.encore .avatar{width:clamp(44px,min(8vw,13svh),150px)}
+@media(max-width:800px){.chain-stamp{right:2%;bottom:1%}}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes veil-off{18%{transform:translate(-.4%,1%) rotate(-.6deg)}to{transform:translate(64%,-118%) rotate(19deg)}}
+  @keyframes veil-mark{50%{transform:scale(1.16) rotate(4deg)}}
+  @keyframes print-hit{0%{opacity:0;transform:rotate(9deg) scale(2.6)}65%{opacity:1;transform:rotate(-9deg) scale(.93)}}
+  @keyframes verdict-in{from{opacity:0;transform:translateY(.5em) scale(.85)}60%{transform:scale(1.05)}}
+  @keyframes bow{0%,100%{transform:translateY(112%)}14%,84%{transform:none}30%,58%{transform:translateY(-10%) rotate(-5deg)}44%,70%{transform:rotate(5deg)}}
+  .unveil{--veil:.46s}
+  .unveil.finish{--veil:1.12s}
+  .unveil .gallery-card.latest{animation:none}
+  .unveil .latest .contribution{position:relative;overflow:hidden;isolation:isolate}
+  .unveil .latest .contribution::before{
+    content:"";position:absolute;inset:-3px;z-index:2;
+    background:radial-gradient(#1d19152b 18%,transparent 20%) 0 0/.5em .5em,#fff4bb var(--grain);
+    animation:veil-off .46s var(--veil) cubic-bezier(.5,0,.8,.5) both
+  }
+  .unveil .latest .contribution::after{
+    content:"?";position:absolute;inset:0;z-index:3;display:grid;place-items:center;color:var(--red);
+    font:900 min(5em,48cqh)/1 var(--print);animation:veil-mark .38s 3 ease-in-out,veil-off .46s var(--veil) cubic-bezier(.5,0,.8,.5) both
+  }
+  .finish .chain-stamp{animation:print-hit .26s 1.72s ease-in both}
+  .finish .verdict{animation:verdict-in .42s both}
+  .finish .encore{display:flex}
+  .encore span{animation:bow 3.1s calc(1.9s + var(--n)*70ms) ease-in-out both}
+}

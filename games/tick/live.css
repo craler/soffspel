@@ -58,7 +58,7 @@ body[data-look] .tick-modes button{min-height:44px}
     linear-gradient(90deg,#000 8px,transparent 8px calc(100% - 8px),#000 calc(100% - 8px));
   mask-composite:intersect
 }
-.live-game h2{color:#fff3dc;margin:0;font:750 1.52em/1.05 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.03em}
+.live-game h2{color:#fff3dc;margin:0;font:750 1.52em/1.05 var(--display);letter-spacing:-.03em}
 .live-game p{font-size:.92em;line-height:1.32;margin:0}
 .live-game .live-guide{color:#e0e2e0;max-width:34ch;justify-self:center}
 .live-game .live-message{min-height:2.6em}
@@ -133,7 +133,7 @@ body[data-look] main .live-map button:not(.primary){
 .live-digits .next{color:var(--flame);border-color:#feaf63}
 .live-keypad{grid-template-columns:repeat(3,1fr);gap:7px;min-width:0}
 body[data-look] main .live-keypad button{font:700 1.25em/1 var(--numbers);padding:0;min-height:clamp(44px,6.6svh,58px)}
-body[data-look] main .live-keypad .primary{font:750 .91em/1 'Helvetica Neue',Arial,sans-serif}
+body[data-look] main .live-keypad .primary{font:750 .91em/1 var(--display)}
 
 /* Glaskapsel med stålring. Kulan drivs av en dämpad rörelse i två axlar. */
 .live-level,.live-dial{

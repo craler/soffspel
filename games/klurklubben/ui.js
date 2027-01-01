@@ -6,10 +6,15 @@ const KlurUI=(()=>{
   const {Workshop}=KlurBank
   const settings={...KlurGame.defaults}
   let round,interval,soloHistory=[]
+  // Facit byggs upp i tre steg: svaren, trumvirveln och lösningen.
+  // Pallen kröner trean, tvåan och vinnaren. Tiderna räknas från värdens klocka.
+  const truthAt=2500, crownAt=3600
+  const party=['#80f4d0','#ffdf77','#ff9fc4','#b9a0ff','#ffffff']
   const selection=()=>({...settings})
   function stop(){
     if (round) SoffSound.stop('clock')
     clearInterval(interval)
+    round?.cues?.forEach(clearTimeout)
     round=null
     delete document.body.dataset.klur
   }
@@ -186,12 +191,21 @@ const KlurUI=(()=>{
     if(q.picture) return solved?q.solution:q.picture
     return q.clue?`<strong class="klur-clue">${esc(q.clue)}</strong>`:''
   }
-  function options(q,t,host){
+  // Figurerna ställer sig vid svaret de valde.
+  function fans(s,j){
+    const list=s.klur.picks?.flatMap((pick,i)=>pick===j?[i]:[])||[]
+    return list.length?'<span class="klur-fans" role="img" aria-label="Valt av '+esc(list.map(i=>s.names[i]).join(', '))+'">'+
+      list.map((i,k)=>'<i style="--k:'+k+'">'+avatar(s.avatars[i])+'</i>').join('')+'</span>':''
+  }
+  function options(q,s,host,drum){
+    const t=s.klur
     if(q.interactive || t.phase==='study') return ''
-    const solved=t.phase==='reveal'
+    const solved=t.phase==='reveal'&&!drum
+    let miss=0
     const content=t.choices.map((choice,j)=>{
       const label=`<b>${letters[j]}</b><span>${q.visual?KlurBank.symbol(choice,t.variant):esc(choice)}</span>`
-      if(host || solved) return `<div class="klur-alt ${t.answer===j?'klur-correct':''}">${label}${solved && t.answer===j?icon('tick'):''}</div>`
+      if(drum) return `<div class="klur-alt ${t.answer===j?'':'klur-miss'} ${!host&&j===t.pick?'klur-mine':''}" style="--n:${t.answer===j?0:miss++}">${label}${fans(s,j)}</div>`
+      if(host || solved) return `<div class="klur-alt ${t.answer===j?'klur-correct':''}">${label}${fans(s,j)}${solved && t.answer===j?icon('tick'):''}</div>`
       return btn('pick'+j,label,'klur-alt','aria-pressed="'+(j===t.pick)+'"')
     }).join('')
     const long=!q.visual && t.choices.some(c=>c.length>12 || /[^ -]{10}/.test(c))
@@ -200,24 +214,34 @@ const KlurUI=(()=>{
   function next(t){
     return btn('klurNext',forward(t.index+1===t.total?'Se resultat':'Nästa fråga'),'primary')
   }
+  // Andraplatsen till vänster, vinnaren i mitten och trean till höger.
+  function podium(list){
+    const places=list.filter(p=>p.rank<=3), row=[]
+    places.forEach((p,k)=>k%2?row.unshift(p):row.push(p))
+    return `<ol class="klur-podium" style="--count:${places.length}">${row.map(({name,rank,score,face})=>
+      `<li data-rank="${rank}">${avatar(face)}<b>${esc(name)}</b><div><strong>${rank}</strong><span>${score} p</span></div></li>`).join('')}</ol>`
+  }
   function scoreboard(s,final){
     const t=s.klur
     const list=s.names.map((name,i)=>({name,i,score:t.scores[i]}))
+    for(const p of list){ p.rank=1+list.filter(x=>x.score>p.score).length; p.face=s.avatars[p.i] }
     if(final) list.sort((a,b)=>b.score-a.score)
-    return `<div class="klur-people">${list.map(({name,i,score})=>{
-      const rank=1+list.filter(p=>p.score>score).length
+    const stage=final&&s.i<0?podium(list):''
+    const rest=stage?list.filter(p=>p.rank>3):list
+    if(!rest.length) return stage
+    return stage+`<div class="klur-people">${rest.map(({name,i,score,rank},row)=>{
       const status=final?rank===1?'winner':'':t.correct?.[i]?'right':''
-      return `<div class="${status}">${final?'<b>'+rank+'.</b>':''}${avatar(s.avatars[i])}
-        <span>${esc(name)}</span>${!final && status?icon('tick'):''}<b>${score} p</b></div>`
+      return `<div class="${status}" style="--row:${row}">${final?'<b>'+rank+'.</b>':''}${avatar(s.avatars[i])}
+        <span>${esc(name)}</span>${!final&&status?'<em aria-label="Rätt, ett poäng">+1</em>':''}<b>${score} p</b></div>`
     }).join('')}</div>`
   }
   function result(s,solo){
     const {scores,total}=s.klur, top=Math.max(...scores)
     const winners=s.names.filter((_,i)=>scores[i]===top)
     const title=solo?top+' av '+total+' rätt':winners.length>1?'Delad seger!':esc(winners[0])+' vann!'
-    return `<section class="klur-final">
+    return `<section class="klur-final ${solo?'':s.i<0?'klur-show':'klur-wait'}" style="--ago:-${Math.round(s.klur.elapsed)}ms">
       <div class="eyebrow">${mark}Klurklubben · ${total} frågor</div>
-      <h2>${title}</h2>${scoreboard(s,true)}
+      ${solo?'':'<p class="klur-look" aria-hidden="true">'+(s.i<0?'Vem blev klurigast?':'Titta på TV:n!')+'</p>'}<h2>${title}</h2>${scoreboard(s,true)}
       ${solo?btn('more',forward('Spela igen'),'primary'):s.i<0?btn('lobby',forward('Till lobbyn'),'primary'):'<p>Värden tar er till lobbyn.</p>'}
     </section>`
   }
@@ -226,6 +250,21 @@ const KlurUI=(()=>{
     return `<p class="klur-count" role="status"></p>
       <ul class="klur-trail">${s.names.map((name,i)=>
         `<li>${avatar(s.avatars[i])}<b>${esc(name)}</b><span></span></li>`).join('')}</ul>`
+  }
+  function drumroll(s,q){
+    const t=s.klur, host=s.i<0
+    const art=q.interactive?(host?Workshop.board(q):Workshop.board(q,t.pick??q.example,'solution')):picture(q,{...t,phase:'question'},!host)
+    const mine=q.interactive&&!host&&t.pick===null?'':art
+    return `<section class="klur-round klur-drum ${host?'klur-tv':'klur-player'}">
+      <div class="klur-bar"><span>${mark} ${t.index+1} / ${t.total}</span><strong>${host?'Så här svarade ni':'Titta på TV:n!'}</strong><span>Facit</span></div>
+      <div class="klur-body">
+        <div class="klur-question"><h2 class="${q.q.length>110?'wordy':''}">${esc(q.q)}</h2>${mine?'<div class="klur-art">'+mine+'</div>':''}</div>
+        <div class="klur-input">${options(q,s,host,true)}
+          <p class="klur-tease" role="status">${host?'Och rätt svar är':t.pick===null?'Du hann inte svara':'Höll ditt svar?'}<i></i><i></i><i></i></p>
+          ${host?'<div class="klur-nav">'+btn('klurShow','Visa direkt')+'</div>':''}
+        </div>
+      </div>
+    </section>`
   }
   function content(s,q,solo){
     const t=s.klur, host=s.i<0, reveal=t.phase==='reveal', study=t.phase==='study'
@@ -252,7 +291,7 @@ const KlurUI=(()=>{
           ${art?'<div class="klur-art">'+art+'</div>':''}
         </div>
         <div class="klur-input">
-          ${options(q,t,host)}
+          ${options(q,s,host)}
           ${host && !study && !reveal?waiting(s):''}
           ${controls}
         </div>
@@ -303,6 +342,14 @@ const KlurUI=(()=>{
     r.left=time
     if(!time) r.send('poll')
   }
+  function crown(s,r,live){
+    const t=s.klur, top=Math.max(...t.scores)
+    if(r.solo||!live||Scene.calm()||t.elapsed>=crownAt) return
+    if(r.host) SoffSound.effect('klurFinal')
+    r.cues=[setTimeout(()=>{
+      if(r===round&&top>0&&(r.host||t.scores[s.i]===top)) Scene.confetti(r.host?150:36,party,r.host?'rain':'burst')
+    },crownAt-t.elapsed)]
+  }
   function render(s,practiceSend){
     const t=s.klur, host=s.i<0, solo=!!practiceSend, send=practiceSend||request
     const key=[s.version,t.phase,t.id,t.index,t.variant].join('/')
@@ -325,18 +372,39 @@ const KlurUI=(()=>{
     const r=round={key,q,host,solo,send,deadline}
     if(t.phase==='final'){
       main.innerHTML=result(s,solo)
+      crown(s,r,!!before)
       on('more',practice)
       on('lobby',()=>request('reset'))
-      if(before) SoffSound.effect('ready')
+      if(before&&solo) SoffSound.effect('ready')
       return
     }
     if(q.interactive && !host) r.editor=Workshop.editor(q,t.pick)
-    main.innerHTML=content(s,q,solo)
     if(t.phase==='reveal'){
-      if(before) SoffSound.effect(host?'stamp':t.right?'ready':'error')
-      on('klurNext',()=>send('next'))
+      const truth=live=>{
+        if(r!==round||r.done) return
+        r.done=true
+        r.cues?.forEach(clearTimeout)
+        SoffSound.stop('byran')
+        main.innerHTML=content(s,q,solo)
+        on('klurNext',()=>send('next'))
+        if(!live) return
+        $('.klur-round').classList.add('klur-fresh')
+        const hits=host?t.correct.filter(Boolean).length:Number(t.right)
+        const all=host?s.names.length:1
+        SoffSound.effect(host?'klurTruth':t.right?'ready':'error',hits/all)
+        // En ensam träff får en liten puff. Klarar hela soffan frågan blir det fest.
+        if(hits) Scene.confetti(host?(hits===all&&all>1?110:14+hits*9):18,party,host&&hits===all&&all>1?'rain':'burst')
+      }
+      if(solo||Scene.calm()||t.elapsed>=truthAt) return truth(!!before)
+      main.innerHTML=drumroll(s,q)
+      const opened=performance.now()
+      // Dubbeltryck på Visa facit ska inte råka hoppa över spänningen.
+      on('klurShow',()=>{ if(performance.now()-opened>450) truth(true) })
+      if(host&&before) SoffSound.effect('klurDrum')
+      r.cues=[setTimeout(()=>truth(true),truthAt-t.elapsed)]
       return
     }
+    main.innerHTML=content(s,q,solo)
     on('hint',()=>send('hint'))
     on('reveal',()=>send('reveal'))
     if(!host && t.phase==='question'){

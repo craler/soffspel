@@ -2,12 +2,12 @@
    och olika tryckfärg på sanningen och spelarnas inskickade bluffar. */
 body[data-bluff]{
   --ink:#102326;--wash:#ffcd48;--paper:#fff6dd;--red:#b72c13;--teal:#005c56;--muted:#53401c;
-  --bb-type:"Courier New",Courier,monospace;
-  --bb-book:Georgia,"Times New Roman",serif;
+  --bb-type:var(--typed);
+  --bb-book:var(--book);
   --bb-shadow:0 .23em 0 #15252424,0 .6em 1.8em #8b520d1c;
   --bb-card:var(--paper) var(--grain);
   background:var(--grain),radial-gradient(ellipse at 43% 35%,#ffd764,transparent 71%),var(--wash);
-  color:var(--ink);font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif;
+  color:var(--ink);font-family:var(--body);
 }
 body[data-bluff] :is(button,input,dialog,.sheet,.person,.invite){border-radius:4px}
 body[data-bluff] :is(button,b,strong){font-weight:700}
@@ -438,7 +438,7 @@ body[data-bluff] .bb-phone button.bb-lie[aria-pressed=true]{background:var(--tea
   .bb-many .bb-choice small{grid-column:2;margin:0}
   .bb-many .bb-check{display:none}
   .bb-many .bb-choice[aria-pressed=true] .bb-letter{color:transparent;position:relative}
-  .bb-many .bb-choice[aria-pressed=true] .bb-letter::after{content:"✓";position:absolute;color:var(--teal);font-size:1.34em;font-family:system-ui,sans-serif}
+  .bb-many .bb-choice[aria-pressed=true] .bb-letter::after{content:"✓";position:absolute;color:var(--teal);font-size:1.34em;font-family:var(--body)}
   .bb-many .bb-send-vote{grid-column:1/-1}
   .bb-many .bb-send-vote:nth-child(even){grid-column:auto;padding:0}
   .bb-many .bb-send-vote:nth-child(even) button{font-size:.95em;padding:.35em;min-height:46px;height:100%}

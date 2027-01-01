@@ -79,4 +79,6 @@ Lokala rum finns bara i serverns minne. De rensas vid stängning, serverstopp el
 
 Läs [AGENTS.md](AGENTS.md) och kör `node --test test/*.mjs` från roten med Node 24. Med `node server.mjs` körs servern bara på den egna datorn. Skapa ett TV-rum och öppna länken med koden i nya flikar för att prova flera spelare.
 
-Den lokala servern och [webbversionen](hosting/README.md) använder samma rums- och spelregler. Se även [stilprover](docs/stilar/index.html), [menyskissen](docs/meny/index.html), [QR-bibliotekets licens](shared/QR-LICENSE.txt), [Three.js-licensen](games/tick/vendor/THREE-LICENSE.txt) och [PeerJS-licensen](shared/vendor/PEERJS-LICENSE.txt).
+Typsnitten ligger i `shared/fonts/` och väljs i `shared/type.css`. Ridån mellan spelen och konfettin finns i `shared/scene.js`. De är ren dekor och visas inte för den som valt mindre rörelse. Värden avgör fortfarande aktuellt läge.
+
+Den lokala servern och [webbversionen](hosting/README.md) använder samma rums- och spelregler. Se även [stilprover](docs/stilar/index.html), [menyskissen](docs/meny/index.html), [QR-bibliotekets licens](shared/QR-LICENSE.txt), [Three.js-licensen](games/tick/vendor/THREE-LICENSE.txt), [PeerJS-licensen](shared/vendor/PEERJS-LICENSE.txt) och [typsnittens licens](shared/fonts/OFL.txt).

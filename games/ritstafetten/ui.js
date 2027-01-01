@@ -70,7 +70,10 @@ function page(name, html) {
   if (typeof KlurUI!=='undefined') KlurUI.stop()
   if (typeof BluffUI!=='undefined') BluffUI.stop()
   finishDrawing = autoSubmit = null
-  if (name!=='gallery') pausePlayback()
+  if (name!=='gallery') {
+    clearTimeout(galleryCue)
+    pausePlayback()
+  }
   $('#joinCode').hidden = !published || !['home','tick-home','klur-home','bluff-home'].includes(name)
   $('#games').hidden = true
   document.title = (name.startsWith('bluff') ? 'Bluffbyrån' : name.startsWith('tick') ? 'TICK!' : name.startsWith('klur') ? 'Klurklubben' : name === 'home' ? 'Ritstafetten' : 'Spelrum') + ' · Soffspel'
@@ -429,14 +432,29 @@ function pausePlayback() {
   playing = false
   playButton(0)
 }
+// Jämför startordet med den sista gissningen. Versaler och skiljetecken spelar ingen roll.
+function verdict(items) {
+  const guess = items.slice(1).findLast(x => x.text && !x.skip)
+  if (!guess) return null
+  const plain = text => text.normalize().toLocaleLowerCase('sv').replace(/[^\p{L}\p{N}]/gu,'')
+  return {from:items[0].text, to:guess.text, same:plain(items[0].text)===plain(guess.text)}
+}
+const festive=['#ce341b','#006f71','#ffda54','#1d1915','#ffffff']
+let galleryCue
 function gallery(s, names, figures) {
   clearTimeout(slideTimer)
+  clearTimeout(galleryCue)
   const turns = Math.max(3,names.length), complete = s.stage === turns
   const all = overview && complete
   const columns = turns === 8 ? 3 : Math.ceil((turns+1)/2)
   const next = s.last ? (local?'Spela igen':'Till lobbyn') : complete?'Nästa kedja':'Visa nästa'
   const pageId = s.index+'-'+s.stage
   const turning = $('.gallery')?.dataset.page !== pageId
+  const forwards = turning && s.stage && !($('.gallery')?.dataset.page.startsWith(s.index+'-') && +$('.gallery').dataset.page.split('-')[1]>s.stage)
+  const end = complete && verdict(s.items)
+  const suspense = forwards && end && !all && !Scene.calm()
+  const number = 'Bildkedja '+(s.index+1)+' av '+names.length
+  const outcome = end && esc(end.from)+(end.same?' höll hela vägen!':' blev '+esc(end.to)+'!')
   function card(x,j) {
     const title = j ? avatar(figures[x.i]) + esc(names[x.i]) +
       (x.skip?' stod över':x.image?' ritade':' gissade') : 'Startordet'
@@ -453,21 +471,34 @@ function gallery(s, names, figures) {
   const steps = Array.from({length:turns},(_,j) => `<i class="${j<s.stage?'seen':''}"></i>`).join('')
   page('gallery', `<div class="reveal">
     <div class="split">
-      <h2>Bildkedja ${s.index+1} av ${names.length}</h2>
+      <h2${end&&!suspense?' class="verdict"':''}>${end&&!suspense?outcome:number}</h2>
       <div class="chain-steps" aria-hidden="true">${steps}</div>
       ${!local && reactionCounts ? '<div class="tv-stamps">'+reactions.map(()=>'<span></span>').join('')+'</div>' : ''}
-      ${subheading(s.stage?'Steg '+s.stage+' av '+turns:'Start')}
+      ${subheading(end&&!suspense?'Kedja '+(s.index+1)+' av '+names.length:s.stage?'Steg '+s.stage+' av '+turns:'Start')}
     </div>
-    <div class="gallery ${all?'overview':s.stage?'pair':'single'}" data-page="${pageId}" style="--columns:${columns};--rows:${turns===8?3:2}">${cards}</div>
+    <div class="gallery ${all?'overview':s.stage?'pair':'single'}" data-page="${pageId}" style="--columns:${columns};--rows:${turns===8?3:2}">${cards}${end&&!all?'<strong class="chain-stamp '+(end.same?'kept':'')+'" aria-hidden="true">'+(end.same?'Mästerligt!':'Spårade ur!')+'</strong>':''}</div>
     <div class="controls">
       ${btn('prev',icon('back')+'<span>Bakåt</span>','','aria-label="Bakåt" '+(s.index||s.stage?'':'disabled'))}
       ${btn('play','','',s.last && all?'disabled':'')}
       ${btn('all',icon('cards')+(all?'Visa paret':'Hela kedjan'),'quiet')}
       ${btn('next',forward(next),'primary',s.last?'data-end':'')}
     </div>
+    ${end && s.last && !all?'<div class="encore" aria-hidden="true">'+figures.map((f,i)=>'<span style="--n:'+i+'">'+avatar(f)+'</span>').join('')+'</div>':''}
   </div>`)
   showStamps()
-  if (turning) globalThis.SoffSound?.effect(s.stage?'sheet':'stamp')
+  // Lappen dras bara bort när ett nytt kort visas, aldrig när man bläddrar bakåt.
+  if (forwards && !all) $('.reveal').classList.add('unveil',...(end?['finish']:[]))
+  if (suspense) {
+    globalThis.SoffSound?.effect('chainDrum')
+    galleryCue = setTimeout(() => {
+      if (document.body.dataset.view!=='gallery') return
+      const title = $('.reveal h2')
+      title.className = 'verdict'
+      title.innerHTML = outcome
+      globalThis.SoffSound?.effect('chainEnd',end.same?1:0)
+      Scene.confetti(s.last||end.same?110:46,festive,s.last||end.same?'rain':'burst')
+    },1480)
+  } else if (turning) globalThis.SoffSound?.effect(s.stage?'sheet':'stamp')
   for (let j=first; j<=s.stage; j++) on('card'+j,() => magnify(j,first,s.stage))
   on('all',() => {
     pausePlayback()
@@ -764,9 +795,14 @@ function waiting(s) {
 }
 
 function render(data) {
-  syncClock(data.state)
-  renderState(data)
-  if(relayClock) stepClock()
+  Scene.change(data.state,() => {
+    syncClock(data.state)
+    const focused = document.activeElement?.dataset?.id
+    renderState(data)
+    // Ridån kan rita om efter att ett tangentbordsval redan fått fokus.
+    if (focused && document.activeElement===document.body) document.querySelector('#games [data-id="'+focused+'"]')?.focus()
+    if(relayClock) stepClock()
+  })
 }
 function renderState(data) {
   const {state:s} = data
@@ -845,6 +881,7 @@ const client = RoomClient.create({
     main.setAttribute('aria-busy', active)
   },
   end(reason) {
+    Scene.reset()
     stopClock()
     if (typeof BluffUI!=='undefined') BluffUI.forgetDraft()
     RoomClient.save(draftKey,null)

@@ -20,15 +20,16 @@ body{
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;
   color:var(--ink);background:var(--wash);
   background-image:var(--grain);
-  font:600 clamp(17px,1.42vw,28px)/1.4 "Avenir Next",system-ui,sans-serif;
+  font:600 clamp(17px,1.42vw,28px)/1.4 var(--body);
   text-align:center;
 }
 body,button,input{font-synthesis:none}
 h1,h2,p,ul{margin:0;overflow-wrap:anywhere}
+h1,h2{font-family:var(--display)}
 h1,h2,.brand{font-weight:900;line-height:1.06;letter-spacing:-.038em}
 h2{font-size:clamp(32px,3.8vw,72px);text-wrap:balance}
 .roster h2,.waiting h2,.sheet h2,.invite h2,.reveal h2{
-  font-family:"Arial Black",system-ui,sans-serif;
+  font-family:var(--display);
   transform:skew(-6deg) rotate(-1.5deg);
 }
 p{line-height:1.45}
@@ -63,7 +64,7 @@ header{
   padding:calc(env(safe-area-inset-top) + 10px) var(--edge) 10px;min-height:var(--head);
   justify-content:space-between;font-size:clamp(16px,1.35vw,25px);
 }
-.brand{font-family:"Arial Black",system-ui,sans-serif;font-size:1.65em;gap:.33em;letter-spacing:-.055em;transform:skew(-4deg)}
+.brand{font-family:var(--print);font-size:1.65em;gap:.33em;letter-spacing:-.055em;transform:skew(-4deg)}
 .sofa{width:1.53em;transform:rotate(-5deg)}
 nav{gap:.15em}
 nav .quiet{padding:.5em .7em;min-width:44px}
@@ -203,7 +204,7 @@ dialog:has(#enter) #cancel{color:var(--ink);background:var(--paper)}
   text-align:left;background:var(--paper);border:2px solid;border-radius:.3em;line-height:1.15;
   min-height:clamp(62px,10.6vh,122px);
 }
-.person b{display:block;font-weight:800;overflow-wrap:anywhere;letter-spacing:-.02em}
+.person b{display:block;font-weight:800;overflow-wrap:anywhere;letter-spacing:-.02em;hyphens:auto}
 .person .avatar{width:clamp(42px,4vw,86px)}
 .person .quiet{padding:.35em;min-width:44px;min-height:44px;margin-left:auto;color:var(--muted)}
 .person .quiet .icon{width:1.15em}
@@ -292,7 +293,7 @@ body:is([data-view=draw],[data-view=guess]) #roomcode{display:none}
 .audience .eyebrow{font-size:clamp(13px,3.8vw,18px)}
 .audience h2{
   position:relative;display:inline-block;margin:.4em auto 0;
-  font:900 clamp(34px,10.2vw,60px)/1.06 "Arial Black",system-ui,sans-serif;
+  font:900 clamp(34px,10.2vw,60px)/1.06 var(--display);
   letter-spacing:-.05em;transform:skew(-6deg) rotate(-2deg);
 }
 .audience h2:after{
@@ -376,7 +377,7 @@ body:is([data-view=draw],[data-view=guess]) #roomcode{display:none}
 .prompt .byline{background:var(--sun) var(--grain)}
 .credit,.folio{display:flex;align-items:center;justify-content:center;gap:.36em;overflow-wrap:anywhere}
 .folio{
-  flex:none;background:var(--ink);color:var(--paper);font:900 1em/1 "Arial Black",system-ui,sans-serif;
+  flex:none;background:var(--ink);color:var(--paper);font:900 1em/1 var(--display);
   width:1.8em;height:1.65em;transform:rotate(-5deg);
 }
 .folio .icon{width:1.1em}
@@ -387,7 +388,7 @@ body:is([data-view=draw],[data-view=guess]) #roomcode{display:none}
   font-size:clamp(26px,min(3.55vw,6.9svh),72px);line-height:1.12;letter-spacing:-.023em;
   overflow-wrap:anywhere;text-wrap:balance;max-width:100%;padding:.28em .48em;
 }
-.prompt .caption{font-family:"Arial Black",system-ui,sans-serif;font-weight:900;letter-spacing:-.045em;transform:skew(-4deg) rotate(-1deg)}
+.prompt .caption{font-family:var(--display);font-weight:900;letter-spacing:-.045em;transform:skew(-4deg) rotate(-1deg)}
 .single .contribution{font-size:clamp(30px,min(5.2vw,9.5svh),102px)}
 .contribution:has(img){background:white;padding:2px}
 .contribution img{object-fit:contain;min-height:0;width:100%;height:100%}

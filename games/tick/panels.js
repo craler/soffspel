@@ -56,7 +56,7 @@ const TickPanels = (() => {
         if(endpoint) return `<g transform="translate(${x} ${y})">
           <path d="M-19 -18H12L19 -11V18H-19Z" fill="#efeee2" stroke="#0a0c0d" stroke-width="3"/>
           <path d="M-17 13V16H-5" fill="none" stroke="#d13824" stroke-width="3"/>
-          <text y="9" font-size="26" font-weight="900" font-family="monospace" fill="#071013" text-anchor="middle">${order?'B':'A'}</text>
+          <text y="9" font-size="26" font-weight="900" font-family="Soff Siffror,monospace" fill="#071013" text-anchor="middle">${order?'B':'A'}</text>
         </g>`
         return `<g transform="translate(${x} ${y})">
           <circle r="15" stroke="#080f11" stroke-width="3" fill="${order<0?'#687377':'#177269'}"/>

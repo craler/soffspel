@@ -42,11 +42,11 @@ const TickLive = (() => {
       <circle r="88" cx="100" cy="100" stroke-width="13" stroke="#13805e" transform="rotate(90 100 100)" pathLength="${TickEvents.period}" class="live-green"/>
       ${Array.from({length:60},(_,j)=>`<path stroke-width="${j%5?1:2.5}" transform="rotate(${6*j} 100 100)" d="M100 6v${j%5?7:14}"/>`).join('')}
     </g>
-    <g fill="#343029" font-family="monospace" font-size="12" font-weight="800" text-anchor="middle">
+    <g fill="#343029" font-family="Soff Siffror,monospace" font-size="12" font-weight="800" text-anchor="middle">
       <text x="100" y="34">II</text><text x="33" y="104">I</text>
       <text x="167" y="104">III</text><text x="100" y="175">IV</text>
     </g>
-    <text class="live-static-dial" font-family="monospace" font-size="29" font-weight="800" text-anchor="middle" fill="#332b21" x="100" y="110"></text>
+    <text class="live-static-dial" font-family="Soff Siffror,monospace" font-size="29" font-weight="800" text-anchor="middle" fill="#332b21" x="100" y="110"></text>
     <g class="live-hand">
       <path d="M96 68H104L102 186L100 193L98 186Z" stroke="#752626" fill="#b6291d"/>
       <path d="M97 70H103V84H97Z" fill="#272522"/>

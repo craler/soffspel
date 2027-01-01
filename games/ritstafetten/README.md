@@ -27,7 +27,7 @@ I ett TV-rum sparas utkastet i mobilens flik tills svaret har tagits emot eller 
 
 ## På TV:n
 
-Bläddra med vänster- och högerpil eller välj **Spela upp**. Bildspelet stannar till vid varje hel kedja och pausar efter den sista. Välj **Pausa**, bläddra själv eller tryck på ett kort för att förstora det.
+Bläddra med vänster- och högerpil eller välj **Spela upp**. Det sista kortet i kedjan göms först under en lapp. Sedan visar rubriken vad ordet blev och en stämpel avgör om kedjan spårade ur. Bildspelet stannar till vid varje hel kedja och pausar efter den sista. Välj **Pausa**, bläddra själv eller tryck på ett kort för att förstora det.
 
 **Hela kedjan** visar alla bidrag och namn på en gång. **Visa paret** går tillbaka till de två sista korten. I förstoringen bläddrar du bland de kort som redan syns.
 

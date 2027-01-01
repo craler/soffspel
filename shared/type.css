@@ -1,0 +1,22 @@
+/* Typsnitten ligger i projektet så att TV och mobiler ser likadana ut.
+   Ett rubriktypsnitt per spel. Brödtexten och märket Soffspel är gemensamma. */
+@font-face{font-family:"Soff Text";src:url('fonts/figtree.woff2') format('woff2');font-weight:300 900;font-display:swap}
+@font-face{font-family:"Soff Tryck";src:url('fonts/bowlby-one.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:"Soff Instrument";src:url('fonts/saira.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:"Soff Siffror";src:url('fonts/jetbrains-mono.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:"Soff Klubb";src:url('fonts/fredoka.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:"Soff Bok";src:url('fonts/fraunces.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:"Soff Maskin";src:url('fonts/courier-prime.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  --body:"Soff Text","Avenir Next",system-ui,sans-serif;
+  --print:"Soff Tryck","Arial Black",system-ui,sans-serif;
+  --instrument:"Soff Instrument","Helvetica Neue",Arial,sans-serif;
+  --numbers:"Soff Siffror",Consolas,Menlo,monospace;
+  --club:"Soff Klubb",ui-rounded,system-ui,sans-serif;
+  --book:"Soff Bok",Georgia,serif;
+  --typed:"Soff Maskin","Courier New",monospace;
+  --display:var(--print);
+}
+body[data-look]{--display:var(--instrument)}
+body[data-klur]{--display:var(--club)}
+body[data-bluff]{--display:var(--book)}

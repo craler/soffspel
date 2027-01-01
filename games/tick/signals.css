@@ -3,7 +3,7 @@
   width:min(100%,46svh,324px);margin:auto;place-items:center
 }
 .tick-picture:is(.pulse,.relay,.binary,.antenna,.patch,.stamp,.echo)>svg{
-  display:block;width:100%;height:auto;overflow:visible;font-family:ui-monospace,monospace
+  display:block;width:100%;height:auto;overflow:visible;font-family:var(--numbers)
 }
 .tick-picture:is(.pulse,.echo,.antenna,.patch,.binary,.relay){
   border:1px solid #0a1116;border-radius:.2em;padding:.32em;
@@ -63,7 +63,7 @@ body[data-view^=tick] main .ts-relay button:not(.primary){grid-template-columns:
 .ts-stamp span{
   width:1.9em;height:1.8em;display:grid;place-items:center;
   outline:1px dashed #d1d2c8;outline-offset:2px;
-  color:#202425;background:#dedbd1;font:850 1.16em/1 ui-monospace,monospace
+  color:#202425;background:#dedbd1;font:850 1.16em/1 var(--numbers)
 }
 .ts-stamp [aria-pressed=true] span{outline-color:var(--mint);background:var(--mint)}
 .ts-count{
@@ -72,14 +72,14 @@ body[data-view^=tick] main .ts-relay button:not(.primary){grid-template-columns:
 }
 .ts-count output{
   display:grid;place-items:center;min-height:44px;white-space:nowrap;
-  font:800 1.34em/1 ui-monospace,monospace;color:var(--flame);
+  font:800 1.34em/1 var(--numbers);color:var(--flame);
   text-shadow:0 0 .45em #ffab4a66;box-shadow:inset 0 3px 5px #000c;
   border-radius:.1em;border:1px solid #5f686a;background:repeating-linear-gradient(#231f19 0 1px,#120f0c 1px 3px)
 }
 .ts-patch{grid-template-columns:1.9em repeat(4,1fr);gap:.45em}
-.ts-patch b{font:900 1.35em/1 ui-monospace,monospace;color:var(--flame)}
+.ts-patch b{font:900 1.35em/1 var(--numbers);color:var(--flame)}
 body[data-view^=tick] main .ts-patch button:not(.primary){
-  min-height:44px;font:850 1.2em/1 ui-monospace,monospace
+  min-height:44px;font:850 1.2em/1 var(--numbers)
 }
 body[data-view^=tick] main .ts-patch button[aria-pressed=false]:not(.primary){
   background:radial-gradient(circle,#10171d 12px,#03070a 13px 15px,transparent 16px 18px,#141c22 19px),

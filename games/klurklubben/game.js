@@ -61,9 +61,10 @@ const KlurGame=((bank)=>{
     g.picks[i]=pick
     g.edits[i]++
   }
-  function reveal(g) {
+  function reveal(g,now) {
     const q=question(g)
     g.phase='reveal'
+    g.shown=now
     g.correct=g.picks.map((pick,i)=>{
       const right=pick!==null && (q.interactive?q.right(pick):g.order[pick]===q.a[0])
       if(right) g.scores[i]++
@@ -72,7 +73,7 @@ const KlurGame=((bank)=>{
   }
   function expire(g,now) {
     if(g.phase!=='question' || now<g.until) return false
-    reveal(g)
+    reveal(g,now)
     return true
   }
   // Ett tips ändrar inte frågans version. Svar som är på väg är fortfarande giltiga.
@@ -86,11 +87,14 @@ const KlurGame=((bank)=>{
       return false
     }
     if(i<0 && op==='reveal' && g.phase==='question' && g.picks.every((p,j)=>p!==null||online?.[j]===false)){
-      reveal(g)
+      reveal(g,now)
       return true
     }
     if(i<0 && op==='next' && g.phase==='reveal'){
-      if(g.index+1===g.deck.length) g.phase='final'
+      if(g.index+1===g.deck.length) {
+        g.phase='final'
+        g.shown=now
+      }
       else {
         g.index++
         open(g,now)
@@ -103,6 +107,8 @@ const KlurGame=((bank)=>{
   function view(g,i,now) {
     const phase=g.phase==='question' && now<g.opens?'study':g.phase
     const base={phase,index:g.index,total:g.deck.length,scores:g.scores.slice()}
+    // Alla skärmar följer samma tid. En återansluten mobil hoppar rätt in i avslöjandet.
+    if(phase==='final'||phase==='reveal') base.elapsed=Math.max(0,now-g.shown)
     if(phase==='final') return base
     const v={...base,...current(g),remaining:Math.max(0,(phase==='study'?g.opens:g.until)-now)}
     if(phase==='study') return v
@@ -113,7 +119,11 @@ const KlurGame=((bank)=>{
     if(phase==='reveal') {
       const q=question(g)
       v.answer=q.interactive?null:g.order.indexOf(q.a[0])
-      if (i<0) v.correct=g.correct.slice()
+      // Bara TV:n får veta vem som svarade vad.
+      if (i<0) {
+        v.correct=g.correct.slice()
+        if(!q.interactive) v.picks=g.picks.slice()
+      }
       else v.right=g.correct[i]
     }
     return v

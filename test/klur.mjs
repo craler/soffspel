@@ -182,3 +182,16 @@ test('Klurklubbens fyra val visas direkt i lobbyn och varje ändring når spelar
   host('start',ui.selection())
   assert.deepEqual(host('reset').lobby,expected)
 })
+
+test('facit följer serverns klocka och bara TV:n får veta vem som svarade vad',()=>{
+  const g=game.start(2,1000,{level:2,pack:'text',count:5,seconds:40})
+  game.act(g,0,'klur',{pick:1,edit:g.edits[0]},1200)
+  game.act(g,1,'klur',{pick:3,edit:g.edits[1]},1300)
+  assert.equal(game.view(g,-1,1400).picks,undefined)
+  game.act(g,-1,'reveal',undefined,2000)
+  const tv=game.view(g,-1,2750), phone=game.view(g,0,2750)
+  assert.equal(tv.elapsed,750)
+  assert.equal(phone.elapsed,750)
+  assert.deepEqual(tv.picks,[1,3])
+  assert.equal('picks' in phone,false)
+})

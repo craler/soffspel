@@ -164,7 +164,7 @@ main[data-event=broadcast] .tick-team small{flex-shrink:0;white-space:nowrap}
 }
 .rx-paper{
   position:absolute;left:6.5%;top:68.65%;width:22.45%;height:18.9%;color:#392924;
-  display:grid;place-items:center;opacity:.88;font:900 min(2.07cqw,3.8cqh)/1 'Courier New',monospace
+  display:grid;place-items:center;opacity:.88;font:900 min(2.07cqw,3.8cqh)/1 var(--typed)
 }
 .rx-paper>div{
   width:67%;display:grid;grid-template-columns:repeat(4,1fr);gap:.23em;text-align:center;

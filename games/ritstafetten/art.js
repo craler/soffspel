@@ -161,5 +161,14 @@ const Art = (() => {
     </g>
     <path d="M165 40Q222-3 266 35L275 17 286 69 230 58 253 49Q224 19 165 40M540 201Q531 276 416 294L438 305 371 303 428 256 418 277Q483 267 540 201"/>
   </svg>`
-  return {get logo(){return logo()}, icon, avatar, reaction, hero, wordmark}
+  // Bred soffa för ridån. Samma ansikte och färger som märket, men med plats för alla.
+  const couchPart = (part,shape) => `<svg class="couch ${part}" viewBox="0 0 300 118" fill="#fb714d" stroke="#1d1915" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${shape}</svg>`
+  // Figurerna sitter mellan ryggen och sitsen.
+  const couch = {back:couchPart('back',`
+    <path d="M44 96v15m212-15v15"/><path d="M34 66 40 22Q42 7 60 6l90-3 92 3q17 1 19 17l6 43Z"/>
+    <path d="M150 4v60" fill="none" stroke-width="4" opacity=".45"/>`),front:couchPart('front',`
+    <path d="M10 76Q-8 36 24 36q24 0 24 28h204q0-28 24-28 32 0 14 40v12q0 14-16 14H26q-16 0-16-14Z" fill="#18ac9f"/>
+    <path d="M132 76v4m36-4v4m-25 6q7 7 14 0" fill="none" stroke-width="6"/>`)}
+
+  return {get logo(){return logo()}, couch, icon, avatar, reaction, hero, wordmark}
 })()

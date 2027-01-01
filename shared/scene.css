@@ -1,0 +1,68 @@
+/* Ridån mellan spelen. Varje spel har sin egen färg och kant. */
+.scene{
+  --ground:#fff0d5;--ink:#1d1915;--edge:#ce341b;--type:var(--print);
+  position:fixed;inset:0;z-index:60;overflow:hidden;display:grid;place-items:center;
+  color:var(--ink);cursor:default;-webkit-tap-highlight-color:transparent
+}
+.scene[data-game=tick]{--ground:#14110e;--ink:#ffe2c4;--edge:#ff9850;--type:var(--instrument)}
+.scene[data-game=klur]{--ground:#3a2385;--ink:#fff;--edge:#80f4d0;--type:var(--club)}
+.scene[data-game=bluff]{--ground:#ffd257;--ink:#102a30;--edge:#c22f17;--type:var(--book)}
+.scene[data-step=leave]{pointer-events:none}
+.scene>i{position:absolute;inset:0 -14vw;background:var(--ground) var(--grain,none)}
+.scene>i::before,.scene>i::after{content:"";position:absolute;inset:0 auto;width:5vw;background:var(--edge)}
+.scene>i::before{left:0}
+.scene>i::after{right:0}
+.scene[data-game=relay]>i{clip-path:polygon(4% 0,96% 0,98% 9%,95.5% 18%,99% 31%,96% 44%,98.5% 57%,95% 70%,98% 84%,96% 100%,3% 100%,1% 88%,4% 74%,1.5% 61%,4.5% 47%,1% 33%,3.5% 20%,1.5% 9%)}
+.scene[data-game=tick]>i:is(::before,::after){background:repeating-linear-gradient(135deg,var(--edge) 0 2.4vw,#16130f 2.4vw 4.8vw)}
+.scene[data-game=klur]>i{inset:0 -75vh;border-radius:60vh/50%}
+.scene[data-game=bluff]>i{clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}
+.scene-ride{position:relative;display:grid;justify-items:center;text-align:center;max-width:94vw}
+.scene p{font:900 clamp(38px,min(9vw,15svh),190px)/1 var(--type);letter-spacing:-.03em}
+.scene small{font:700 clamp(17px,2.1vw,42px)/1.3 var(--body);margin-top:.35em;opacity:.86}
+.scene-sofa{
+  position:relative;width:min(88vw,calc(var(--riders)*min(8.2vw,15svh) + 16vw));margin-top:clamp(18px,5svh,60px)
+}
+.scene-riders{
+  position:absolute;left:15%;right:15%;bottom:calc(37% + var(--riders)*.9%);display:flex;justify-content:space-evenly;align-items:flex-end
+}
+.scene-riders span{flex:0 1 min(8.2vw,15svh);min-width:0}
+.scene[data-game] .scene-riders .avatar{width:100%;height:auto;filter:none}
+.scene .couch{width:100%;height:auto}
+.scene .front{position:absolute;inset:0}
+.scene :is(.paper-emblem){display:inline}
+.scene :is(.tick-emblem){display:none}
+@media(orientation:portrait){
+  .scene p{font-size:clamp(38px,12.4vw,110px)}
+  .scene-sofa{width:min(82vw,400px)}
+  .scene-riders span{flex-basis:38%}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes scene-in{from{transform:translateX(128%)}}
+  @keyframes scene-out{to{transform:translateX(-128%)}}
+  @keyframes scene-roll{from{transform:translateX(105vw) rotate(3deg)}72%{transform:translateX(-1.4vw) rotate(-1.3deg)}}
+  @keyframes scene-leave{18%{transform:translateX(1.2vw)}to{transform:translateX(-112vw) rotate(-3deg)}}
+  @keyframes scene-bounce{0%,100%{transform:none}45%{transform:translateY(-17%) rotate(-5deg)}}
+  @keyframes scene-title{from{opacity:0;transform:translateY(.34em) scale(.86)}}
+  .scene>i{animation:scene-in .34s cubic-bezier(.3,.7,.3,1) both}
+  .scene p{animation:scene-title .26s .2s ease-out both}
+  .scene small{animation:scene-title .26s .29s ease-out both}
+  .scene-sofa{animation:scene-roll .56s .05s cubic-bezier(.2,.66,.3,1) both}
+  .scene-riders span{animation:scene-bounce .36s calc(.3s + var(--n)*45ms) 2 ease-in-out}
+  .scene[data-step=leave]>i{animation:scene-out .42s cubic-bezier(.6,0,.75,.4) both}
+  .scene[data-step=leave] .scene-ride{animation:scene-leave .4s cubic-bezier(.6,0,.75,.4) both}
+}
+
+/* Gemensam konfetti för facit, galleri och pall. */
+.scene-confetti{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none}
+.scene-confetti i{
+  position:absolute;top:72%;width:clamp(8px,.95vw,19px);height:clamp(13px,1.55vw,31px);
+  animation:confetti-side 1.9s var(--wait) ease-out both,confetti-fall 1.9s var(--wait) both
+}
+.scene-confetti i::before{content:"";position:absolute;inset:0;background:currentColor;animation:confetti-spin 1.9s var(--wait) linear both}
+.scene-confetti i:nth-child(4n)::before{border-radius:50%;inset:18% 0}
+.scene-confetti i:nth-child(5n)::before{clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);inset:-15% -35%}
+.scene-confetti.rain i{top:-6%;animation-name:confetti-side,confetti-rain;animation-duration:2.3s}
+@keyframes confetti-side{0%{translate:0 0;opacity:0}5%,80%{opacity:1}100%{translate:var(--x) 0;opacity:0}}
+@keyframes confetti-fall{0%{transform:none;animation-timing-function:cubic-bezier(.15,.55,.44,1)}38%{transform:translateY(var(--y));animation-timing-function:cubic-bezier(.57,0,.92,.72)}100%{transform:translateY(46svh)}}
+@keyframes confetti-rain{to{transform:translateY(115svh)}}
+@keyframes confetti-spin{to{transform:rotate(var(--spin)) rotateY(540deg)}}

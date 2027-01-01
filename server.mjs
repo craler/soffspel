@@ -26,7 +26,7 @@ async function respond(req,res,origins){
     if(!origins.includes(origin)) throw Error()
     if(req.method==='GET'&&files.includes(path)){
       const type=path.split('.').pop()
-      res.setHeader('Content-Type',({png:'image/png',jpg:'image/jpeg',webp:'image/webp',wav:'audio/wav'})[type]||
+      res.setHeader('Content-Type',({png:'image/png',jpg:'image/jpeg',webp:'image/webp',wav:'audio/wav',woff2:'font/woff2'})[type]||
         ({html:'text/html',css:'text/css',js:'text/javascript',txt:'text/plain'})[type]+'; charset=utf-8')
       return res.end(await readFile(new URL(path,import.meta.url)))
     }

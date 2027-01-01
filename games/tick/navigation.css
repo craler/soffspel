@@ -24,8 +24,8 @@ body[data-view^=tick] main .nav-card button:not(.primary){
   box-shadow:inset 0 1px #ffffff25,0 2px 0 #070809;color:#e5e9ec
 }
 .nav-card button b{color:#ff9e59;font-size:1.1em;font-weight:850}
-.nav-card.maze button b{font:800 1.15em/1.1 ui-monospace,monospace;letter-spacing:-.03em}
-.nav-card .nav-plan text,.nav-screen text{font-family:ui-monospace,monospace}
+.nav-card.maze button b{font:800 1.15em/1.1 var(--numbers);letter-spacing:-.03em}
+.nav-card .nav-plan text,.nav-screen text{font-family:var(--numbers)}
 .nav-card .nav-plan text,.nav-screen text,.nav-station button{font-variant-numeric:tabular-nums}
 .nav-station{
   display:grid;grid-template-columns:minmax(0,1fr) clamp(144px,20svh,175px);
@@ -61,7 +61,7 @@ body[data-view^=tick] main .nav-station :is([data-id=craneLift],[data-id=rover1]
 .nav-compare b{font-size:1.22em;color:#ffac6b}
 .nav-directions{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:min(100%,9.5em)}
 .nav-directions i{
-  display:grid;place-items:center;min-width:0;height:1.75em;font:700 1em/1 ui-monospace,monospace;
+  display:grid;place-items:center;min-width:0;height:1.75em;font:700 1em/1 var(--numbers);
   color:#b6c4ca;border:1px solid #525b60;border-radius:3px;background:#111719
 }
 .nav-directions svg{width:1.3em;height:1.3em;color:#99f5d6}

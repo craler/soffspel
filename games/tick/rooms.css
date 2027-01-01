@@ -3,7 +3,7 @@ body[data-look]{
   --scene:url('bevisrum.jpg');
   --accent:#ff9850;
   --glow:#ffd1aa;
-  font-family:'Helvetica Neue',Arial,system-ui,sans-serif;
+  font-family:var(--body);
   --shade:#0b0e10;
   color:#fff3dc;
 }
@@ -17,7 +17,7 @@ body[data-look]:not([data-view=tick-phone]){
 }
 body[data-look] :is(#joinCode,#roomcode){color:var(--glow)}
 body[data-look] .tick-cap{color:var(--glow)}
-body[data-look] .brand{transform:none;font-family:inherit;font-weight:800;letter-spacing:-.03em}
+body[data-look] .brand{transform:none;letter-spacing:-.03em}
 body[data-look] header button{font-weight:650}
 body[data-look] .tick-pitch .tick-cap{color:#ffd2b0}
 body[data-look] .tick-pitch .tick-cap::before{content:'';display:inline-block;width:1.72em;height:.67em;margin-right:.66em;background:repeating-linear-gradient(120deg,var(--accent) 0 .21em,transparent .21em .35em)}
@@ -123,7 +123,7 @@ body[data-look] main :is(.tick-variants button,.tick-rotate,.tick-lens):not(.pri
   background:#16130fd9;border:1px solid #ffe6bc78;color:var(--light);
   box-shadow:inset 0 1px 0 #fff2,0 3px 4px #0004;min-height:44px
 }
-body[data-look] main .tick-variants button:not(.primary){width:44px;padding:0;font:700 29px/1 system-ui}
+body[data-look] main .tick-variants button:not(.primary){width:44px;padding:0;font:700 29px/1 var(--body)}
 body[data-look] main .tick-rotate:not(.primary){font-size:.88em;padding:.6em 1em}
 .tick-tools{position:relative;z-index:1}
 .tick-rear{color:#16171a;background:linear-gradient(130deg,#d9d7c8,#f5f4ea,#c7c7bd);border:2px solid #1b1b1b;border-radius:2px;padding:.3em .55em;font:700 1.05em var(--numbers)}
@@ -154,7 +154,7 @@ main.urgent .tick-bottom,main.urgent .tick-rotate{color:#ffc19e}
 
 .tick-slip{
   display:grid;justify-items:center;gap:.5em;position:relative;min-width:10em;
-  color:#25251f;font:750 1em/1.1 ui-monospace,monospace;text-align:center;
+  color:#25251f;font:750 1em/1.1 var(--numbers);text-align:center;
   padding:1.25em 1.45em 1em;
   background:linear-gradient(117deg,#f8dfa9,#ffebc5 46%,#dbc28e 48%,#eddaa9 51%,#e0c189);
   clip-path:polygon(0 1%,99% 0,100% 86%,91% 100%,0 99%);
@@ -167,7 +167,7 @@ main.urgent .tick-bottom,main.urgent .tick-rotate{color:#ffc19e}
 .tick-pins strong,.tick-pins b{color:#211f19;font-weight:900}
 .tick-pins b{color:#91301b}
 .tick-prop{display:grid;place-items:center;color:#151511;font-size:clamp(22px,3.4vw,40px);margin:.55em 0}
-.tick-prop>strong{font:900 2.5em/1 ui-monospace,monospace}
+.tick-prop>strong{font:900 2.5em/1 var(--numbers)}
 @media(min-width:1920px){
   body[data-view=tick-tv] .tick-stage{font-size:min(1.42vw,2.54vh)}
   body[data-view=tick-tv] header{font-size:min(1.35vw,2.45vh)}
@@ -242,7 +242,7 @@ main.urgent .tick-bottom,main.urgent .tick-rotate{color:#ffc19e}
   .tick-demo-head .tick-cap{font-size:.74em}
 }
 .tick-tools [role=timer]{
-  color:#ffb47c;background:#110d09e0;font:900 1.15em/1.1 ui-monospace,monospace;
+  color:#ffb47c;background:#110d09e0;font:900 1.15em/1.1 var(--numbers);
   border:1px solid #fff3;border-radius:.28em;padding:.35em
 }
 .urgent .tick-tools [role=timer]{color:#ff7745}
@@ -290,7 +290,7 @@ body[data-look] .tick-demo-head .tick-training:not(.primary){font-size:.92em;whi
   position:absolute;z-index:2;pointer-events:none;top:3%;right:5%;
   color:#fff6e2;background:#a32712;border:2px solid #ffbd7f;
   border-radius:.25em;padding:.18em .38em;box-shadow:0 6px 12px #1005018c;
-  font:900 clamp(22px,min(2.6vw,4.6vh),96px)/1.2 ui-monospace,monospace
+  font:900 clamp(22px,min(2.6vw,4.6vh),96px)/1.2 var(--numbers)
 }
 @media(prefers-reduced-motion:no-preference){
   .tick-penalty{animation:tick-penalty 1.5s both}
@@ -404,8 +404,8 @@ body[data-look] main .tick-bench :is(.tick-plate,.tick-uv,.tick-instrument):not(
   left:9%;top:25.18%;width:18.4%;height:16.29%;font-size:min(1.66cqw,2.95cqh);
   color:#ede8d5;text-shadow:0 2px 2px #100a07
 }
-.tick-plate small{font:800 .91em/1.1 'Arial Narrow',system-ui,sans-serif;letter-spacing:.18em}
-.tick-plate b{font:900 2.85em/.98 ui-monospace,monospace;text-shadow:0 1px 0 #a9a290,0 2px 4px #000b}
+.tick-plate small{font:800 .91em/1.1 var(--display);letter-spacing:.18em}
+.tick-plate b{font:900 2.85em/.98 var(--numbers);text-shadow:0 1px 0 #a9a290,0 2px 4px #000b}
 body[data-look] main .tick-bench :is(.tick-uv,.tick-instrument):not(.primary),
 body[data-look] main:is([data-module=radio],[data-instrument]:not([data-instrument=""],[data-instrument=plate])) .tick-bench .tick-plate:not(.primary){display:none}
 body[data-look] main:is([data-module=radio],[data-instrument=uv]) .tick-bench .tick-uv:not(.primary),
@@ -421,11 +421,11 @@ body[data-look] main[data-instrument]:not([data-instrument=""],[data-instrument=
 .lock-date{
   transform:rotate(-2deg);color:#752815;
   background:linear-gradient(120deg,#ddc79e,#fff4d1 42%,#c9bb9a);
-  font:900 1em/1 'Courier New',monospace;text-align:center;outline:.09em solid #91452f;outline-offset:-.33em
+  font:900 1em/1 var(--typed);text-align:center;outline:.09em solid #91452f;outline-offset:-.33em
 }
 .lock-date span{flex:1;letter-spacing:.07em;padding:.1em 0}
 .lock-date span+span{border-left:.1em solid #8a4025}
-.lock-date b{display:block;font:900 2.2em/1 'Courier New',monospace;color:#271c17}
+.lock-date b{display:block;font:900 2.2em/1 var(--typed);color:#271c17}
 .lock-brass{
   flex-direction:column;justify-content:space-evenly;gap:.22em;padding:.32em .45em;
   background:repeating-linear-gradient(3deg,#36261417 0 1px,transparent 1px 3px),linear-gradient(130deg,#b48e63,#e5ce96 49%,#a98556);
@@ -456,7 +456,7 @@ body[data-look] main[data-instrument]:not([data-instrument=""],[data-instrument=
 .lock-lamp svg{width:1.55em;filter:drop-shadow(0 .06em .08em #000b)}
 .lock-lamp i{
   box-sizing:border-box;width:1.67em;height:1.67em;border-radius:50%;
-  font:900 1.06em/1 ui-monospace,monospace;font-style:normal;
+  font:900 1.06em/1 var(--numbers);font-style:normal;
   display:grid;place-items:center;color:#231708;border:.11em solid #191814;
   background:radial-gradient(circle at 42% 23%,#fff5cf,#ffc34c 58%,#e88000);
   box-shadow:0 0 .58em #ffd26799,inset 0 -.12em .12em #a0592466,0 -.06em #e1d7bc
@@ -493,7 +493,7 @@ body[data-look] main .tick-bench .tick-note:not(.primary){
 .tick-note .tick-slip{
   gap:.25em;padding:0;clip-path:none;min-width:0;background:none;
   transform:perspective(28em) rotateZ(-3.3deg) rotateX(31deg);
-  font-family:'Courier New',monospace;font-weight:900
+  font-family:var(--typed);font-weight:900
 }
 .tick-note .tick-slip::before,.tick-note .tick-slip::after{display:none}
 .tick-note .tick-slip>b{letter-spacing:.13em;color:#812419}
@@ -606,7 +606,7 @@ body .tick-heaven{
 .tick-heaven .tick-result{display:flex;flex-direction:column;align-items:center;gap:.24em}
 body .tick-heaven .tick-result h2{
   color:#fff7de;line-height:1.04;font-size:min(7vw,10svh);font-weight:900;
-  font-family:Georgia,'Times New Roman',serif;letter-spacing:-.05em;
+  font-family:var(--book);letter-spacing:-.05em;
   text-shadow:0 2px 0 #c0995c,0 6px 21px #0925447a
 }
 .tick-heaven .tick-result p{font-size:clamp(16px,min(2vw,3svh),48px)}

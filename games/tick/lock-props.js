@@ -7,7 +7,7 @@ const TickProps=(()=>{
   const two=n=>String(n).padStart(2,'0')
   const each=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
   const face=(type,label,drawing)=>`<svg viewBox="${type==='rails'?'0 0 320 152':'84 0 152 152'}" class="lock-face lock-${type}" role="img" aria-label="${label}">
-    <g font-family="ui-monospace,monospace" font-weight="900" text-anchor="middle" fill="#211e1a">${drawing}</g></svg>`
+    <g font-family="Soff Siffror,monospace" font-weight="900" text-anchor="middle" fill="#211e1a">${drawing}</g></svg>`
 
   function clock({hour,minute}){
     const ticks=each(60,i=>`<path transform="rotate(${6*i})" d="M0 -66V${i%5?-62:-59}" stroke="#3b372d" stroke-width="${i%5?1:3.5}"/>`)
@@ -93,7 +93,7 @@ const TickProps=(()=>{
           ${[0,1,2,3,4].map(k=>{
             const angle=(k-2)*29
             return `<g transform="rotate(${angle})"><path d="M-2 -42H2V-36H-2Z"/>
-              <text transform="translate(0 -56) rotate(${-angle})" y="7" text-anchor="middle" font-family="monospace" font-size="21" font-weight="900">${k}</text></g>`
+              <text transform="translate(0 -56) rotate(${-angle})" y="7" text-anchor="middle" font-family="Soff Siffror,monospace" font-size="21" font-weight="900">${k}</text></g>`
           }).join('')}
           <path transform="rotate(${(value-2)*29})" d="M-4 9L-2 -39L0 -47L2 -39L4 9Z" fill="#b12814" stroke="#722819"/>
           <circle r="7"/><circle r="3" fill="#a39781"/>

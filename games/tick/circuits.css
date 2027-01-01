@@ -19,7 +19,7 @@ body[data-view^=tick] main button.tc-face:not(.primary){
 .tc-target .tc-dial+b{font-size:.86em}
 .tick-picture.trace .tc-target{grid-template-columns:auto minmax(30px,76px) auto;gap:.45em;color:#e3e7e9}
 .tick-picture.trace .tc-target span{
-  width:1.7em;font:800 1.45em/1 ui-monospace,monospace;color:#ff9145;
+  width:1.7em;font:800 1.45em/1 var(--numbers);color:#ff9145;
   border:1px solid currentColor;background:#090c0d;box-shadow:inset 0 -3px currentColor
 }
 .tick-picture.trace .tc-target span+svg{width:100%}
@@ -48,7 +48,7 @@ body[data-view^=tick] main .tc-grid button:not(.primary){
 .tc-grid button:focus-visible{position:relative;z-index:5}
 .tc-bulb{
   width:82%;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;
-  font:800 1.08em/1 ui-monospace,monospace;color:#dfe3e6;
+  font:800 1.08em/1 var(--numbers);color:#dfe3e6;
   background:linear-gradient(150deg,#272c30,#121518 66%);
   box-shadow:inset 0 0 0 1px #878e93,0 0 0 2px #080a0b;transition:box-shadow .16s
 }
@@ -74,7 +74,7 @@ body[data-view^=tick] main .tc-slider button[data-cell],.slider .tc-target>span{
   color:#101418;border:1px solid #81898e;
   background:repeating-linear-gradient(#fff2 0 1px,transparent 1px 3px),linear-gradient(147deg,#e1e4e6,#a0a9af);
   border-radius:3px;box-shadow:inset 0 -3px #616a71,inset 0 1px #fff;
-  font:900 1.52em/1 ui-monospace,monospace;text-shadow:0 1px #fffc
+  font:900 1.52em/1 var(--numbers);text-shadow:0 1px #fffc
 }
 .slider .tc-target>span{font-size:1.2em}
 .slider .tc-target [data-goal="0"]{border:1px dashed #717980;background:#080a0c;box-shadow:none}
@@ -98,7 +98,7 @@ body[data-view^=tick] main .tc-slider button.tc-drag{transition:none;z-index:4;f
   grid-template-columns:1.22em repeat(3,var(--square)) 1.22em;
   grid-template-rows:1.22em repeat(2,var(--square)) 1.22em;gap:0;padding:.1em
 }
-.tc-post{font:800 .95em/1.15 ui-monospace,monospace;color:#c5cace;text-align:center;border-radius:2px}
+.tc-post{font:800 .95em/1.15 var(--numbers);color:#c5cace;text-align:center;border-radius:2px}
 .tc-post.tc-arrival{color:#0d1915;background:#7ee3b3}
 .tc-post.tc-source{color:#190d05;background:#ff9145}
 .tc-trace [data-cell="0"]{grid-area:2/2}

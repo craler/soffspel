@@ -11,7 +11,6 @@ body[data-view=lobby] main{width:min(calc(100% - var(--edge)*1.6),1810px)}
 .game-poster h1 .tick-logo{width:68%}
 .tick-poster .tick-bomb{width:117%;margin:-5% -8.5% -11%}
 .tick-poster p{font-size:1.04em;font-weight:650;color:var(--glow);text-shadow:0 2px 6px #000}
-body[data-look]{--numbers:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace}
 .lobby .invite{padding:1.3em .6em 1em;min-width:0}
 .lobby .invite h2{font-size:clamp(19px,1.76vw,38px)}
 .lobby .invite p{font-size:.92em;margin-top:.85em}
@@ -170,13 +169,13 @@ body[data-look] .room-welcome h2{font-weight:750}
 .join-mark .tick-logo{width:5.25em}
 body[data-look][data-view=join] .sheet{background:linear-gradient(125deg,#22272af2,#0e1215ee);border:1px solid #ffffff47;box-shadow:0 12px 32px #0006}
 body[data-look][data-view=join] .sheet::before,body[data-klur][data-view=join] .sheet::before{display:none}
-body[data-look][data-view=join] .sheet h2{transform:none;font-family:inherit}
+body[data-look][data-view=join] .sheet h2{transform:none}
 body[data-look][data-view=join] .sheet .eyebrow{color:var(--glow)}
 body[data-look][data-view=join] .sheet input{color:var(--ink);background:#fffaf0;border-color:transparent}
 body[data-look][data-view=join] .sheet .primary{background:var(--accent);color:var(--ink)}
 body[data-klur][data-view=join] .sheet{border:0;border-radius:var(--card-radius);box-shadow:0 22px 50px #10063557}
 body[data-klur][data-view=join] .sheet .eyebrow,body[data-klur] .join-mark{color:var(--teal)}
-body[data-klur][data-view=join] .sheet h2{font-family:inherit;transform:none}
+body[data-klur][data-view=join] .sheet h2{transform:none}
 body[data-klur][data-view=join] .sheet .primary{border-radius:1.65em;border:0}
 @media(orientation:landscape) and (max-height:430px){
   body[data-view=join] .sheet{display:grid;grid-template-columns:42% 55%;align-items:center;gap:6px 3%;padding:.75em 1em;font-size:16px}

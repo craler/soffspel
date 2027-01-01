@@ -18,7 +18,7 @@ const worker=await read('hosting/worker.js')
 const assets={}
 for (const path of files) {
   const type=path.split('.').pop()
-  let content=['png','jpg','webp','wav'].includes(type)?(await readFile(path)).toString('base64'):await read(path)
+  let content=['png','jpg','webp','wav','woff2'].includes(type)?(await readFile(path)).toString('base64'):await read(path)
   if(type==='html') content=content.replace('<head>', '<head><meta name="public-rooms" content="true">')
   assets['/'+path]=content
 }

@@ -45,7 +45,7 @@ body[data-look] main .tick-controls .tick-card button[aria-pressed=false]:not(.p
   body[data-look] .tick-picture.wires .tick-target{gap:2px;align-items:center}
   body[data-look] .tick-picture.wires .tick-target svg{width:17px;margin:0}
   body[data-look] .tick-picture.wires .tick-target b{
-    display:block;font:700 10px/1.1 system-ui,sans-serif;letter-spacing:-.03em
+    display:block;font:700 10px/1.1 var(--body);letter-spacing:-.03em
   }
   body[data-look] .tick-picture.wires .tick-target span{font-size:.77em}
 }

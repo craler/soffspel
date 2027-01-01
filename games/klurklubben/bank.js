@@ -760,7 +760,7 @@ function symbolInfo(code,v=0){
   }else if(first==='p'){
     name='Två figurer, '+[...mod].map(v=>geom[v][0]).join(' följd av ');
     s=[...mod].map((k,i)=>`<g fill="${fill(k)}" transform="translate(${i?14:-14} 0) scale(.52)" stroke-width="4">${geom[k][1]}</g>`).join('');
-  }else if(first==='?'){name='Lucka';s='<text text-anchor="middle" y="13" fill="#6d44cf" font-family="Lilita,sans-serif" font-size="39" stroke="none">?</text>'}
+  }else if(first==='?'){name='Lucka';s='<text text-anchor="middle" y="13" fill="#6d44cf" font-family="Soff Klubb,sans-serif" font-size="39" stroke="none">?</text>'}
   else throw new Error('Okänd bild '+code);
   return {name,s};
 }
@@ -1976,7 +1976,7 @@ addText('ordlek', [
   const dot=(x,y,r,fill=ink,w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke-width="${w}"/>`;
   const rect=(x,y,a,b,r,fill,w=0)=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" rx="${r}" fill="${fill}" stroke-width="${w}"/>`;
   const path=(d,fill='none',w=3)=>`<path d="${d}" fill="${fill}" stroke-width="${w}"/>`;
-  const label=(x,y,value,size=26,fill=ink)=>`<text x="${x}" y="${y}" font-family="Lilita,Arial,sans-serif" font-size="${size}" font-weight="bold" text-anchor="middle" fill="${fill}" stroke="none">${value}</text>`;
+  const label=(x,y,value,size=26,fill=ink)=>`<text x="${x}" y="${y}" font-family="Soff Klubb,Arial,sans-serif" font-size="${size}" font-weight="bold" text-anchor="middle" fill="${fill}" stroke="none">${value}</text>`;
   const star=(x,y,s,fill=gold)=>group(x,y,s,path('M0-12 4-4 13-3 6 3 8 12 0 8-8 12-6 3-13-3-4-4Z',fill,2.4));
   const svg=(desc,parts)=>`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${desc}" viewBox="0 0 560 280" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round">${parts}</svg>`;
   const badge=(i,x,y,ok)=>dot(x,y,16,ok?mint:ink,2)+label(x,y+8,i+1,24,ok?ink:'white');
@@ -3450,7 +3450,7 @@ const Optics = (() => {
   const dot=(x,y,r,c,w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke-width="${w}"/>`;
   const box=(x,y,w,h,r,c,l=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke-width="${l}"/>`;
   const path=(d,c=ink,w=3,fill='none',dashes='')=>`<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" ${dashes?'stroke-dasharray="'+dashes+'"':''}/>`;
-  const text=(x,y,t,c=ink,size=27)=>`<text x="${x}" y="${y}" font-family="Lilita,Arial,sans-serif" font-size="${size}" text-anchor="middle" fill="${c}" stroke="none">${t}</text>`;
+  const text=(x,y,t,c=ink,size=27)=>`<text x="${x}" y="${y}" font-family="Soff Klubb,Arial,sans-serif" font-size="${size}" text-anchor="middle" fill="${c}" stroke="none">${t}</text>`;
   const badge=(x,y,i,yes=false,r=20)=>dot(x,y,r,yes?aqua:ink,2)+text(x,y+Math.round(.45*r),i+1,yes?ink:'white',Math.round(1.4*r));
   const svg=(content,alt,step=false)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-label="${alt}" stroke="${ink}" stroke-linejoin="round" stroke-linecap="round"${step?' class="opt-show"':''}>${box(0,0,600,300,21,paper)}${content}</svg>`;
   const three=['1','2','3','Alla lika'];
@@ -3788,7 +3788,7 @@ const Changes=(()=>{
   const o=(x,y,rx,ry,c,l=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" stroke-width="${l}"/>`;
   const d=(x,y,s,c=ink,l=0)=>o(x,y,s,s,c,l);
   const p=(a,c='none',l=4,stroke=ink)=>`<path d="${a}" fill="${c}" stroke-width="${l}" stroke="${stroke}"/>`;
-  const text=(x,y,s,size=23,c=ink)=>`<text x="${x}" y="${y}" font-family="Lilita,Arial,sans-serif" font-weight="bold" text-anchor="middle" fill="${c}" stroke="none" font-size="${size}">${s}</text>`;
+  const text=(x,y,s,size=23,c=ink)=>`<text x="${x}" y="${y}" font-family="Soff Klubb,Arial,sans-serif" font-weight="bold" text-anchor="middle" fill="${c}" stroke="none" font-size="${size}">${s}</text>`;
   const star=(x,y,s=1,c=yellow)=>g(x,y,s,p('M0-15 5-6 16-4 8 4 10 14 0 9-10 14-8 4-16-4-5-6Z',c,3));
   const shine=(x,y,s=1,c=white)=>g(x,y,s,p('M0-11Q1-1 10 0Q1 2 0 11Q-2 2-10 0Q-1-2 0-11Z',c,0));
   const smile=(x,y,s=1)=>g(x,y,s,d(-14,-4,4)+d(14,-4,4)+p('M-6 3 Q0 12 6 3','none',3)+o(-20,5,5,3,pink)+o(20,5,5,3,pink));

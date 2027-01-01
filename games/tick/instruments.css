@@ -20,7 +20,7 @@ main:is([data-module=pressure],[data-module=gears],[data-module=fuses]) .tick-wh
 .tick-meter b{
   position:absolute;top:76%;left:50%;transform:translate(-50%,-50%);min-width:1.55em;
   background:#192626;color:#acffe9;text-align:center;border-radius:.16em;
-  font:900 clamp(15px,2.4svh,23px)/1.08 ui-monospace,monospace;
+  font:900 clamp(15px,2.4svh,23px)/1.08 var(--numbers);
   box-shadow:inset 0 2px 2px #000a,0 1px 1px #fffa;
 }
 .tick-needle{transform-origin:60px 60px}
@@ -33,7 +33,7 @@ main:is([data-module=pressure],[data-module=gears],[data-module=fuses]) .tick-wh
 .tick-regulator b{font-size:clamp(18px,3.2svh,28px)}
 .tick-regulator button{
   width:clamp(48px,8svh,64px);height:clamp(48px,8svh,64px);padding:0;
-  font:700 1.8em/1 system-ui,sans-serif;
+  font:700 1.8em/1 var(--body);
 }
 
 /* Små, orange mellanhjul vänder rörelsen en extra gång. */
@@ -47,7 +47,7 @@ main:is([data-module=pressure],[data-module=gears],[data-module=fuses]) .tick-wh
 .tick-rotation span{display:grid;place-items:center}
 .tick-rotation span>*{grid-area:1/1}
 .tick-rotation svg{width:clamp(40px,7.4svh,66px);color:var(--flame)}
-.tick-rotation b{font:900 clamp(19px,3.3svh,28px)/1 ui-monospace,monospace}
+.tick-rotation b{font:900 clamp(19px,3.3svh,28px)/1 var(--numbers)}
 .tick-rotation small{font-weight:750;font-size:.85em}
 .tick-rotation [data-bit="0"] svg{transform:scaleX(-1)}
 .tick-rotation [data-bit="1"] svg{color:var(--mint)}
@@ -59,7 +59,7 @@ body[data-view^=tick] main .tick-rotation button[data-bit="1"]{
 .tick-picture.fuses{gap:.25em}
 .tick-picture.fuses>div{
   display:grid;align-items:center;grid-template-columns:1.25em 1fr 1.25em;gap:.6em;
-  font:800 1em/1.2 ui-monospace,monospace;
+  font:800 1em/1.2 var(--numbers);
 }
 .tick-picture.fuses span{color:var(--light)}
 .tick-picture.fuses b{color:var(--flame)}
@@ -85,7 +85,7 @@ body[data-view^=tick] main .tick-rotation button[data-bit="1"]{
 .tick-cord-order div{flex:1}
 .tick-cord-order div>*{
   flex:1;background:#12191a;color:#a3a6a4;box-shadow:inset 0 3px 5px #0009,0 1px #fff2;
-  border-radius:.3em;font:700 1em/2.2 ui-monospace,monospace;
+  border-radius:.3em;font:700 1em/2.2 var(--numbers);
 }
 .tick-cord-order b{color:var(--mint);text-shadow:0 0 .6em #71f6ce66}
 .tick-cord-order button{min-width:44px;padding:.45em}
