@@ -35,7 +35,7 @@ I [Bluffbyrån](https://craler.github.io/soffspel/#bluffbyran) hittar ni på sva
 | [Klurklubben](games/klurklubben/README.md) | 1–8 | Lös frågor och pussel på varsin mobil. Se lösningen och poängen på TV:n. |
 | [Bluffbyrån](games/bluffbyran/README.md) | 3–8 | Välj 3, 5 eller 8 av 240 frågor och luckor med fri tid eller timer. Få 2 poäng för sanningen och 1 per lurad spelare. Klarar du båda i finalen får du 2 extra. |
 
-Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs ett pappersbyte och två korta toner på värdskärmen när det är dags att rita. Gissningen har en egen signal. Med ljud på mobilen hörs även pennan. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem. I Bluffbyrån hörs en skrivmaskin vid varje ny fråga, prassel när svaren kommer in på skärmen och stämplar när bluffarna och sanningen avslöjas. En trumvirvel bygger upp till vinnaren i finalen.
+Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs ett pappersbyte och två korta toner på värdskärmen när det är dags att rita. Gissningen har en egen signal. Med ljud på mobilen hörs även pennan. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem. I Bluffbyrån hörs en skrivmaskin vid varje ny fråga, prassel när svaren kommer in på skärmen och en ljus dubbelklang när rätt svar visas. Publikens applåder varierar under spelet. En trumvirvel bygger upp till vinnaren i finalen.
 
 Den som får samtalet kan välja **Läs tyst** eller **Svara med ljud**. Ljudknappen för samtalet spelar upp den privata ledtråden även på en i övrigt tyst mobil. Inspelningarna är åtta svenska repliker skapade med ElevenLabs. Den valda repliken hämtas från spelsidan först när mottagaren väljer att lyssna. Spelet ringer inga riktiga samtal och behöver varken telefonnummer eller mikrofon.
 
@@ -72,7 +72,7 @@ Lokala rum finns bara i serverns minne. De rensas vid stängning, serverstopp el
 
 ## Prova utan server
 
-Öppna [index.html](index.html) direkt i webbläsaren. Välj **Prova själv** i något av spelen eller **Dela en skärm** i Ritstafetten. De här lägena sparar inget utkast vid omladdning. Direkt från fil visas den ritade reservbilden i TICK! Använd webbservern eller GitHub Pages för 3D och alla ljudeffekter. Inspelningarna i `shared/foley.wav` och Bluffbyråns trumvirvel och applåder i `games/bluffbyran/final.wav` är klippta och mixade med ljud från Sound. Korta signaler och klockans puls skapas med Web Audio.
+Öppna [index.html](index.html) direkt i webbläsaren. Välj **Prova själv** i något av spelen eller **Dela en skärm** i Ritstafetten. De här lägena sparar inget utkast vid omladdning. Direkt från fil visas den ritade reservbilden i TICK! Använd webbservern eller GitHub Pages för 3D och alla ljudeffekter. Inspelningarna i `shared/foley.wav` och Bluffbyråns trumvirvel, applåder och dubbelklang i `games/bluffbyran/final.wav` är klippta och mixade med ljud från Sound. Korta signaler och klockans puls skapas med Web Audio.
 
 ## För utveckling
 

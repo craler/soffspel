@@ -12,6 +12,10 @@
 6. Värden kan trycka **Visa allt** för att gå till sammanställningen. Där finns alla svar och fram till sista frågan även ställningen. På mobilen kan du läsa källan och ge en skrattstämpel till en annan spelares bluff. Tryck igen för att ångra eller välj en annan. Värden går vidare när alla hunnit läsa. Efter sista frågan ligger totalpoängen dolda fram till finalen.
 7. Värden trycker på **Starta finalen**. Först delas Skrattpriset ut. Om ingen delat ut stämplar lyfter vi fram den bluff som lurade flest, om någon lyckades. Följ poängjakten och se vilka som går till slutstriden. Efter trumvirveln kröns en eller flera vinnare. Värden kan när som helst trycka på **Visa resultat**. Då får alla se slutställningen direkt.
 
+### Ljud på värdskärmen
+
+En ljus dubbelklang markerar sanningen, även när värden går direkt till facit med **Visa allt**. Spelet växlar mellan tre korta applåder vid stora bluffar, två publikreaktioner vid prisutdelningen och tre längre jubel vid seger. Varje grupp spelas i blandad ordning utan direkt upprepning. Ljuden ingår i [spelets ljudfil](final.wav) och spelas också i **Prova själv**.
+
 ## Poäng och tid
 
 - **2 poäng** för att hitta det sanna svaret. Om du råkar skriva facit räknas det som en rätt röst redan från början. Då väntar du medan de andra röstar.

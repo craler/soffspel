@@ -181,27 +181,41 @@ globalThis.SoffSound = (() => {
     if (urgent) beat(false,.48,last?1.18:.91)
   }
 
-  // Ett kort bifall hinner klinga ut före nästa svar. Spara hela
-  // applåden, inklusive publikens jubel, till vinnaren.
-  function audience(kind,level,delay=0){
-    const roll=kind==='drum'
+  // Klipplängd och startpunkter i final.wav, i sekunder. Ge varje
+  // tillfälle en egen publik och använd alla tagningar före nästa varv.
+  const galaClips={
+    drum:  {length:1.9, starts:[0]},
+    truth: {length:1.2, starts:[1.9]},
+    clap:  {length:1.32,starts:[3.1,4.42,5.74]},
+    prize: {length:2.52,starts:[7.06,9.58]},
+    winner:{length:3.4, starts:[12.1,15.5,18.9]}
+  }
+  function nextTake(clip){
+    if(clip.starts.length===1) return clip.starts[0]
+    if(!clip.left?.length) clip.left=clip.starts.slice()
+    // Även över skarven mellan två varv ska applåden låta ny.
+    const options=clip.left.filter(start=>start!==clip.last)
+    clip.last=options[Math.floor(Math.random()*options.length)]
+    clip.left.splice(clip.left.indexOf(clip.last),1)
+    return clip.last
+  }
+
+  function galaSound(kind,level,delay=0){
     if(!gala){
-      if(roll) for(let t=0;t<2.32;t+=.092-.022*t){
+      if(kind==='drum') for(let t=0;t<2.32;t+=.092-.022*t){
         tone(186,82,.12,.02+t*t*.023,t,'triangle','byran')
+      }
+      if(kind==='truth'){
+        tone(904,891,.31,.095,delay,'sine','byran')
+        tone(1380,1369,.66,.095,delay+.13,'sine','byran')
       }
       return
     }
-    const source=ctx.createBufferSource(),gain=connect(source,'byran')
-    const at=ctx.currentTime+delay
-    const length={drum:1.9,clap:1.16,prize:2.55,winner:3.4}[kind]
+    const clip=galaClips[kind],source=ctx.createBufferSource()
     source.buffer=gala
-    source.playbackRate.value=roll ? .76 : 1
-    gain.value=level
-    if(kind==='clap'||kind==='prize'){
-      gain.setValueAtTime(level,at+length-.5)
-      gain.linearRampToValueAtTime(0,at+length)
-    }
-    source.start(at,roll?0:1.9,length)
+    source.playbackRate.value=kind==='drum' ? .76 : 1
+    connect(source,'byran').value=level
+    source.start(ctx.currentTime+delay,nextTake(clip),clip.length)
   }
 
   function effect(name,value) {
@@ -249,7 +263,7 @@ globalThis.SoffSound = (() => {
         tone(215,58,.15,.15,0,'triangle','byran')
         play('lever',.13,1.34,.62,'byran')
         tone(215,670,.12,.064,.11,'sine','byran')
-        if(name==='bluffGold'||value>=4) audience('clap',name==='bluffGold' ? .72 : .085*value,.12)
+        if(name==='bluffGold'||value>=4) galaSound('clap',name==='bluffGold' ? .72 : .085*value,.12)
         break
       case 'byran-press':
         play('latch',0,.76,.62,'byran')
@@ -260,7 +274,7 @@ globalThis.SoffSound = (() => {
       case 'byran-prize':
         play('card',0,1.52,.83,'byran')
         play('stamp',.21,1.2,.88,'byran')
-        audience('prize',.65,.18)
+        galaSound('prize',.65,.18)
         break
       case 'byran-race':
         for(let i=0;i<23;i++) play('dial',.12+i*.11,.92+i*.032,.58,'byran')
@@ -268,20 +282,18 @@ globalThis.SoffSound = (() => {
         tone(135,67,.18,.16,2.63,'triangle','byran')
         break
       case 'byran-drum':
-        audience('drum',.84)
+        galaSound('drum',.84)
         break
       case 'byran-winner':
         play('stamp',0,.84,1,'byran')
         tone(213,52,.28,.22,0,'triangle','byran')
         play('lever',.18,1.22,.7,'byran')
         tone(1315,1312,.82,.084,.2,'sine','byran')
-        audience('winner',.97,.1)
+        galaSound('winner',.97,.1)
         break
       case 'bluffSeal':
-        play('stamp',0,.85,.85,'byran')
-        tone(140,46,.2,.17,0,'triangle','byran')
-        play('pick',.135,1.12,.53,'byran')
-        tone(940,941,.47,.073,.15,'sine','byran')
+        play('stamp',0,1.22,.48,'byran')
+        galaSound('truth',.92,.055)
         break
       case 'blackout':
         play('latch',0,.76)
