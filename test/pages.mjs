@@ -33,8 +33,17 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
     'games/tick/controls.js','games/tick/blast.js','games/tick/balance.js',
     'games/tick/uv.js','games/tick/blackout.js','games/tick/receiver.js','games/tick/live.js','games/tick/lock-props.js','games/tick/ui.js',
     'games/klurklubben/bank.js','games/klurklubben/game.js','games/klurklubben/ui.js',
+    'games/bluffbyran/facts.js','games/bluffbyran/game.js','games/bluffbyran/ui.js',
     'shared/host.js','shared/peer-room.js','games/ritstafetten/ui.js']
   assert.deepEqual(links.filter(path=>needs.includes(path)),needs)
+  assert.ok(links.includes('games/bluffbyran/style.css'))
+  for(const [file,image] of [['ui.js','byrachefen.webp'],['style.css','arkivet.webp']]){
+    const path='games/bluffbyran/'+image
+    const code=await read('games/bluffbyran/'+file)
+    assert.ok(code.includes(image+'?v='+await revision(path)))
+    assert.deepEqual(await bytes(path),await readFile(new URL('../'+path,import.meta.url)))
+    assert.equal((await bytes(path)).subarray(8,12).toString(),'WEBP')
+  }
   const bomb=await read('games/tick/bomb.js')
   assert.ok(bomb.includes('./bodies.js?v='+await revision('games/tick/bodies.js')))
   assert.ok(bomb.includes('games/tick/ytor.jpg?v='+await revision('games/tick/ytor.jpg')))
@@ -62,7 +71,7 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   }
 
   // Kör den faktiska TV-koden i webbläsarens laddningsordning utan Node-moduler.
-  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||path.endsWith('/bank.js')||/^games\/tick\/(optics|mechanics|signals|circuits|navigation|flow|events|locks|variants)\.js$/.test(path)||path==='shared/host.js').map(read))
+  const source=await Promise.all(links.filter(path=>path.endsWith('/game.js')||path.endsWith('/bank.js')||path.endsWith('/facts.js')||/^games\/tick\/(optics|mechanics|signals|circuits|navigation|flow|events|locks|variants)\.js$/.test(path)||path==='shared/host.js').map(read))
   const room=runInNewContext(source.join('\n;\n')+'\n;new Room()',{crypto})
   const people=['P1','P2','P3'].map(name=>room.join(name))
   const host=(op,value)=>room.act({key:room.host,version:room.version,op,value})
@@ -82,6 +91,24 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   const quiz=host('start',{game:'klur',pack:'text',count:5,seconds:40,level:2})
   assert.equal(quiz.klur.choices.length,4)
   assert.equal(room.act({op:'poll',key:people[0]}).klur.id,quiz.klur.id)
+  host('reset')
+  const mode={game:'bluff',count:3,seconds:0}
+  const choice=host('setup',mode)
+  const move=(i,op,value,version=room.version)=>room.act({key:people[i],op,version,value})
+  move(1,'bluffMode','cards',choice.version)
+  const write=host('start',mode)
+  assert.equal(write.bluff.phase,'write')
+  assert.equal(move(1,'poll').bluff.choices.length,3)
+  move(1,'bluffWrite',0)
+  move(0,'bluffWrite','Träskor')
+  const vote=move(2,'bluffWrite','Gummistövlar')
+  assert.equal(vote.bluff.phase,'vote')
+  assert.equal(vote.bluff.answer,undefined)
+  for(const [i] of people.entries()){
+    const b=move(i,'poll').bluff
+    if(!b.hit) move(i,'bluffVote',b.own===0?1:0)
+  }
+  assert.equal(host('poll').bluff.phase,'reveal')
   host('reset')
   assert.equal(host('start').turns,3)
   assert.equal(host('close').closed,true)

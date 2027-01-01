@@ -292,3 +292,62 @@ test('QR-förhandsvisning berättar bara vilket spel som väntar och reserverar 
   assert.deepEqual({...(await phone.send({op:'poll',code,key:joined.key})).state.lobby},quiz)
   assert.deepEqual(JSON.parse(JSON.stringify(await preview())),{game:'klur'})
 })
+
+test('Bluffbyrån via TV-fliken behåller privata kort, spärrar dubbla röster och kan byta spel',async t=>{
+  const {tab,wire}=network(t),tv=tab()
+  const value={game:'bluff',count:3,seconds:0}
+  const {code,key}=await tv.send({op:'create',value})
+  const phones=[tab(code),tab(code),tab(code)]
+  assert.equal((await phones[0].send({op:'preview',code})).game,'bluff')
+  const ids=[]
+  for(const name of ['Test A','Test B','Test C']){
+    const joined=await phones[ids.length].send({op:'join',code,name})
+    ids.push(joined.key)
+  }
+  const host=(op,version,value)=>tv.send({op,key,code,version,value})
+  const send=(i,op,version,value)=>phones[i].send({key:ids[i],op,code,version,value})
+  const read=async i=>(await send(i,'poll')).state
+  const lobby=await read(0)
+  assert.equal((await send(0,'bluffMode',lobby.version,'cards')).state.bluffMode,'cards')
+  assert.equal((await read(2)).bluffMode,'write')
+  const start=(await host('start',lobby.version,value)).state
+  const version=start.version
+  const a=(await read(0)).bluff.choices
+  assert.equal(a.length,3)
+  assert.equal(start.bluff.choices,undefined)
+  const b=(await send(1,'bluffHelp',version)).state.bluff.choices
+  assert.equal(new Set([...a,...b]).size,6)
+  assert.equal((await read(2)).bluff.choices,undefined)
+  phones[0]=tab(code)
+  assert.deepEqual([...(await read(0)).bluff.choices],[...a])
+  await send(0,'bluffWrite',version,2)
+  assert.equal((await read(0)).bluff.written,a[2])
+  assert.equal((await read(2)).bluff.written,null)
+  assert.ok((await send(0,'bluffWrite',version,1)).error)
+  await send(1,'bluffWrite',version,0)
+  const vote=(await send(2,'bluffWrite',version,'Testalternativ')).state
+  assert.equal(vote.bluff.phase,'vote')
+  assert.equal(vote.bluff.authors,undefined)
+  const j=vote.bluff.answers.indexOf(a[2])
+  assert.ok(j>=0)
+  assert.ok((await send(0,'bluffVote',vote.version,j)).error)
+  await send(1,'bluffVote',vote.version,j)
+  phones[1]=tab(code)
+  assert.equal((await read(1)).bluff.pick,j)
+  assert.equal((await read(2)).bluff.pick,null)
+  assert.ok((await send(1,'bluffVote',vote.version,j)).error)
+  for(const op of ['bluffNext','bluffClose','reset']) assert.ok((await send(1,op,vote.version)).error)
+  assert.ok(!wire.join('').includes('"authors"'))
+  assert.ok(!wire.join('').includes(key))
+  const result=(await host('bluffClose',vote.version)).state
+  assert.equal(result.bluff.bonus[0],1)
+  assert.equal((await read(2)).bluff.answer,result.bluff.answer)
+  const reset=(await host('reset',result.version)).state
+  assert.equal((await read(0)).bluffMode,'cards')
+  assert.equal((await read(1)).bluffMode,'write')
+  const setup=await host('setup',reset.version,{game:'relay',pack:'mixed',seconds:0})
+  assert.deepEqual([...setup.state.names],[...lobby.names])
+  assert.deepEqual([...setup.state.avatars],[...lobby.avatars])
+  assert.ok((await send(2,'bluffVote',vote.version,j)).error)
+  assert.equal((await read(0)).lobby.game,'relay')
+})

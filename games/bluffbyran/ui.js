@@ -1,0 +1,434 @@
+'use strict'
+const BluffUI=(()=>{
+  // En egen sats blytyper för affischen. Samma titel ska få plats på en
+  // liten telefon och på TV:n utan att hämta typsnitt över nätet.
+  const glyphs={
+    B:'M1 0H43Q73 0 73 25Q73 42 57 47Q76 51 76 72Q76 100 44 100H1ZM29 20V39H34Q45 39 45 29T34 20ZM29 59V80H36Q47 80 47 69T36 59Z',
+    L:'M2 0H32V74H68V100H2Z',
+    U:'M0 0H29V65Q29 78 39 78T49 65V0H78V65Q78 102 39 102T0 65Z',
+    F:'M2 0H69V24H32V41H64V64H32V100H2Z',
+    Y:'M-2 0H29L41 36L53 0H83L55 61V100H26V61Z',
+    R:'M1 0H44Q76 0 76 31Q76 51 60 58L81 100H49L34 65H30V100H1ZM30 22V45H36Q47 45 47 33T36 22Z',
+    Å:'M-1 100L23 10H61L85 100H55L52 86H31L28 100ZM34 67H49L42 34ZM42 6A16 16 0 1 1 42-26A16 16 0 1 1 42 6ZM42-3A7 7 0 1 0 42-17A7 7 0 1 0 42-3Z',
+    N:'M1 0H28L52 47L50 0H77V100H50L26 53L28 100H1Z'
+  }
+  const line=(word,x)=>[...word].map((c,i)=>'<path transform="translate('+x[i]+' 0)" d="'+glyphs[c]+'"/>').join('')
+  const logo=`<svg class="bb-logo" aria-hidden="true" viewBox="0 0 455 259" fill="currentColor" fill-rule="evenodd">
+    <g transform="translate(21 10) skewX(-5)">
+      <g transform="scale(1.11 1.12)">${line('BLUFF',[0,80,152,234,307])}</g>
+      <path d="M2 152L437 133L442 239L5 249Z" fill="#ca351b"/>
+      <path d="M-3 136L431 119L433 231L-1 240Z"/>
+      <g transform="translate(11 151) rotate(-1.6) scale(.978 .82)" fill="#fff7df">${line('BYRÅN',[0,77,162,243,330])}</g>
+    </g>
+  </svg>`
+  const mark=`<svg class="icon" aria-hidden="true" viewBox="0 0 32 32" fill="currentColor">
+    <path d="M6 11C6-1 26-1 26 11H6M1 13H31V16H1Z"/>
+    <g stroke="currentColor" stroke-width="2.6" fill="none"><circle cx="9.5" cy="21" r="4.3"/><circle cx="22.5" cy="21" r="4.3"/><path d="M14 20Q16 18 18 20"/></g>
+    <path d="M4 28Q8 31 12 27Q16 24 20 27Q24 31 28 28C26 33 19 33 16 30C13 33 6 33 4 28"/>
+  </svg>`
+  const cover='<img class="bb-cover" width="1254" height="1254" alt="En herre med mustasch kikar över sitt uppslagsverk" src="'+'games/bluffbyran/byrachefen.webp'+'">'
+  const art=j=>'<span class="bb-art" aria-hidden="true" style="background-position:'+j%3*50+'% '+Math.floor(j/3)*50+'%"></span>'
+  const poster=()=>'<section class="game-poster bb-poster"><h1 aria-label="Bluffbyrån">'+logo+'</h1>'+cover+'</section>'
+  const letters='ABCDEFGHI'
+  const settings={...BluffGame.defaults}
+  const selection=()=>({...settings})
+  const summary=()=>settings.count+' frågor · '+(settings.seconds?settings.seconds+' s att bluffa · '+BluffGame.voteTime(settings.seconds)+' s att rösta':'Fri tid')
+  let round,goHome,history=[]
+  const draft=()=>'soffspel:bluffbyran:utkast:'+code
+  function forgetDraft(){
+    if(code&&RoomClient.read(draft())) RoomClient.save(draft(),null)
+  }
+  function stop(){
+    if(round){
+      clearInterval(round.clock)
+      clearTimeout(round.seal)
+      SoffSound.stop('byran')
+      round=null
+    }
+    delete document.body.dataset.bluff
+  }
+  function style(){
+    document.body.dataset.bluff=''
+    $('meta[name="theme-color"]').content='#ffcd48'
+  }
+  function help(){
+    dialog('Så spelar ni Bluffbyrån',`<ol class="guide">
+      <li><b>Hitta på ett svar.</b> Försök låta så trovärdig du kan. I lobbyn på mobilen väljer du att skriva själv eller välja bland tre färdiga bluffar.</li>
+      <li><b>Hitta sanningen.</b> Alla bluffar blandas med ett sant svar. Rösta i hemlighet. Du kan inte rösta på dig själv.</li>
+      <li><b>Räkna poäng.</b> Du får 2 poäng för rätt svar och 1 poäng per person som går på din bluff. Delar ni en bluff får båda poäng.</li>
+    </ol><p>Råkar du skriva facit får du 2 poäng och står över röstningen. Byrån fyller på med bluffar om det blir för få.</p>`)
+  }
+
+  function home(remote,refresh){
+    goHome=refresh
+    exit('')
+    page('bluff-home',`<div class="welcome bb-home">
+      <div class="intro">
+        <div class="meta">${icon('group')}3–8 spelare<i></i>${icon('phone')}En mobil var</div>
+        <h1 aria-label="Bluffbyrån">${logo}</h1>
+        <p>Hitta på ett svar som alla går på. Kan du själv lista ut vad som är sant?</p>
+        ${remote?'<form id="enter"><label for="digits">Rumskod från TV:n</label><input id="digits" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="primary">Gå till rummet'+icon('arrow')+'</button></form>':btn('host',icon('tv')+forward('Skapa TV-rum'),'primary big')}
+        <div class="alternatives">${btn('solo',mark+'Prova själv')}</div>
+      </div>
+      ${cover}
+    </div>`)
+    style()
+    on('solo',practice)
+  }
+  const groups=[
+    ['count','Frågor',[[3,'3'],[5,'5'],[8,'8']]],
+    ['seconds','Tid att bluffa',[[0,'Fri'],[60,'60 s'],[90,'90 s']]]
+  ]
+  function choices(){
+    return `<section class="bb-settings" aria-label="Spelinställningar">
+      ${groups.map(([key,title,values])=>`<div role="group" aria-labelledby="bb-${key}"><b id="bb-${key}">${title}</b>
+        ${values.map(([id,text])=>btn('bb-'+key+id,text,'','aria-pressed="'+(settings[key]===id)+'"')).join('')}</div>`).join('')}
+    </section>`
+  }
+  function bindChoices(save){
+    style()
+    for(const [key,,values] of groups){
+      for(const [id] of values) on('bb-'+key+id,()=>{
+        if(id===settings[key]) return
+        settings[key]=id
+        save()
+      })
+    }
+  }
+  function mode(current){
+    const cards=current==='cards'
+    return `<section class="bb-mode" role="group" aria-label="Hur vill du bluffa?">
+      <h3>Hur vill du bluffa?</h3>
+      ${btn('bb-write',icon('pencil')+'Skriv själv','','aria-pressed="'+!cards+'"')}
+      ${btn('bb-cards',icon('cards')+'Välj bland tre','','aria-pressed="'+cards+'"')}
+      <p>${cards?'Du får tre färdiga bluffar varje gång. Bara du ser dem.':'Skriv egna svar. Du kan få förslag om du fastnar.'}</p>
+    </section>`
+  }
+  function bindMode(){
+    style()
+    for(const m of ['write','cards']) on('bb-'+m,()=>request('bluffMode',m))
+  }
+
+  // Provrundan går mot tre fiktiva motspelare. Samma frågor, röstspärrar
+  // och poäng som med mobiler. Motspelarna ser aldrig vilket kort som är sant.
+  function practice(){
+    const names=['Du','Maj','Bosse','Doris']
+    const game=BluffGame.start(names.length,Date.now(),{...BluffGame.defaults,count:3},history,['write','cards','cards','cards'])
+    let version=0
+    function move(i,op,value){
+      if(BluffGame.act(game,i,op,value,Date.now())) version++
+    }
+    function send(op,value){
+      try{
+        if(op!=='poll') move(op==='bluffNext'?-1:0,op,value)
+        for(let i=1;i<names.length;i++){
+          if(game.phase==='write'&&game.written[i]===null) move(i,'bluffWrite',Math.floor(Math.random()*3))
+          if(game.phase==='vote'&&game.votes[i]===null){
+            const options=game.ballot.map((_,j)=>j).filter(j=>!game.ballot[j].authors.includes(i))
+            move(i,'bluffVote',options[Math.floor(Math.random()*options.length)])
+          }
+        }
+        history=game.history
+        render({i:0,names,avatars:[0,1,2,3],bluff:BluffGame.view(game,0,Date.now()),version},send)
+      }catch(e){error(e.message)}
+    }
+    send('poll')
+  }
+
+  function bar(s,t,solo){
+    const progress=Array.from({length:t.count},(_,i)=>'<i class="'+(i===t.index?'current':i<t.index?'past':'')+'"></i>').join('')
+    const right=t.remaining===undefined?(s.i<0?'':t.scores[s.i]+' p'):'<span role="timer"></span>'
+    return `<div class="bb-bar"><span>${mark}${solo?'Provrunda':'Bluffbyrån'}</span>
+      <span class="bb-progress"><span aria-hidden="true">${progress}</span> Fråga ${t.index+1} av ${t.count}</span>
+      <span class="bb-current">${right}</span></div>`
+  }
+  function question(t){
+    return `<div class="bb-question">
+      ${art(t.group)}
+      <div><div class="bb-topic">${BluffFacts.groups[t.group]}</div>
+      <h2 class="${t.question.length>89?'bb-long':''}">${esc(t.question)}</h2></div>
+    </div>`
+  }
+  function write(t){
+    if(t.written!==null) return received('Bluff inskickad',t.written,'Håll masken tills alla är klara.')
+    if(t.choices){
+      return `<div class="bb-task">
+        <h3>Vilken bluff lurar flest?</h3>
+        <p>Alla tre är påhittade. Välj en.</p>
+        <div class="bb-choices">${t.choices.map((text,j)=>choice(text,j,true)).join('')}</div>
+        ${btn('bb-send',forward('Skicka bluff'),'primary','disabled')}
+      </div>`
+    }
+    return `<form class="bb-compose">
+      <label for="bb-input">Hitta på ett svar som låter sant</label>
+      <div class="bb-field">
+        <input id="bb-input" placeholder="${esc(t.hint)}" maxlength="${BluffGame.limit}" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" required>
+        <output for="bb-input" aria-live="off"></output>
+      </div>
+      <button class="primary" data-id="bb-send" disabled>${forward('Skicka bluff')}</button>
+      ${btn('bb-ideas',icon('cards')+'Få tre förslag','bb-ideas')}
+    </form>`
+  }
+  function choice(text,j,idea=false,own=false){
+    return btn('bb-pick'+j,
+      '<span class="bb-letter">'+(idea?j+1:letters[j])+'</span><span class="bb-answer">'+esc(text)+'</span>'+
+      (own?'<small>Din bluff</small>':'<span class="bb-check">'+icon('tick')+'</span>'),
+      'bb-choice',own?'disabled':'aria-pressed="false"')
+  }
+  function received(title,value,note){
+    return `<div class="bb-receipt" role="status"><div class="bb-stamp">${icon('tick')}${title}</div>
+      <strong>${esc(value)}</strong><p>${note}</p></div>`
+  }
+  function ballot(t,host){
+    if(host) return `<ol class="bb-grid" data-size="${t.answers.length}">
+      ${t.answers.map((text,j)=>'<li><span class="bb-letter">'+letters[j]+'</span><b>'+esc(text)+'</b></li>').join('')}
+    </ol>`
+    if(t.hit) return received('Fullträff!',t.answers[t.pick],'Du skrev facit. Du får 2 poäng och behöver inte rösta. Säg inget!')
+    if(t.pick!==null) return received('Röst mottagen',letters[t.pick]+' · '+t.answers[t.pick],'Snart avslöjas vem som lurade vem.')
+    return `<div class="bb-task">
+      <h3>Vilket svar är sant?</h3>
+      <div class="bb-choices${t.answers.length>=6?' bb-many':''}">
+        ${t.answers.map((text,j)=>choice(text,j,false,t.own===j)).join('')}
+        <div class="bb-send-vote">${btn('bb-send','Rösta','primary','disabled')}</div>
+      </div>
+    </div>`
+  }
+
+  function progress(s,solo){
+    const t=s.bluff,writing=t.phase==='write',host=s.i<0
+    if(solo) return '<p class="bb-solo-note">Du möter tre påhittade spelare.</p>'
+    const counter='<p class="bb-counter" role="status"></p>'
+    if(!host) return counter
+    return `<footer class="bb-wait">
+      <div class="bb-trail">${s.names.map((name,i)=>`<div>
+        ${avatar(s.avatars[i])}<b>${esc(name)}</b><span></span></div>`).join('')}</div>
+      <div class="bb-controls">${counter}
+        ${btn('bb-close',writing?'Börja rösta nu':'Visa facit nu','bb-skip')}</div>
+    </footer>`
+  }
+  function board(s,solo){
+    const t=s.bluff,host=s.i<0,writing=t.phase==='write'
+    const prompt=writing?'Hitta på ett svar på mobilen.':'Vilket svar är sant? Rösta på mobilen.'
+    return `<section class="bb-play bb-${t.phase} ${host?'bb-tv':'bb-phone'}">
+      ${bar(s,t,solo)}
+      ${question(t)}
+      ${host?'<h3 class="bb-ask">'+prompt+'</h3>':''}
+      ${writing?host?'':write(t):ballot(t,host)}
+      ${progress(s,solo)}
+    </section>`
+  }
+  function choose(r,t){
+    let selected
+    const voting=t.phase==='vote'
+    const count=(voting?t.answers:t.choices).length
+    const submit=button('bb-send')
+    for(let j=0;j<count;j++){
+      if(voting && j===t.own) continue
+      on('bb-pick'+j,()=>{
+        if(r!==round) return
+        if(selected!==undefined) button('bb-pick'+selected).setAttribute('aria-pressed','false')
+        selected=j
+        button('bb-pick'+j).setAttribute('aria-pressed','true')
+        submit.disabled=false
+        if(voting) submit.innerHTML=forward('Rösta på '+letters[j])
+        SoffSound.effect('pick')
+      })
+    }
+    on('bb-send',()=>{
+      if(r===round&&selected!==undefined) r.send(voting?'bluffVote':'bluffWrite',selected)
+    })
+  }
+  function inputs(s,r){
+    const t=s.bluff
+    if(s.i<0){
+      on('bb-close',()=>{
+        const writing=t.phase==='write'
+        dialog(writing?'Börja rösta nu?':'Visa facit nu?',
+          writing?'<p>De som inte hunnit skriva får fortfarande rösta.</p>':'<p>De som inte röstat står över. Redan inskickade bluffar kan fortfarande ge poäng.</p>',
+          writing?'Börja rösta':'Visa facit',()=>{if(round===r) r.send('bluffClose')})
+      })
+    }else if(t.phase==='write'&&t.written===null&&!t.choices){
+      const input=$('#bb-input')
+      const saved=!r.solo&&RoomClient.read(draft())
+      if(saved?.version===s.version&&typeof saved.text==='string') input.value=saved.text
+      function count(){
+        button('bb-send').disabled=!BluffGame.key(input.value)
+        $('.bb-field output').textContent=input.value.length+'/'+BluffGame.limit
+      }
+      count()
+      input.oninput=()=>{
+        count()
+        if(!r.solo) RoomClient.save(draft(),{version:s.version,text:input.value})
+      }
+      $('.bb-compose').onsubmit=e=>{
+        e.preventDefault()
+        if(r===round&&BluffGame.key(input.value)) r.send('bluffWrite',input.value)
+      }
+      on('bb-ideas',()=>{
+        if(r!==round) return
+        if(input.value.trim()) dialog('Byt till förslag?',
+          '<p>Din text ersätts med tre färdiga bluffar att välja mellan.</p>','Visa förslag',()=>{if(r===round) r.send('bluffHelp')})
+        else r.send('bluffHelp')
+      })
+    }else if(t.choices||t.pick===null) choose(r,t)
+  }
+
+  const joinNames=(s,list)=>list.map(i=>esc(s.names[i])).join(', ')
+  const voters=(t,j)=>t.votes.flatMap((vote,i)=>vote===j?[i]:[])
+  // Ett helt gäng med långa namn tar annars upp mer plats än själva svaret.
+  // På TV:n syns samma figurer som vid poängen. På mobilen står alltid namnen.
+  function players(s,indices){
+    const names=joinNames(s,indices)
+    if(s.i>=0 || indices.length<2 || indices.map(i=>s.names[i]).join(', ').length<=32) return names
+    return '<span class="bb-faces" role="img" aria-label="'+names+'" title="'+names+'">'+
+      indices.map(i=>avatar(s.avatars[i])).join('')+'</span>'
+  }
+  function standings(s,final){
+    const t=s.bluff,order=s.names.map((_,i)=>i).sort((a,b)=>t.scores[b]-t.scores[a])
+    return `<ol aria-label="Poäng" class="bb-scores ${final?'bb-ranking':''}">${order.map((i,j)=>{
+      const rank=order.findIndex(other=>t.scores[other]===t.scores[i])+1
+      return `<li class="${rank===1?'bb-leader':''}" style="--row:${j}">
+        ${final?'<span class="bb-place">'+rank+'</span>':''}
+        ${avatar(s.avatars[i])}<b>${esc(s.names[i])}</b>
+        ${!final&&t.bonus[i]?'<em>+'+t.bonus[i]+'</em>':''}<strong>${t.scores[i]} p</strong></li>`
+    }).join('')}</ol>`
+  }
+  function verdict(s){
+    const t=s.bluff,i=s.i
+    const landed=voters(t,t.authors.findIndex(a=>a.includes(i)))
+    const what=t.hits[i]?'Du skrev facit!':t.votes[i]===t.answer?'Du hittade sanningen!':t.votes[i]===null?
+      'Du hann inte rösta.':'Du gick på en bluff!'
+    return `<div class="bb-earned"><b>+${t.bonus[i]} p</b>
+      <div>${what}${landed.length?'<p>Du lurade '+joinNames(s,landed)+'.</p>':''}</div></div>`
+  }
+  function reveals(s){
+    const t=s.bluff
+    const wrong=t.answers.map((_,j)=>j).filter(j=>j!==t.answer)
+    // Visa först bluffarna som faktiskt fick röster. Hela listan är kvar
+    // efter stämplingen så att även långsamma läsare hinner se resultatet.
+    wrong.sort((a,b)=>voters(t,b).length-voters(t,a).length)
+    return `<div class="bb-lies" data-size="${wrong.length}">
+      ${wrong.map((j,k)=>{
+        const list=voters(t,j)
+        return `<div class="bb-lie ${list.length?'bb-fooled':''}" style="--row:${k}">
+          <span class="bb-letter">${letters[j]}</span>
+          <div><b>${esc(t.answers[j])}</b>
+          <p><strong>${players(s,t.authors[j])||'Byrån'}</strong> ${list.length?'lurade '+players(s,list):'· Ingen nappade'}</p></div>
+        </div>`
+      }).join('')}
+    </div>`
+  }
+  function reveal(s,solo){
+    const t=s.bluff,host=s.i<0,last=t.index===t.count-1
+    const right=voters(t,t.answer)
+    const source=host?esc(t.source):'<a target="_blank" rel="noopener noreferrer" href="'+esc(t.link)+'">'+esc(t.source)+'</a>'
+    return `<section class="bb-play bb-reveal ${host?'bb-tv':'bb-phone'}" style="--elapsed:${-Math.min(8000,t.elapsed)}ms">
+      ${bar(s,t,solo)}<h2 class="bb-recap">${esc(t.question)}</h2>
+      <div class="bb-result">
+        <article class="bb-true">
+          <div class="bb-proof">${art(t.group)}<div class="bb-stamp">${icon('tick')}Sant!</div></div>
+          <h3>${letters[t.answer]} · ${esc(t.answers[t.answer])}</h3>
+          <p>${esc(t.more)}</p><small>Källa · ${source}</small>
+          ${host?'<div class="bb-right">'+(right.length?'<b>+2 p</b> '+players(s,right):'Ingen hittade sanningen!')+'</div>':verdict(s)}
+        </article>
+        ${reveals(s)}
+      </div>
+      <footer class="bb-after">
+        ${standings(s,false)}
+        ${host||solo?btn('bb-next',forward(last?'Visa resultat':'Nästa fråga'),'primary'):'<p>Värden går vidare på TV:n.</p>'}
+      </footer>
+    </section>`
+  }
+  function final(s,solo){
+    const t=s.bluff,high=Math.max(...t.scores),winners=t.scores.flatMap((n,i)=>n===high?[i]:[])
+    const headline=winners.length===1?'Byråchef':winners.length===s.names.length?'Helt lika!':'Delad seger!'
+    const title=winners.length===s.names.length?'Alla fick '+high+' p':
+      winners.length>2?winners.length+' vinnare med '+high+' p var':joinNames(s,winners)
+    const favorite=t.best?`<aside class="bb-best">
+      <b>Kvällens bluff</b><p>${esc(t.best.question)}</p>
+      <strong>”${esc(t.best.text)}”</strong>
+      <p>${players(s,t.best.authors)} lurade ${t.best.count} ${t.best.count===1?'person':'personer'}.</p>
+    </aside>`:''
+    return `<section class="bb-final">
+      <div class="bb-champ">${art(8)}<h2>${headline}</h2><strong>${title}</strong>${favorite}</div>
+      <div class="bb-list">
+        ${standings(s,true)}
+        ${s.i<0?btn('bb-lobby',forward('Till lobbyn'),'primary'):
+          solo?btn('bb-again',forward('Prova igen'),'primary'):'<p>Värden väljer nästa spel i lobbyn.</p>'}
+      </div>
+    </section>`
+  }
+
+  function clock(r){
+    if(round!==r||!r.deadline) return
+    const seconds=Math.max(0,Math.ceil((r.deadline-performance.now())/1000))
+    if(seconds===r.left) return
+    const timer=$('.bb-bar [role=timer]')
+    timer.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+    timer.classList.toggle('bb-last',seconds<=10)
+    if(r.host&&seconds>0&&seconds<=5&&r.left>seconds) SoffSound.effect('tap')
+    r.left=seconds
+    if(!seconds) r.send('poll')
+  }
+  function sync(s,r){
+    const t=s.bluff
+    if(t.phase!=='write'&&t.phase!=='vote') return
+    if(!r.solo){
+      const ready=t.sent+' av '+s.names.length+(t.phase==='write'?' har bluffat':' har röstat')
+      if($('.bb-counter').textContent!==ready) $('.bb-counter').textContent=ready
+      if(r.host) main.querySelectorAll('.bb-trail>div').forEach((item,i)=>{
+        const state=t.ready[i]?'done':!s.online[i]?'away':'waiting'
+        if(item.dataset.state===state) return
+        item.dataset.state=state
+        const title=state==='done'?'Klar':state==='away'?'Pausad':'Väntar'
+        item.setAttribute('aria-label',s.names[i]+' · '+title)
+        item.querySelector('span').innerHTML=icon(state==='done'?'tick':state==='away'?'wifi':'wait')
+      })
+    }
+    if(t.remaining!==undefined){
+      r.deadline=performance.now()+t.remaining
+      clock(r)
+    }
+  }
+  function render(s,practiceSend){
+    const t=s.bluff,solo=!!practiceSend,host=s.i<0,send=practiceSend||request
+    const key=[s.version,t.phase,t.index,!!t.choices,typeof t.written==='string',t.pick].join('/')
+    if(!host&&!solo) $('#roomcode').textContent=s.names[s.i]
+    if(round?.key===key) return sync(s,round)
+    if(!solo&&(t.phase!=='write'||t.choices||t.written!==null)) forgetDraft()
+    const before=round
+    if(modal.open) modal.close()
+    page(host?'bluff-tv':solo?'bluff-demo':'bluff-phone','')
+    style()
+    if(solo) exit('Till start',goHome)
+    else if(host&&t.phase!=='final') exit('Till lobbyn',()=>dialog('Avbryt spelet?',
+      '<p>Svaren och poängen raderas. Alla behåller sina platser.</p>','Till lobbyn',()=>request('reset')))
+    else exit('')
+    const r=round={key,host,solo,send,phase:t.phase}
+    if(t.phase==='final'){
+      main.innerHTML=final(s,solo)
+      on('bb-again',practice)
+      on('bb-lobby',()=>request('reset'))
+      if(before) SoffSound.effect('won')
+      return
+    }
+    if(t.phase==='reveal'){
+      main.innerHTML=reveal(s,solo)
+      on('bb-next',()=>{if(round===r) send('bluffNext')})
+      if(t.elapsed<2600){
+        if(host||solo) SoffSound.effect('card')
+        const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.max(0,1880-t.elapsed)
+        r.seal=setTimeout(()=>{if(round===r) SoffSound.effect('bluffSeal')},delay)
+      }
+      return
+    }
+    main.innerHTML=board(s,solo)
+    inputs(s,r)
+    if((host||solo)&&before?.phase!==t.phase) SoffSound.effect(t.phase==='write'?'bluffType':'card')
+    else if((t.written!=null||t.pick!=null)&&before) SoffSound.effect('stamp')
+    if(t.remaining!==undefined) r.clock=setInterval(()=>clock(r),180)
+    sync(s,r)
+  }
+  return {icon:mark,home,poster,choices,bindChoices,mode,bindMode,help,selection,summary,
+    style,stop,forgetDraft,render,configure:value=>Object.assign(settings,value)}
+})()

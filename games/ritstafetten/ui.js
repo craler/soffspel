@@ -10,7 +10,8 @@ const draftKey = 'soffspel:ritstafetten:utkast:' + code
 let local, stamp, version, finishDrawing, autoSubmit, relayClock
 const hasTick = typeof TickUI !== 'undefined'
 let selected = hasTick && /^#tick(?:-verkstad|-valv|-sladdar|-kodlas(?:-[a-z]+)?|-explosion|-ovningar|-modeller|-stromavbrott|-samtal|-balans|-final|-par|-robotarm|-djupsokning|-fjadrar|-slussen|-radio(?:rum)?)?$/.test(location.hash) ? 'tick' :
-  typeof KlurUI!=='undefined' && /^#klur(klubben)?$/.test(location.hash) ? 'klur' : 'relay'
+  typeof KlurUI!=='undefined' && /^#klur(klubben)?$/.test(location.hash) ? 'klur' :
+  typeof BluffUI!=='undefined' && /^#bluff(byran)?$/.test(location.hash) ? 'bluff' : 'relay'
 let privateWifi = false
 let relayOptions=Relay.settings()
 const relayPoster='<img class="paper-art" width="1200" height="1000" src="games/ritstafetten/stafett.png" alt="En fisk blir en val som blir en ubåt">'
@@ -27,7 +28,7 @@ const subheading = label => `<div class="eyebrow">${label}</div>`
 
 $('.brand').innerHTML = Art.logo
 $('#help').innerHTML = icon('help') + '<span>Så spelar ni</span>'
-$('#help').onclick = () => selected==='tick' ? TickUI.help() : selected==='klur' ? KlurUI.help() : dialog('Så spelar ni', `
+$('#help').onclick = () => selected==='bluff' ? BluffUI.help() : selected==='tick' ? TickUI.help() : selected==='klur' ? KlurUI.help() : dialog('Så spelar ni', `
   <ol class="guide">
     <li><b>Rita</b> ditt ord utan bokstäver. Du får rita hela saken eller delarna var för sig. Tryck på <b>Dela ordet</b> om du vill ha ett tips.</li>
     <li><b>Gissa</b> vad någon annan har ritat. Nästa person ritar din gissning.</li>
@@ -67,11 +68,12 @@ function dialog(title, text, label, action) {
 function page(name, html) {
   if (hasTick) TickUI.stop()
   if (typeof KlurUI!=='undefined') KlurUI.stop()
+  if (typeof BluffUI!=='undefined') BluffUI.stop()
   finishDrawing = autoSubmit = null
   if (name!=='gallery') pausePlayback()
-  $('#joinCode').hidden = !published || !['home','tick-home','klur-home'].includes(name)
+  $('#joinCode').hidden = !published || !['home','tick-home','klur-home','bluff-home'].includes(name)
   $('#games').hidden = true
-  document.title = (name.startsWith('tick') ? 'TICK!' : name.startsWith('klur') ? 'Klurklubben' : name === 'home' ? 'Ritstafetten' : 'Spelrum') + ' · Soffspel'
+  document.title = (name.startsWith('bluff') ? 'Bluffbyrån' : name.startsWith('tick') ? 'TICK!' : name.startsWith('klur') ? 'Klurklubben' : name === 'home' ? 'Ritstafetten' : 'Spelrum') + ' · Soffspel'
   $('meta[name="theme-color"]').content = '#fff0d5'
   if (modal.open && modal.querySelector('.contribution')) modal.close()
   if (local || name==='select') $('#storage').hidden = $('#network').hidden = true
@@ -95,7 +97,7 @@ function selectGame(id) {
   if (selected===id) return
   selected=id
   // Bara värdens flik byter speladress. Mobilen måste behålla rumskoden.
-  const hash=id==='tick'?'#tick':id==='klur'?'#klurklubben':''
+  const hash=id==='tick'?'#tick':id==='klur'?'#klurklubben':id==='bluff'?'#bluffbyran':''
   if (!code && !isFile) history.replaceState(null,'',location.pathname+hash)
 }
 
@@ -104,6 +106,7 @@ function pickGame(refresh) {
   const menu=$('#games')
   const entries=[['relay',icon('pencil')+'Ritstafetten'],['tick',TickUI.icon+'TICK!']]
   if (typeof KlurUI!=='undefined') entries.push(['klur',KlurUI.icon+'Klurklubben'])
+  if (typeof BluffUI!=='undefined') entries.push(['bluff',BluffUI.icon+'Bluffbyrån'])
   menu.hidden=false
   menu.innerHTML=entries.map(([id,label])=>btn(id+'Game',label,'','aria-pressed="'+(selected===id)+'"')).join('')
   menu.querySelectorAll('button').forEach((el,i) => el.onclick = () => {
@@ -120,7 +123,7 @@ function pickGame(refresh) {
   })
 }
 function selection(id=selected){
-  return id==='tick'?TickUI.selection():id==='klur'?KlurUI.selection():relayOptions
+  return id==='tick'?TickUI.selection():id==='klur'?KlurUI.selection():id==='bluff'?BluffUI.selection():relayOptions
 }
 function hostRoom() {
   if (isFile) dialog('Spela med mobiler','<p>Dubbelklicka på <b>Starta.command</b> i mappen Soffspel på din Mac. Anslut mobilerna till samma wifi.</p>')
@@ -141,8 +144,9 @@ $('#joinCode').onclick = () => {
 }
 function home() {
   const remote = !isHost && !isFile
-  if (selected==='klur') {
-    KlurUI.home(remote,home)
+  if (selected==='klur'||selected==='bluff') {
+    const ui=selected==='klur'?KlurUI:BluffUI
+    ui.home(remote,home)
     if (remote) enterRoom()
     else on('host',hostRoom)
     pickGame(home)
@@ -194,12 +198,15 @@ function join() {
   // Byt bara märket och färgerna. Låt det påbörjade smeknamnet och
   // tangentbordet vara kvar om värden svarar efter att man börjat skriva.
   if(!published||typeof PeerRoom!=='undefined') client.preview().then(id=>{
-    if(document.body.dataset.view!=='join'||!['relay','tick','klur'].includes(id)) return
+    if(document.body.dataset.view!=='join'||!['relay','tick','klur','bluff'].includes(id)) return
     const mark=$('.join-mark')
     selectGame(id)
     if(id==='tick'){
       TickUI.theme()
       mark.innerHTML=TickUI.logo
+    }else if(id==='bluff'){
+      BluffUI.style()
+      mark.innerHTML=BluffUI.icon+'Bluffbyrån'
     }else if(id==='klur'){
       KlurUI.style()
       mark.innerHTML=KlurUI.icon+'Klurklubben'
@@ -588,6 +595,7 @@ function relayMenu(){
   </div>`
 }
 function poster(phone){
+  if(selected==='bluff') return BluffUI.poster()
   if(selected==='tick'){
     return `<section class="game-poster tick-poster"><h1>${TickUI.logo}</h1>
       ${phone?'':'<div class="tick-bomb"></div><p></p>'}</section>`
@@ -601,11 +609,11 @@ function poster(phone){
 function lobby(data) {
   const {state:s,code,privateAddress} = data
   const address = privateWifi && privateAddress || data.address
-  const tick=selected==='tick', klur=selected==='klur', phone=s.i>=0
-  const title=tick?'TICK!':klur?'Klurklubben':'Ritstafetten'
+  const tick=selected==='tick', klur=selected==='klur', bluff=selected==='bluff', phone=s.i>=0
+  const title=bluff?'Bluffbyrån':tick?'TICK!':klur?'Klurklubben':'Ritstafetten'
   overview = false
   const {seconds,pack}=relayOptions
-  const details=tick?TickUI.summary(s.names.length):klur?KlurUI.summary():Relay.packs[pack]+' · '+(seconds?seconds+' s per steg':'Fri tid')
+  const details=bluff?BluffUI.summary():tick?TickUI.summary(s.names.length):klur?KlurUI.summary():Relay.packs[pack]+' · '+(seconds?seconds+' s per steg':'Fri tid')
   if (phone) {
     page('joined', `<div class="in-room">
       ${poster(true)}
@@ -615,11 +623,13 @@ function lobby(data) {
         <p>Värden startar på TV:n.</p>
         <strong>${esc(details)}</strong>
       </section>
+      ${bluff?BluffUI.mode(s.bluffMode):''}
       ${people(s)}
     </div>`)
     document.title=title+' · Soffspel'
     if (tick) TickUI.theme()
     if (klur) KlurUI.style()
+    if (bluff) BluffUI.bindMode()
     return
   }
   const link=address+'/#'+code
@@ -653,7 +663,7 @@ function lobby(data) {
   on('private',() => { privateWifi=true; lobby(data) })
   const focus=document.activeElement?.matches(':focus-visible')&&document.activeElement?.dataset.id
   const expanded=button('settings')?.getAttribute('aria-expanded')==='true'
-  const controls=klur?KlurUI.choices():`
+  const controls=bluff?BluffUI.choices():klur?KlurUI.choices():`
     ${btn('settings','<b>Inställningar</b><span>'+esc(details)+'</span>','quick-choice',
       'aria-controls="gameSettings" aria-expanded="'+expanded+'"')}
     <div id="gameSettings">${tick?TickUI.levelMenu():relayMenu()}</div>`
@@ -661,8 +671,8 @@ function lobby(data) {
     ${people(s,true)}
     ${controls}
     <div class="start">
-      <p class="${n>=min&&!s.online.includes(false)?tick?'start-details tick-lobby-intro':'start-details':''}">${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':klur?'En poäng per rätt svar.':tick?'':'Alla får varsitt ord.'}</p>
-      ${btn('start',forward(klur?'Börja klura!':tick?'Starta TICK!':'Börja rita!'),'primary',n<min?'disabled':'')}
+      <p class="${n>=min&&!s.online.includes(false)?tick?'start-details tick-lobby-intro':'start-details':''}">${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':bluff?'Välj skrivsätt på mobilen.':klur?'En poäng per rätt svar.':tick?'':'Alla får varsitt ord.'}</p>
+      ${btn('start',forward(bluff?'Börja bluffa!':klur?'Börja klura!':tick?'Starta TICK!':'Börja rita!'),'primary',n<min?'disabled':'')}
     </div>`
   on('settings',()=>{
     const el=button('settings')
@@ -676,6 +686,7 @@ function lobby(data) {
     TickUI.poster(n)
     TickUI.bindLevels(n,save)
   }else if(klur) KlurUI.bindChoices(save)
+  else if(bluff) BluffUI.bindChoices(save)
   else{
     for(const pack of Object.keys(Relay.packs)) on('pack-'+pack,()=>request('setup',{...relayOptions,pack}))
     for(const seconds of Relay.clocks) on('time-'+seconds,()=>request('setup',{...relayOptions,seconds}))
@@ -762,9 +773,9 @@ function renderState(data) {
   // pausar sin mobil. Ett byte av steg ska däremot alltid byta uppdrag.
   if (s.show && host) reactionCounts = s.reactions
   const next = JSON.stringify([
-    s.version, !!s.task, s.reaction, ...(s.task || s.show ? [] : [s.ready,s.online])
+    s.version, !!s.task, s.reaction, s.bluffMode, ...(s.task || s.show ? [] : [s.ready,s.online])
   ])
-  if (next === stamp && !s.tick && !s.klur) {
+  if (next === stamp && !s.tick && !s.klur && !s.bluff) {
     if (s.show && host && reactionCounts) showStamps(true)
     return
   }
@@ -783,6 +794,11 @@ function renderState(data) {
   if (draft && (!s.task || draft.version!==version)) RoomClient.save(draftKey,null)
   document.body.dataset.device = host?'tv':'phone'
   $('#roomcode').textContent = 'Rum ' + formatted(data.code)
+  if (s.bluff) {
+    selectGame('bluff')
+    return BluffUI.render(s)
+  }
+  if (typeof BluffUI!=='undefined') BluffUI.forgetDraft()
   if (s.klur) {
     selectGame('klur')
     return KlurUI.render(s)
@@ -796,6 +812,7 @@ function renderState(data) {
       selectGame(s.lobby.game)
       if(selected==='tick') TickUI.configure(s.lobby)
       else if(selected==='klur') KlurUI.configure(s.lobby)
+      else if(selected==='bluff') BluffUI.configure(s.lobby)
       else relayOptions=s.lobby
     }
     if (host) exit('Stäng rummet',() => dialog('Stäng rummet?','<p>Alla spelare kopplas från.</p>','Stäng rummet',() => request('close')))
@@ -827,6 +844,7 @@ const client = RoomClient.create({
   },
   end(reason) {
     stopClock()
+    if (typeof BluffUI!=='undefined') BluffUI.forgetDraft()
     RoomClient.save(draftKey,null)
     $('#storage').hidden = true
     if (!reason) return homeLink()

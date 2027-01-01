@@ -18,6 +18,6 @@ python3 -m http.server 4383 --bind 127.0.0.1 --directory dist
 
 ## Vid godkänd publicering
 
-Följ [AGENTS.md](../AGENTS.md). Använd en separat, ren utcheckning av `gh-pages`. Kör `node hosting/pages.mjs /absolut/sökväg/till/utcheckningen` från projektroten. Granska nya, ändrade och eventuellt utgångna filer före en vanlig commit och push. Verifiera den publicerade adressen, QR-koden och alla tre spelen med separata profiler.
+Följ [AGENTS.md](../AGENTS.md). Använd en separat, ren utcheckning av `gh-pages`. Kör `node hosting/pages.mjs /absolut/sökväg/till/utcheckningen` från projektroten. Granska nya, ändrade och eventuellt utgångna filer före en vanlig commit och push. Verifiera den publicerade adressen, QR-koden och alla fyra spelen med separata profiler.
 
 Den tidigare webbversionen använde en Worker och en D1-databas. `hosting/prepare.mjs`, `hosting/build.mjs`, `hosting/worker.js`, `hosting/drizzle/` och `shared/public-room.mjs` avser bara den versionen. De ingår inte i GitHub Pages. Den gamla webbplatsen hänvisar nu till GitHub.

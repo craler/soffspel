@@ -126,7 +126,7 @@ const PeerRoom = (() => {
     if(!local&&op==='preview') return {game:room.lobby?.game}
     if(local){
       if(key!==room.host) return gone
-    }else if(!['join','poll','leave','send','tick','inspect','react','klur'].includes(op)||key===room.host) return invalid
+    }else if(!['join','poll','leave','send','tick','inspect','react','klur','bluffMode','bluffHelp','bluffWrite','bluffVote'].includes(op)||key===room.host) return invalid
     const before=room.version
     let state
     try{

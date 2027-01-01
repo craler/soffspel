@@ -1,12 +1,14 @@
 const game=require('../games/ritstafetten/game.js')
 const TickGame=require('../games/tick/game.js')
 const KlurGame=require('../games/klurklubben/game.js')
+const BluffGame=require('../games/bluffbyran/game.js')
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('')
 const onlineMs=15000
 // Bara spelets kända inställningar får sparas i rummet och visas för andra.
 function settings(value){
   if(value===undefined||value?.game==='relay') return game.settings(value)
   if(value==='tick'||value?.game==='tick') return TickGame.settings(value)
+  if(value?.game==='bluff') return BluffGame.settings(value)
   if(value?.game==='klur') return KlurGame.settings(value)
   throw Error('Ogiltigt val')
 }
@@ -70,6 +72,14 @@ class Room {
         this.settingsVersion=++this.version
         return this.view(i)
       }
+      // Varje mobil väljer själv. Någon som nyss hoppat in får inte låsa
+      // en annan spelares val, och TV:n ska kunna starta direkt.
+      if(!host&&!g&&op==='bluffMode'&&this.lobby?.game==='bluff'&&
+         Number.isSafeInteger(version)&&version<=this.version&&version>=this.lobbyVersion&&
+         version>=(this.settingsVersion??0)&&['write','cards'].includes(value)){
+        this.players[i].bluffMode=value
+        return this.view(i)
+      }
       if(version!==this.version) throw Error('Omgången har ändrats')
       if(host&&op==='close'){
         this.closed=true
@@ -84,6 +94,8 @@ class Room {
         if(chosen.game==='tick'){
           this.g=TickGame.start(n,this.used,this.previousTick,chosen.level,chosen.mode,chosen.extra)
           this.previousTick=TickGame.history(this.g,this.previousTick)
+        }else if(chosen.game==='bluff'){
+          this.g=BluffGame.start(n,this.used,chosen,this.previousBluff,this.players.map(p=>p.bluffMode))
         }else if(chosen.game==='klur'){
           this.g=KlurGame.start(n,this.used,chosen,this.previousKlur)
         }else{
@@ -98,6 +110,8 @@ class Room {
         if(value!==undefined) this.lobby=settings(value)
         this.g=null
         this.lobbyVersion=this.version+1
+      } else if(g?.game==='bluff'){
+        if(!BluffGame.expire(g,this.used)&&!BluffGame.act(g,i,op,value,this.used)) return this.view(i)
       } else if(g?.game==='klur'){
         if(!KlurGame.expire(g,this.used) && !KlurGame.act(g,i,op,value,this.used)) return this.view(i)
       } else if(g?.game==='tick'){
@@ -132,6 +146,7 @@ class Room {
       } else if(host&&g&&op==='next'&&!game.reveal(g).last) g.page++
       else if(host&&g&&op==='prev'&&g.page) g.page--
       else throw Error('Ogiltigt val')
+      if(this.g?.game==='bluff') this.previousBluff=this.g.history
       if(this.g?.game==='klur' && this.g.phase==='question'){
         const id=this.g.deck[this.g.index].id
         this.previousKlur=[...(this.previousKlur||[]).filter(old=>old!==id),id]
@@ -144,11 +159,16 @@ class Room {
   view(i){
     const g=this.g,now=this.now()
     if(g?.game==='tick'&&TickGame.expire(g,now)) this.version++
+    if(g?.game==='bluff'&&BluffGame.expire(g,now)) this.version++
     if(g?.game==='klur'&&KlurGame.expire(g,now)) this.version++
     if(g?.chains&&game.expire(g,now)) this.version++
     const state={version:this.version,i,names:this.players.map(p=>p.name),
       avatars:this.players.map(p=>p.avatar),online:this.players.map(p=>now-p.seen<onlineMs)}
-    if(!g) return {...state,lobby:{...this.lobby??game.settings()}}
+    if(!g){
+      if(this.lobby?.game==='bluff'&&i>=0) state.bluffMode=this.players[i].bluffMode||'write'
+      return {...state,lobby:{...this.lobby??game.settings()}}
+    }
+    if(g.game==='bluff') return {...state,bluff:BluffGame.view(g,i,now)}
     if(g.game==='klur') return {...state,klur:KlurGame.view(g,i,now)}
     if(g.game==='tick'){
       const tick=TickGame.view(g,i,now)

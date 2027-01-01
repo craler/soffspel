@@ -189,6 +189,23 @@ globalThis.SoffSound = (() => {
         if (buffer) play(name,0,speed)
         else tone(470,174,.063,.078)
         break
+      case 'bluffType':
+        stop('byran')
+        for(const [j,t] of [0,.079,.16,.29].entries()){
+          play('dial',t,j%2?1.08:1.32,.65,'byran')
+          tone(198+j*15,96,.058,.06,t,'triangle','byran')
+        }
+        // Skrivmaskinens marginalklocka.
+        play('lever',.39,1.3,.44,'byran')
+        tone(1315,1312,.68,.094,.405,'sine','byran')
+        tone(2890,2875,.26,.028,.406,'sine','byran')
+        break
+      case 'bluffSeal':
+        play('stamp',0,.85,.85,'byran')
+        tone(140,46,.2,.17,0,'triangle','byran')
+        play('pick',.135,1.12,.53,'byran')
+        tone(940,941,.47,.073,.15,'sine','byran')
+        break
       case 'blackout':
         play('latch',0,.76)
         tone(155,41,.79,.18,.07,'triangle')

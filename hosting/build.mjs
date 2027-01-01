@@ -4,7 +4,7 @@ const read=path=>readFile(path,'utf8')
 
 // Både Macen och webbservern kör samma regler och rumslogik.
 const modules=[]
-for(const path of ['games/ritstafetten/game.js','games/tick/game.js','games/klurklubben/game.js','shared/room.js']){
+for(const path of ['games/ritstafetten/game.js','games/tick/game.js','games/klurklubben/game.js','games/bluffbyran/game.js','shared/room.js']){
   const source=await read(path)
   modules.push(`'../${path}': (module,require)=>{\n${source}\n}`)
 }
@@ -12,12 +12,13 @@ for(const name of ['optics','mechanics','signals','circuits','navigation','flow'
   modules.push(`'./${name}.js': (module,require)=>{\n${await read('games/tick/'+name+'.js')}\n}`)
 }
 modules.push(`'./bank.js': (module,require)=>{\n${await read('games/klurklubben/bank.js')}\n}`)
+modules.push(`'./facts.js': (module,require)=>{\n${await read('games/bluffbyran/facts.js')}\n}`)
 const room=await read('shared/public-room.mjs')
 const worker=await read('hosting/worker.js')
 const assets={}
 for (const path of files) {
   const type=path.split('.').pop()
-  let content=['png','jpg','wav'].includes(type)?(await readFile(path)).toString('base64'):await read(path)
+  let content=['png','jpg','webp','wav'].includes(type)?(await readFile(path)).toString('base64'):await read(path)
   if(type==='html') content=content.replace('<head>', '<head><meta name="public-rooms" content="true">')
   assets['/'+path]=content
 }

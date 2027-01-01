@@ -18,6 +18,8 @@ I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på 
 
 I [Klurklubben](https://craler.github.io/soffspel/#klurklubben) kan 1–8 personer spela i samma rum. Värden väljer frågetyp, åldersnivå, antal frågor och tid direkt i lobbyn. Valen syns på deltagarnas mobiler. Det finns också en egen övning för en spelare.
 
+I [Bluffbyrån](https://craler.github.io/soffspel/#bluffbyran) hittar ni på svar på märkliga faktafrågor. Alla röstar på det svar de tror är sant. Välj **Skriv själv** eller **Välj bland tre** på den egna mobilen i lobbyn. Barn och vuxna kan använda olika sätt i samma runda. **Prova själv** ger tre frågor mot påhittade motspelare.
+
 ## Spelkväll med TV och mobiler
 
 1. Välj ett spel och **Skapa TV-rum**. Värden kan också spela genom att själv ansluta med en mobil.
@@ -31,8 +33,9 @@ I [Klurklubben](https://craler.github.io/soffspel/#klurklubben) kan 1–8 person
 | [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Välj blandat, korta ord eller bildrebus. Spela fritt eller med 30, 60 eller 90 sekunder per steg. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
 | [TICK!](games/tick/README.md) | 2–8 | Ni spelar i par, löser tre gåtor och klipper en sladd. Starttiden är 1:45–4:00 beroende på nivå. Med UV-lampa eller radio får ni 90 sekunder extra. Från fem spelare får ni 30 sekunder extra. Värden kan lägga till ytterligare 60 sekunder. |
 | [Klurklubben](games/klurklubben/README.md) | 1–8 | Lös frågor och pussel på varsin mobil. Se lösningen och poängen på TV:n. |
+| [Bluffbyrån](games/bluffbyran/README.md) | 3–8 | Välj 3, 5 eller 8 frågor med fri tid eller timer. Få 2 poäng för att hitta sanningen och 1 poäng per person som går på din bluff. |
 
-Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs ett pappersbyte och två korta toner på värdskärmen när det är dags att rita. Gissningen har en egen signal. Med ljud på mobilen hörs även pennan. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem.
+Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs ett pappersbyte och två korta toner på värdskärmen när det är dags att rita. Gissningen har en egen signal. Med ljud på mobilen hörs även pennan. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem. I Bluffbyrån hörs en skrivmaskin vid varje ny fråga och en stämpel när facit visas.
 
 Den som får samtalet kan välja **Läs tyst** eller **Svara med ljud**. Ljudknappen för samtalet spelar upp den privata ledtråden även på en i övrigt tyst mobil. Inspelningarna är åtta svenska repliker skapade med ElevenLabs. Den valda repliken hämtas från spelsidan först när mottagaren väljer att lyssna. Spelet ringer inga riktiga samtal och behöver varken telefonnummer eller mikrofon.
 
@@ -43,11 +46,12 @@ Radion använder en separat svensk inspelning från ElevenLabs. Den innehåller 
 - Öppna samma flik igen. Spelet försöker återansluta automatiskt. Efter cirka 15 sekunder utan kontakt visas en spelare som ännu inte skickat som pausad.
 - Vid omladdning i samma flik kan spelaren fortsätta på sin senast sparade teckning eller gissning. Upp till 40 redigeringar följer med. Om webbläsaren blockerar lagring behöver fliken hållas öppen.
 - I Ritstafetten kan värden välja **Gå vidare ändå**. Den som saknas står över just det steget. I TICK! fortsätter klockan. Bara det aktiva paret behöver svara. Avbryt till lobbyn om någon måste gå.
+- I Bluffbyrån sparas textutkast i samma flik. Värden kan välja **Börja rösta nu** eller **Visa facit nu** om någon saknas.
 - Webbläsaren lagrar platsen och eventuellt utkast i flikens `sessionStorage`. Utkast rensas vid bekräftat svar, nytt uppdrag eller stängt rum.
 
 ### Publika rum och integritet
 
-Webbplatsen är publik. Alla med rumskoden kan ansluta i lobbyn. Dela koden enbart med spelarna. Använd smeknamn och rita inga känsliga uppgifter. Spelarna får egna uppdrag. Värden visar svaren i Ritstafettens galleri.
+Webbplatsen är publik. Alla med rumskoden kan ansluta i lobbyn. Dela koden enbart med spelarna. Använd smeknamn och rita inga känsliga uppgifter. Spelarna får egna uppdrag. Värden visar svaren i Ritstafettens galleri. I Bluffbyrån blir inskickade bluffar synliga under röstningen. I facit ser ni vem som skrev och vem som röstade på vad.
 
 GitHub Pages levererar spelets filer. När ni skapar eller ansluter till ett rum hjälper en extern signaleringstjänst, [PeerServer Cloud](https://peerjs.com/server/getting-started), webbläsarna att hitta varandra. Speluppgifter och teckningar går över WebRTC mellan mobilerna och värdfliken. Varje mobil får sin egen uppgift. Om ni köper hjälp med en gåta visas även bilden som hör till den egna frågan. Vid balansmomentet stannar mobilens lutningsdata på enheten. Värden får ett besked när kulan hålls i mitten. Värden avgör vilken omgång och vilka svar som gäller.
 

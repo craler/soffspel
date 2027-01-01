@@ -1,6 +1,8 @@
 export const files=[
   'index.html','style.css','shared/lobby.css','shared/qrcode.js','shared/QR-LICENSE.txt','shared/client.js',
   'shared/sound.js','shared/foley.wav','games/tick/bodies.js',
+  'games/bluffbyran/facts.js','games/bluffbyran/game.js','games/bluffbyran/ui.js',
+  'games/bluffbyran/style.css','games/bluffbyran/byrachefen.webp','games/bluffbyran/arkivet.webp',
   'games/klurklubben/bank.js','games/klurklubben/game.js','games/klurklubben/ui.js',
   'games/klurklubben/puzzles.css','games/klurklubben/style.css',
   'games/ritstafetten/game.js','games/ritstafetten/art.js','games/ritstafetten/stafett.png',

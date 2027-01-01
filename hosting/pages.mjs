@@ -15,6 +15,8 @@ for(const path of [...files,...added]){
 }
 // Även filer som laddas först under ett spel ska följa den aktuella versionen.
 for(const [file,ref,dep] of [
+  ['games/bluffbyran/ui.js','games/bluffbyran/byrachefen.webp','games/bluffbyran/byrachefen.webp'],
+  ['games/bluffbyran/style.css','arkivet.webp','games/bluffbyran/arkivet.webp'],
   ['games/tick/rooms.css','bevisrum.jpg','games/tick/bevisrum.jpg'],
   ['games/tick/ui.js','games/tick/bord.jpg','games/tick/bord.jpg'],
   ['games/tick/bomb.js','games/tick/ytor.jpg','games/tick/ytor.jpg'],
@@ -29,7 +31,7 @@ for(const [file,ref,dep] of [
 }
 // Samma Room används av Node och den statiska TV-sidan.
 const source=await read('shared/room.js')
-const room=source.replace(/^const (game|TickGame|KlurGame)=require\(.*\)\n/gm,'').replace('module.exports=Room','return Room')
+const room=source.replace(/^const (game|TickGame|KlurGame|BluffGame)=require\(.*\)\n/gm,'').replace('module.exports=Room','return Room')
 if(room.includes('require(')||room.includes('module.exports')||!room.includes('return Room')) throw Error('Kontrollera Room-exporten')
 await writeFile(resolve(target,'shared/host.js'),`const Room=((game)=>{\n${room}\n})(Relay)\n`)
 const extra=['shared/host.js','shared/vendor/peerjs.min.js','shared/peer-room.js'].map(path=>`<script defer src="${path}"></script>`).join('\n  ')
