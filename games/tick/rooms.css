@@ -626,7 +626,7 @@ body .tick-heaven .tick-result h2{
 .tick-angel svg{width:26%}
 .tick-angel svg:last-child{transform:scaleX(-1)}
 .tick-angel svg.avatar{width:43%;flex:none;position:relative;z-index:1;margin-inline:-5%}
-.tick-angel b{white-space:nowrap;text-overflow:ellipsis;max-width:96%;overflow:hidden;color:white;font-weight:850;line-height:1.3;text-shadow:0 1px 5px #071a37,0 1px 14px #061e3e}
+.tick-angel b{max-width:96%;overflow-wrap:anywhere;color:white;font-weight:850;line-height:1.12;text-shadow:0 1px 5px #071a37,0 1px 14px #061e3e}
 .tick-return{margin-top:auto;padding-top:1.3em;font-size:clamp(16px,min(1.65vw,3svh),44px);font-weight:850;text-shadow:0 1px 6px #172f59,0 1px 15px #1c1824}
 body[data-view^=tick] main .tick-return button.primary{
   background:#113859;color:#ffefbe;border:2px solid #ffdc99;
@@ -636,6 +636,7 @@ body[data-view^=tick] main .tick-return button.primary{
   body .tick-heaven{padding-top:max(14svh,70px)}
   body .tick-heaven .tick-result h2{font-size:min(11vw,7.6svh)}
   .tick-angel{width:min(24.8%,15svh)}
+  .tick-angel b{font-size:clamp(12.5px,3.9vw,1em);letter-spacing:-.025em}
   .tick-angels{margin-top:5svh;row-gap:3.3svh}
   .tick-return{background:#122842b0;padding:.65em 1em;border-radius:.42em}
   .tick-return:has(button){padding:0;background:none}

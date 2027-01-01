@@ -324,7 +324,18 @@ body[data-view=tick-phone] .tick-who{flex-wrap:nowrap}
 body[data-view=tick-phone] .tick-who .avatar{flex-shrink:0}
 body[data-view=tick-phone] .tick-who strong{min-width:0}
 @media(orientation:portrait){
-  body[data-view=tick-phone] .tick-panel{font-size:clamp(16px,2.2svh,19px)}
+  body[data-view=tick-phone] .tick-panel{font-size:clamp(18px,2.35svh,20px)}
+  /* Slussen och Kodlåset behöver höjden på de minsta mobilerna. */
+  body[data-view=tick-phone] main:is([data-module=sluice],[data-module=safe]) .tick-panel{font-size:clamp(16px,2.2svh,19px)}
+  /* Märkord ska kunna läsas högt utan att man kisar. */
+  body[data-view=tick-phone] .tick-panel :is(.tick-top b small,.tick-target small,.tick-target b,.tick-hint,.flow-guide,.flow-tap,.flow-head small,
+    .tick-switches small,.mech-bit small,.nav-card small,.tick-drums small,.tc-actions button,.live-pass),
+  body[data-view=tick-phone] .tick-panel .tick-controls [data-id^=mark] span{font-size:max(14px,.78em)}
+  body[data-view=tick-phone] .tick-top b{font-size:clamp(14px,4.5vw,1em)}
+  body[data-view=tick-phone] .tick-panel>.duo-tip{font-size:clamp(14px,4.8vw,.95em)}
+  body[data-view=tick-phone] main[data-module=sonar] .tick-question{font-size:clamp(14px,4.5vw,17px);overflow-wrap:normal}
+  /* Fyra märken i bredd. Dödskalle är längst. */
+  body[data-view=tick-phone] .tick-panel .tick-picture:is(.safe,.radio) .tick-target small{font-size:clamp(13px,4vw,16px);letter-spacing:-.035em}
   body[data-view=tick-phone] .tick-own:has(.miss){gap:.38em}
   body[data-view=tick-phone] .tick-own:has(.miss) .tick-controls{gap:.42em}
   body[data-view=tick-phone] main .tick-harness button:not(.primary){height:clamp(48px,8.8svh,96px)}

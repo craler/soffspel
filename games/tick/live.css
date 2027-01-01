@@ -590,6 +590,7 @@ body[data-view=tick-phone] main[data-event=puzzle] .tick-panel{gap:clamp(7px,1.1
 .duo-turns .tick-team b{font-size:1.18em;white-space:normal;overflow-wrap:anywhere;line-height:1.14}
 .duo-turns .tick-team .avatar{flex:none;width:2.55em}
 .duo-tip,.duo-turns p{font-size:.95em;color:#e3ddcf;line-height:1.4;text-wrap:pretty;overflow-wrap:anywhere}
+.duo-turns [data-id=standIn]{width:100%;min-height:44px;margin-top:.8em}
 .duo-turns p{border-top:1px solid #fff3;padding-top:.85em;margin-top:.85em}
 .tick-panel .duo-turns{
   background:linear-gradient(125deg,#23292c,#13171b);border:1px solid #898a825c;

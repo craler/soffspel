@@ -76,7 +76,7 @@ const KlurGame=((bank)=>{
     return true
   }
   // Ett tips ändrar inte frågans version. Svar som är på väg är fortfarande giltiga.
-  function act(g,i,op,value,now) {
+  function act(g,i,op,value,now,online) {
     if (i>=0 && op==='klur'){
       accept(g,i,value,now)
       return false
@@ -85,7 +85,7 @@ const KlurGame=((bank)=>{
       g.hint=true
       return false
     }
-    if(i<0 && op==='reveal' && g.phase==='question' && g.picks.every(p=>p!==null)){
+    if(i<0 && op==='reveal' && g.phase==='question' && g.picks.every((p,j)=>p!==null||online?.[j]===false)){
       reveal(g)
       return true
     }

@@ -114,7 +114,7 @@ class Room {
       } else if(g?.game==='bluff'){
         if(!BluffGame.expire(g,this.used)&&!BluffGame.act(g,i,op,value,this.used)) return this.view(i)
       } else if(g?.game==='klur'){
-        if(!KlurGame.expire(g,this.used) && !KlurGame.act(g,i,op,value,this.used)) return this.view(i)
+        if(!KlurGame.expire(g,this.used) && !KlurGame.act(g,i,op,value,this.used,this.players.map((_,j)=>this.online(j)))) return this.view(i)
       } else if(g?.game==='tick'){
         // Spelarna kan be att få se serienumret utan att lämna soffan.
         // Varje mobil kan vända en gång per relevant gåta. Värden behåller fri rotation.
@@ -126,8 +126,13 @@ class Room {
           }
           return this.view(i)
         }
-        if(host||op!=='tick') throw Error('Ogiltigt val')
-        if(!TickGame.answer(g,i,value,this.used)) return this.view(i)
+        if(host&&op==='tickSkip'){
+          const pair=g.duos?.[g.stage]
+          if(!pair||this.online(pair.ask)&&this.online(pair.show)) throw Error('Paret är på plats och bestämmer själva')
+          TickGame.passOver(g,this.used)
+        }
+        else if(host||op!=='tick') throw Error('Ogiltigt val')
+        else if(!TickGame.answer(g,i,value,this.used)) return this.view(i)
       } else if(g&&g.step<g.turns){
         if(!host&&op==='send'){
           if(!game.expire(g,this.used)) game.send(g,i,value,false,this.used)
@@ -157,6 +162,9 @@ class Room {
     }
     return this.view(i)
   }
+  online(i,now=this.now()){
+    return now-this.players[i].seen<onlineMs
+  }
   view(i){
     const g=this.g,now=this.now()
     if(g?.game==='tick'&&TickGame.expire(g,now)) this.version++
@@ -164,7 +172,7 @@ class Room {
     if(g?.game==='klur'&&KlurGame.expire(g,now)) this.version++
     if(g?.chains&&game.expire(g,now)) this.version++
     const state={version:this.version,i,names:this.players.map(p=>p.name),
-      avatars:this.players.map(p=>p.avatar),online:this.players.map(p=>now-p.seen<onlineMs)}
+      avatars:this.players.map(p=>p.avatar),online:this.players.map((_,j)=>this.online(j,now))}
     if(!g){
       if(this.lobby?.game==='bluff'){
         if(i<0) state.bluffModes=this.players.map(p=>p.bluffMode||'write')

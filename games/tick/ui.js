@@ -399,7 +399,22 @@ const TickUI = (() => {
     return `<div class="duo-turns">
       <div class="tick-cap">Nu spelar</div>
       <ul class="tick-team">${role(ask,first)}${role(show,second)}</ul>
-      <p>${after}</p></div>`
+      <p>${after}</p>${personal?'':standIn(s)}</div>`
+  }
+  // Ett ensamt förslag kan inte godkännas. Då får värden hoppa över.
+  function missing(s) {
+    const {duos,stage,skip}=s.tick
+    return skip&&duos?[duos[stage].ask,duos[stage].show].filter(i=>!s.online[i]):[]
+  }
+  const late=t=>t.remainingMs<=TickEvents.skipCost*1000
+  function standIn(s) {
+    return missing(s).length?btn('standIn','Hoppa över · −'+TickEvents.skipCost+' s','',
+      late(s.tick)?'disabled title="För lite tid kvar"':''):''
+  }
+  function askStandIn(s) {
+    const names=missing(s).map(i=>esc(s.names[i])).join(' och ')
+    dialog('Hoppa över gåtan?',`<p>${names} har tappat kontakten. Laget går vidare direkt och klockan tappar ${TickEvents.skipCost} sekunder. Det går bara en gång per runda.</p>`,
+      'Hoppa över',()=>request('tickSkip'))
   }
   function team(s) {
     const {tick:t} = s
@@ -489,7 +504,7 @@ const TickUI = (() => {
       mount()
       bindProps(t)
     }
-    const key = JSON.stringify([t.stage,t.status,t.ready,t.mistakes,s.online,t.live?.phase,t.live?.wave,t.live?.steady,t.live?.tuned,t.cut])
+    const key = JSON.stringify([t.stage,t.status,t.ready,t.mistakes,s.online,t.live?.phase,t.live?.wave,t.live?.steady,t.live?.tuned,t.cut,late(t)])
     if (key===panelKey) return
     panelKey = key
     error('')
@@ -497,6 +512,7 @@ const TickUI = (() => {
     const next=t.status==='won'&&t.level<TickGame.levels.length
     $('.tick-right').innerHTML = playing ? team(s) : results(t)+
       (next?btn('nextLevel','Välj nivå '+(t.level+1),'primary'):'')+btn('backLobby','Till lobbyn',next?'':'primary')
+    on('standIn',()=>askStandIn(s))
     on('nextLevel',()=>request('reset',{...selection(),level:t.level+1}))
     on('backLobby',()=>request('reset'))
     const complex=current(t)==='wires'&&t.level>=3

@@ -592,6 +592,12 @@ const TickGame = (() => {
     return advance(g,now)
   }
 
+  function passOver(g,now=Date.now()){
+    if(expire(g,now)) return
+    events.passOver(g,now)
+    advance(g,now)
+  }
+
   function view(g,i,now=Date.now()){
     expire(g,now)
     const {status,stage,mistakes,model,seed}=g
@@ -641,6 +647,6 @@ const TickGame = (() => {
     return {...state,clue:clue.slice(),question,target,source,attempt,lastWrong:copy(lastWrong),retryMs:Math.max(0,retryAt-now)}
   }
 
-  return {start,settings,grades,guide,history,exercise,answer,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,categories,challenges}
+  return {start,settings,grades,guide,history,exercise,answer,passOver,expire,view,solve,canInspect,uvMarks,pairs,marks,wireMarks,palette,models,levels,kits,groups,categories,challenges}
 })()
 if(typeof module!=='undefined') module.exports=TickGame

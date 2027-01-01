@@ -6,7 +6,7 @@
 - I Blandat kommer två textfrågor, en bildfråga, ett pussel och en syn- eller minnesfråga per fem frågor. Inom samma rum prioriteras uppgifter som ännu inte visats.
 - Vid en minnesfråga visas den första bilden i sex sekunder innan frågetiden börjar.
 - Värden kan visa en gemensam ledtråd. Svara på mobilen och ändra svaret fram till facit. Vid återanslutning visas det senaste svar som värden tagit emot. Oskickade pusseldrag finns bara kvar så länge samma sida är öppen.
-- Facit visas när tiden är ute eller när värden väljer **Visa facit** efter att alla svarat. Varje rätt svar ger en poäng. Vid lika poäng delar ni placeringen. I **Prova själv** kommer facit direkt efter varje svar.
+- Facit visas när tiden är ute eller när värden väljer **Visa facit** efter att alla svarat. TV:n visar vilka som är klara. Den som varit utan kontakt i cirka 15 sekunder märks som pausad och behöver inte inväntas. Varje rätt svar ger en poäng. Vid lika poäng delar ni placeringen. I **Prova själv** kommer facit direkt efter varje svar.
 
 ## Innehåll
 

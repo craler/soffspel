@@ -54,6 +54,22 @@ test('Varje omgång varierar och tidigare kluringar ligger sist i kön',()=>{
   }
 })
 
+test('En spelare som tappat kontakten hindrar inte facit, men alla på plats får svara först',()=>{
+  const {act,host,advance}=setup()
+  host('start',{...text,seconds:60})
+  act(0,'klur',{pick:0,edit:0})
+  advance(16000)
+  act(0,'poll')
+  act(1,'poll')
+  assert.deepEqual(host('poll').online,[true,true,false])
+  assert.throws(()=>host('reveal'))
+  act(1,'klur',{pick:1,edit:0})
+  const result=host('reveal')
+  assert.equal(result.klur.phase,'reveal')
+  assert.equal(result.klur.scores[2],0)
+  assert.equal(act(2,'poll').klur.right,false)
+})
+
 test('Ledtrådar släpper inget facit, ett omsänt svar räknas en gång och alla får ändra sig',()=>{
   const {act,host,room}=setup()
   const start=host('start',text)

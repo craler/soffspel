@@ -153,6 +153,46 @@ test('Ett hopp före ett extrauppdrag drar en minut och ger uppdragets 90 sekund
   }
 })
 
+test('Värden kan hoppa över när någon i paret är borta, men aldrig när båda är med',()=>{
+  let now=1000
+  const room=new Room(()=>now)
+  const keys=['Lo','Bo','Kim'].map(name=>room.join(name))
+  room.previousTick={mix:{remaining:['none']}}
+  const host=(op,value)=>room.act({op,key:room.host,version:room.version,value})
+  const poll=i=>room.act({op:'poll',key:keys[i],version:room.version})
+  const t=host('start',{game:'tick',mode:'duo'}).tick
+  const {ask,show}=t.duos[0]
+  assert.throws(()=>host('tickSkip'),/på plats/)
+  now+=16000
+  for(const i of [0,1,2]) if(i!==show) poll(i)
+  assert.throws(()=>room.act({op:'tickSkip',key:keys[ask],version:room.version}))
+  // Ett obesvarat förslag från den som är kvar får inte stå i vägen.
+  room.act({op:'tick',key:keys[ask],version:room.version,value:{event:'skip',stage:0,action:'propose',bid:0}})
+  const before=host('poll')
+  assert.equal(before.online[show],false)
+  const after=host('tickSkip')
+  assert.equal(after.version,before.version+1)
+  assert.equal(after.tick.stage,1)
+  assert.equal(after.tick.skipped,0)
+  assert.equal(after.tick.remainingMs,before.tick.remainingMs-60000)
+  // Bara ett hopp per runda, även för värden.
+  now+=16000
+  assert.throws(()=>host('tickSkip'))
+  assert.throws(()=>room.act({op:'tickSkip',key:room.host,version:before.version}))
+})
+
+test('Värden kan inte hoppa över när högst en minut återstår',()=>{
+  let now=1000
+  const room=new Room(()=>now)
+  for(const name of ['Lo','Bo']) room.join(name)
+  room.previousTick={mix:{remaining:['none']}}
+  const host=(op,value)=>room.act({op,key:room.host,version:room.version,value})
+  const {remainingMs}=host('start',{game:'tick',mode:'duo'}).tick
+  now+=remainingMs-60000
+  assert.throws(()=>host('tickSkip'))
+  assert.equal(host('poll').tick.stage,0)
+})
+
 test('Rummet behåller blandningen vid avbrott, nivåbyte och byte till Klurklubben',()=>{
   const room=new Room(()=>1000)
   room.join('Lo')

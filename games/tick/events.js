@@ -156,11 +156,11 @@ const TickEvents = (() => {
   }
   // Ett förslag åt gången, även när båda köpen är möjliga. Pris och
   // behörighet avgörs på nytt hos värden vid själva godkännandet.
-  function trade(g,i,v,now){
+  function trade(g,i,v,now,alone=false){
     const a=g.live||g
     const skip=v.event==='skip',action=skip?v.action:v.event
     const price=skip?skipCost:cost
-    const solo=skip?g.practice||a.solo:a.solo
+    const solo=alone||(skip?g.practice||a.solo:a.solo)
     requireMove(v.bid===(a.bid??0))
     if(skip)requireMove(v.stage===g.stage&&canSkip(g,i))
     else requireMove(g.live&&!a.help&&!(a.phase==='broadcast'&&a.radio.tuned))
@@ -191,6 +191,12 @@ const TickEvents = (() => {
     a.help=true
     a.spent+=cost
     if(a.phase==='blackout') return checkCode(g)
+  }
+
+  // Värden avgör själv när någon i paret har tappat kontakten.
+  function passOver(g,now){
+    const bid=(g.live||g).bid??0
+    trade(g,-1,{event:'skip',action:'buy',stage:g.stage,bid},now,true)
   }
 
   function positions(b,i){
@@ -427,6 +433,6 @@ const TickEvents = (() => {
     }
     return info
   }
-  return {init,extraPair,history,enter,reset,wave,act,upkeep,trip,view,tip,trade,skipView,skipCost,onStation,strength,meter,windowMs,dial,period,points,drawer,spot,extraSeconds,cost,balanceMs}
+  return {init,extraPair,history,enter,reset,wave,act,upkeep,trip,view,tip,trade,passOver,skipView,skipCost,onStation,strength,meter,windowMs,dial,period,points,drawer,spot,extraSeconds,cost,balanceMs}
 })()
 if(typeof module!=='undefined') module.exports=TickEvents

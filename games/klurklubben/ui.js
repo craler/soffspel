@@ -21,7 +21,7 @@ const KlurUI=(()=>{
     dialog('Så spelar ni Klurklubben',`<ol class="guide">
       <li><b>Titta på TV:n.</b> Lös frågan på egen hand. Alla får samma uppgift.</li>
       <li><b>Svara på mobilen.</b> Tryck på ett svar eller lös pusslet och välj Skicka svar. Du kan ändra dig tills facit visas.</li>
-      <li><b>Värden</b> kan ge en ledtråd och visa facit när alla svarat. Annars visas facit när tiden är ute.</li>
+      <li><b>Värden</b> kan ge en ledtråd och visa facit när alla på plats har svarat. Annars visas facit när tiden är ute.</li>
       <li><b>En poäng</b> för varje rätt. Lika många rätt ger delad plats.</li>
     </ol>`)
   }
@@ -221,6 +221,12 @@ const KlurUI=(()=>{
       ${solo?btn('more',forward('Spela igen'),'primary'):s.i<0?btn('lobby',forward('Till lobbyn'),'primary'):'<p>Värden tar er till lobbyn.</p>'}
     </section>`
   }
+  // Visa vilka som är klara utan att avslöja vad de svarat.
+  function waiting(s){
+    return `<p class="klur-count" role="status"></p>
+      <ul class="klur-trail">${s.names.map((name,i)=>
+        `<li>${avatar(s.avatars[i])}<b>${esc(name)}</b><span></span></li>`).join('')}</ul>`
+  }
   function content(s,q,solo){
     const t=s.klur, host=s.i<0, reveal=t.phase==='reveal', study=t.phase==='study'
     const art=picture(q,t,!host)
@@ -247,20 +253,29 @@ const KlurUI=(()=>{
         </div>
         <div class="klur-input">
           ${options(q,t,host)}
-          ${host && !study && !reveal?'<p class="klur-count" role="status"></p>':''}
+          ${host && !study && !reveal?waiting(s):''}
           ${controls}
         </div>
       </div>
       ${host && reveal?scoreboard(s,false):''}
     </section>`
   }
-  function sync(t) {
+  function sync(s) {
+    const t=s.klur
     if(t.phase!=='question') return
     const {q,solo,host}=round
     if(host){
       const count=t.ready.filter(Boolean).length
       $('.klur-count').textContent=count+' av '+t.ready.length+' har svarat'
-      button('reveal').disabled=count<t.ready.length
+      main.querySelectorAll('.klur-trail li').forEach((item,i)=>{
+        const state=t.ready[i]?'done':!s.online[i]?'away':'waiting'
+        if(item.dataset.state===state) return
+        item.dataset.state=state
+        item.setAttribute('aria-label',s.names[i]+' · '+{done:'Klar',away:'Pausad',waiting:'Väntar'}[state])
+        item.querySelector('span').innerHTML=icon({done:'tick',away:'wifi',waiting:'wait'}[state])
+      })
+      // Den som är borta ska inte hålla kvar resten av soffan.
+      button('reveal').disabled=t.ready.some((ready,i)=>!ready&&s.online[i])
     }else{
       const changed=t.edit!==round.edit
       if(changed && round.edit!==undefined && !solo) SoffSound.effect('ready')
@@ -295,7 +310,7 @@ const KlurUI=(()=>{
     if(!host && !solo) $('#roomcode').textContent=s.names[s.i]
     if(round?.key===key) {
       round.deadline=deadline
-      sync(t)
+      sync(s)
       return
     }
     const before=round
@@ -338,7 +353,7 @@ const KlurUI=(()=>{
         }
       }
     }
-    sync(t)
+    sync(s)
     if(before && (host||solo)) SoffSound.effect('card')
     interval=setInterval(countdown,100)
     countdown()

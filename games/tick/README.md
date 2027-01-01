@@ -65,6 +65,8 @@ En gång per runda kan ni byta **60 sekunder** mot att gå vidare från en av de
 
 Välj **Hoppa över** på mobilen och bekräfta förslaget. En annan spelare har upp till 15 sekunder på sig att godkänna. Det aktiva paret bestämmer. Ni betalar först när båda sagt ja och det måste finnas mer än en minut kvar. Att välja **Nej** eller **Ångra** kostar inget.
 
+Har någon i paret tappat kontakten visar TV:n **Hoppa över** under namnen. Då räcker det att värden bekräftar. Pris och gränser är desamma.
+
 I en hel runda med **Prova själv** räcker din egen bekräftelse. I **Öva moment** kan du byta övning direkt.
 
 ### Hjälp under extrauppdraget

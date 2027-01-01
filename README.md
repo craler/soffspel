@@ -45,7 +45,8 @@ Radion använder en separat svensk inspelning från ElevenLabs. Den innehåller 
 
 - Öppna samma flik igen. Spelet försöker återansluta automatiskt. Efter cirka 15 sekunder utan kontakt visas en spelare som ännu inte skickat som pausad.
 - Vid omladdning i samma flik kan spelaren fortsätta på sin senast sparade teckning eller gissning. Upp till 40 redigeringar följer med. Om webbläsaren blockerar lagring behöver fliken hållas öppen.
-- I Ritstafetten kan värden välja **Gå vidare ändå**. Den som saknas står över just det steget. I TICK! fortsätter klockan. Bara det aktiva paret behöver svara. Avbryt till lobbyn om någon måste gå.
+- I Ritstafetten kan värden välja **Gå vidare ändå**. Den som saknas står över just det steget. I TICK! fortsätter klockan. Bara det aktiva paret behöver svara. Om någon i paret är borta kan värden hoppa över gåtan en gång per runda. Avbryt till lobbyn om någon måste gå.
+- I Klurklubben kan värden visa facit så snart alla som är på plats har svarat.
 - I Bluffbyrån sparas textutkast i samma flik. Värden kan välja **Börja rösta nu** eller **Visa facit nu** om någon saknas.
 - Webbläsaren lagrar platsen och eventuellt utkast i flikens `sessionStorage`. Utkast rensas vid bekräftat svar, nytt uppdrag eller stängt rum.
 
