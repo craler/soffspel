@@ -200,6 +200,21 @@ globalThis.SoffSound = (() => {
         tone(1315,1312,.68,.094,.405,'sine','byran')
         tone(2890,2875,.26,.028,.406,'sine','byran')
         break
+      case 'bluffPress':
+        stop('byran')
+        play('card',0,1.38,.85,'byran')
+        for(let i=0;i<Math.min(value,5);i++){
+          const at=.19+i*.081
+          play('pick',at,.95+i*.09,.75,'byran')
+          tone(290+i*52,120,.075,.058,at,'triangle','byran')
+        }
+        break
+      case 'bluffFound':
+        play('stamp',0,1.1,.92,'byran')
+        tone(215,58,.15,.15,0,'triangle','byran')
+        play('lever',.13,1.34,.62,'byran')
+        tone(215,670,.12,.064,.11,'sine','byran')
+        break
       case 'bluffSeal':
         play('stamp',0,.85,.85,'byran')
         tone(140,46,.2,.17,0,'triangle','byran')
