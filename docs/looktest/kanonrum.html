@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Kanonrummet – prov</title>
+<link rel="stylesheet" href="telefon.css">
+</head>
+<body class="prov">
+<canvas id="tv" width="320" height="180" role="img" aria-label="TV-bilden: skeppet uppifrån"></canvas>
+<main class="telefon" id="kanon">
+  <header><b>KANON</b><output id="lage">Tom</output></header>
+  <canvas id="sikte" aria-label="Sikte. Dra åt sidan för att vrida kanonen."></canvas>
+  <section class="rad">
+    <div class="ruta stall"><button data-sort="0"><i class="g spr"></i><span>Spräng</span><small>mot sten</small></button><button data-sort="1"><i class="g pan"></i><span>Pansar</span><small>mot vrak</small></button></div>
+    <button class="ruta lucka" id="lucka"><span class="lopp"><i></i></span><em>Lucka</em></button>
+    <div class="ruta hetta"><div class="stapel" id="hetta"></div><button id="ventil">Håll för att kyla</button></div>
+  </section>
+  <button id="skjut">SKJUT</button>
+</main>
+<script type="module">
+import * as K from './kanonrum.js'
+const $=s=>document.querySelector(s),S=K.lage
+const tx=$('#tv').getContext('2d'),d=tx.createImageData(320,180),u=new Uint32Array(d.data.buffer)
+const sk=$('#sikte'),x=sk.getContext('2d')
+$('#hetta').innerHTML='<i></i>'.repeat(10)
+function sikte(){
+  const k=Math.min(3,devicePixelRatio||1),w=sk.clientWidth,h=sk.clientHeight
+  if(sk.width!==Math.round(w*k)){ sk.width=Math.round(w*k); sk.height=Math.round(h*k) }
+  x.setTransform(k,0,0,k,0,0)
+  x.fillStyle='#070b12';x.fillRect(0,0,w,h)
+  const rad=w/1.15,cx=w/2,y0=h-16
+  x.font='600 12px Saira,sans-serif';x.textAlign='center'
+  // Gradskala som glider när kanonen vrids
+  for(let g=-40;g<=56;g+=4){ const X=cx+(g*Math.PI/180-S.a)*rad; if(X<-9||X>w+9) continue; x.fillStyle=g%20?'#3c4a60':'#8fa0b4'; x.fillRect(X-.75,h-(g%20?8:14),1.5,g%20?8:14); if(!(g%20)&&h>130) x.fillText(g+'°',X,h-20) }
+  x.strokeStyle='#1b2536';x.lineWidth=1.5
+  for(const q of [.3,.6]) { x.beginPath();x.moveTo(0,y0*q);x.lineTo(w,y0*q);x.stroke() }
+  for(const o of [...S.stenar].sort((a,b)=>a.y-b.y)){
+    const dx=o.x-139,dy=93-o.y,D=Math.hypot(dx,dy),v=Math.atan2(dx,dy),X=cx+(v-S.a)*rad,z=Math.max(0,Math.min(1,(150-D)/110)),Y=18+z*(y0-62),r=(10+z*16)*o.r/9
+    x.save();x.translate(X,Y)
+    x.fillStyle=o.sort?'#5f6d80':'#7a6866';x.strokeStyle=o.sort?'#aab6c2':'#c9ac97';x.lineWidth=2
+    x.rotate(o.v);x.beginPath()
+    for(let i=0;i<9;i++){ const a=i/9*6.283,q=o.sort?r*(i%2?.84:1.08):r*(.86+.18*Math.sin(i*2.4+o.fro)); x[i?'lineTo':'moveTo'](Math.cos(a)*q*(o.sort?1.25:1),Math.sin(a)*q*(o.sort?.8:1)) }
+    x.closePath();x.fill();x.stroke()
+    if(o.sort){ x.fillStyle='#d8503a';x.fillRect(-r*1.1,-2.5,r*2.2,5) }
+    x.restore()
+    const nara=Math.abs(v-S.a)<.06
+    x.strokeStyle=x.fillStyle=nara?'#ffb04a':'#7f8fa3';x.lineWidth=2
+    const m=r+8;for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ x.beginPath();x.moveTo(X+a*m,Y+b*(m-7));x.lineTo(X+a*m,Y+b*m);x.lineTo(X+a*(m-7),Y+b*m);x.stroke() }
+    x.font='700 13px Saira,sans-serif';x.fillText(o.sort?'VRAK':'STEN',X,Y+m+15)
+  }
+  const klar=S.laddat!==null
+  x.strokeStyle=klar?'#ffb04a':'#55647a';x.lineWidth=2;x.setLineDash([5,6]);x.beginPath();x.moveTo(cx,h-30);x.lineTo(cx,0);x.stroke();x.setLineDash([])
+  x.fillStyle=x.strokeStyle;x.beginPath();x.moveTo(cx-9,h);x.lineTo(cx,h-15);x.lineTo(cx+9,h);x.fill()
+}
+let senast=performance.now()
+function rita(){ K.bild(u);const s=S.skaka>0?Math.round(Math.sin(S.t*90)*S.skaka*2):0;tx.fillStyle='#04050c';tx.fillRect(0,0,320,180);tx.putImageData(d,s,Math.round(s*.6));sikte()
+  $('#lage').textContent=S.varme>.93?'Överhettad':S.laddat!==null?(S.laddat?'Pansar laddad':'Spräng laddad'):S.hamtar!==null?(S.steg<.84?'Hämtar granat':'Stäng luckan'):'Välj granat'
+  const b=document.body.dataset;b.steg=S.laddat!==null?'skjut':S.hamtar===null?'valj':S.steg<.84?'vanta':'lucka';b.sort=S.laddat??S.hamtar??'';b.het=S.varme>.66?'1':''
+  ;[...$('#hetta').children].forEach((e,i)=>e.className=i<Math.round(S.varme*10)?(i>6?'het':'pa'):'')
+}
+function loop(nu){ if(!window.stilla){ K.steg(Math.min(.05,(nu-senast)/1000)); rita() } senast=nu; requestAnimationFrame(loop) }
+document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>K.ladda(+b.dataset.sort))
+$('#lucka').onclick=()=>{ if(K.stang()) navigator.vibrate?.(25) }
+$('#skjut').onpointerdown=()=>{ if(K.skjut()) navigator.vibrate?.(60) }
+const v=$('#ventil'),ven=p=>()=>{S.ventil=p};v.onpointerdown=ven(true);v.onpointerup=v.onpointercancel=v.onpointerleave=ven(false)
+let drar=null
+sk.onpointerdown=e=>{ sk.setPointerCapture(e.pointerId);drar={x:e.clientX,a:S.mal} }
+sk.onpointermove=e=>{ if(drar) S.mal=Math.max(K.MIN,Math.min(K.MAX,drar.a-(e.clientX-drar.x)/sk.clientWidth*1.15)) }
+sk.onpointerup=sk.onpointercancel=()=>{drar=null}
+addEventListener('keydown',e=>{ if(e.key==='ArrowLeft')S.mal=Math.max(K.MIN,S.mal-.05); if(e.key==='ArrowRight')S.mal=Math.min(K.MAX,S.mal+.05) })
+addEventListener('contextmenu',e=>e.preventDefault())
+K.sten(262,6,0);K.sten(205,-8,1)
+window.K=K;window.rita=rita
+requestAnimationFrame(loop)
+</script>
+</body>
+</html>
