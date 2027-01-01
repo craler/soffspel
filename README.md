@@ -18,7 +18,7 @@ I [närbild](https://craler.github.io/soffspel/#tick-modeller) kan du vrida på 
 
 I [Klurklubben](https://craler.github.io/soffspel/#klurklubben) kan 1–8 personer spela i samma rum. Värden väljer frågetyp, åldersnivå, antal frågor och tid direkt i lobbyn. Valen syns på deltagarnas mobiler. Det finns också en egen övning för en spelare.
 
-I [Bluffbyrån](https://craler.github.io/soffspel/#bluffbyran) hittar ni på svar på märkliga faktafrågor. Alla röstar på det svar de tror är sant. I lobbyn trycker värden på namnen på de spelare som ska få **Tre förslag**. Övriga skriver själva. Valet låses när spelet börjar. **Prova själv** ger tre frågor mot påhittade motspelare.
+I [Bluffbyrån](https://craler.github.io/soffspel/#bluffbyran) hittar ni på svar på märkliga faktafrågor. Alla röstar på det svar de tror är sant. I lobbyn trycker värden på namnen på de spelare som ska få **Tre förslag**. Övriga skriver själva. Valet låses när spelet börjar. När alla har röstat avslöjar byrån vilka som nappade och vem som skrev bluffen. Värden kan gå direkt till sammanställningen med **Visa allt**. **Prova själv** ger tre frågor mot påhittade motspelare.
 
 ## Spelkväll med TV och mobiler
 
@@ -33,9 +33,9 @@ I [Bluffbyrån](https://craler.github.io/soffspel/#bluffbyran) hittar ni på sva
 | [Ritstafetten](games/ritstafetten/README.md) | 3–8 | Välj blandat, korta ord eller bildrebus. Spela fritt eller med 30, 60 eller 90 sekunder per steg. Nästa spelare gissar. Se bildkedjorna på TV:n och stämpla favoriter från mobilen. |
 | [TICK!](games/tick/README.md) | 2–8 | Ni spelar i par, löser tre gåtor och klipper en sladd. Starttiden är 1:45–4:00 beroende på nivå. Med UV-lampa eller radio får ni 90 sekunder extra. Från fem spelare får ni 30 sekunder extra. Värden kan lägga till ytterligare 60 sekunder. |
 | [Klurklubben](games/klurklubben/README.md) | 1–8 | Lös frågor och pussel på varsin mobil. Se lösningen och poängen på TV:n. |
-| [Bluffbyrån](games/bluffbyran/README.md) | 3–8 | Välj 3, 5 eller 8 av 160 frågor och luckor med fri tid eller timer. Få 2 poäng för sanningen och 1 per lurad spelare. Klarar du båda i finalen får du 2 extra. |
+| [Bluffbyrån](games/bluffbyran/README.md) | 3–8 | Välj 3, 5 eller 8 av 240 frågor och luckor med fri tid eller timer. Få 2 poäng för sanningen och 1 per lurad spelare. Klarar du båda i finalen får du 2 extra. |
 
-Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs ett pappersbyte och två korta toner på värdskärmen när det är dags att rita. Gissningen har en egen signal. Med ljud på mobilen hörs även pennan. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem. I Bluffbyrån hörs en skrivmaskin vid varje ny fråga och en stämpel när facit visas.
+Ljudet startar efter ett knapptryck på värdskärmen. Mobiler som går med i rummet startar tysta. Med högtalarknappen ändrar du ljudet i den egna fliken. I Ritstafetten hörs ett pappersbyte och två korta toner på värdskärmen när det är dags att rita. Gissningen har en egen signal. Med ljud på mobilen hörs även pennan. I TICK! hörs dubbla tick de sista 15 sekunderna och en dov puls de sista fem. I Bluffbyrån hörs en skrivmaskin vid varje ny fråga, prassel när svaren kommer in på skärmen och stämplar när bluffarna och sanningen avslöjas.
 
 Den som får samtalet kan välja **Läs tyst** eller **Svara med ljud**. Ljudknappen för samtalet spelar upp den privata ledtråden även på en i övrigt tyst mobil. Inspelningarna är åtta svenska repliker skapade med ElevenLabs. Den valda repliken hämtas från spelsidan först när mottagaren väljer att lyssna. Spelet ringer inga riktiga samtal och behöver varken telefonnummer eller mikrofon.
 

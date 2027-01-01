@@ -6,9 +6,10 @@
 
 1. Värden skapar ett TV-rum eller väljer Bluffbyrån i den befintliga lobbyn. Spelarna behåller rumskod, platser och figurer. Värden väljer 3, 5 eller 8 frågor. Fem frågor med fri tid är förvalt.
 2. I lobbyn trycker **värden på spelarens namn** för att byta mellan **Skriv själv** och **Tre förslag**. Mobilen visar vilket som gäller för dig. Valet låses vid start och gäller hela spelet. När du provar själv väljer du innan första frågan.
-3. Läs frågan på TV:n eller på mobilen. Hitta på en bluff på högst 40 tecken eller välj en av dina tre bluffar. På hälften av korten får ni en liten notis med en lucka. Då kan du prova hur meningen låter på din mobil innan du skickar in.
+3. Läs frågan på TV:n eller på mobilen. Hitta på en bluff på högst 40 tecken eller välj en av dina tre bluffar. Skrivtipset står kvar ovanför fältet när du skriver. Långa svar får flera rader. På hälften av korten får ni en liten notis med en lucka. Då kan du prova hur meningen låter på din mobil innan du skickar in.
 4. Alla röstar i hemlighet på det de tror är sant. Den egna bluffen är markerad och spärrad. Värden har facit. Det skickas ut till mobilerna vid avslöjandet.
-5. Nu ser ni vem som lurade vem. På mobilen kan du läsa källan och ge en skrattstämpel till en annan spelares bluff. Tryck igen för att ångra eller välj en annan. Värden går vidare när alla hunnit läsa. Efter sista frågan ser ni slutställningen och den bluff som lurade flest.
+5. Byrån visar upp till två av de mest populära bluffarna som fick röster och sparar sanningen till sist. Först ser ni vilka som röstade på ett svar. Sedan kommer stämpeln och namnet på den som lurade dem. Om ingen gick på en bluff visas sanningen direkt.
+6. Värden kan trycka **Visa allt** för att gå till sammanställningen. Där finns alla svar och poäng. På mobilen kan du läsa källan och ge en skrattstämpel till en annan spelares bluff. Tryck igen för att ångra eller välj en annan. Värden går vidare när alla hunnit läsa. Efter sista frågan ser ni slutställningen och den bluff som lurade flest.
 
 ## Poäng och tid
 
@@ -22,7 +23,7 @@
 
 ## Kortlek och spelflöde
 
-[Frågebanken](facts.js) har 160 kort inom åtta ämnen. Varje ämne har tio frågor och tio notiser med en lucka. Spelet växlar mellan dem när kortleken tillåter det. Varje kort har ett facit, vanliga skrivsätt, en kort förklaring och en källa. De 27 förslagen på varje kort är skrivna för spelet och ska vara falska. Länkarna används bara när du öppnar en källa.
+[Frågebanken](facts.js) har 240 kort inom åtta ämnen. Varje ämne har 15 frågor och 15 notiser med en lucka. Spelet växlar mellan dem när kortleken tillåter det. Varje kort har ett facit, vanliga skrivsätt, en kort förklaring och en källa. De 27 förslagen på varje kort är skrivna för spelet och ska vara falska. Länkarna används bara när du öppnar en källa.
 
 - Tre rader med nio förslag blandas var för sig. Varje spelare får ett från varje rad i slumpad ordning. De tre förslagen är privata för den mobilen i spelvyn. Hela frågebanken finns i den offentliga källkoden.
 - [Spelreglerna](game.js) fördelar frågorna mellan ämnena. Först när rummet har visat alla frågorna kan ett kort dyka upp igen. Bara visade frågor förbrukas om värden avbryter.
@@ -32,6 +33,8 @@
 Läs även [Vad Bluffbyrån kan lära av Fibbage 1–4](RESEARCH.md) om källor, regelval och hur man kan testa nya frågor.
 
 ## Grafik
+
+TV och mobiler utgår från samma röstning och tiden sedan sista rösten eller tidens slut. Återanslutning mitt i avslöjandet tar dig till rätt kort. Hela följden tar högst 8,5 sekunder. Med minskad rörelse på enheten visas samma steg utan kortens rörelser eller konfetti.
 
 Illustrationerna är skapade med den inbyggda bildgeneratorn Imagegen. Den transparenta originalbilden till [byråchefen](byrachefen.webp) användes som stilreferens för [de åtta ämnesbilderna och pokalen](arkivet.webp). Båda sparades som WebP med transparens. Logotypen är ritad med SVG i [spelvyn](ui.js). Pappersfärg, stämplar och kortens rörelser finns i [stilmallen](style.css).
 
@@ -51,4 +54,4 @@ Use case: illustration-story. One high-quality 1:1 square transparent PNG sprite
 
 ## Testa
 
-Kör `node --test test/*.mjs` från projektroten. [Spelets tester](../../test/bluff.mjs) täcker kortleken, val av skrivsätt, poäng, avbrott, återanslutning och sena svar. [TV-testerna](../../test/peer-room.mjs) använder en lokal simulering av datakanalen. [Byggtestet](../../test/pages.mjs) kör även en fråga i den statiska webbversionen.
+Kör `node --test test/*.mjs` från projektroten. [Spelets tester](../../test/bluff.mjs) täcker kortleken, val av skrivsätt, poäng, avslöjanden, avbrott, återanslutning och sena svar. [TV-testerna](../../test/peer-room.mjs) använder en lokal simulering av datakanalen. [Byggtestet](../../test/pages.mjs) kör även en fråga i den statiska webbversionen.

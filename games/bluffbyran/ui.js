@@ -41,7 +41,8 @@ const BluffUI=(()=>{
   function stop(){
     if(round){
       clearInterval(round.clock)
-      clearTimeout(round.seal)
+      clearTimeout(round.cue)
+      round.unbind?.()
       SoffSound.stop('byran')
       round=null
     }
@@ -139,7 +140,7 @@ const BluffUI=(()=>{
     }
     function send(op,value){
       try{
-        if(op!=='poll') move(op==='bluffNext'?-1:0,op,value)
+        if(op!=='poll') move(op==='bluffNext'||op==='bluffShow'?-1:0,op,value)
         for(let i=1;i<names.length;i++){
           if(game.phase==='write'&&game.written[i]===null) move(i,'bluffWrite',Math.floor(Math.random()*3))
           if(game.phase==='vote'&&game.votes[i]===null){
@@ -190,9 +191,9 @@ const BluffUI=(()=>{
       </div>`
     }
     return `<form class="bb-compose">
-      <label for="bb-input">${t.question.includes('___')?'Fyll luckan med en bluff':'Hitta på ett svar som låter sant'}</label>
+      <label for="bb-input">${esc(t.hint)}</label>
       <div class="bb-field">
-        <input id="bb-input" placeholder="${esc(t.hint)}" maxlength="${BluffGame.limit}" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" required>
+        <textarea id="bb-input" rows="2" placeholder="Din bluff …" maxlength="${BluffGame.limit}" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" required></textarea>
         <output for="bb-input" aria-live="off"></output>
       </div>
       <button class="primary" data-id="bb-send" disabled>${forward('Skicka bluff')}</button>
@@ -271,6 +272,54 @@ const BluffUI=(()=>{
       if(r===round&&selected!==undefined) r.send(voting?'bluffVote':'bluffWrite',selected)
     })
   }
+  // På iPhone kan tangentbordet både krympa och flytta den synliga delen
+  // av sidan. Behåll samma textfält, markör och utkast genom hela förloppet.
+  function editor(input,r){
+    const viewport=window.visualViewport
+    const panel=input.closest('.bb-write')
+    const form=input.form
+    const submit=button('bb-send')
+    function fit(){
+      input.style.height='auto'
+      input.style.height=input.scrollHeight+(input.offsetHeight-input.clientHeight)+'px'
+    }
+    function layout(){
+      if(round!==r) return
+      const active=document.activeElement===input
+      const small=viewport&&viewport.scale===1&&(
+        viewport.height<document.documentElement.clientHeight-85 ||
+        (viewport.height<490&&matchMedia('(pointer:coarse)').matches))
+      const compact=!!small&&(active||panel.classList.contains('bb-editing')&&viewport.height<document.documentElement.clientHeight-85)
+      panel.classList.toggle('bb-editing',compact)
+      if(compact){
+        panel.style.setProperty('--bb-top',viewport.offsetTop+'px')
+        panel.style.setProperty('--bb-room',viewport.height+'px')
+        panel.classList.toggle('bb-tight',viewport.height<360)
+      }
+      fit()
+    }
+    let frame
+    const update=()=>{
+      cancelAnimationFrame(frame)
+      frame=requestAnimationFrame(layout)
+    }
+    const events=[[window,'resize'],[viewport,'resize'],[viewport,'scroll'],[input,'focus'],[input,'blur']]
+    events.forEach(([el,name])=>el?.addEventListener(name,update))
+    r.unbind=()=>{
+      cancelAnimationFrame(frame)
+      events.forEach(([el,name])=>el?.removeEventListener(name,update))
+    }
+    // Låt touch skapa sitt klick i WebKit. Behåll fokus när musknappen
+    // går ned så att tangentbordet inte hinner flytta formuläret.
+    submit.onmousedown=e=>{if(document.activeElement===input) e.preventDefault()}
+    input.onkeydown=e=>{
+      if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){
+        e.preventDefault()
+        if(!submit.disabled&&!e.repeat) form.requestSubmit()
+      }
+    }
+    return fit
+  }
   function inputs(s,r){
     const t=s.bluff
     if(s.i<0){
@@ -282,15 +331,18 @@ const BluffUI=(()=>{
       })
     }else if(t.phase==='write'&&t.written===null&&!t.choices){
       const input=$('#bb-input')
+      const fit=editor(input,r)
       const saved=!r.solo&&RoomClient.read(draft())
       if(saved?.version===s.version&&typeof saved.text==='string') input.value=saved.text
       function count(){
         preview(input.value)
+        fit()
         button('bb-send').disabled=!BluffGame.key(input.value)
         $('.bb-field output').textContent=input.value.length+'/'+BluffGame.limit
       }
       count()
       input.oninput=()=>{
+        if(input.value.includes('\n')) input.value=input.value.replace(/\n/g,' ')
         count()
         if(!r.solo) RoomClient.save(draft(),{version:s.version,text:input.value})
       }
@@ -361,19 +413,121 @@ const BluffUI=(()=>{
       const count=t.laughs[j]
       badge.hidden=!count&&!row.matches('button')
       const label=count?String(count):''
-      if(badge.lastChild.textContent!==label) badge.lastChild.textContent=label
+      if(badge.lastChild.textContent!==label){
+        badge.lastChild.textContent=label
+        if(count&&!matchMedia('(prefers-reduced-motion: reduce)').matches) badge.animate?.([{transform:'scale(1.35) rotate(-8deg)'},{transform:'none'}],{duration:280})
+      }
       if(row.matches('button')){
         const pressed=String(t.laugh===j)
         if(row.getAttribute('aria-pressed')!==pressed) row.setAttribute('aria-pressed',pressed)
       }
     })
   }
+  // Färgade pappersremsor i två kaskader från varsin sida.
+  function confetti(n){
+    let out=''
+    for(let i=0;i<n;i++){
+      const side=i%2?1:-1
+      out+='<i style="--dx:'+(-side*(8+i*31%63))+'vw;--dy:-'+(14+i*23%52)+'svh;--delay:'+(i*53%260)+'ms;--spin:'+(side*(170+i*83%580))+'deg"></i>'
+    }
+    return '<div class="bb-confetti" aria-hidden="true">'+out+'</div>'
+  }
+  function cast(s,list){
+    return list.map((i,k)=>'<span class="bb-player" style="--pop:'+Math.min(430,k*78)+'ms">'+
+      avatar(s.avatars[i])+'<b>'+esc(s.names[i])+'</b></span>').join('')
+  }
+  const gleam='<svg class="bb-gleam" viewBox="0 0 72 77" aria-hidden="true" fill="currentColor"><path d="M22 0Q20 24 0 26Q20 27 22 51Q24 29 44 26Q24 23 22 0ZM49 24Q47 46 27 50Q47 52 49 77Q51 52 72 50Q51 47 49 24ZM54 2L58 10L66 13L58 16L54 24L51 16L43 13L51 10Z"/></svg>'
+
+  function story(s,r,shot,k,n){
+    const t=s.bluff,j=shot.j,list=voters(t,j)
+    const header=r.host||r.solo?btn('bb-all','Visa allt '+icon('arrow'),'bb-all'):''
+    return `<section class="bb-stage" aria-label="Avslöjande">
+      <div class="bb-press-bar">
+        <b>${mark}Bluffbyrån</b>
+        <span class="bb-film">${Array.from({length:n},(_,i)=>'<i class="'+(k===i?'current':k>i?'done':'')+'"></i>').join('')}</span>
+        ${header}
+      </div>
+      <div class="bb-front">
+        <div class="bb-news">
+          <div class="bb-mast"><i></i> Svar ${letters[j]} <i></i></div>
+          <h2 class="${t.answers[j].length>23?'bb-wide':''}">${esc(t.answers[j])}</h2>
+          <div class="bb-ticket">
+            <p>${list.length?'Röstade på svaret':'Ingen röstade på svaret'}</p>
+            ${list.length?'<div class="bb-audience" data-count="'+list.length+'">'+cast(s,list)+'</div>':''}
+          </div>
+        </div>
+        <div class="bb-strip">
+          <span class="bb-mystery">${mark} Vem ligger bakom<span class="bb-dots"><i></i><i></i><i></i></span></span>
+        </div>
+      </div>
+    </section>`
+  }
+  function unmask(s,j){
+    const t=s.bluff,truth=j===t.answer,authors=t.authors[j]
+    const n=voters(t,j).length
+    const stage=$('.bb-stage')
+    stage.dataset.verdict=truth?'true':'lie'
+    const line=truth?(n===s.names.length?'Alla hittade rätt!':n?n+' av '+s.names.length+' hittade rätt!':'Ingen hittade rätt!'):
+      n===s.names.length-authors.length?'lurade alla!':'lurade '+n+(n===1?' person!':' personer!')
+    const who=truth?'':authors.length?cast(s,authors):'<span class="bb-player">'+mark+' Byrån</span>'
+    $('.bb-news').insertAdjacentHTML('beforeend','<strong class="bb-print">'+(truth?'Sant!':'Bluff!')+'</strong>')
+    $('.bb-strip').innerHTML=gleam+
+      '<div class="bb-signed" data-count="'+authors.length+'">'+who+'<span>'+line+'</span></div>'+gleam
+    if(truth||n>=2) stage.insertAdjacentHTML('beforeend',confetti(20))
+  }
+
+  function show(s,r){
+    if(r!==round) return
+    const t=s.bluff
+    if(r.summary) return syncLaugh(s)
+    const now=performance.now()
+    // En ny avläsning får flytta fram filmen, aldrig spela om en stämpel.
+    r.start=Math.min(r.start,now-t.elapsed)
+    const at=now-r.start
+    const frames=BluffGame.headlines(t)
+    const k=frames.findIndex(f=>at<f.end)
+    clearTimeout(r.cue)
+    if(k<0){
+      r.summary=true
+      SoffSound.stop('byran')
+      main.innerHTML=reveal(s,r.solo)
+      window.scrollTo(0,0)
+      syncLaugh(s)
+      main.querySelectorAll('button.bb-lie').forEach(row=>{
+        row.onclick=()=>{
+          if(round!==r) return
+          const clear=row.getAttribute('aria-pressed')==='true'
+          r.send('bluffLaugh',clear?null:Number(row.dataset.card))
+        }
+      })
+      on('bb-next',()=>{if(round===r) r.send('bluffNext')})
+      return
+    }
+    const shot=frames[k]
+    if(r.frame!==k){
+      r.frame=k
+      r.open=false
+      const focused=!!document.activeElement&&document.activeElement===button('bb-all')
+      main.innerHTML=story(s,r,shot,k,frames.length)
+      if(focused) button('bb-all')?.focus({preventScroll:true})
+      on('bb-all',()=>{if(round===r) r.send('bluffShow')})
+      if((r.host||r.solo)&&at-shot.start<400) SoffSound.effect('bluffPress',voters(t,shot.j).length)
+    }
+    if(!r.open&&at>=shot.unveil){
+      r.open=true
+      unmask(s,shot.j)
+      if(at-shot.unveil<500) SoffSound.effect(shot.j===t.answer?'bluffSeal':'bluffFound')
+    }
+    const next=r.open?shot.end:shot.unveil
+    r.cue=setTimeout(()=>show(s,r),Math.max(1,Math.ceil(next-at)))
+  }
+
   function reveal(s,solo){
     const t=s.bluff,host=s.i<0,last=t.index===t.count-1
     const right=voters(t,t.answer)
     const extra=right.filter(i=>t.extra[i])
     const source=host?esc(t.source):'<a target="_blank" rel="noopener noreferrer" href="'+esc(t.link)+'">'+esc(t.source)+'</a>'
-    return `<section class="bb-play bb-reveal ${host?'bb-tv':'bb-phone'}" style="--elapsed:${-Math.min(8000,t.elapsed)}ms">
+    return `<section class="bb-play bb-reveal ${host?'bb-tv':'bb-phone'}" >
       ${bar(s,t,solo)}<h2 class="bb-recap">${withGap(t.question)}</h2>
       <div class="bb-result">
         <article class="bb-true">
@@ -405,7 +559,7 @@ const BluffUI=(()=>{
       <p>${players(s,t.best.authors)} lurade ${t.best.count} ${t.best.count===1?'person':'personer'}.</p>
     </aside>`:''
     return `<section class="bb-final">
-      <div class="bb-champ">${art(8)}<h2>${headline}</h2><strong>${title}</strong>${favorite}</div>
+      ${confetti(36)}<div class="bb-champ"><div class="bb-cup">${art(8)}</div><h2>${headline}</h2><strong>${title}</strong>${favorite}</div>
       <div class="bb-list">
         ${prize}
         ${standings(s,true)}
@@ -428,7 +582,7 @@ const BluffUI=(()=>{
   }
   function sync(s,r){
     const t=s.bluff
-    if(t.phase==='reveal') return syncLaugh(s)
+    if(t.phase==='reveal') return show(s,r)
     if(t.phase!=='write'&&t.phase!=='vote') return
     if(!r.solo){
       const ready=t.sent+' av '+s.names.length+(t.phase==='write'?' har bluffat':' har röstat')
@@ -470,21 +624,8 @@ const BluffUI=(()=>{
       return
     }
     if(t.phase==='reveal'){
-      main.innerHTML=reveal(s,solo)
-      syncLaugh(s)
-      main.querySelectorAll('button.bb-lie').forEach(row=>{
-        row.onclick=()=>{
-          if(round!==r) return
-          const clear=row.getAttribute('aria-pressed')==='true'
-          send('bluffLaugh',clear?null:Number(row.dataset.card))
-        }
-      })
-      on('bb-next',()=>{if(round===r) send('bluffNext')})
-      if(t.elapsed<2600){
-        if(host||solo) SoffSound.effect('card')
-        const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.max(0,1880-t.elapsed)
-        r.seal=setTimeout(()=>{if(round===r) SoffSound.effect('bluffSeal')},delay)
-      }
+      r.start=performance.now()-t.elapsed
+      show(s,r)
       return
     }
     main.innerHTML=board(s,solo)

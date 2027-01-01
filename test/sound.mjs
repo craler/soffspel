@@ -162,3 +162,26 @@ test('Två pennslag annonserar ritning, gissning och pappersbyte låter annorlun
   offline.effect('drawStart')
   assert.ok(offline.sources.filter(s=>!s.buffer).length>=2)
 })
+
+test('Bluffbyrån prasslar en gång och stoppar kommande röster och stämplar när värden visar allt',async()=>{
+  for(const n of [0,1,4,8]){
+    const tv=screen()
+    await tv.activate()
+    tv.effect('bluffPress',n)
+    const paper=tv.sources.filter(s=>s.buffer&&s.when===0)
+    const pops=tv.sources.filter(s=>s.buffer&&s.when>0)
+    assert.equal(paper.length,1)
+    assert.equal(pops.length,Math.min(n,5))
+    tv.stop('byran')
+    for(const clip of pops) assert.ok(clip.stopped<clip.when)
+    for(const cue of ['bluffFound','bluffSeal']){
+      tv.advance(1)
+      const before=tv.sources.length
+      tv.effect(cue)
+      const clips=tv.sources.slice(before).filter(s=>s.buffer)
+      assert.equal(clips.length,2)
+      tv.stop('byran')
+      assert.ok(clips[1].stopped<clips[1].when)
+    }
+  }
+})

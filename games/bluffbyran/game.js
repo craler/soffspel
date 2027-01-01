@@ -63,6 +63,7 @@ const BluffGame=((bank)=>{
     g.hands=g.modes.map(mode=>mode==='cards'?shuffle(rows.map(row=>row.pop())):[])
     g.written=g.scores.map(()=>null)
     g.votes=g.scores.map(()=>null)
+    delete g.showAll
     delete g.laughs
     delete g.extra
     delete g.ballot
@@ -127,6 +128,26 @@ const BluffGame=((bank)=>{
     }
     g.scores=g.scores.map((v,i)=>v+g.bonus[i])
   }
+  // Ett gemensamt körschema från den färdiga röstningen. Rummet anger hur
+  // långt vi kommit, så att alla skärmar kan återuppta samma avslöjande.
+  function headlines(t){
+    if(t.showAll) return []
+    const tally=t.answers.map(()=>0)
+    for(const j of t.votes) if(j!==null) tally[j]++
+    const lies=tally.flatMap((n,j)=>j!==t.answer&&n?[j]:[])
+      .sort((a,b)=>tally[b]-tally[a]||t.authors[b].length-t.authors[a].length)
+      .slice(0,2).reverse()
+    let start=0
+    return [...lies,t.answer].map(j=>{
+      const truth=j===t.answer
+      const wait=truth&&!tally[j]?650:1250
+      const unveil=start+wait
+      const end=unveil+(truth?1420:1640)
+      const frame={j,start,unveil,end}
+      start=end
+      return frame
+    })
+  }
   function expire(g,now){
     if(!g.until||now<g.until) return false
     if(g.phase==='write') vote(g,now)
@@ -141,6 +162,10 @@ const BluffGame=((bank)=>{
         if(g.phase==='write') vote(g,now)
         else reveal(g,now)
         return true
+      }
+      if(op==='bluffShow' && g.phase==='reveal'){
+        g.showAll=true
+        return false
       }
       if(op==='bluffNext' && g.phase==='reveal'){
         // Endast den sista stämpeln per mobil räknas när värden går vidare.
@@ -214,6 +239,7 @@ const BluffGame=((bank)=>{
     if(phase==='vote'||phase==='reveal') v.answers=g.ballot.map(c=>c.text)
     if(phase==='reveal'){
       v.elapsed=Math.max(0,now-g.revealed)
+      if(g.showAll) v.showAll=true
       v.answer=g.answer
       v.authors=g.ballot.map(c=>c.authors.slice())
       v.votes=g.votes.slice()
@@ -228,6 +254,6 @@ const BluffGame=((bank)=>{
     }
     return v
   }
-  return {defaults,settings,start,act,view,expire,limit,voteTime,key}
+  return {defaults,settings,start,act,view,expire,limit,voteTime,key,headlines}
 })(typeof module==='undefined'?BluffFacts:require('./facts.js'))
 if(typeof module!=='undefined') module.exports=BluffGame

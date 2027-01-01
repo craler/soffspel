@@ -18,13 +18,18 @@ function group(n=3,settings=options){
 test('Varje fråga har källa, eget facit och 27 unika förslag utan rätt svar',()=>{
   const {cards,groups}=bank
   assert.equal(groups.length,8)
-  assert.ok(cards.length>=160)
-  for(const i of groups.keys()) assert.ok(cards.filter(q=>q.group===i&&q.question.includes('___')).length>=10)
+  assert.ok(cards.length>=240)
+  for(const i of groups.keys()){
+    const topic=cards.filter(q=>q.group===i)
+    assert.ok(topic.filter(q=>q.question.includes('___')).length>=15,groups[i])
+    assert.ok(topic.filter(q=>q.question.endsWith('?')).length>=15,groups[i])
+  }
   for(const k of ['id','question']) assert.equal(new Set(cards.map(q=>q[k])).size,cards.length)
   for(let i=0;i<groups.length;i++) assert.equal(cards.filter(q=>q.group===i).length,cards.length/groups.length)
   for(const q of cards){
     assert.ok(q.source && q.more && q.hint && (q.question.endsWith('?')||/^.*___.*\.$/.test(q.question)&&q.question.split('___').length===2),q.id)
     assert.equal(new URL(q.link).protocol,'https:',q.id)
+    assert.ok(q.answer.length<=Bluff.limit,q.id)
     assert.equal(q.lies.length,3)
     const keys=new Set([q.answer,...q.aliases].map(Bluff.key))
     assert.ok(!keys.has(''),q.id)
@@ -412,4 +417,59 @@ test('Första spelomgången växlar mellan luckor och frågor, med ett nytt ämn
   }
   assert.equal(topics.size,8)
   assert.deepEqual(read(-1).bluff.applause,[0,0,0])
+})
+
+test('Avslöjandet bygger upp till den mest populära bluffen och slutar alltid med sanningen',()=>{
+  const answers=['Byrån','Ensam','Delad','Rätt','En till','Inga röster']
+  const t={answers,authors:[[],[0],[1,2],[],[3],[4]],answer:3}
+  for(const [votes,want] of [
+    [[null,null,null],[3]],
+    [[3,3,3,3,3,3,3,3],[3]],
+    [[0,null,3],[0,3]],
+    [[0,1,2],[1,2,3]],
+    [[4,4,0,1,1,1,3,3],[4,1,3]]
+  ]){
+    const sequence=Bluff.headlines({...t,votes})
+    assert.deepEqual(sequence.map(f=>f.j),want)
+    let end=0
+    for(const f of sequence){
+      assert.equal(f.start,end)
+      assert.ok(f.start<f.unveil&&f.unveil<f.end)
+      end=f.end
+    }
+    assert.ok(end<=8500)
+    assert.deepEqual(Bluff.headlines({...t,votes,showAll:true}),[])
+  }
+})
+
+test('Bara värden kan visa allt. Omladdning, stämplar och gamla knapptryck startar inte om avslöjandet',()=>{
+  const {room,host,read,send,advance}=group()
+  host('start',options)
+  assert.throws(()=>host('bluffShow'))
+  for(let i=0;i<3;i++) send(i,'bluffWrite','Tidningsanka '+i)
+  const j=read(0).bluff.own
+  send(1,'bluffVote',j)
+  send(2,'bluffVote',j)
+  assert.throws(()=>host('bluffShow'))
+  const {version,bluff}=host('bluffClose')
+  assert.deepEqual(Bluff.headlines(bluff).map(f=>f.j),[j,bluff.answer])
+  assert.equal(bluff.elapsed,0)
+  advance(1350)
+  const fresh=read(2).bluff
+  assert.equal(fresh.elapsed,1350)
+  assert.deepEqual(Bluff.headlines(fresh),Bluff.headlines(bluff))
+  assert.throws(()=>send(2,'bluffShow'))
+  for(let i=0;i<2;i++) assert.equal(host('bluffShow').version,version)
+  assert.equal(read(2).bluff.showAll,true)
+  assert.deepEqual(Bluff.headlines(read(0).bluff),[])
+  send(2,'bluffLaugh',j,version)
+  assert.equal(read(-1).bluff.laughs[j],1)
+  assert.deepEqual(read(-1).bluff.scores,bluff.scores)
+  host('bluffNext')
+  assert.equal(room.g.applause[0],1)
+  host('bluffClose')
+  host('bluffClose')
+  assert.throws(()=>host('bluffShow',undefined,version))
+  assert.equal(read(0).bluff.showAll,undefined)
+  assert.equal(Bluff.headlines(read(1).bluff).length,1)
 })

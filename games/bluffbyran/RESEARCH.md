@@ -12,7 +12,7 @@ I [Fibbage](https://www.jackboxgames.com/games/fibbage) känner alla till nästa
 
 Det är lätt att underskatta hur snabbt ett sällskap förbrukar frågorna. En spelare som minns facit har ett rejält övertag även om alla andra är nya.
 
-**Hos oss** var alla 80 kort direkta frågor. Vi behåller dem och blandar in 80 kort med en lucka i en liten tidningsnotis. Mobilen visar vilken sorts uttryck som passar. I den nya typen av kort kan man prova hur en föreslagen bluff låter i meningen före inskick. Kortleken hör till rummet. Om värden bryter ett spel ska bara redan visade kort vara förbrukade. Omväxling mellan ämnen, nya kort och att inte omedelbart få samma kort vid varvbyte går före strikt varannan lucka.
+**Hos oss** började vi med 80 direkta frågor. Nu finns det 120 frågor och 120 små tidningsnotiser med en lucka. Mobilen visar vilken sorts uttryck som passar. I den nya typen av kort kan man prova hur en föreslagen bluff låter i meningen före inskick. Kortleken hör till rummet. Om värden bryter ett spel ska bara redan visade kort vara förbrukade. Omväxling mellan ämnen, nya kort och att inte omedelbart få samma kort vid varvbyte går före strikt varannan lucka.
 
 ### 2. Hur får man hjälp utan att avslöja för mycket?
 
@@ -61,7 +61,7 @@ Det här är samma redaktionella fråga som vid klipptesterna i fyran. Vilken li
 | Försök | Vad man kan lära sig | Vad som kan gå fel |
 | --- | --- | --- |
 | Låt en spelare välja mellan två ämnen under tiden som förra facit visas. Fortsätt automatiskt om ingen väljer. | Leder ett eget val till mer snack och bättre bluffar? | Samma favoritämne återkommer. Begränsa valet till två lika sällan spelade ämnen. |
-| Läs upp en populär bluff på TV:n. Visa först vilka som gick på den, sedan vem som skrev den. | Väntar alla på författarens namn eller har de redan tittat ner i mobilen? | Samma avslöjande måste ske i samma takt på alla skärmar. Det kan bli segt om ingen nappade. |
+| Prova det nya avslöjandet på TV och mobiler. Först syns vilka som röstade, sedan vem som skrev bluffen. | Väntar alla på författarens namn eller har de redan tittat ner i mobilen? | Hinner alla läsa namnen? Notera när värden väljer **Visa allt**. Bluffar utan röster visas bara i sammanställningen. |
 | Prova en bild av ett udda vardagsföremål, med en andra bild av hur det används när facit visas. | Hjälper bilden ovana skribenter att hitta på svar? | Bakgrunden kan avslöja facit. Använd egna bilder och en beskrivning som fungerar med skärmläsare. |
 
 Det här är förslag för kommande provspel. Inget av försöken kräver att ni ändrar den riktiga kortleken för att prova idén vid bordet.
