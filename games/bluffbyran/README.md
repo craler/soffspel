@@ -5,27 +5,31 @@
 ## Så går det till
 
 1. Värden skapar ett TV-rum eller väljer Bluffbyrån i den befintliga lobbyn. Spelarna behåller rumskod, platser och figurer. Värden väljer 3, 5 eller 8 frågor. Fem frågor med fri tid är förvalt.
-2. Varje spelare väljer själv på mobilen. **Skriv själv** låter dig hitta på ett trovärdigt svar på högst 40 tecken. **Välj bland tre** ger tre färdiga bluffar varje gång, så även den som inte vill skriva kan delta. En spelare som fastnar kan trycka på **Få tre förslag** för just den frågan.
-3. Läs frågan på TV:n eller på mobilen. Skicka in en bluff. Låt de andra gissa vad du skrev.
+2. I lobbyn trycker **värden på spelarens namn** för att byta mellan **Skriv själv** och **Tre förslag**. Mobilen visar vilket som gäller för dig. Valet låses vid start och gäller hela spelet. När du provar själv väljer du innan första frågan.
+3. Läs frågan på TV:n eller på mobilen. Hitta på en bluff på högst 40 tecken eller välj en av dina tre bluffar. På hälften av korten får ni en liten notis med en lucka. Då kan du prova hur meningen låter på din mobil innan du skickar in.
 4. Alla röstar i hemlighet på det de tror är sant. Den egna bluffen är markerad och spärrad. Värden har facit. Det skickas ut till mobilerna vid avslöjandet.
-5. Nu ser ni vem som lurade vem. Mobilen visar också en länk till källan. Värden går vidare när alla hunnit läsa. Efter sista frågan ser ni slutställningen och den bluff som lurade flest.
+5. Nu ser ni vem som lurade vem. På mobilen kan du läsa källan och ge en skrattstämpel till en annan spelares bluff. Tryck igen för att ångra eller välj en annan. Värden går vidare när alla hunnit läsa. Efter sista frågan ser ni slutställningen och den bluff som lurade flest.
 
 ## Poäng och tid
 
 - **2 poäng** för att hitta det sanna svaret. Om du råkar skriva facit räknas det som en rätt röst redan från början. Då väntar du medan de andra röstar.
 - **1 poäng** per spelare som går på din bluff. Skriver flera personer samma sak syns ett gemensamt kort. Alla som skrev det får en poäng per lurad spelare.
+- **Sista löpet** är den sista frågan. Få **2 extra poäng** om du både hittar sanningen och lurar minst en person i just den frågan.
+- **Skrattpriset** går till den eller dem som samlat flest skrattstämplar. Priset påverkar inte poängen. Alla som delar en bluff får varsin stämpel. Värden behöver aldrig invänta stämplar.
 - Byrån fyller på med egna bluffar tills det finns minst tre olika falska svar. Den använder inga överblivna förslag som spelarna fått på sina mobiler.
 - Båda skrivsätten ger samma poäng. Vid lika hög poäng delar spelarna segern.
 - Med 60 eller 90 sekunder för att hitta på svar får ni 30 respektive 45 sekunder för röstningen. Värden kan också gå vidare förbi saknade svar med **Börja rösta nu** och **Visa facit nu**. Du får rösta även om du inte hann bluffa.
 
 ## Kortlek och spelflöde
 
-[Frågebanken](facts.js) har 80 frågor inom åtta ämnen. Varje kort har ett facit, vanliga skrivsätt, en kort förklaring och en källa. De 27 förslagen på varje kort är skrivna för spelet och ska vara falska. Länkarna används bara när du öppnar en källa.
+[Frågebanken](facts.js) har 160 kort inom åtta ämnen. Varje ämne har tio frågor och tio notiser med en lucka. Spelet växlar mellan dem när kortleken tillåter det. Varje kort har ett facit, vanliga skrivsätt, en kort förklaring och en källa. De 27 förslagen på varje kort är skrivna för spelet och ska vara falska. Länkarna används bara när du öppnar en källa.
 
 - Tre rader med nio förslag blandas var för sig. Varje spelare får ett från varje rad i slumpad ordning. De tre förslagen är privata för den mobilen i spelvyn. Hela frågebanken finns i den offentliga källkoden.
 - [Spelreglerna](game.js) fördelar frågorna mellan ämnena. Först när rummet har visat alla frågorna kan ett kort dyka upp igen. Bara visade frågor förbrukas om värden avbryter.
 - Rättningen använder angivna svar och stavningsvarianter. Den bortser från bland annat versaler och inledande artiklar. Två fria formuleringar med samma betydelse kan fortfarande räknas som olika svar.
 - [Rummet](../../shared/room.js) sköter tur, tid och poäng. [Spelvyn](ui.js) håller utkast i den egna flikens session. Den sparar inga utkast i provrundan. Val av skrivsätt följer platsen i lobbyn och försvinner när spelaren lämnar den.
+
+Läs även [Vad Bluffbyrån kan lära av Fibbage 1–4](RESEARCH.md) om källor, regelval och hur man kan testa nya frågor.
 
 ## Grafik
 

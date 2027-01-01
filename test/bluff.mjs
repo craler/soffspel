@@ -18,11 +18,12 @@ function group(n=3,settings=options){
 test('Varje fråga har källa, eget facit och 27 unika förslag utan rätt svar',()=>{
   const {cards,groups}=bank
   assert.equal(groups.length,8)
-  assert.ok(cards.length>=80)
+  assert.ok(cards.length>=160)
+  for(const i of groups.keys()) assert.ok(cards.filter(q=>q.group===i&&q.question.includes('___')).length>=10)
   for(const k of ['id','question']) assert.equal(new Set(cards.map(q=>q[k])).size,cards.length)
   for(let i=0;i<groups.length;i++) assert.equal(cards.filter(q=>q.group===i).length,cards.length/groups.length)
   for(const q of cards){
-    assert.ok(q.source && q.more && q.hint && q.question.endsWith('?'),q.id)
+    assert.ok(q.source && q.more && q.hint && (q.question.endsWith('?')||/^.*___.*\.$/.test(q.question)&&q.question.split('___').length===2),q.id)
     assert.equal(new URL(q.link).protocol,'https:',q.id)
     assert.equal(q.lies.length,3)
     const keys=new Set([q.answer,...q.aliases].map(Bluff.key))
@@ -75,8 +76,17 @@ test('3–8 spelare, eget skrivsätt per plats och bara tillåtna spelval',()=>{
   const {room,host,read,people,send}=group()
   const v=room.version
   const other=room.join('Till')
-  send(1,'bluffMode','cards',v)
-  assert.equal(room.version,v+1)
+  const choice={player:1,mode:'cards'}
+  assert.throws(()=>host('bluffMode',choice,v))
+  for(const wrong of [null,{},'cards',{player:8,mode:'cards'},{player:0,mode:true},{player:'1',mode:'cards'}]){
+    assert.throws(()=>host('bluffMode',wrong))
+  }
+  assert.throws(()=>send(1,'bluffMode',choice))
+  assert.throws(()=>send(1,'bluffMode','cards'))
+  host('bluffMode',choice)
+  assert.equal(room.version,v+2)
+  assert.deepEqual(read(-1).bluffModes,['write','cards','write','write'])
+  assert.equal(read(1).bluffModes,undefined)
   assert.equal(read(1).bluffMode,'cards')
   assert.equal(read(0).bluffMode,'write')
   assert.equal(read(-1).bluffMode,undefined)
@@ -86,13 +96,17 @@ test('3–8 spelare, eget skrivsätt per plats och bara tillåtna spelval',()=>{
     assert.throws(()=>host('setup',{...options,...value}))
     assert.throws(()=>host('start',{...options,...value}))
   }
+  const before=room.version
   host('remove',0)
+  assert.throws(()=>host('bluffMode',choice,before))
+  assert.equal(read(2).bluffMode,'write')
   assert.equal(read(1).bluffMode,'cards')
   assert.equal(read(1).i,0)
   assert.throws(()=>read(0))
   const old=room.version
   host('setup',{game:'relay',pack:'mixed',seconds:0})
   assert.equal(read(1).bluffMode,undefined)
+  assert.throws(()=>host('bluffMode',choice))
   assert.throws(()=>send(1,'bluffMode','write'))
   assert.deepEqual(host('setup',{...options,question:'x',names:people,modes:[]}).lobby,options)
   assert.throws(()=>send(1,'bluffMode','write',old))
@@ -108,7 +122,7 @@ test('3–8 spelare, eget skrivsätt per plats och bara tillåtna spelval',()=>{
 
 test('Åtta mobilers kort är olika. Svar och röster förblir privata tills alla är klara',()=>{
   const {room,host,send,read,people}=group(8)
-  for(let i=0;i<8;i++) send(i,'bluffMode','cards')
+  for(let i=0;i<8;i++) host('bluffMode',{player:i,mode:'cards'})
   const start=host('start',options)
   const all=people.map((_,i)=>read(i).bluff.choices)
   const key=fact(room.g).answer
@@ -215,12 +229,18 @@ test('Röstningen låser sig inte ens när alla skrev facit eller alla skrev sam
   assert.ok(read(-1).bluff.scores.every(n=>n===0||n===2))
 })
 
-test('Hjälp gäller en fråga, överlever omladdning och låter ingen ändra ett inlämnat svar',()=>{
+test('Värdens val gäller hela spelet och överlever omladdning. Ingen kan begära hjälp under spelet',()=>{
   const {room,host,send,read,people}=group()
+  host('bluffMode',{player:0,mode:'cards'})
   host('start',options)
-  for(const bad of [null,2,{},true,'','\u200d',' !!! ','A'.repeat(41)]) assert.throws(()=>send(0,'bluffWrite',bad))
-  const t=send(0,'bluffHelp').bluff
-  assert.deepEqual(send(0,'bluffHelp').bluff.choices,t.choices)
+  assert.throws(()=>host('bluffMode',{player:0,mode:'write'}))
+  for(const bad of [null,2,{},true,'','\u200d',' !!! ','A'.repeat(41)]) assert.throws(()=>send(1,'bluffWrite',bad))
+  const t=read(0).bluff
+  assert.equal(t.choices.length,3)
+  assert.throws(()=>send(0,'bluffHelp'))
+  assert.throws(()=>send(1,'bluffHelp'))
+  assert.throws(()=>send(1,'bluffWrite',1))
+  assert.throws(()=>send(2,'bluffMode',{player:2,mode:'cards'}))
   assert.throws(()=>send(0,'bluffWrite','Mitt nya svar'))
   send(1,'bluffWrite','Ett smeknamn')
   assert.throws(()=>send(1,'bluffHelp'))
@@ -233,7 +253,8 @@ test('Hjälp gäller en fråga, överlever omladdning och låter ingen ändra et
   assert.ok(!read(2).bluff.answers.includes(t.choices[1]))
   host('bluffClose')
   host('bluffNext')
-  assert.equal(read(0).bluff.choices,undefined)
+  assert.equal(read(0).bluff.choices.length,3)
+  assert.equal(read(1).bluff.choices,undefined)
   assert.equal(read(0).bluff.written,null)
 })
 
@@ -303,11 +324,13 @@ test('Avbrott och spelbyte rensar omgången. Gamla svar, val och röster kan int
 test('Varje facit och angiven stavningsvariant ger fullträff och kan aldrig bli en egen bluff',()=>{
   for(const q of bank.cards){
     const history=bank.cards.filter(other=>other!==q).map(other=>other.id)
+    const hands=Bluff.start(8,0,options,history,Array(8).fill('cards')).hands
+    assert.equal(new Set(hands.flat().map(Bluff.key)).size,24)
     const variants=[q.answer,...q.aliases]
     for(let i=0;i<variants.length;i+=8){
       const game=Bluff.start(8,0,options,history)
       assert.equal(game.id,q.id)
-      assert.equal(new Set(game.hands.flat().map(Bluff.key)).size,24)
+      assert.equal(game.hands.flat().length,0)
       for(let j=0;j<8;j++){
         const text=variants[i+j]||q.answer
         Bluff.act(game,j,'bluffWrite',text,1)
@@ -332,4 +355,61 @@ test('Ingen mobil kan se de andras tilldelade förslag bland byråns extra kort'
   const {answers}=Bluff.view(game,-1,7)
   assert.equal(answers.length,4)
   assert.deepEqual(answers.filter(x=>reserved.has(x)),[lie])
+})
+
+test('Skrattpriset har privata, flyttbara stämplar. I Sista löpet belönas bara en dubbel träff',()=>{
+  const {room,host,send,read}=group(4)
+  host('start',options)
+  let stale
+  for(let i=0;i<3;i++){
+    assert.throws(()=>send(3,'bluffLaugh',0))
+    send(0,'bluffWrite','Trägalge')
+    send(1,'bluffWrite','En trägalge')
+    send(2,'bluffWrite','Rävsvans')
+    send(3,'bluffWrite',fact(room.g).answer)
+    const a=read(0).bluff.own,b=read(2).bluff.own,c=room.g.answer
+    assert.throws(()=>send(2,'bluffLaugh',a))
+    send(0,'bluffVote',c)
+    send(1,'bluffVote',b)
+    const {version,bluff}=send(2,'bluffVote',a)
+    assert.deepEqual(bluff.bonus,[i===2?5:3,1,1,2])
+    assert.deepEqual(bluff.extra,[i===2,false,false,false])
+    assert.equal(bluff.laugh,null)
+    if(i>0) assert.throws(()=>send(3,'bluffLaugh',a,stale))
+    stale=version
+    const fill=bluff.authors.findIndex((ids,j)=>j!==c&&!ids.length)
+    for(const bad of [a,c,fill,-1,9,'1',false,undefined]) assert.throws(()=>send(0,'bluffLaugh',bad))
+    assert.throws(()=>host('bluffLaugh',b))
+    send(3,'bluffLaugh',b)
+    send(3,'bluffLaugh',b)
+    assert.equal(read(0).bluff.laughs[b],1)
+    assert.equal(read(0).bluff.laugh,null)
+    assert.equal(read(-1).bluff.laugh,undefined)
+    assert.equal(send(3,'bluffLaugh',null).bluff.laughs[b],0)
+    send(3,'bluffLaugh',b)
+    assert.equal(send(3,'bluffLaugh',a).bluff.laughs[b],0)
+    assert.equal(read(3).bluff.laugh,a)
+    assert.deepEqual(read(2).bluff.scores,bluff.scores)
+    assert.equal(read(-1).version,version)
+    host('bluffNext',undefined,version)
+  }
+  assert.deepEqual(read(0).bluff.applause,[3,3,0,0])
+  assert.deepEqual(read(-1).bluff.scores,[11,3,3,6])
+  assert.throws(()=>send(3,'bluffLaugh',0))
+})
+
+test('Första spelomgången växlar mellan luckor och frågor, med ett nytt ämne varje gång',()=>{
+  const {host,read}=group()
+  host('start',{...options,count:8})
+  const topics=new Set()
+  for(let i=0;i<8;i++){
+    const {bluff}=read(1)
+    topics.add(bluff.group)
+    assert.equal(bluff.question.includes('___'),i%2===0)
+    host('bluffClose')
+    host('bluffClose')
+    host('bluffNext')
+  }
+  assert.equal(topics.size,8)
+  assert.deepEqual(read(-1).bluff.applause,[0,0,0])
 })

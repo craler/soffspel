@@ -95,7 +95,8 @@ test('Pages innehåller rätt resurser för både TV och mobiler',async t=>{
   const mode={game:'bluff',count:3,seconds:0}
   const choice=host('setup',mode)
   const move=(i,op,value,version=room.version)=>room.act({key:people[i],op,version,value})
-  move(1,'bluffMode','cards',choice.version)
+  assert.throws(()=>move(1,'bluffMode','cards',choice.version))
+  host('bluffMode',{player:1,mode:'cards'})
   const write=host('start',mode)
   assert.equal(write.bluff.phase,'write')
   assert.equal(move(1,'poll').bluff.choices.length,3)

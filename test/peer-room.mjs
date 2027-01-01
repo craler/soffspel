@@ -308,14 +308,19 @@ test('Bluffbyrån via TV-fliken behåller privata kort, spärrar dubbla röster 
   const send=(i,op,version,value)=>phones[i].send({key:ids[i],op,code,version,value})
   const read=async i=>(await send(i,'poll')).state
   const lobby=await read(0)
-  assert.equal((await send(0,'bluffMode',lobby.version,'cards')).state.bluffMode,'cards')
+  const mode={player:0,mode:'cards'}
+  assert.ok((await send(0,'bluffMode',lobby.version,mode)).error)
+  const aMode=(await host('bluffMode',lobby.version,mode)).state
+  const bMode=(await host('bluffMode',aMode.version,{...mode,player:1})).state
+  assert.equal((await read(0)).bluffMode,'cards')
   assert.equal((await read(2)).bluffMode,'write')
-  const start=(await host('start',lobby.version,value)).state
+  const start=(await host('start',bMode.version,value)).state
   const version=start.version
   const a=(await read(0)).bluff.choices
   assert.equal(a.length,3)
   assert.equal(start.bluff.choices,undefined)
-  const b=(await send(1,'bluffHelp',version)).state.bluff.choices
+  assert.ok((await send(2,'bluffHelp',version)).error)
+  const b=(await read(1)).bluff.choices
   assert.equal(new Set([...a,...b]).size,6)
   assert.equal((await read(2)).bluff.choices,undefined)
   phones[0]=tab(code)
@@ -342,9 +347,12 @@ test('Bluffbyrån via TV-fliken behåller privata kort, spärrar dubbla röster 
   const result=(await host('bluffClose',vote.version)).state
   assert.equal(result.bluff.bonus[0],1)
   assert.equal((await read(2)).bluff.answer,result.bluff.answer)
+  assert.equal((await send(1,'bluffLaugh',result.version,j)).state.bluff.laugh,j)
+  assert.equal((await read(2)).bluff.laughs[j],1)
   const reset=(await host('reset',result.version)).state
+  assert.ok((await send(1,'bluffLaugh',result.version,j)).error)
   assert.equal((await read(0)).bluffMode,'cards')
-  assert.equal((await read(1)).bluffMode,'write')
+  assert.equal((await read(1)).bluffMode,'cards')
   const setup=await host('setup',reset.version,{game:'relay',pack:'mixed',seconds:0})
   assert.deepEqual([...setup.state.names],[...lobby.names])
   assert.deepEqual([...setup.state.avatars],[...lobby.avatars])
