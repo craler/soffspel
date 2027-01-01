@@ -69,15 +69,16 @@ class Room {
         this.settingsVersion=++this.version
         return this.view(i)
       }
-      // Varje mobil väljer själv. Någon som nyss hoppat in får inte låsa
-      // en annan spelares val, och TV:n ska kunna starta direkt.
-      if(!host&&!g&&op==='bluffMode'&&this.lobby?.game==='bluff'&&
-         Number.isSafeInteger(version)&&version<=this.version&&version>=this.lobbyVersion&&
-         version>=(this.settingsVersion??0)&&['write','cards'].includes(value)){
-        this.players[i].bluffMode=value
+      if(version!==this.version) throw Error('Omgången har ändrats')
+      // En indexerad plats får bara ändras med rätt version av hela spelarlistan.
+      // Inställningen följer spelaren även om platsnumren ändras senare.
+      if(host&&!g&&op==='bluffMode'&&this.lobby?.game==='bluff'){
+        if(!Number.isInteger(value?.player)||!this.players[value.player]||!['write','cards'].includes(value.mode))
+          throw Error('Välj en spelare och ett skrivsätt')
+        this.players[value.player].bluffMode=value.mode
+        this.version++
         return this.view(i)
       }
-      if(version!==this.version) throw Error('Omgången har ändrats')
       if(host&&op==='close'){
         this.closed=true
         this.host=null
@@ -162,7 +163,10 @@ class Room {
     const state={version:this.version,i,names:this.players.map(p=>p.name),
       avatars:this.players.map(p=>p.avatar),online:this.players.map(p=>now-p.seen<onlineMs)}
     if(!g){
-      if(this.lobby?.game==='bluff'&&i>=0) state.bluffMode=this.players[i].bluffMode||'write'
+      if(this.lobby?.game==='bluff'){
+        if(i<0) state.bluffModes=this.players.map(p=>p.bluffMode||'write')
+        else state.bluffMode=this.players[i].bluffMode||'write'
+      }
       return {...state,lobby:{...this.lobby??game.settings()}}
     }
     if(g.game==='bluff') return {...state,bluff:BluffGame.view(g,i,now)}

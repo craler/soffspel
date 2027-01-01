@@ -572,6 +572,7 @@ function people(s, slots=false) {
     const done = s.ready?.includes(j)
     const away = !s.online[j]
     const status = done ? icon('tick')+'Klar' : away ? icon('wifi')+'Pausad' : s.ready ? icon('wait')+'Spelar' : ''
+    if(slots&&s.bluffModes) return BluffUI.seat(s,j,status)
     return `<li class="person ${done?'done':away?'away':''}">
       ${avatar(s.avatars[j])}
       <div><b>${esc(name)}</b>${status?'<span class="status">'+status+'</span>':''}</div>
@@ -629,7 +630,7 @@ function lobby(data) {
     document.title=title+' · Soffspel'
     if (tick) TickUI.theme()
     if (klur) KlurUI.style()
-    if (bluff) BluffUI.bindMode()
+    if (bluff) BluffUI.style()
     return
   }
   const link=address+'/#'+code
@@ -668,10 +669,11 @@ function lobby(data) {
       'aria-controls="gameSettings" aria-expanded="'+expanded+'"')}
     <div id="gameSettings">${tick?TickUI.levelMenu():relayMenu()}</div>`
   $('.roster').innerHTML=`<div class="split"><h2>Vilka är med?</h2>${subheading(n+' av 8')}</div>
+    ${bluff?'<p class="bb-seat-note">Tryck på ett namn för att byta mellan eget svar och tre förslag.</p>':''}
     ${people(s,true)}
     ${controls}
     <div class="start">
-      <p class="${n>=min&&!s.online.includes(false)?tick?'start-details tick-lobby-intro':'start-details':''}">${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':bluff?'Välj skrivsätt på mobilen.':klur?'En poäng per rätt svar.':tick?'':'Alla får varsitt ord.'}</p>
+      <p class="${n>=min&&!s.online.includes(false)?tick?'start-details tick-lobby-intro':'start-details':''}">${n<min?'Väntar på '+(min-n)+' till':s.online.includes(false)?'Pausade spelare är kvar i rundan.':bluff?'Skrivsättet låses vid start.':klur?'En poäng per rätt svar.':tick?'':'Alla får varsitt ord.'}</p>
       ${btn('start',forward(bluff?'Börja bluffa!':klur?'Börja klura!':tick?'Starta TICK!':'Börja rita!'),'primary',n<min?'disabled':'')}
     </div>`
   on('settings',()=>{
@@ -686,7 +688,7 @@ function lobby(data) {
     TickUI.poster(n)
     TickUI.bindLevels(n,save)
   }else if(klur) KlurUI.bindChoices(save)
-  else if(bluff) BluffUI.bindChoices(save)
+  else if(bluff) BluffUI.bindChoices(save,s.bluffModes)
   else{
     for(const pack of Object.keys(Relay.packs)) on('pack-'+pack,()=>request('setup',{...relayOptions,pack}))
     for(const seconds of Relay.clocks) on('time-'+seconds,()=>request('setup',{...relayOptions,seconds}))

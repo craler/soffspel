@@ -35,16 +35,19 @@ const BluffGame=((bank)=>{
     const all=bank.cards, size=all.length, log=g.history
     const used=new Set(log.slice(log.length-log.length%size))
     const recent=new Set(log.slice(-16))
-    const last=byId.get(log.at(-1))?.group
+    const previous=byId.get(log.at(-1))
+    const wantGap=!previous?.question.includes('___')
     const groups=bank.groups.map((_,j)=>all.filter(q=>q.group===j&&!used.has(q.id)))
     const largest=Math.max(...groups.map(a=>a.length))
     const full=groups.filter(a=>a.length===largest)
     const fresh=full.filter(a=>!g.groups.includes(a[0].group))
     const pool=fresh.length?fresh:full
-    const different=pool.filter(a=>a[0].group!==last)
-    const available=random(different.length?different:pool)
+    const different=pool.filter(a=>a[0].group!==previous?.group)
+    const available=(different.length?different:pool).flat()
     const older=available.filter(q=>!recent.has(q.id))
-    const q=random(older.length?older:available)
+    const candidates=older.length?older:available
+    const alternating=candidates.filter(q=>q.question.includes('___')===wantGap)
+    const q=random(alternating.length?alternating:candidates)
     log.push(q.id)
     if(log.length===2*size) log.splice(0,size)
     g.groups.push(q.group)
@@ -57,10 +60,11 @@ const BluffGame=((bank)=>{
     g.until=g.seconds?now+g.seconds*1000:0
     // Ett förslag från varje rad, olika kort även för åtta spelare.
     const rows=q.lies.map(row=>shuffle([...row]))
-    g.hands=g.modes.map(()=>shuffle(rows.map(row=>row.pop())))
-    g.ideas=g.modes.map(m=>m==='cards')
+    g.hands=g.modes.map(mode=>mode==='cards'?shuffle(rows.map(row=>row.pop())):[])
     g.written=g.scores.map(()=>null)
     g.votes=g.scores.map(()=>null)
+    delete g.laughs
+    delete g.extra
     delete g.ballot
     delete g.bonus
     delete g.revealed
@@ -108,10 +112,15 @@ const BluffGame=((bank)=>{
     g.phase='reveal'
     g.revealed=now
     g.until=0
+    g.laughs=g.scores.map(()=>null)
     g.bonus=g.votes.map(v=>v===g.answer?2:0)
+    g.extra=g.scores.map(()=>false)
     for(const [j,card] of g.ballot.entries()){
       const count=g.votes.filter(v=>v===j).length
-      for(const i of card.authors) g.bonus[i]+=count
+      for(const i of card.authors){
+        g.extra[i]=g.index===g.count-1 && count>0 && g.votes[i]===g.answer
+        g.bonus[i]+=count+(g.extra[i]?2:0)
+      }
       if(card.authors.length && count>(g.best?.count||0)){
         g.best={count,authors:card.authors.slice(),text:card.text,question:byId.get(g.id).question}
       }
@@ -134,18 +143,28 @@ const BluffGame=((bank)=>{
         return true
       }
       if(op==='bluffNext' && g.phase==='reveal'){
+        // Endast den sista stämpeln per mobil räknas när värden går vidare.
+        g.applause??=g.scores.map(()=>0)
+        for(const j of g.laughs||[]){
+          if(j!==null) for(const author of g.ballot[j].authors) g.applause[author]++
+        }
         if(g.index+1===g.count) g.phase='final'
         else { g.index++; open(g,now) }
         return true
       }
     }else if(Number.isInteger(i)&&i>=0&&i<g.scores.length){
-      if(g.phase==='write' && g.written[i]===null){
-        if(op==='bluffHelp'){
-          g.ideas[i]=true
-          return false
+      if(g.phase==='reveal' && op==='bluffLaugh'){
+        if(value!==null){
+          const authors=Number.isInteger(value)&&g.ballot[value]?.authors
+          if(!authors?.length||authors.includes(i)) throw Error('Välj en annan spelares bluff')
         }
+        g.laughs??=g.scores.map(()=>null)
+        g.laughs[i]=value
+        return false
+      }
+      if(g.phase==='write' && g.written[i]===null){
         if(op==='bluffWrite'){
-          if(g.ideas[i]){
+          if(g.modes[i]==='cards'){
             if(!Number.isInteger(value)||value<0||value>=3) throw Error('Välj en av dina tre bluffar')
             g.written[i]=g.hands[i][value]
           }else g.written[i]=clean(value)
@@ -169,12 +188,14 @@ const BluffGame=((bank)=>{
     const {phase,index,count}=g
     const v={phase,index,count,scores:g.scores.slice()}
     if(phase==='final'){
+      v.applause=g.applause?.slice()||g.scores.map(()=>0)
       if(g.best) v.best={...g.best,authors:g.best.authors.slice()}
       return v
     }
     const q=byId.get(g.id)
     v.group=q.group
     v.question=q.question
+    if(q.capital) v.capital=true
     if(phase==='write') v.hint=q.hint
     if(g.until) v.remaining=Math.max(0,g.until-now)
     if(phase==='write'||phase==='vote'){
@@ -183,7 +204,7 @@ const BluffGame=((bank)=>{
       if(i<0) v.ready=input.map(a=>a!==null)
       else if(phase==='write'){
         v.written=g.written[i]
-        if(v.written===null && g.ideas[i]) v.choices=g.hands[i].slice()
+        if(v.written===null && g.modes[i]==='cards') v.choices=g.hands[i].slice()
       }else{
         v.own=g.ballot.findIndex(c=>c.authors.includes(i))
         v.hit=g.hits[i]
@@ -198,6 +219,9 @@ const BluffGame=((bank)=>{
       v.votes=g.votes.slice()
       v.hits=g.hits.slice()
       v.bonus=g.bonus.slice()
+      v.extra=g.extra?.slice()||g.scores.map(()=>false)
+      v.laughs=g.ballot.map((_,j)=>g.laughs?.filter(k=>k===j).length||0)
+      if(i>=0) v.laugh=g.laughs?.[i]??null
       v.more=q.more
       v.source=q.source
       v.link=q.link
